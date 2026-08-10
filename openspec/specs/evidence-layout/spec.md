@@ -2,38 +2,47 @@
 
 ## Purpose
 
-Define the durable project-owned evidence roots and preserve one semantic owner
-for independent Forge parity auditing.
+Define the positive durable evidence taxonomy and preserve one semantic owner
+for independent Forge comparison.
+
+```toml evidence-taxonomy
+[claims]
+root = "evidence/claims"
+meaning = "bounded machine-verifiable assertions"
+
+[chronicle]
+root = "evidence/chronicle"
+meaning = "human-readable historical execution context"
+```
 ## Requirements
-### Requirement: Durable evidence roots have one project meaning
+### Requirement: Durable evidence families have one positive taxonomy
 
-The evidence-layout specification SHALL state its current project-owned purpose
-directly and SHALL NOT retain generated placeholder text. Claims and chronicles
-SHALL remain the only durable evidence roots until another family is deliberately
-specified and gated.
+The evidence-layout specification SHALL declare every durable evidence family,
+its project meaning, and its physical root in one machine-readable taxonomy.
+The repository quality gate SHALL consume that taxonomy and SHALL report any
+physical top-level evidence directory that has no declared family.
 
-#### Scenario: An unowned evidence root is introduced
+#### Scenario: Declared families are present
 
-- **WHEN** a tracked or physical top-level directory appears below `evidence/`
-  without an admitted project meaning
-- **THEN** the repository quality command reports that directory
-- **AND** the change cannot pass quality proof.
+- **WHEN** repository quality inspects `evidence/`
+- **THEN** `claims` is classified as bounded machine-verifiable assertions
+- **AND** `chronicle` is classified as human-readable historical execution context
+- **AND** no second implementation allowlist is consulted.
 
-#### Scenario: Canonical evidence documentation is verified
+#### Scenario: An unknown family is present
 
-- **WHEN** repository quality reads the canonical evidence-layout specification
-- **THEN** its purpose SHALL describe durable evidence ownership directly
-- **AND** no generated placeholder SHALL remain.
+- **WHEN** a physical top-level evidence directory has no taxonomy entry
+- **THEN** repository quality reports the unknown directory
+- **AND** quality proof cannot pass.
 
-### Requirement: Forge parity retains its existing semantic owner
+### Requirement: Forge comparison has one semantic owner
 
-Dual-Forge source and release equality SHALL remain a publication concern owned
-by the Forge auditor. It SHALL NOT be projected into a generic adopter-parity
-directory merely to preserve an empty layout.
+Cross-Forge source and release comparison SHALL remain a transient publication
+audit owned by the Forge audit command. It SHALL become durable evidence only
+through an explicitly admitted evidence family.
 
-#### Scenario: Cross-Forge parity is audited
+#### Scenario: Forge state is compared
 
-- **WHEN** GitLab and GitHub publication state is compared
-- **THEN** `tools/forge/audit.py` produces the read-only parity result
-- **AND** no `evidence/parity` carrier is required.
-
+- **WHEN** GitLab and GitHub publication state is audited
+- **THEN** the Forge audit command produces the comparison result
+- **AND** the durable evidence taxonomy remains unchanged.
