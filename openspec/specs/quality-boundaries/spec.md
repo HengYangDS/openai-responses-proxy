@@ -16,6 +16,10 @@ independently justified risk model, exact measurement semantics,
 false-positive cost, remediation path, and review trigger. The positive package
 topology SHALL be the only package-admission authority.
 
+Quantitative gates SHALL be owned by one machine-readable policy. A file-sized
+ratio SHALL NOT block promotion when aggregate and semantic-package evidence
+already owns the product-risk boundary.
+
 #### Scenario: A contributor reviews a large owner
 
 - **WHEN** a production, test, or tool owner has high source-size or nesting observations
@@ -33,3 +37,9 @@ topology SHALL be the only package-admission authority.
 - **WHEN** a contributor follows a public command or runtime behavior
 - **THEN** its implementation, tests, specification, and documentation point to one semantic owner
 - **AND** no compatibility module or duplicated policy must be consulted.
+
+#### Scenario: Coverage evidence is evaluated
+
+- **WHEN** one small module has a volatile ratio but its semantic package and the product aggregate satisfy the canonical coverage policy
+- **THEN** the file ratio remains diagnostic evidence
+- **AND** no duplicate threshold in a tool-native formatting file can change the verdict.
