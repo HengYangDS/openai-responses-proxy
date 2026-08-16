@@ -9,11 +9,20 @@ arbitrary merge vetoes.
 ### Requirement: One structural quality boundary
 
 Every enforced rule SHALL have one semantic owner and a proportionate evidence
-model. A quantitative merge veto SHALL state its risk model, exact measurement,
+model. A blocking rule SHALL state its risk model, exact measurement,
 false-positive cost, remediation path, and review condition. Aggregate and
-semantic-package coverage own the current product-risk boundary; file-sized
-coverage remains diagnostic evidence. A tool-native collection configuration
-SHALL NOT duplicate the canonical policy floor.
+semantic-package coverage own the quantitative product-risk boundary; file-sized
+coverage remains diagnostic evidence. The architecture gate owns the declared
+product package, semantic package set, dependency direction, root-module
+boundary, package declarations, and acyclic dependency graph. It SHALL NOT
+encode authors, hosts, foreign product names, private-symbol syntax, aliases, or
+historical implementation shapes as generic merge blacklists. Portability SHALL
+be demonstrated by native execution, package isolation, explicit configuration
+ownership, and platform-specific behavior tests rather than whole-text literal
+scans. Tool-native
+configuration SHALL NOT duplicate a canonical policy decision.
+Release and documentation validation SHALL verify semantic identities, links,
+and behavior rather than requiring an exact explanatory sentence.
 
 #### Scenario: a small module has a volatile ratio
 
@@ -50,3 +59,9 @@ SHALL NOT duplicate the canonical policy floor.
 - **WHEN** maintainers revise a quantitative boundary
 - **THEN** they update its single machine owner and recorded rationale
 - **AND** repository tests reject any competing threshold source.
+
+#### Scenario: documentation wording improves
+
+- **WHEN** README prose changes without changing product identity, links, or release behavior
+- **THEN** quality and release admission SHALL evaluate those semantic contracts
+- **AND** no exact prose fragment SHALL act as a merge or publication veto.
