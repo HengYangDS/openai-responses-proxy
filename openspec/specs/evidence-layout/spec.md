@@ -1,38 +1,40 @@
-# Evidence layout Specification
+# Evidence authority Specification
 
 ## Purpose
 
-Define the positive durable evidence taxonomy and preserve one semantic owner
-for independent Forge comparison.
+Define one current proof authority without a tracked evidence taxonomy and
+preserve one semantic owner for independent Forge comparison.
+
 ## Requirements
-### Requirement: Durable evidence families have one positive taxonomy
 
-The evidence policy SHALL declare every durable evidence family and its precise
-meaning in one machine-readable collection. The evidence-layout specification
-SHALL explain that contract without becoming a second executable configuration
-format. Repository quality SHALL report any physical top-level evidence
-directory that has no declared family.
+### Requirement: Current evidence has one authority chain
 
-#### Scenario: Declared families are present
+The repository SHALL NOT maintain a tracked `evidence/` root, Claim family,
+Chronicle family, or compatibility taxonomy. Current acceptance SHALL derive
+from exact repository facts, tests, OpenSpec history, release artifacts, and
+ETHOS-selected Attestations. A claim SHALL be a proposition within such a
+bounded result rather than an independent carrier.
 
-- **WHEN** repository quality inspects `evidence/`
-- **THEN** it classifies each directory using the evidence policy
-- **AND** no Markdown-fence parser or second implementation allowlist is used.
+#### Scenario: A result is evaluated
 
-#### Scenario: An unknown family is present
+- **WHEN** a local, hosted, publication, installation, or runtime result is evaluated
+- **THEN** its exact source revision, verifier, scope, evidence, and limit are explicit
+- **AND** no tracked Claim or Chronicle is required.
 
-- **WHEN** a physical top-level evidence directory has no policy entry
-- **THEN** repository quality reports the unknown directory
-- **AND** quality proof cannot pass.
+#### Scenario: Historical explanation is retained
+
+- **WHEN** historical rationale remains useful
+- **THEN** it is retained by OpenSpec archive, decision record, Changelog, or Git history
+- **AND** it never becomes current acceptance authority.
 
 ### Requirement: Forge comparison has one semantic owner
 
 Cross-Forge source and release comparison SHALL remain a transient publication
-audit owned by the Forge audit command. It SHALL become durable evidence only
-through an explicitly admitted evidence family.
+audit owned by the Forge audit command. It SHALL become durable only through a
+revision-bound release artifact or ETHOS-selected Attestation.
 
 #### Scenario: Forge state is compared
 
 - **WHEN** GitLab and GitHub publication state is audited
 - **THEN** the Forge audit command produces the comparison result
-- **AND** the durable evidence taxonomy remains unchanged.
+- **AND** no parallel evidence taxonomy is created.
