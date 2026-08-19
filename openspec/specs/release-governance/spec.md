@@ -8,7 +8,8 @@ TBD - created by archiving change release-state-aware-metadata. Update Purpose a
 ### Requirement: Validation follows the release state
 
 The repository SHALL expose distinct validation modes for ordinary source
-checks, pre-tag preparation, and exact tagged-release verification.
+checks, pre-tag preparation, and exact tagged-release verification. Every Forge
+SHALL invoke the same provider-neutral product-tag verifier contract.
 
 #### Scenario: Ordinary test in an untagged checkout
 
@@ -26,3 +27,9 @@ checks, pre-tag preparation, and exact tagged-release verification.
 - **WHEN** CI evaluates an existing release tag
 - **THEN** ordinary tests SHALL remain valid
 - **AND** exact release validation SHALL use `--tag v<VERSION>`
+
+#### Scenario: Forge verifies the product tag
+
+- **WHEN** a Forge tag pipeline verifies the published product object
+- **THEN** it SHALL supply only the repository, exact tag, and external trust anchor
+- **AND** it SHALL NOT add a Forge identity to the verifier grammar
