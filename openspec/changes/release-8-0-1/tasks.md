@@ -10,4 +10,5 @@
 
 ## 3. Verification
 
-- [ ] 3.1 Pass the ETHOS full proof under a host ticket. Done when the proof of the lane head passes.
+- [x] 3.1 Pass the ETHOS full proof under a host ticket. Done when the proof of the lane head passes. `75dff7d3`
+      passed (attestation `f29377f0`).
