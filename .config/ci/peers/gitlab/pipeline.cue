@@ -18,7 +18,7 @@ gitlab: {
 	#commitAdmission: {
 		stage:   "verify"
 		timeout: "15m"
-		image:   #productJobs."source-and-governance".image
+		image:   _productJobs."source-and-governance".image
 		variables: _miseData & {
 			GIT_DEPTH:                          "0"
 			MISE_ENABLE_TOOLS:                  #Toolchains.ethos
@@ -35,8 +35,8 @@ gitlab: {
 			#EthosRelease.bindTrust,
 		]
 		script: [#CommitAdmission]
-		tags: [...string]
-		rules: [...{...}]
+		tags:   [...string]
+		rules:  [...{...}]
 	}
 	"commit-admission": #commitAdmission & {
 		tags: #Platforms.linux.gitlab.review
@@ -67,8 +67,8 @@ gitlab: {
 	stages: ["verify", "release"]
 	variables: {
 		DEBIAN_FRONTEND:                  "noninteractive"
-		UV_PYTHON_FLOOR_IMAGE:            "ghcr.io/astral-sh/uv:0.13.8-python3.12-trixie-slim@sha256:ee8a8854267a3bd09ac0364420803fb74a069068b5fb279a2cf1df664f7273db"
-		UV_PYTHON_LATEST_IMAGE:           "ghcr.io/astral-sh/uv:0.13.8-python3.14-trixie-slim@sha256:81a1340fea1e72ad4a8e9a016128b0c61041cf182ea49fd788023e52842bc147"
+		UV_PYTHON_FLOOR_IMAGE:            "ghcr.io/astral-sh/uv:0.13.10-python3.12-trixie-slim@sha256:a3fdff607889036fef414975e3701d14a2b6734ffec10cbdd5ce60d2b6c8853a"
+		UV_PYTHON_LATEST_IMAGE:           "ghcr.io/astral-sh/uv:0.13.10-python3.14-trixie-slim@sha256:b093dbbd7963c765325ecdf866d42915f5327e135569f9dae9c77cac63559bf2"
 		UV_CACHE_DIR:                     _uvCache.UV_CACHE_DIR
 		UV_PYTHON_INSTALL_DIR:            _uvCache.UV_PYTHON_INSTALL_DIR
 		OPENAI_RESPONSES_PROXY_CI_TARGET: "linux-arm64"
@@ -82,7 +82,7 @@ gitlab: {
 		image: name: "$UV_PYTHON_LATEST_IMAGE"
 		tags: #Platforms.linux.gitlab.protected
 		cache: {
-			key: "uv-$OPENAI_RESPONSES_PROXY_CI_TARGET"
+			key:   "uv-$OPENAI_RESPONSES_PROXY_CI_TARGET"
 			paths: [".cache/uv/"]
 		}
 	}
@@ -92,11 +92,11 @@ gitlab: {
 	#productRoles: [{
 		suffix: ""
 		runner: "review"
-		rules: [{if: "$CI_PIPELINE_SOURCE == \"merge_request_event\" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == \"dev\""}]
+		rules:  [{if: "$CI_PIPELINE_SOURCE == \"merge_request_event\" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == \"dev\""}]
 	}, {
 		suffix: "-accepted"
 		runner: "protected"
-		rules: [{if: "$CI_COMMIT_BRANCH == \"dev\""}]
+		rules:  [{if: "$CI_COMMIT_BRANCH == \"dev\""}]
 	}]
 
 	// Every bootstrapped job installs binutils: PyInstaller needs objdump wherever a session packs the product.
@@ -125,11 +125,11 @@ gitlab: {
 		]
 	}
 
-	#productJobs: {
+	_productJobs: {
 		"source-and-governance": {
 			stage: "verify"
 			image: {
-				name: #Toolchains.gitlabMiseImage
+				name:       #Toolchains.gitlabMiseImage
 				entrypoint: [""]
 			}
 			variables: _miseData & {
@@ -150,10 +150,10 @@ gitlab: {
 		}
 		"verify-python": {
 			stage: "verify"
-			parallel: matrix: [{PYTHON_VERSION: #RuntimeMatrix.python}]
+			parallel: matrix:     [{PYTHON_VERSION: #RuntimeMatrix.python}]
 			variables: GIT_DEPTH: "0"
 			before_script: list.Concat([#systemBootstrap, #compatibilitySteps.before_script])
-			script: #compatibilitySteps.script
+			script:        #compatibilitySteps.script
 		}
 		"verify-python-quality": {
 			stage: "verify"
@@ -176,7 +176,7 @@ gitlab: {
 				"uv run --locked --no-sync --python python --no-python-downloads nox -s \(#VerificationJobs.performance.session) -- \"$CI_PROJECT_DIR/.performance\"",
 			]
 			artifacts: {
-				when: "always"
+				when:  "always"
 				paths: [".performance/latency.json", ".performance/memory.json"]
 			}
 		}
@@ -200,10 +200,10 @@ gitlab: {
 			MISE_ENABLE_TOOLS:                #Toolchains.compatibility
 			OPENAI_RESPONSES_PROXY_CI_TARGET: #CompatibilityPlatform.release
 		}
-		tags: [...string]
+		tags:  [...string]
 		rules: [...{...}]
 		cache: {
-			key: "\(default.cache.key)-$PYTHON_VERSION"
+			key:   "\(default.cache.key)-$PYTHON_VERSION"
 			paths: list.Concat([default.cache.paths, [".cache/mise/"]])
 		}
 		before_script: list.Concat([[
@@ -219,7 +219,7 @@ gitlab: {
 	#miseInstalls: {
 		_set: string
 		key: {
-			files: [".config/mise/mise.lock"]
+			files:  [".config/mise/mise.lock"]
 			prefix: "mise-\(_set)-$OPENAI_RESPONSES_PROXY_CI_TARGET"
 		}
 		paths: [".cache/mise/data/"]
@@ -233,7 +233,7 @@ gitlab: {
 		MISE_STATE_DIR: "$CI_PROJECT_DIR/.cache/mise/state"
 	}
 	for role in #productRoles {
-		for id, job in #productJobs {
+		for id, job in _productJobs {
 			"\(id)\(role.suffix)": job & {
 				tags:      #Platforms.linux.gitlab[role.runner]
 				rules:     role.rules
@@ -246,9 +246,9 @@ gitlab: {
 		}
 	}
 	"verify-accepted-source": {
-		stage: "verify"
-		rules: [{if: "$CI_COMMIT_BRANCH == \"dev\" || $CI_COMMIT_BRANCH == \"main\""}]
-		variables: #RepositoryUvEnvironment & {GIT_DEPTH: "0"}
+		stage:         "verify"
+		rules:         [{if: "$CI_COMMIT_BRANCH == \"dev\" || $CI_COMMIT_BRANCH == \"main\""}]
+		variables:     #RepositoryUvEnvironment & {GIT_DEPTH: "0"}
 		before_script: #qualityBootstrap
 		script: [
 			"uv run --locked --no-sync --python python --no-python-downloads python -m \(#VerificationJobs.metadata.module)",
@@ -273,8 +273,8 @@ gitlab: {
 		]
 	}
 	"verify-release-tag": {
-		stage: "release"
-		rules: [{if: "$CI_COMMIT_TAG"}]
+		stage:     "release"
+		rules:     [{if: "$CI_COMMIT_TAG"}]
 		variables: #RepositoryUvEnvironment & {GIT_DEPTH: "0"}
 		before_script: list.Concat([#qualityBootstrap, [
 			"test -f \"${OPENAI_RESPONSES_PROXY_GITLAB_TAG_TRUST:-}\"",

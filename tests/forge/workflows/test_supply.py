@@ -511,7 +511,7 @@ def test_commit_trust_presence_precedes_supply_commands(
     expected_exit: int,
 ) -> None:
     if peer == "github":
-        workflow = _mapping(yaml.safe_load(render("#SourceJobs")))
+        workflow = _mapping(yaml.safe_load(render("_sourceJobs")))
         job = _mapping(workflow["commit-admission"])
         steps = tuple(_mapping(step) for step in _sequence(job["steps"]))
         commands = [_string(step["run"]) for step in steps if "run" in step]

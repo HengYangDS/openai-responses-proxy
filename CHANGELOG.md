@@ -8,6 +8,18 @@ publication authority.
 
 ## [Unreleased]
 
+### Changed
+
+- Move the supply chain to its latest stable releases at the repository's
+  24-hour release age. The release asset bundles `certifi` 2026.11.20,
+  `cyclopts` 5.5.3 and `filelock` 4.3.2, and is built in the rebuilt
+  `python:3.14.10-bookworm` image. Development and CI use `coverage` 7.17.5,
+  `pyyaml` 6.0.4, `ruff` 0.17.6, `ty` 0.0.112, uv 0.13.10 with its GitLab images
+  and `setup-uv` v10.4.0, CUE 0.18.0 and Renovate 45.3.2, and the uv and npm
+  locks take the latest releases of the packages that only they pin. Under CUE
+  0.18.0 the CI job templates are hidden fields instead of definitions. The
+  workflows they render change only in these pins.
+
 ## [8.0.1] - 2026-11-28
 
 ### Changed
