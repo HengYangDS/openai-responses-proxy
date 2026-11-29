@@ -197,7 +197,8 @@ def test_gitlab_macos_runners_come_from_the_platform_declaration(
         # and never as the tail of a longer name.
         field = re.compile(rf"(?<![\w\"]){re.escape(role)}:\s*{re.escape(value)}")
         assert len(field.findall(text)) == 1, field.pattern
-        text = field.sub(lambda _: f"{role}: {moved_value}", text)
+        replacement = f"{role}: {moved_value}"
+        text = field.sub(lambda _match, replacement=replacement: replacement, text)
     declaration.write_text(text, encoding="utf-8")
 
     after = yaml.safe_load(project.render("gitlab"))
