@@ -191,9 +191,12 @@ def test_gitlab_macos_runners_come_from_the_platform_declaration(
     declaration = tmp_path / ".config/ci/graph/platforms.cue"
     text = declaration.read_text(encoding="utf-8")
     for role, tags in declared.items():
-        literal = f"{role}: [{', '.join(f'"{tag}"' for tag in tags)}]"
-        assert text.count(literal) == 1, literal
-        text = text.replace(literal, f"{role}: [{', '.join(f'"{tag}"' for tag in moved[role])}]")
+        value = "[" + ", ".join(f'"{tag}"' for tag in tags) + "]"
+        moved_value = "[" + ", ".join(f'"{tag}"' for tag in moved[role]) + "]"
+        # The formatter may align the value, so the field matches with any space after its colon.
+        field = re.compile(rf"{re.escape(role)}:\s*{re.escape(value)}")
+        assert len(field.findall(text)) == 1, field.pattern
+        text = field.sub(f"{role}: {moved_value}", text)
     declaration.write_text(text, encoding="utf-8")
 
     after = yaml.safe_load(project.render("gitlab"))

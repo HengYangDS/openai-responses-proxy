@@ -12,7 +12,7 @@
 - [x] 1.4 Move the Renovate image to 45.3.2 and the release image to the digest its tag names now (D2, D4). Done when
       `mise run dependencies:check` passes with the new image. It passed, and `dependencies:inspect` extracted every
       manager.
-- [ ] 1.5 Resolve `package-lock.json` and `mise.lock` again and record the move under `## [Unreleased]` in
+- [x] 1.5 Resolve `package-lock.json` and `mise.lock` again and record the move under `## [Unreleased]` in
       `CHANGELOG.md` (D5). Done when governance and the prose gate pass. npm moved 19 packages and reported no advisory.
 
 ## 2. Verification
