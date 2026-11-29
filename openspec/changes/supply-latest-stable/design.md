@@ -41,7 +41,7 @@ GitHub's rate limit, and this Change passes it none.
 | Renovate image       | 44.242.0   | 45.3.2     | 2026-11-27 |
 
 The other pins are at their latest stable release: Node 26.13.1, the latest LTS line; Python 3.14.10; npm 12.2.3;
-OpenSpec 2.2.0; Prettier 3.10.1; Mise 2026.11.14; taplo, gitleaks, actionlint, ShellCheck and lychee; and the other
+OpenSpec 2.2.0; Prettier 3.10.1; Mise 2026.11.14; Taplo, gitleaks, actionlint, ShellCheck and lychee; and the other
 GitHub Actions. Three releases were younger than the age at the reading: `ty` 0.0.113, Renovate 45.4.0 and
 `jdx/mise-action` v5.4.0. They wait for the next move.
 
@@ -63,7 +63,9 @@ definition stays closed, inside a `for` comprehension too. The CI model builds e
 `#SourceJobs`, `#NativeJobs`, `#ReleaseJobs` and `#AdmissionJobs` gain the uv environment. CUE 0.18.0 refused all of
 them with `field not allowed`. Its release notes name the remedy for values meant as data to build on: declare them
 as regular or hidden fields. The templates are now the hidden fields `_productJobs`, `_sourceJobs`, `_nativeJobs`,
-`_releaseJobs`, `_admissionJobs` and `_jobs`, and the test that renders the source jobs names `_sourceJobs`.
+`_releaseJobs`, `_admissionJobs` and `_jobs`, and the test that renders the source jobs names `_sourceJobs`. A
+governance test that moves the macOS runner tags matched their field text exactly; it now allows the new formatter's
+alignment after the colon.
 
 The move holds because `cue vet` passes, the sources are in the new formatter's layout, and every projection renders
 byte-identical to its tracked file except for the pins of D1 and D2.
