@@ -1,7 +1,7 @@
 package ci
 
 // Source and compatibility jobs share the provider-neutral verification contract.
-#SourceJobs: {
+_sourceJobs: {
 	"commit-admission": {
 		name:              "Native commit admission"
 		if:                "github.event_name == 'pull_request' || github.event_name == 'push'"

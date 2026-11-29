@@ -46,7 +46,7 @@ githubAdmission: {
 	name: "Branch admission"
 	on: {
 		pull_request: branches: ["dev", "main"]
-		push: branches: ["dev", "main"]
+		push: branches:         ["dev", "main"]
 	}
 	permissions: contents: "read"
 	jobs: {
@@ -68,11 +68,11 @@ githubAdmission: {
 	}
 }
 
-#AdmissionJobs: {
+_admissionJobs: {
 	"branch-proof": {
-		name: "Branch proof"
-		if:   "always()"
-		needs: list.Concat([#ProductProofJobs, ["accepted-source", "promotion"]])
+		name:              "Branch proof"
+		if:                "always()"
+		needs:             list.Concat([#ProductProofJobs, ["accepted-source", "promotion"]])
 		"runs-on":         #Platforms.linux.github
 		"timeout-minutes": 5
 		steps: [{

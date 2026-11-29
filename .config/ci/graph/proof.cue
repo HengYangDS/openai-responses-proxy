@@ -36,7 +36,7 @@ import "strings"
 #EthosRelease: {
 	// The packages that ETHOS's Linux distribution expects beside its own bundled runtime.
 	linuxPackages: ["git", "libatomic1", "openssh-client"]
-	linuxInstall: "apt-get install -qq -y --no-install-recommends " + strings.Join(linuxPackages, " ")
+	linuxInstall:  "apt-get install -qq -y --no-install-recommends " + strings.Join(linuxPackages, " ")
 	// ETHOS binds the operator's public commit trust before it admits a range.
 	bindTrust: "mise exec --locked -- ethos hook bind-trust --apply --root . --json"
 }

@@ -11,7 +11,7 @@ import "list"
 		github:  "macos-latest"
 		// GitLab selects a macOS guest by tags: review for merge requests, protected for dev.
 		gitlab: {
-			review: ["macos-latest", "review"]
+			review:    ["macos-latest", "review"]
 			protected: ["macos-latest", "protected"]
 		}
 	}
@@ -20,7 +20,7 @@ import "list"
 		github:  "ubuntu-24.04"
 		// GitLab project variables hold the Linux runner tags.
 		gitlab: {
-			review: ["$OPENAI_RESPONSES_PROXY_GITLAB_LINUX_REVIEW_RUNNER_TAG"]
+			review:    ["$OPENAI_RESPONSES_PROXY_GITLAB_LINUX_REVIEW_RUNNER_TAG"]
 			protected: ["$OPENAI_RESPONSES_PROXY_GITLAB_LINUX_RUNNER_TAG"]
 		}
 	}

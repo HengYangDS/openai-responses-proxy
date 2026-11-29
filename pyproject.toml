@@ -10,9 +10,9 @@ readme = "README.md"
 requires-python = ">=3.12,<3.15"
 license = "MIT"
 dependencies = [
-  "certifi==2026.10.23",
-  "cyclopts==5.5.1",
-  "filelock==4.2.10",
+  "certifi==2026.11.20",
+  "cyclopts==5.5.3",
+  "filelock==4.3.2",
   "psutil==7.2.2",
   "rich==15.0.0",
 ]
@@ -22,7 +22,7 @@ openai-responses-proxy = "openai_responses_proxy.cli.application:main"
 
 [dependency-groups]
 quality = [
-  "coverage==7.17.3",
+  "coverage==7.17.5",
   "deptry==0.25.1",
   "hatchling==1.33.0",
   "nox==2026.10.20",
@@ -32,9 +32,9 @@ quality = [
   "pytest-mock==3.17.0",
   "pytest-reportlog==1.0.0",
   "pytest-subtests==0.15.0",
-  "pyyaml==6.0.3",
-  "ruff==0.17.5",
-  "ty==0.0.104",
+  "pyyaml==6.0.4",
+  "ruff==0.17.6",
+  "ty==0.0.112",
   "vulture==2.16",
 ]
 release = ["pyinstaller==6.22.3"]

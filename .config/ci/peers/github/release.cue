@@ -6,7 +6,7 @@ import (
 )
 
 // Tagged assets and published predecessors have separate admission boundaries.
-#ReleaseJobs: {
+_releaseJobs: {
 	"tag-metadata": {
 		name:              "Tag metadata and governance"
 		if:                #Conditions.tagPush
@@ -53,9 +53,9 @@ import (
 		}]
 	}
 	"release-compatibility": {
-		name: "Published release compatibility (${{ matrix.platform }})"
-		if:   #Conditions.productProof
-		needs: ["python-matrix", "native-assets", "native-linux"]
+		name:              "Published release compatibility (${{ matrix.platform }})"
+		if:                #Conditions.productProof
+		needs:             ["python-matrix", "native-assets", "native-linux"]
 		"runs-on":         "${{ matrix.runner }}"
 		"timeout-minutes": 30
 		strategy: {
@@ -114,9 +114,9 @@ import (
 		}]])
 	}
 	"release-assets": {
-		name: "Release assets"
-		if:   #Conditions.tagPush
-		needs: ["commit-admission", "python-matrix", "tag-metadata", "native-assets", "native-linux", "native-linux-lifecycle"]
+		name:              "Release assets"
+		if:                #Conditions.tagPush
+		needs:             ["commit-admission", "python-matrix", "tag-metadata", "native-assets", "native-linux", "native-linux-lifecycle"]
 		"runs-on":         #Platforms.linux.github
 		"timeout-minutes": 10
 		steps: [{

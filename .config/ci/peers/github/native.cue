@@ -3,7 +3,7 @@ package ci
 import "list"
 
 // Platform builders and service lifecycle remain distinct acceptance jobs.
-#NativeJobs: {
+_nativeJobs: {
 	"native-assets": {
 		name:              "Native asset (${{ matrix.platform }})"
 		if:                #Conditions.nativeProof
@@ -88,9 +88,9 @@ import "list"
 		}]
 	}
 	"native-linux-lifecycle": {
-		name: "Native lifecycle (\(#Platforms.linux.release))"
-		if:   #Conditions.nativeProof
-		needs: ["python-matrix", "native-linux"]
+		name:              "Native lifecycle (\(#Platforms.linux.release))"
+		if:                #Conditions.nativeProof
+		needs:             ["python-matrix", "native-linux"]
 		"runs-on":         #Platforms.linux.github
 		"timeout-minutes": 10
 		steps: list.Concat([[{

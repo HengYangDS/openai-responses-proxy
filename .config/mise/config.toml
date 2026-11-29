@@ -38,10 +38,10 @@ npm = "12.2.3"
 python = "3.14.10"
 
 # Dependency management
-uv = "0.13.8"
+uv = "0.13.10"
 
 # Specification and CI modeling
-cue = "0.17.1"
+cue = "0.18.0"
 
 # Structured data quality
 "aqua:tamasfe/taplo" = "0.10.0"
@@ -57,7 +57,7 @@ cue = "0.17.1"
 
 [vars]
 # The digest-pinned Renovate release that validates and inspects the dependency proposal policy.
-renovate_image = "ghcr.io/renovatebot/renovate:44.242.0@sha256:0123dd7efea6978a8347732aac8be14745cebb6b8653e77bc9ee290698d97e89"
+renovate_image = "ghcr.io/renovatebot/renovate:45.3.2@sha256:d0358088501c7665688673c8932474b02517941703a16e970e8b4fcf235299cb"
 
 [env]
 UV_PROJECT_ENVIRONMENT = "{{config_root}}/.venv"

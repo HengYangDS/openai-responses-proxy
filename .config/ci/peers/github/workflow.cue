@@ -28,7 +28,7 @@ githubVerify: {
 	name: "Verify"
 	on: {
 		workflow_call: secrets: CODEX_RESPONSES_PROXY_RELEASE_ASSET_SIGNING_KEY: required: false
-		push: tags: ["v*"]
+		push: tags:     ["v*"]
 		release: types: ["published"]
 		workflow_dispatch: inputs: release_tag: {
 			description: "Published vMAJOR.MINOR.PATCH tag to verify"
@@ -46,26 +46,26 @@ githubVerify: {
 		group:                "verify-${{ github.workflow }}-${{ github.ref }}"
 		"cancel-in-progress": true
 	}
-	#jobs: {
-		"python-matrix":                   #SourceJobs."python-matrix"
-		"source-and-governance":           #SourceJobs."source-and-governance"
-		"commit-admission":                #SourceJobs."commit-admission"
-		python:                            #SourceJobs.python
-		"accepted-source":                 #SourceJobs."accepted-source"
-		promotion:                         #SourceJobs.promotion
-		"tag-metadata":                    #ReleaseJobs."tag-metadata"
-		"python-quality":                  #SourceJobs."python-quality"
-		performance:                       #SourceJobs.performance
-		"native-assets":                   #NativeJobs."native-assets"
-		"native-linux":                    #NativeJobs."native-linux"
-		"native-linux-lifecycle":          #NativeJobs."native-linux-lifecycle"
-		"release-compatibility":           #ReleaseJobs."release-compatibility"
-		"release-assets":                  #ReleaseJobs."release-assets"
-		"published-release-compatibility": #ReleaseJobs."published-release-compatibility"
-		"branch-proof":                    #AdmissionJobs."branch-proof"
+	_jobs: {
+		"python-matrix":                   _sourceJobs."python-matrix"
+		"source-and-governance":           _sourceJobs."source-and-governance"
+		"commit-admission":                _sourceJobs."commit-admission"
+		python:                            _sourceJobs.python
+		"accepted-source":                 _sourceJobs."accepted-source"
+		promotion:                         _sourceJobs.promotion
+		"tag-metadata":                    _releaseJobs."tag-metadata"
+		"python-quality":                  _sourceJobs."python-quality"
+		performance:                       _sourceJobs.performance
+		"native-assets":                   _nativeJobs."native-assets"
+		"native-linux":                    _nativeJobs."native-linux"
+		"native-linux-lifecycle":          _nativeJobs."native-linux-lifecycle"
+		"release-compatibility":           _releaseJobs."release-compatibility"
+		"release-assets":                  _releaseJobs."release-assets"
+		"published-release-compatibility": _releaseJobs."published-release-compatibility"
+		"branch-proof":                    _admissionJobs."branch-proof"
 	}
 	jobs: {
-		for id, job in #jobs {
+		for id, job in _jobs {
 			"\(id)": job & {
 				if id != "commit-admission" {
 					env: #RepositoryUvEnvironment
