@@ -193,10 +193,11 @@ def test_gitlab_macos_runners_come_from_the_platform_declaration(
     for role, tags in declared.items():
         value = "[" + ", ".join(f'"{tag}"' for tag in tags) + "]"
         moved_value = "[" + ", ".join(f'"{tag}"' for tag in moved[role]) + "]"
-        # The formatter may align the value, so the field matches with any space after its colon.
-        field = re.compile(rf"{re.escape(role)}:\s*{re.escape(value)}")
+        # The formatter may align the value, so the field matches with any space after its colon,
+        # and never as the tail of a longer name.
+        field = re.compile(rf"(?<![\w\"]){re.escape(role)}:\s*{re.escape(value)}")
         assert len(field.findall(text)) == 1, field.pattern
-        text = field.sub(f"{role}: {moved_value}", text)
+        text = field.sub(lambda _: f"{role}: {moved_value}", text)
     declaration.write_text(text, encoding="utf-8")
 
     after = yaml.safe_load(project.render("gitlab"))
