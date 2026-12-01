@@ -14,6 +14,7 @@ from tools.release import identity
 from tools.release import tag_signature
 from tools.release.artifact import assembly
 from tools.release.publication import hosted
+from tools.release.publication.github import observe as github_observer
 
 
 class GitHubPublishError(RuntimeError):
@@ -94,6 +95,7 @@ def publish(
     tag_oid, checked_commit = _local_tag_identity(checkout, tag, commit_oid)
     _verify_source(checkout, tag, tag_trust)
     _verify_remote_identity(repository, tag, tag_oid, checked_commit)
+    _verify_tag_run(repository, tag, checked_commit)
     existing = select_release(_release_records(repository), tag)
     source_digests = _verify_assets(source, asset_trust)
     state = "matched"
@@ -156,6 +158,14 @@ def _verify_remote_identity(repository: str, tag: str, tag_oid: str, commit_oid:
         tag_oid=tag_oid,
         commit_oid=commit_oid,
     )
+
+
+def _verify_tag_run(repository: str, tag: str, commit_oid: str) -> None:
+    """Require GitHub's own tag run to have passed on the release commit before any write."""
+    try:
+        github_observer.tag_run(repository=repository, tag=tag, commit_oid=commit_oid)
+    except github_observer.GitHubProofError as error:
+        raise GitHubPublishError(f"GitHub tag run has not passed: {error}") from error
 
 
 def _release_records(repository: str) -> list[Mapping[str, object]]:

@@ -121,6 +121,7 @@ def test_publish_owns_download_validation_creation_and_byte_parity(
     mocker.patch.object(publish, "_local_tag_identity", return_value=("b" * 40, "a" * 40))
     mocker.patch.object(publish, "_verify_source")
     mocker.patch.object(publish, "_verify_remote_identity")
+    gate = mocker.patch.object(publish.github_observer, "tag_run", return_value=11)
     existing = {
         "id": 7,
         "tag_name": "v1.2.3",
@@ -164,7 +165,43 @@ def test_publish_owns_download_validation_creation_and_byte_parity(
     else:
         assert execute() == state
     assert create.call_count == (0 if state == "matched" else 1)
+    gate.assert_called_once_with(repository="team/proxy", tag="v1.2.3", commit_oid="a" * 40)
     assert not hasattr(publish, "wait_for_verify")
+
+
+def test_publication_refuses_before_any_release_request_until_the_tag_run_passed(
+    tmp_path: Path, mocker: MockerFixture
+) -> None:
+    """A Release exists only for a tag whose GitHub tag run passed (release-publication-gate D1)."""
+    source = tmp_path / "source"
+    source.mkdir()
+    mocker.patch.object(publish, "_local_tag_identity", return_value=("b" * 40, "a" * 40))
+    mocker.patch.object(publish, "_verify_source")
+    mocker.patch.object(publish, "_verify_remote_identity")
+    mocker.patch.object(
+        publish.github_observer,
+        "tag_run",
+        side_effect=publish.github_observer.GitHubProofError("GitHub Verify run is missing"),
+    )
+    records = mocker.patch.object(publish, "_release_records")
+    create = mocker.patch.object(publish, "_create_release")
+    download = mocker.patch.object(publish, "_download_release_assets")
+
+    with pytest.raises(publish.GitHubPublishError, match="tag run has not passed"):
+        publish.publish(
+            repository="team/proxy",
+            tag="v1.2.3",
+            commit_oid="a" * 40,
+            checkout=tmp_path,
+            tag_trust="tag trust",
+            asset_trust="asset trust",
+            source=source,
+            workspace=tmp_path / "workspace",
+        )
+
+    records.assert_not_called()
+    create.assert_not_called()
+    download.assert_not_called()
 
 
 def test_local_tag_identity_reads_exact_objects(tmp_path: Path, mocker: MockerFixture) -> None:

@@ -179,6 +179,31 @@ The command emits stable provider-scoped reasons such as
 `gitlab.remote_git_evidence_invalid` and `github.hosted_evidence_invalid`
 without exposing a credential or transport error body.
 
+### From a published tag to an installed release
+
+A maintainer publishes a release after both peers have the tag, within seven
+days of the GitHub tag run, which keeps the signed bundle that long as its
+`release-assets` artifact. Every step is a repository command. First take the
+bundle; `bundle` refuses until the tag's Verify run on the commit has passed its
+required jobs, and it creates the output directory only for a bundle whose
+signed checksum set verifies against `RELEASE_ASSET_TRUST`:
+
+```bash
+mise exec --locked -- uv run --locked --no-sync python -m tools.release.publication bundle \
+  --repository "$GITHUB_REPOSITORY" \
+  --tag "v$VERSION" \
+  --commit-oid "$RELEASE_COMMIT_OID" \
+  --output "build/artifacts/$VERSION-${RELEASE_COMMIT_OID:0:8}"
+```
+
+Then publish that bundle with `both`, below, or with one provider command for
+one-sided publication. Each publisher first requires its own peer's tag CI to
+have passed its required jobs on the commit and writes nothing otherwise; a CI
+that is still running is refused, not awaited. Read both Releases back with
+`verify`, above, then install the platform asset as the
+[README](../../README.md#install) describes and read
+`openai-responses-proxy status --json`.
+
 Publish the same bundle to both peers with the single composition root:
 
 ```bash
@@ -190,14 +215,18 @@ mise exec --locked -- uv run --locked --no-sync python -m tools.release.publicat
   --commit-oid "$RELEASE_COMMIT_OID" \
   --assets "$RELEASE_BUNDLE" \
   --workspace "$RELEASE_WORKSPACE" \
-  --gitlab-credential-kind job-token
+  --gitlab-credential-kind private-token
 ```
 
 `OPENAI_RESPONSES_PROXY_GITHUB_TAG_TRUST` and `RELEASE_ASSET_TRUST` are protected
 execution inputs. `--gitlab-credential-kind job-token` reads `CI_JOB_TOKEN` and
 sends `JOB-TOKEN`; `--gitlab-credential-kind private-token` reads
 `OPENAI_RESPONSES_PROXY_GITLAB_PRIVATE_TOKEN` and sends `PRIVATE-TOKEN`. The
-selected kind never falls through to the other variable or header. The command attempts both peers,
+selected kind never falls through to the other variable or header. GitLab
+publication reads the tag, its pipeline and the pipeline's jobs with the same
+credential before it writes. A maintainer sets the private token in the
+environment of that one command from their own credential store; it is never
+written to a file or passed as an argument. The command attempts both peers,
 reports every failure, and returns nonzero unless both provider-local
 publications complete. The provider-specific subcommands support an explicitly
 one-sided topology; neither result alone is dual-Forge parity.

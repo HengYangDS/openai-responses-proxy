@@ -10,6 +10,12 @@ publication authority.
 
 ### Changed
 
+- Release publication writes nothing to a Forge until that Forge's tag CI has
+  passed its required jobs on the release commit, so the GitLab publication
+  command now takes `--commit-oid`. The new
+  `python -m tools.release.publication bundle` takes the signed bundle from the
+  tag's GitHub Verify run and places it in a new directory only after it
+  verifies.
 - Move the supply chain to its latest stable releases at the repository's
   24-hour release age. Both release assets bundle `certifi` 2026.11.20,
   `cyclopts` 5.5.3 and `filelock` 4.3.2, and the Linux asset is built in the

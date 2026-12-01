@@ -95,6 +95,8 @@ def test_gitlab_command_reads_only_the_declared_credential(
             "101",
             "--tag",
             "v1.2.3",
+            "--commit-oid",
+            "a" * 40,
             "--assets",
             str(tmp_path / "assets"),
             "--credential-kind",
@@ -106,6 +108,7 @@ def test_gitlab_command_reads_only_the_declared_credential(
         api_base="https://gitlab.example/api/v4",
         project_id=101,
         tag="v1.2.3",
+        commit_oid="a" * 40,
         token=token,
         credential_kind=kind,
         source=tmp_path / "assets",
@@ -128,6 +131,8 @@ def test_command_fails_closed_without_provider_credentials(
                 "101",
                 "--tag",
                 "v1.2.3",
+                "--commit-oid",
+                "a" * 40,
                 "--assets",
                 str(tmp_path),
                 "--credential-kind",
@@ -144,7 +149,7 @@ def test_publication_commands_share_one_semantic_entrypoint(
     commands.main(("--help",))
     help_text = capsys.readouterr().out
     assert f"python -m {commands.__package__}" in help_text
-    for operation in ("github", "gitlab", "both", "verify", "predecessor"):
+    for operation in ("bundle", "github", "gitlab", "both", "verify", "predecessor"):
         assert operation in help_text
 
 
@@ -180,6 +185,7 @@ def test_dual_command_projects_the_same_bundle_to_both_peers(
         api_base="https://gitlab.example/api/v4",
         project_id=101,
         tag="v1.2.3",
+        commit_oid="a" * 40,
         assets=assets,
         credential_kind=gitlab.CredentialKind.JOB_TOKEN,
     )
@@ -315,3 +321,35 @@ def test_github_predecessor_cli_refuses_unproved_source_before_remote_lookup(
 
     resolve.assert_not_called()
     assert not (tmp_path / "github-environment").exists()
+
+
+def test_bundle_command_reads_release_trust_only_from_the_environment(
+    tmp_path: Path, mocker: MockerFixture, capsys: pytest.CaptureFixture[str]
+) -> None:
+    acquire = mocker.patch.object(
+        github_observer, "acquire_bundle", return_value={"SHA256SUMS": "1", "SHA256SUMS.sig": "2"}
+    )
+    mocker.patch.dict(commands.os.environ, {"RELEASE_ASSET_TRUST": "asset trust"}, clear=True)
+
+    commands.main(
+        (
+            "bundle",
+            "--repository",
+            "team/proxy",
+            "--tag",
+            "v1.2.3",
+            "--commit-oid",
+            "a" * 40,
+            "--output",
+            str(tmp_path / "bundle"),
+        )
+    )
+
+    acquire.assert_called_once_with(
+        repository="team/proxy",
+        tag="v1.2.3",
+        commit_oid="a" * 40,
+        trust="asset trust",
+        output=tmp_path / "bundle",
+    )
+    assert capsys.readouterr().out == f"release bundle verified: 2 files in {tmp_path / 'bundle'}\n"

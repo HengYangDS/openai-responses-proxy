@@ -364,3 +364,74 @@ class GitHubObservationContracts:
                 pytest.raises(github.GitHubProofError),
             ):
                 self._normalize_github(commit, (runs, github_jobs, github_release, github_assets))
+
+
+class GitHubTagRunContracts:
+    """Select the one passed tag run before anything is published (release-publication-gate D1)."""
+
+    @staticmethod
+    def _run(commit: str, **changes: object) -> dict[str, object]:
+        run: dict[str, object] = {
+            "id": 1,
+            "name": "Verify",
+            "path": ".github/workflows/verify.yml",
+            "event": "push",
+            "head_branch": "v1.2.3",
+            "head_sha": commit,
+            "status": "completed",
+            "conclusion": "success",
+        }
+        return {**run, **changes}
+
+    @staticmethod
+    def _jobs(**changes: object) -> list[dict[str, object]]:
+        return [
+            {"name": name, "status": "completed", "conclusion": "success", **changes}
+            for name in github.DEFAULT_REQUIRED_JOBS
+        ]
+
+    def test_passed_tag_run_is_selected_with_its_required_jobs(self) -> None:
+        commit = "a" * 40
+        run_id, statuses = github.passed_tag_run(
+            tag="v1.2.3", commit_oid=commit, runs=[self._run(commit)], jobs={1: self._jobs()}
+        )
+        assert run_id == 1
+        assert statuses == dict.fromkeys(github.DEFAULT_REQUIRED_JOBS, "success")
+
+    @pytest.mark.parametrize(
+        ("runs", "jobs"),
+        [
+            pytest.param([], {}, id="missing"),
+            pytest.param([{"head_sha": "b" * 40}], {}, id="other-commit"),
+            pytest.param([{"status": "in_progress", "conclusion": None}], {}, id="running"),
+            pytest.param([{"conclusion": "failure"}], {}, id="failed"),
+            pytest.param([{}, {"id": 2}], {}, id="ambiguous"),
+            pytest.param([{}], {"status": "queued"}, id="job-incomplete"),
+            pytest.param([{}], {"conclusion": "skipped"}, id="job-skipped"),
+        ],
+    )
+    def test_unpassed_tag_run_is_refused(
+        self, runs: list[dict[str, object]], jobs: dict[str, object]
+    ) -> None:
+        commit = "a" * 40
+        with pytest.raises(github.GitHubProofError):
+            github.passed_tag_run(
+                tag="v1.2.3",
+                commit_oid=commit,
+                runs=[self._run(commit, **changes) for changes in runs],
+                jobs={1: self._jobs(**jobs), 2: self._jobs(**jobs)},
+            )
+
+    def test_tag_run_is_read_once_through_the_hosted_api(self, *, mocker: MockerFixture) -> None:
+        commit = "a" * 40
+        pages = mocker.patch.object(
+            github,
+            "_object_pages",
+            side_effect=[[self._run(commit)], self._jobs()],
+        )
+
+        assert github.tag_run(repository="owner/repo", tag="v1.2.3", commit_oid=commit) == 1
+        assert [call.args[0] for call in pages.call_args_list] == [
+            "repos/owner/repo/actions/workflows/verify.yml/runs?branch=v1.2.3&per_page=100",
+            "repos/owner/repo/actions/runs/1/jobs?per_page=100",
+        ]

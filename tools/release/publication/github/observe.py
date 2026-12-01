@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import subprocess
+import tempfile
 from collections.abc import Mapping
 from collections.abc import Sequence
 from pathlib import Path
@@ -12,6 +13,7 @@ from openai_responses_proxy import product_identity
 from openai_responses_proxy.lifecycle.records import is_version
 from openai_responses_proxy.lifecycle.records import version_key
 from tools.release import identity
+from tools.release.artifact import assembly
 from tools.release.artifact import format as release_assets
 from tools.release.publication import hosted
 
@@ -21,6 +23,8 @@ DEFAULT_REQUIRED_JOBS: Final = (
     *(f"Native asset ({platform})" for platform in product_identity.RELEASE_PLATFORMS),
     "Release assets",
 )
+# The tag run's artifact that holds the one signed release bundle.
+BUNDLE_ARTIFACT: Final = "release-assets"
 
 
 class GitHubProofError(RuntimeError):
@@ -102,18 +106,15 @@ def _object_pages(endpoint: str, key: str, malformed: str) -> list[Mapping[str, 
     return records
 
 
-def normalize(
+def passed_tag_run(
     *,
-    repository: str,
     tag: str,
     commit_oid: str,
     runs: Sequence[Mapping[str, object]],
     jobs: Mapping[int, Sequence[Mapping[str, object]]],
-    release: Mapping[str, object],
-    assets: Mapping[str, bytes],
     required_jobs: Sequence[str] = DEFAULT_REQUIRED_JOBS,
-) -> dict[str, object]:
-    """Normalize exact successful Verify workflow and Release record evidence."""
+) -> tuple[int, dict[str, str]]:
+    """Select the one successful Verify push run of the tag at the commit with its required jobs."""
     tagged_runs = [
         run
         for run in runs
@@ -145,6 +146,84 @@ def normalize(
         )
     if any(statuses.get(name) != "success" for name in required_jobs):
         raise GitHubProofError("GitHub required jobs are incomplete or unsuccessful")
+    return run_id, statuses
+
+
+def tag_run(
+    *,
+    repository: str,
+    tag: str,
+    commit_oid: str,
+    required_jobs: Sequence[str] = DEFAULT_REQUIRED_JOBS,
+) -> int:
+    """Read once, and return, the tag's Verify run at the commit whose required jobs succeeded."""
+    runs, jobs = _tag_run_records(repository, tag)
+    run_id, _ = passed_tag_run(
+        tag=tag, commit_oid=commit_oid, runs=runs, jobs=jobs, required_jobs=required_jobs
+    )
+    return run_id
+
+
+def acquire_bundle(
+    *, repository: str, tag: str, commit_oid: str, trust: str, output: Path
+) -> dict[str, str]:
+    """Place the verified signed bundle of the tag's passed Verify run in a new directory."""
+    if (
+        not repository
+        or not identity.is_tag(tag)
+        or len(commit_oid) not in {40, 64}
+        or not trust.strip()
+        or output.exists()
+        or output.is_symlink()
+        or not output.parent.is_dir()
+    ):
+        raise GitHubProofError("release bundle request is invalid")
+    run_id = tag_run(repository=repository, tag=tag, commit_oid=commit_oid)
+    gh = hosted.executable("gh", GitHubProofError)
+    with tempfile.TemporaryDirectory(prefix=f".{output.name}-", dir=output.parent) as name:
+        staged = Path(name) / "bundle"
+        try:
+            subprocess.run(
+                (
+                    gh,
+                    "run",
+                    "download",
+                    str(run_id),
+                    "--repo",
+                    repository,
+                    "--name",
+                    BUNDLE_ARTIFACT,
+                    "--dir",
+                    str(staged),
+                ),
+                check=True,
+                capture_output=True,
+            )
+        except (OSError, subprocess.CalledProcessError) as error:
+            raise GitHubProofError("release bundle artifact cannot be downloaded") from error
+        try:
+            digests = assembly.verify(staged, trust=trust)
+        except (OSError, ValueError) as error:
+            raise GitHubProofError("release bundle is not a verified signed set") from error
+        staged.rename(output)
+    return digests
+
+
+def normalize(
+    *,
+    repository: str,
+    tag: str,
+    commit_oid: str,
+    runs: Sequence[Mapping[str, object]],
+    jobs: Mapping[int, Sequence[Mapping[str, object]]],
+    release: Mapping[str, object],
+    assets: Mapping[str, bytes],
+    required_jobs: Sequence[str] = DEFAULT_REQUIRED_JOBS,
+) -> dict[str, object]:
+    """Normalize exact successful Verify workflow and Release record evidence."""
+    run_id, statuses = passed_tag_run(
+        tag=tag, commit_oid=commit_oid, runs=runs, jobs=jobs, required_jobs=required_jobs
+    )
     release_id = release.get("id")
     published_at = release.get("published_at")
     if not all(
@@ -211,20 +290,7 @@ def collect(
     ) != (tag, tag_object_oid, "commit", commit_oid):
         raise GitHubProofError("GitHub tag identity does not match fetched Git objects")
 
-    runs = _object_pages(
-        f"repos/{repository}/actions/workflows/verify.yml/runs?branch={tag}&per_page=100",
-        "workflow_runs",
-        "GitHub workflow response is malformed",
-    )
-    jobs = {
-        run_id: _object_pages(
-            f"repos/{repository}/actions/runs/{run_id}/jobs?per_page=100",
-            "jobs",
-            "GitHub jobs response is malformed",
-        )
-        for run in runs
-        if isinstance(run_id := run.get("id"), int) and not isinstance(run_id, bool)
-    }
+    runs, jobs = _tag_run_records(repository, tag)
     malformed = "GitHub release response is malformed"
     releases = [
         release
@@ -272,6 +338,27 @@ def collect(
         assets=selected_assets,
         required_jobs=required_jobs,
     )
+
+
+def _tag_run_records(
+    repository: str, tag: str
+) -> tuple[list[Mapping[str, object]], dict[int, list[Mapping[str, object]]]]:
+    """Read the tag's Verify runs and the jobs of each."""
+    runs = _object_pages(
+        f"repos/{repository}/actions/workflows/verify.yml/runs?branch={tag}&per_page=100",
+        "workflow_runs",
+        "GitHub workflow response is malformed",
+    )
+    jobs = {
+        run_id: _object_pages(
+            f"repos/{repository}/actions/runs/{run_id}/jobs?per_page=100",
+            "jobs",
+            "GitHub jobs response is malformed",
+        )
+        for run in runs
+        if isinstance(run_id := run.get("id"), int) and not isinstance(run_id, bool)
+    }
+    return runs, jobs
 
 
 def _api(endpoint: str) -> object:
