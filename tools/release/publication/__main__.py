@@ -48,11 +48,24 @@ def _github(
     print(f"GitHub release {state}: {tag}")
 
 
+def _bundle(*, repository: str, tag: str, commit_oid: str, output: Path) -> None:
+    """Place the verified signed bundle of the tag's passed GitHub Verify run in a new directory."""
+    digests = github_observer.acquire_bundle(
+        repository=repository,
+        tag=tag,
+        commit_oid=commit_oid,
+        trust=os.environ.get("RELEASE_ASSET_TRUST", ""),
+        output=output,
+    )
+    print(f"release bundle verified: {len(digests)} files in {output}")
+
+
 def _gitlab(
     *,
     api_base: str,
     project_id: int,
     tag: str,
+    commit_oid: str,
     assets: Path,
     credential_kind: gitlab.CredentialKind,
 ) -> None:
@@ -72,6 +85,7 @@ def _gitlab(
         api_base=api_base,
         project_id=project_id,
         tag=tag,
+        commit_oid=commit_oid,
         token=token,
         credential_kind=credential_kind,
         source=assets,
@@ -110,6 +124,7 @@ def _both(
             api_base=gitlab_api_base,
             project_id=gitlab_project_id,
             tag=tag,
+            commit_oid=commit_oid,
             assets=assets,
             credential_kind=gitlab_credential_kind,
         )
@@ -200,6 +215,7 @@ def _app() -> App:
         exit_on_error=False,
         result_action="return_value",
     )
+    app.command(_bundle, name="bundle")
     app.command(_github, name="github")
     app.command(_gitlab, name="gitlab")
     app.command(_both, name="both")

@@ -16,6 +16,7 @@ from tests.quality.fixtures import ROOT
 from tests.quality.fixtures import git
 from tools.git_environment import isolated_config_environment
 from tools.quality.python import source_manifest
+from tools.release.publication.github import observe as github_observer
 
 GITLAB_LOCKED_PYTHON = "uv run --locked --no-sync --python python --no-python-downloads"
 
@@ -304,4 +305,11 @@ def test_native_bundle_is_built_and_signed_once_in_release_graph() -> None:
     }
     assert verify.count("uv run --locked --no-sync python -m tools.release.artifact assemble") == 1
     assert verify.count("--sign") == 1
+    uploads = [
+        _mapping(step.get("with"))
+        for step in map(_mapping, _sequence(_mapping(jobs["release-assets"])["steps"]))
+        if _string(step.get("uses", "")).startswith("actions/upload-artifact@")
+    ]
+    # `bundle` downloads exactly the artifact that this job uploads (release-publication-gate D4).
+    assert [upload["name"] for upload in uploads] == [github_observer.BUNDLE_ARTIFACT]
     assert "container: ${{ needs.python-matrix.outputs.linux-release-image }}" in verify

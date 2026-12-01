@@ -28,6 +28,7 @@ class _PublicationArguments(TypedDict):
     api_base: str
     project_id: int
     tag: str
+    commit_oid: str
     token: str
     credential_kind: publish.CredentialKind
     source: Path
@@ -98,10 +99,12 @@ def test_publication_creates_and_accepts_only_exact_existing_release(
         return json.dumps(release).encode()
 
     mocker.patch.object(publish, "_request", side_effect=request)
+    mocker.patch.object(publish, "_verify_tag_pipeline")
     arguments: _PublicationArguments = {
         "api_base": "https://gitlab.example/api/v4",
         "project_id": 101,
         "tag": "v1.2.3",
+        "commit_oid": "a" * 40,
         "token": "redacted",
         "credential_kind": publish.CredentialKind.JOB_TOKEN,
         "source": assets,
@@ -177,11 +180,13 @@ def test_publication_reuses_exact_partial_package_and_uploads_only_missing_asset
         raise publish._GitLabResourceMissingError(url)
 
     mocker.patch.object(publish, "_request", side_effect=request)
+    mocker.patch.object(publish, "_verify_tag_pipeline")
     assert (
         publish.publish(
             api_base="https://gitlab.example/api/v4",
             project_id=101,
             tag="v1.2.3",
+            commit_oid="a" * 40,
             token="redacted",
             credential_kind=publish.CredentialKind.JOB_TOKEN,
             source=assets,
@@ -222,11 +227,13 @@ def test_publication_rejects_different_existing_package_bytes(
         raise publish._GitLabResourceMissingError(url)
 
     mocker.patch.object(publish, "_request", side_effect=request)
+    mocker.patch.object(publish, "_verify_tag_pipeline")
     with pytest.raises(publish.GitLabPublishError, match="differs before upload"):
         publish.publish(
             api_base="https://gitlab.example/api/v4",
             project_id=101,
             tag="v1.2.3",
+            commit_oid="a" * 40,
             token="redacted",
             credential_kind=publish.CredentialKind.JOB_TOKEN,
             source=assets,
@@ -263,6 +270,7 @@ def test_publication_rejects_invalid_boundary_inputs(tmp_path: Path) -> None:
             api_base="file:///tmp",
             project_id=0,
             tag="latest",
+            commit_oid="a" * 40,
             token="redacted",
             credential_kind=publish.CredentialKind.JOB_TOKEN,
             source=tmp_path,
@@ -280,6 +288,7 @@ def test_publication_rejects_unsigned_or_incomplete_bundle(tmp_path: Path) -> No
             api_base="https://gitlab.example/api/v4",
             project_id=101,
             tag="v1.2.3",
+            commit_oid="a" * 40,
             token="redacted",
             credential_kind=publish.CredentialKind.JOB_TOKEN,
             source=assets,
@@ -383,3 +392,83 @@ def test_existing_release_requires_complete_link_objects(existing: object) -> No
         publish._require_matching_release(
             existing, expected, [{"name": "asset", "url": "url", "link_type": "package"}]
         )
+
+
+@pytest.mark.parametrize("status", ["failed", "success"])
+def test_publication_reads_the_tag_pipeline_before_any_release_request(
+    tmp_path: Path, mocker: MockerFixture, status: str
+) -> None:
+    """GitLab publishes only for a tag whose tag pipeline passed (D1 to D3)."""
+    assets, key = tmp_path / "assets", tmp_path / "signing"
+    assets.mkdir()
+    _assets(assets, "1.2.3")
+    subprocess.run(("ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(key)), check=True)
+    public = key.with_suffix(".pub").read_text().strip()
+    trust = f'openai-responses-proxy-release namespaces="openai-responses-proxy-release" {public}'
+    signing.sign_and_verify(assets=assets, key=key, trust=trust)
+    commit = "a" * 40
+    pipeline = {
+        "id": 7,
+        "sha": commit,
+        "ref": "v1.2.3",
+        "tag": True,
+        "source": "push",
+        "status": status,
+    }
+    job = {
+        "name": "verify-release-tag",
+        "status": "success",
+        "allow_failure": False,
+        "ref": "v1.2.3",
+        "tag": True,
+        "pipeline": {"id": 7, "sha": commit, "ref": "v1.2.3", "source": "push"},
+        "commit": {"id": commit},
+    }
+    responses = {
+        "/projects/101/repository/tags/v1.2.3": {"name": "v1.2.3", "commit": {"id": commit}},
+        f"/projects/101/pipelines?ref=v1.2.3&sha={commit}&per_page=100": [pipeline],
+        "/projects/101/pipelines/7": pipeline,
+        "/projects/101/pipelines/7/jobs?per_page=100&include_retried=false": [job],
+    }
+    requested: list[str] = []
+
+    def request(
+        url: str,
+        token: str,
+        credential_kind: publish.CredentialKind,
+        *,
+        data: bytes | None = None,
+        method: str = "GET",
+    ) -> bytes:
+        assert (token, credential_kind, data, method) == (
+            "redacted",
+            publish.CredentialKind.PRIVATE_TOKEN,
+            None,
+            "GET",
+        )
+        endpoint = url.removeprefix("https://gitlab.example/api/v4")
+        requested.append(endpoint)
+        if endpoint not in responses:
+            raise publish.GitLabPublishError("stopped after the tag pipeline check")
+        return json.dumps(responses[endpoint]).encode()
+
+    mocker.patch.object(publish, "_request", side_effect=request)
+
+    with pytest.raises(
+        publish.GitLabPublishError,
+        match="tag pipeline has not passed" if status == "failed" else "stopped after",
+    ):
+        publish.publish(
+            api_base="https://gitlab.example/api/v4",
+            project_id=101,
+            tag="v1.2.3",
+            commit_oid=commit,
+            token="redacted",
+            credential_kind=publish.CredentialKind.PRIVATE_TOKEN,
+            source=assets,
+            trust=trust,
+        )
+
+    assert requested[:4] == list(responses)
+    assert all("/releases" not in item and "/packages/" not in item for item in requested[:4])
+    assert len(requested) == (4 if status == "failed" else 5)

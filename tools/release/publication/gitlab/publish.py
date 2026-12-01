@@ -16,6 +16,7 @@ from pathlib import Path
 from openai_responses_proxy import product_identity
 from tools.release import identity
 from tools.release.artifact import assembly
+from tools.release.publication.gitlab import observe as gitlab_observer
 
 # A provider error body is reported up to this many bytes.
 _ERROR_DETAIL_BYTES = 2048
@@ -92,14 +93,19 @@ def publish(
     api_base: str,
     project_id: int,
     tag: str,
+    commit_oid: str,
     token: str,
     credential_kind: CredentialKind,
     source: Path,
     trust: str,
 ) -> str:
     """Upload, re-download, verify, then create or validate one GitLab Release."""
-    if not api_base.startswith(("http://", "https://")) or not identity.is_tag(tag):
-        raise GitLabPublishError("GitLab API base or release tag is invalid")
+    if (
+        not api_base.startswith(("http://", "https://"))
+        or not identity.is_tag(tag)
+        or len(commit_oid) not in {40, 64}
+    ):
+        raise GitLabPublishError("GitLab API base, release tag or commit is invalid")
     if project_id < 1 or not source.is_dir() or source.is_symlink():
         raise GitLabPublishError("GitLab project or release asset directory is invalid")
     with tempfile.TemporaryDirectory(
@@ -109,6 +115,14 @@ def publish(
         shutil.copytree(source, root)
         downloaded.mkdir()
         names = _verify(root, trust)
+        _verify_tag_pipeline(
+            api_base=api_base,
+            project_id=project_id,
+            tag=tag,
+            commit_oid=commit_oid,
+            token=token,
+            credential_kind=credential_kind,
+        )
         asset_base = (
             f"{api_base.rstrip('/')}/projects/{project_id}/packages/generic/"
             f"{product_identity.PRODUCT_SLUG}/{tag}"
@@ -168,6 +182,44 @@ def publish(
         persisted = json.loads(_request(f"{endpoint}/{tag}", token, credential_kind))
         _require_matching_release(persisted, release, links)
         return result
+
+
+def _verify_tag_pipeline(
+    *,
+    api_base: str,
+    project_id: int,
+    tag: str,
+    commit_oid: str,
+    token: str,
+    credential_kind: CredentialKind,
+) -> None:
+    """Require GitLab's own tag pipeline to have passed on the release commit before any write."""
+
+    def read_object(url: str) -> object:
+        try:
+            return json.loads(_request(url, token, credential_kind))
+        except json.JSONDecodeError as error:
+            raise gitlab_observer.GitLabProofError("GitLab CI evidence is malformed") from error
+        except _GitLabResourceMissingError as error:
+            raise gitlab_observer.GitLabProofError("GitLab tag or pipeline is missing") from error
+
+    def read_items(url: str) -> list[object]:
+        value = read_object(url)
+        if not isinstance(value, list):
+            raise gitlab_observer.GitLabProofError("GitLab CI evidence is malformed")
+        return value
+
+    try:
+        gitlab_observer.tag_pipeline(
+            api_base=api_base,
+            project=str(project_id),
+            tag=tag,
+            commit_oid=commit_oid,
+            read_object=read_object,
+            read_items=read_items,
+        )
+    except gitlab_observer.GitLabProofError as error:
+        raise GitLabPublishError(f"GitLab tag pipeline has not passed: {error}") from error
 
 
 def _require_matching_release(

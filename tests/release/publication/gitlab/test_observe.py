@@ -241,3 +241,109 @@ class GitLabObservationContracts:
                 pytest.raises(gitlab.GitLabProofError),
             ):
                 self._normalize_gitlab(commit, (pipeline, jobs, release, assets))
+
+
+class GitLabTagPipelineContracts:
+    """Select the one passed tag pipeline before anything is published.
+
+    release-publication-gate D1.
+    """
+
+    @staticmethod
+    def _readers(
+        commit: str, overrides: dict[str, object] | None = None
+    ) -> tuple[list[str], gitlab.ObjectReader, gitlab.ItemsReader]:
+        pipeline: dict[str, object] = {
+            "id": 7,
+            "sha": commit,
+            "ref": "v1.2.3",
+            "tag": True,
+            "source": "push",
+            "status": "success",
+        }
+        given = overrides or {}
+        records: dict[str, object] = {
+            "/repository/tags/v1.2.3": given.get(
+                "tag", {"name": "v1.2.3", "commit": {"id": commit}}
+            ),
+            "/pipelines/7": given.get("detail", pipeline),
+        }
+        jobs = [
+            GitLabObservationContracts._gitlab_job(name, commit)
+            for name in gitlab.DEFAULT_REQUIRED_JOBS
+        ]
+        lists: dict[str, object] = {
+            f"/pipelines?ref=v1.2.3&sha={commit}": given.get("pipelines", [pipeline]),
+            "/pipelines/7/jobs": given.get("jobs", jobs),
+        }
+        read: list[str] = []
+
+        def one(endpoint: str) -> object:
+            read.append(endpoint)
+            return next(value for key, value in records.items() if key in endpoint)
+
+        def items(endpoint: str) -> list[object]:
+            read.append(endpoint)
+            return list(
+                cast("list[object]", next(v for key, v in lists.items() if key in endpoint))
+            )
+
+        return read, one, items
+
+    def test_passed_tag_pipeline_is_selected_through_the_given_readers(self) -> None:
+        commit = "a" * 40
+        read, one, items = self._readers(commit)
+
+        pipeline_id = gitlab.tag_pipeline(
+            api_base="https://gitlab.example/api/v4",
+            project="101",
+            tag="v1.2.3",
+            commit_oid=commit,
+            read_object=one,
+            read_items=items,
+        )
+
+        assert pipeline_id == 7
+        assert read == [
+            "https://gitlab.example/api/v4/projects/101/repository/tags/v1.2.3",
+            f"https://gitlab.example/api/v4/projects/101/pipelines?ref=v1.2.3&sha={commit}&per_page=100",
+            "https://gitlab.example/api/v4/projects/101/pipelines/7",
+            "https://gitlab.example/api/v4/projects/101/pipelines/7/jobs?per_page=100&include_retried=false",
+        ]
+
+    @pytest.mark.parametrize(
+        "case",
+        ["tag-commit", "missing", "ambiguous", "running", "failed", "job-failed", "job-optional"],
+    )
+    def test_unpassed_tag_pipeline_is_refused(self, case: str) -> None:
+        commit = "a" * 40
+        listed = {"id": 7, "sha": commit, "ref": "v1.2.3"}
+        job = GitLabObservationContracts._gitlab_job(gitlab.DEFAULT_REQUIRED_JOBS[0], commit)
+        detail = {
+            "id": 7,
+            "sha": commit,
+            "ref": "v1.2.3",
+            "tag": True,
+            "source": "push",
+            "status": "success",
+        }
+        cases: dict[str, dict[str, object]] = {
+            "tag-commit": {"tag": {"name": "v1.2.3", "commit": {"id": "b" * 40}}},
+            "missing": {"pipelines": []},
+            "ambiguous": {"pipelines": [listed, {**listed, "id": 8}]},
+            "running": {"detail": {**detail, "status": "running"}},
+            "failed": {"detail": {**detail, "status": "failed"}},
+            "job-failed": {"jobs": [{**job, "status": "failed"}]},
+            "job-optional": {"jobs": [{**job, "allow_failure": True}]},
+        }
+        _, one, items = self._readers(commit, cases[case])
+
+        with pytest.raises(gitlab.GitLabProofError):
+            gitlab.tag_pipeline(
+                api_base="https://gitlab.example/api/v4",
+                project="101",
+                tag="v1.2.3",
+                commit_oid=commit,
+                read_object=one,
+                read_items=items,
+            )

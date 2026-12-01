@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import subprocess
 import urllib.parse
+from collections.abc import Callable
 from collections.abc import Mapping
 from collections.abc import Sequence
 from typing import Final
@@ -16,6 +17,11 @@ from tools.release.artifact import format as release_assets
 from tools.release.publication import hosted
 
 DEFAULT_REQUIRED_JOBS: Final = ("verify-release-tag",)
+
+# Readers of one API object and of one list of API items, supplied by the caller so that
+# verification reads through glab and publication through its own declared credential.
+type ObjectReader = Callable[[str], object]
+type ItemsReader = Callable[[str], list[object]]
 
 
 class GitLabProofError(RuntimeError):
@@ -62,18 +68,15 @@ def _page_items(page: object) -> list[object]:
     raise GitLabProofError("GitLab paginated API response is malformed")
 
 
-def normalize(
+def passed_tag_pipeline(
     *,
-    repository: str,
     tag: str,
     commit_oid: str,
     pipeline: Mapping[str, object],
     jobs: Sequence[Mapping[str, object]],
-    release: Mapping[str, object],
-    assets: Mapping[str, bytes],
     required_jobs: Sequence[str] = DEFAULT_REQUIRED_JOBS,
-) -> dict[str, object]:
-    """Normalize one exact successful tag pipeline and release record."""
+) -> dict[str, str]:
+    """Require one successful tag pipeline at the commit whose required jobs all succeeded."""
     pipeline_identity = {
         "sha": commit_oid,
         "ref": tag,
@@ -118,7 +121,59 @@ def normalize(
         statuses[name] = str(job.get("status"))
     if set(statuses.items()) != {(name, "success") for name in required_jobs}:
         raise GitLabProofError("GitLab required jobs are incomplete or unsuccessful")
+    return statuses
 
+
+def tag_pipeline(
+    *,
+    api_base: str,
+    project: str,
+    tag: str,
+    commit_oid: str,
+    read_object: ObjectReader,
+    read_items: ItemsReader,
+    required_jobs: Sequence[str] = DEFAULT_REQUIRED_JOBS,
+) -> int:
+    """Read once, and return, the tag's passed pipeline at the commit through the given readers."""
+    base = api_base.rstrip("/")
+    if not base.startswith(("http://", "https://")):
+        raise GitLabProofError("GitLab API base must be HTTP(S)")
+    encoded_project, encoded_tag = (urllib.parse.quote(value, safe="") for value in (project, tag))
+    tag_record = _mapping(
+        read_object(f"{base}/projects/{encoded_project}/repository/tags/{encoded_tag}"),
+        "GitLab API tag differs from the release commit",
+    )
+    commit = _mapping(tag_record.get("commit"), "GitLab API tag differs from the release commit")
+    if tag_record.get("name") != tag or commit.get("id") != commit_oid:
+        raise GitLabProofError("GitLab API tag differs from the release commit")
+    pipeline, jobs = _tag_pipeline_records(
+        f"{base}/projects/{encoded_project}",
+        tag,
+        commit_oid,
+        read_object=read_object,
+        read_items=read_items,
+    )
+    passed_tag_pipeline(
+        tag=tag, commit_oid=commit_oid, pipeline=pipeline, jobs=jobs, required_jobs=required_jobs
+    )
+    return _stable_id(pipeline.get("id"))
+
+
+def normalize(
+    *,
+    repository: str,
+    tag: str,
+    commit_oid: str,
+    pipeline: Mapping[str, object],
+    jobs: Sequence[Mapping[str, object]],
+    release: Mapping[str, object],
+    assets: Mapping[str, bytes],
+    required_jobs: Sequence[str] = DEFAULT_REQUIRED_JOBS,
+) -> dict[str, object]:
+    """Normalize one exact successful tag pipeline and release record."""
+    statuses = passed_tag_pipeline(
+        tag=tag, commit_oid=commit_oid, pipeline=pipeline, jobs=jobs, required_jobs=required_jobs
+    )
     release_commit = _mapping(release.get("commit"), "GitLab release commit is unavailable")
     release_identity = {
         "tag_name": tag,
@@ -182,36 +237,10 @@ def collect(
     if commit.get("id") != commit_oid:
         raise GitLabProofError("GitLab API tag commit differs from fetched tag")
 
-    pipelines = _api_pages(
-        f"{base}/projects/{project}/pipelines?ref={encoded_tag}&sha={commit_oid}&per_page=100"
+    pipeline, jobs = _tag_pipeline_records(
+        f"{base}/projects/{project}", tag, commit_oid, read_object=_api, read_items=_api_pages
     )
-    expected_pipeline = {"ref": tag, "sha": commit_oid}
-    matches = [
-        item
-        for item in pipelines
-        if isinstance(item, Mapping)
-        if expected_pipeline.items() <= item.items()
-    ]
-    listed = _mapping(
-        _single(matches, "GitLab successful tag pipeline is missing or ambiguous"),
-        "GitLab successful tag pipeline is missing or ambiguous",
-    )
-    listed_id = _stable_id(listed.get("id"))
-    pipeline = _mapping(
-        _api(f"{base}/projects/{project}/pipelines/{listed_id}"),
-        "GitLab tag pipeline detail is malformed",
-    )
-    pipeline_id = _stable_id(pipeline.get("id"))
-    if pipeline_id != listed_id:
-        raise GitLabProofError("GitLab pipeline detail identity does not match listing")
-
     malformed = "GitLab hosted evidence is malformed"
-    jobs = [
-        _mapping(item, malformed)
-        for item in _api_pages(
-            f"{base}/projects/{project}/pipelines/{pipeline_id}/jobs?per_page=100&include_retried=false"
-        )
-    ]
     releases = _api_pages(f"{base}/projects/{project}/releases?per_page=100")
     release_records = [_mapping(item, malformed) for item in releases]
     release_matches = [item for item in release_records if item.get("tag_name") == tag]
@@ -245,6 +274,47 @@ def collect(
         assets=selected_assets,
         required_jobs=required_jobs,
     )
+
+
+def _tag_pipeline_records(
+    project_url: str,
+    tag: str,
+    commit_oid: str,
+    *,
+    read_object: ObjectReader,
+    read_items: ItemsReader,
+) -> tuple[Mapping[str, object], list[Mapping[str, object]]]:
+    """Read the one pipeline of the tag at the commit, in detail, and its current jobs."""
+    encoded_tag = urllib.parse.quote(tag, safe="")
+    pipelines = read_items(
+        f"{project_url}/pipelines?ref={encoded_tag}&sha={commit_oid}&per_page=100"
+    )
+    expected_pipeline = {"ref": tag, "sha": commit_oid}
+    matches = [
+        item
+        for item in pipelines
+        if isinstance(item, Mapping)
+        if expected_pipeline.items() <= item.items()
+    ]
+    listed = _mapping(
+        _single(matches, "GitLab successful tag pipeline is missing or ambiguous"),
+        "GitLab successful tag pipeline is missing or ambiguous",
+    )
+    listed_id = _stable_id(listed.get("id"))
+    pipeline = _mapping(
+        read_object(f"{project_url}/pipelines/{listed_id}"),
+        "GitLab tag pipeline detail is malformed",
+    )
+    if _stable_id(pipeline.get("id")) != listed_id:
+        raise GitLabProofError("GitLab pipeline detail identity does not match listing")
+    malformed = "GitLab hosted evidence is malformed"
+    jobs = [
+        _mapping(item, malformed)
+        for item in read_items(
+            f"{project_url}/pipelines/{listed_id}/jobs?per_page=100&include_retried=false"
+        )
+    ]
+    return pipeline, jobs
 
 
 def _api(endpoint: str) -> object:
