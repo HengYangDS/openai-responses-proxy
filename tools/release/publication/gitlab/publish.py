@@ -207,7 +207,7 @@ def _verify_tag_pipeline(
         value = read_object(url)
         if not isinstance(value, list):
             raise gitlab_observer.GitLabProofError("GitLab CI evidence is malformed")
-        return value
+        return list[object](value)
 
     try:
         gitlab_observer.tag_pipeline(
