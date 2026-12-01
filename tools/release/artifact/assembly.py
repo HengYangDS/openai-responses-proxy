@@ -42,10 +42,12 @@ def assemble(inputs: tuple[Path, ...], output: Path) -> dict[str, bytes]:
     return release
 
 
-def _digests(root: Path) -> dict[str, str]:
+def _digests(root: Path, expected: str | None = None) -> dict[str, str]:
     """Validate one complete signed inventory and return its measured digests."""
     files = {path.name: path.read_bytes() for path in root.iterdir() if path.is_file()}
     version = _version(files)
+    if expected is not None and version != expected:
+        raise assets.AssetError(f"release assets are not release {expected}")
     return assets.release_digests(
         files,
         version,
@@ -53,13 +55,13 @@ def _digests(root: Path) -> dict[str, str]:
     )
 
 
-def verify(root: Path, *, trust: str) -> dict[str, str]:
-    """Authenticate one complete release against explicit external trust."""
+def verify(root: Path, *, trust: str, version: str | None = None) -> dict[str, str]:
+    """Authenticate one complete release, of ``version`` when given, against external trust."""
     try:
         signing.verify(assets=root, trust=trust)
     except signing.SignatureError as error:
         raise assets.AssetError("release asset signature is invalid") from error
-    return _digests(root)
+    return _digests(root, version)
 
 
 def assemble_sign_verify(

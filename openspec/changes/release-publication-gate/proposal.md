@@ -18,9 +18,11 @@ that fact.
   hosted verification already uses. The check reads once and does not wait for a running CI.
 - GitLab publication takes the release commit, which the dual command already supplies, so that its tag pipeline
   and tag are bound to that commit.
+- Both publishers refuse a signed bundle of another version than the tag before they write anything; before, only
+  the later read-back with `verify` noticed.
 - A new `bundle` command takes the signed bundle from the one successful GitHub tag run of the release commit,
-  verifies it against the release asset trust, and only then places it in a new directory. The artifact is kept for
-  seven days after the tag run.
+  verifies it against the release asset trust and the tag's version, and only then places it in a new directory. The
+  artifact is kept for seven days after the tag run.
 - Forge operations describes the maintainer's sequence from a published tag to an installed release with the
   repository's commands only: `bundle`, `both` (or one provider command for one-sided publication), `verify`, then
   `openai-responses-proxy install` and `status`.
@@ -40,8 +42,9 @@ None.
 
 ## Impact
 
-- `tools/release/publication`: both observers, both publishers and the command tree.
-- `tests/release/publication`.
+- `tools/release/publication`: both observers, both publishers and the command tree; the bundle verifier in
+  `tools/release/artifact` gains an optional expected version.
+- `tests/release/publication`, `tests/release/artifact` and `tests/forge/workflows`.
 - `docs/operations/forge-operations.md` and `CHANGELOG.md`.
 
 Out of scope: CI workflows and their jobs, bundle assembly and signing, the installer, capture of installed-state

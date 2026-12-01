@@ -204,6 +204,11 @@ that is still running is refused, not awaited. Read both Releases back with
 [README](../../README.md#install) describes and read
 `openai-responses-proxy status --json`.
 
+Keep the downloaded bundle until both peers have published it. Running the tag
+run's jobs again after the artifact has expired would rebuild the native assets
+too, and their bytes would differ from a Release that one peer already holds;
+once one peer has published, take the bundle from that Release instead.
+
 Publish the same bundle to both peers with the single composition root:
 
 ```bash
@@ -224,7 +229,9 @@ sends `JOB-TOKEN`; `--gitlab-credential-kind private-token` reads
 `OPENAI_RESPONSES_PROXY_GITLAB_PRIVATE_TOKEN` and sends `PRIVATE-TOKEN`. The
 selected kind never falls through to the other variable or header. GitLab
 publication reads the tag, its pipeline and the pipeline's jobs with the same
-credential before it writes. A maintainer sets the private token in the
+credential before it writes. A job token exists only inside a GitLab CI job,
+where the tag pipeline is still running and publication therefore refuses, so a
+maintainer publishes with `private-token`. A maintainer sets the private token in the
 environment of that one command from their own credential store; it is never
 written to a file or passed as an argument. The command attempts both peers,
 reports every failure, and returns nonzero unless both provider-local

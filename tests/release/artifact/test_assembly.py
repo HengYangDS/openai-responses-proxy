@@ -102,3 +102,18 @@ def test_assembly_preserves_missing_signer_and_signature_failures(
     mocker.patch.object(assembly.signing, "verify", side_effect=failure)
     with pytest.raises(assets.AssetError, match="signature is invalid"):
         assembly.verify(output, trust="trust")
+
+
+def test_verification_of_a_named_version_refuses_a_release_of_another(tmp_path: Path) -> None:
+    """A tag's publication cannot carry another version's signed set (release-publication-gate)."""
+    key = tmp_path / "signing"
+    subprocess.run(("ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(key)), check=True)
+    public = key.with_suffix(".pub").read_text().strip()
+    trust = f'openai-responses-proxy-release namespaces="openai-responses-proxy-release" {public}'
+    digests = assembly.assemble_sign_verify(
+        inputs=tuple(native_inputs(tmp_path)), output=tmp_path / "release", key=key, trust=trust
+    )
+
+    assert assembly.verify(tmp_path / "release", trust=trust, version="1.2.3") == digests
+    with pytest.raises(assets.AssetError, match=r"not release 1\.2\.4"):
+        assembly.verify(tmp_path / "release", trust=trust, version="1.2.4")

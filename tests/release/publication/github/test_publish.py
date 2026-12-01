@@ -136,7 +136,7 @@ def test_publish_owns_download_validation_creation_and_byte_parity(
     downloaded_digest = "changed" if state == "digest-drift" else "1"
     if state == "byte-drift":
         (downloaded / "SHA256SUMS").write_bytes(b"changed")
-    mocker.patch.object(
+    verify_assets = mocker.patch.object(
         publish,
         "_verify_assets",
         side_effect=(
@@ -166,6 +166,7 @@ def test_publish_owns_download_validation_creation_and_byte_parity(
         assert execute() == state
     assert create.call_count == (0 if state == "matched" else 1)
     gate.assert_called_once_with(repository="team/proxy", tag="v1.2.3", commit_oid="a" * 40)
+    assert {call.args[2] for call in verify_assets.call_args_list} == {"1.2.3"}
     assert not hasattr(publish, "wait_for_verify")
 
 
@@ -178,7 +179,7 @@ def test_publication_refuses_before_any_release_request_until_the_tag_run_passed
     mocker.patch.object(publish, "_local_tag_identity", return_value=("b" * 40, "a" * 40))
     mocker.patch.object(publish, "_verify_source")
     mocker.patch.object(publish, "_verify_remote_identity")
-    mocker.patch.object(
+    gate = mocker.patch.object(
         publish.github_observer,
         "tag_run",
         side_effect=publish.github_observer.GitHubProofError("GitHub Verify run is missing"),
@@ -199,6 +200,7 @@ def test_publication_refuses_before_any_release_request_until_the_tag_run_passed
             workspace=tmp_path / "workspace",
         )
 
+    gate.assert_called_once()
     records.assert_not_called()
     create.assert_not_called()
     download.assert_not_called()
@@ -311,15 +313,15 @@ def test_asset_validation_preserves_bounded_error(
 ) -> None:
     mocker.patch.object(publish.assembly, "verify", side_effect=failure)
     with pytest.raises(publish.GitHubPublishError, match="assets are invalid"):
-        publish._verify_assets(tmp_path, "trust")
+        publish._verify_assets(tmp_path, "trust", "1.2.3")
 
 
 def test_asset_validation_passes_external_trust_unchanged(
     tmp_path: Path, mocker: MockerFixture
 ) -> None:
     verify = mocker.patch.object(publish.assembly, "verify", return_value={"asset": "digest"})
-    assert publish._verify_assets(tmp_path, "external trust") == {"asset": "digest"}
-    verify.assert_called_once_with(tmp_path, trust="external trust")
+    assert publish._verify_assets(tmp_path, "external trust", "1.2.3") == {"asset": "digest"}
+    verify.assert_called_once_with(tmp_path, trust="external trust", version="1.2.3")
 
 
 def test_release_creation_and_download_have_explicit_asset_scope(

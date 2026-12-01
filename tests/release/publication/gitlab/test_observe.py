@@ -317,7 +317,7 @@ class GitLabTagPipelineContracts:
     )
     def test_unpassed_tag_pipeline_is_refused(self, case: str) -> None:
         commit = "a" * 40
-        listed = {"id": 7, "sha": commit, "ref": "v1.2.3"}
+        listed = {"id": 7, "sha": commit, "ref": "v1.2.3", "source": "push"}
         job = GitLabObservationContracts._gitlab_job(gitlab.DEFAULT_REQUIRED_JOBS[0], commit)
         detail = {
             "id": 7,
@@ -347,3 +347,22 @@ class GitLabTagPipelineContracts:
                 read_object=one,
                 read_items=items,
             )
+
+    def test_a_pipeline_of_another_source_leaves_the_push_pipeline_selected(self) -> None:
+        commit = "a" * 40
+        listed = {"id": 7, "sha": commit, "ref": "v1.2.3", "source": "push"}
+        _, one, items = self._readers(
+            commit, {"pipelines": [listed, {**listed, "id": 8, "source": "web"}]}
+        )
+
+        assert (
+            gitlab.tag_pipeline(
+                api_base="https://gitlab.example/api/v4",
+                project="101",
+                tag="v1.2.3",
+                commit_oid=commit,
+                read_object=one,
+                read_items=items,
+            )
+            == 7
+        )

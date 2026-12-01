@@ -283,7 +283,7 @@ def test_publication_rejects_unsigned_or_incomplete_bundle(tmp_path: Path) -> No
     assets.mkdir()
     _assets(assets, "1.2.3")
 
-    with pytest.raises(publish.GitLabPublishError, match="signature verification failed"):
+    with pytest.raises(publish.GitLabPublishError, match="signature is invalid"):
         publish.publish(
             api_base="https://gitlab.example/api/v4",
             project_id=101,
@@ -472,3 +472,31 @@ def test_publication_reads_the_tag_pipeline_before_any_release_request(
     assert requested[:4] == list(responses)
     assert all("/releases" not in item and "/packages/" not in item for item in requested[:4])
     assert len(requested) == (4 if status == "failed" else 5)
+
+
+def test_publication_refuses_another_version_s_bundle_before_any_request(
+    tmp_path: Path, mocker: MockerFixture
+) -> None:
+    """The tag names the version its Release carries (release-publication-gate)."""
+    assets, key = tmp_path / "assets", tmp_path / "signing"
+    assets.mkdir()
+    _assets(assets, "1.2.3")
+    subprocess.run(("ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(key)), check=True)
+    public = key.with_suffix(".pub").read_text().strip()
+    trust = f'openai-responses-proxy-release namespaces="openai-responses-proxy-release" {public}'
+    signing.sign_and_verify(assets=assets, key=key, trust=trust)
+    request = mocker.patch.object(publish, "_request")
+
+    with pytest.raises(publish.GitLabPublishError, match=r"not release 1\.2\.4"):
+        publish.publish(
+            api_base="https://gitlab.example/api/v4",
+            project_id=101,
+            tag="v1.2.4",
+            commit_oid="a" * 40,
+            token="redacted",
+            credential_kind=publish.CredentialKind.PRIVATE_TOKEN,
+            source=assets,
+            trust=trust,
+        )
+
+    request.assert_not_called()

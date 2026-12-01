@@ -80,12 +80,12 @@ def _request(
         raise GitLabPublishError("GitLab publication transport failed") from error
 
 
-def _verify(assets: Path, trust: str) -> list[str]:
-    """Verify one complete pre-signed bundle without changing its bytes."""
+def _verify(assets: Path, trust: str, version: str) -> list[str]:
+    """Verify one complete pre-signed bundle of the tag's version without changing its bytes."""
     try:
-        return sorted(assembly.verify(assets, trust=trust))
+        return sorted(assembly.verify(assets, trust=trust, version=version))
     except (OSError, ValueError) as error:
-        raise GitLabPublishError("release asset signature verification failed") from error
+        raise GitLabPublishError(f"release asset verification failed: {error}") from error
 
 
 def publish(
@@ -114,7 +114,8 @@ def publish(
         root, downloaded = Path(name) / "assets", Path(name) / "downloaded"
         shutil.copytree(source, root)
         downloaded.mkdir()
-        names = _verify(root, trust)
+        version = identity.version_from_tag(tag)
+        names = _verify(root, trust, version)
         _verify_tag_pipeline(
             api_base=api_base,
             project_id=project_id,
@@ -164,7 +165,7 @@ def publish(
                     f"GitLab release asset differs before upload: {asset_name}"
                 )
             (downloaded / asset_name).write_bytes(received)
-        if _verify(downloaded, trust) != names:
+        if _verify(downloaded, trust, version) != names:
             raise GitLabPublishError("GitLab release asset inventory differs after upload")
         result = "matched"
         if existing is None:

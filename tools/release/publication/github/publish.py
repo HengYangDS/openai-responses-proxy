@@ -97,13 +97,14 @@ def publish(
     _verify_remote_identity(repository, tag, tag_oid, checked_commit)
     _verify_tag_run(repository, tag, checked_commit)
     existing = select_release(_release_records(repository), tag)
-    source_digests = _verify_assets(source, asset_trust)
+    version = identity.version_from_tag(tag)
+    source_digests = _verify_assets(source, asset_trust, version)
     state = "matched"
     if existing is None:
         _create_release(repository, tag, source)
         state = "created"
     downloaded = _download_release_assets(repository, tag, workspace / "downloaded-assets")
-    downloaded_digests = _verify_assets(downloaded, asset_trust)
+    downloaded_digests = _verify_assets(downloaded, asset_trust, version)
     if downloaded_digests != source_digests or _file_bytes(downloaded) != _file_bytes(source):
         raise GitHubPublishError("GitHub release assets differ after publication")
     return state
@@ -191,11 +192,11 @@ def _release_records(repository: str) -> list[Mapping[str, object]]:
     return releases
 
 
-def _verify_assets(root: Path, trust: str) -> dict[str, str]:
+def _verify_assets(root: Path, trust: str, version: str) -> dict[str, str]:
     try:
-        return assembly.verify(root, trust=trust)
+        return assembly.verify(root, trust=trust, version=version)
     except (OSError, ValueError) as error:
-        raise GitHubPublishError("GitHub release assets are invalid") from error
+        raise GitHubPublishError(f"GitHub release assets are invalid: {error}") from error
 
 
 def _create_release(repository: str, tag: str, assets: Path) -> None:

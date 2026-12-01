@@ -168,18 +168,15 @@ def acquire_bundle(
     *, repository: str, tag: str, commit_oid: str, trust: str, output: Path
 ) -> dict[str, str]:
     """Place the verified signed bundle of the tag's passed Verify run in a new directory."""
-    if (
-        not repository
-        or not identity.is_tag(tag)
-        or len(commit_oid) not in {40, 64}
-        or not trust.strip()
-        or output.exists()
-        or output.is_symlink()
-        or not output.parent.is_dir()
-    ):
+    if not repository or not identity.is_tag(tag) or len(commit_oid) not in {40, 64}:
         raise GitHubProofError("release bundle request is invalid")
+    if not trust.strip():
+        raise GitHubProofError("release asset trust is unavailable")
+    if output.exists() or output.is_symlink():
+        raise GitHubProofError(f"release bundle output already exists: {output}")
     run_id = tag_run(repository=repository, tag=tag, commit_oid=commit_oid)
     gh = hosted.executable("gh", GitHubProofError)
+    output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=f".{output.name}-", dir=output.parent) as name:
         staged = Path(name) / "bundle"
         try:
@@ -202,10 +199,16 @@ def acquire_bundle(
         except (OSError, subprocess.CalledProcessError) as error:
             raise GitHubProofError("release bundle artifact cannot be downloaded") from error
         try:
-            digests = assembly.verify(staged, trust=trust)
+            digests = assembly.verify(staged, trust=trust, version=identity.version_from_tag(tag))
         except (OSError, ValueError) as error:
-            raise GitHubProofError("release bundle is not a verified signed set") from error
-        staged.rename(output)
+            raise GitHubProofError(f"release bundle is not verified: {error}") from error
+        # A rename replaces an empty directory, so a late writer's output is refused, not replaced.
+        if output.exists() or output.is_symlink():
+            raise GitHubProofError(f"release bundle output already exists: {output}")
+        try:
+            staged.rename(output)
+        except OSError as error:
+            raise GitHubProofError(f"release bundle output already exists: {output}") from error
     return digests
 
 
