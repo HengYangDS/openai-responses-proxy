@@ -139,13 +139,11 @@ def tag_pipeline(
     if not base.startswith(("http://", "https://")):
         raise GitLabProofError("GitLab API base must be HTTP(S)")
     encoded_project, encoded_tag = (urllib.parse.quote(value, safe="") for value in (project, tag))
-    tag_record = _mapping(
+    _require_tag(
         read_object(f"{base}/projects/{encoded_project}/repository/tags/{encoded_tag}"),
-        "GitLab API tag differs from the release commit",
+        tag=tag,
+        commit_oid=commit_oid,
     )
-    commit = _mapping(tag_record.get("commit"), "GitLab API tag differs from the release commit")
-    if tag_record.get("name") != tag or commit.get("id") != commit_oid:
-        raise GitLabProofError("GitLab API tag differs from the release commit")
     pipeline, jobs = _tag_pipeline_records(
         f"{base}/projects/{encoded_project}",
         tag,
@@ -224,18 +222,12 @@ def collect(
     if not base.startswith(("http://", "https://")):
         raise GitLabProofError("GitLab API base must be HTTP(S)")
     project, encoded_tag = (urllib.parse.quote(value, safe="") for value in (repository, tag))
-    tag_record = _mapping(
+    _require_tag(
         _api(f"{base}/projects/{project}/repository/tags/{encoded_tag}"),
-        "GitLab API tag object differs from fetched tag",
+        tag=tag,
+        commit_oid=commit_oid,
+        tag_object_oid=tag_object_oid,
     )
-    _require_subset(
-        {"name": tag, "target": tag_object_oid},
-        tag_record,
-        "GitLab API tag object differs from fetched tag",
-    )
-    commit = _mapping(tag_record.get("commit"), "GitLab API tag commit differs from fetched tag")
-    if commit.get("id") != commit_oid:
-        raise GitLabProofError("GitLab API tag commit differs from fetched tag")
 
     pipeline, jobs = _tag_pipeline_records(
         f"{base}/projects/{project}", tag, commit_oid, read_object=_api, read_items=_api_pages
@@ -276,6 +268,20 @@ def collect(
     )
 
 
+def _require_tag(
+    record: object, *, tag: str, commit_oid: str, tag_object_oid: str | None = None
+) -> None:
+    """Require GitLab's tag record to name the tag, its object when known, and the commit."""
+    tag_record = _mapping(record, "GitLab API tag object differs from fetched tag")
+    expected: dict[str, object] = {"name": tag}
+    if tag_object_oid is not None:
+        expected["target"] = tag_object_oid
+    _require_subset(expected, tag_record, "GitLab API tag object differs from fetched tag")
+    commit = _mapping(tag_record.get("commit"), "GitLab API tag commit differs from fetched tag")
+    if commit.get("id") != commit_oid:
+        raise GitLabProofError("GitLab API tag commit differs from fetched tag")
+
+
 def _tag_pipeline_records(
     project_url: str,
     tag: str,
@@ -289,7 +295,7 @@ def _tag_pipeline_records(
     pipelines = read_items(
         f"{project_url}/pipelines?ref={encoded_tag}&sha={commit_oid}&per_page=100"
     )
-    expected_pipeline = {"ref": tag, "sha": commit_oid}
+    expected_pipeline = {"ref": tag, "sha": commit_oid, "source": "push"}
     matches = [
         item
         for item in pipelines

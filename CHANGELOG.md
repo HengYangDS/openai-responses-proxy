@@ -12,7 +12,8 @@ publication authority.
 
 - Release publication writes nothing to a Forge until that Forge's tag CI has
   passed its required jobs on the release commit, so the GitLab publication
-  command now takes `--commit-oid`. The new
+  command now takes `--commit-oid`. A publisher also refuses a bundle of
+  another version than its tag before it writes anything. The new
   `python -m tools.release.publication bundle` takes the signed bundle from the
   tag's GitHub Verify run and places it in a new directory only after it
   verifies.
