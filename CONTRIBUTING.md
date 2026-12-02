@@ -94,17 +94,21 @@ rerunning `quick` or the Python 3.12 behavior inventory already exercised by
 strict branch-aware coverage. Nox stops at the first failing session, and `full`
 starts governance first, so a governance failure ends the check in seconds.
 
-A Change runs `governance` and `quality` before its ETHOS full proof is queued,
-and `mise run dependencies:check` when it touches a dependency input, so that a
+For a Change, the ETHOS full proof stands in for `check`, as the
+[release policy](docs/governance/release-and-change-policy.md#quality) states.
+Before queuing it, run `governance`, which is not a proof gate, so that a
 failure costs seconds rather than a queued proof:
 
 ```bash
-mise exec --locked -- uv run --locked --no-sync nox -s governance quality
+mise exec --locked -- uv run --locked --no-sync nox -s governance
 ```
 
-The proof then stands in for `check`, as the
-[release policy](docs/governance/release-and-change-policy.md#quality) states,
-and the landing follows [Forge operations](docs/operations/forge-operations.md#branches).
+When the Change edits the dependency proposal policy or a manifest or lock that
+it reads, also run the two tasks under
+[Dependency maintenance](docs/governance/release-and-change-policy.md#dependency-maintenance).
+The proof runs its static gate, the `quality` session, before it is admitted to
+the host, and its test gates afterwards. The landing then follows
+[Forge operations](docs/operations/forge-operations.md#branches).
 
 `mise run release` builds and verifies a native release asset without service
 registration. `mise run native` additionally exercises the real host service

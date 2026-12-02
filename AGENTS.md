@@ -52,7 +52,9 @@ mise run check
 
 `.config/mise/config.toml` owns these tasks and binds uv to the exact locked Python installation
 and this worktree's `.venv`, independent of an ambient activated environment.
-Nox provisions separate `.nox/<session>` compatibility environments. Use
+Nox provisions separate `.nox/<session>` compatibility environments. For a
+Change, the ETHOS full proof stands in for `check`, in the order that
+CONTRIBUTING gives. Use
 `mise run quick` while editing and rerun `mise run bootstrap` after dependency
 locks change. `mise run release` verifies a native asset without registering a
 service; `mise run native` also exercises the real host service lifecycle and
