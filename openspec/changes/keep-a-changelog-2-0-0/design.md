@@ -1,100 +1,112 @@
 ## Context
 
-`tools/release/metadata.py` validates `CHANGELOG.md` before release preparation and admission. Today it checks:
+`tools/release/metadata.py` validates `CHANGELOG.md` before release preparation and admission. It checks:
 
 - the `# Changelog` title;
-- a preamble that contains the Keep a Changelog 1.1.0 URL and `https://semver.org/`;
+- a preamble that names Keep a Changelog and Semantic Versioning;
 - one undated leading `Unreleased` section;
 - dated release headings in descending SemVer order;
 - canonical change types, each at most once in a section;
 - at least one entry in each release.
 
-It does not check the order of change types, and it accepts a change type heading without entries.
-
 Facts read on 2026-12-02:
 
-- The 2.0.0 text is `source/en/2.0.0/index.html.md` in the maintainers' repository (`olivierlacan/keep-a-changelog`,
-  commit `08d0df5a`). It describes itself as published on 2026-06-07 and says "It breaks the guidance, not the format".
-- The maintainers' `config.rb` keeps 2.0.0 built but unpublished: 1.1.0 remains the site's latest version until they
-  release it. The repository has no `v2.0.0` tag, and its latest GitHub Release is v1.1.1.
-- The owner's direction of 2026-12-02 is to adopt 2.0.0 as early as possible.
-- Of the 125 sections in `CHANGELOG.md`, 12 list their change types in another order than 2.0.0's urgency order. No
-  section has an empty change type.
-- Releases since 6.0.0 already mark breaking entries with `**Breaking:**`.
+- **Not released.** The maintainers' repository (`olivierlacan/keep-a-changelog`) has no `v2.0.0` tag, and its latest
+  GitHub Release is v1.1.1. Its `config.rb` keeps 2.0.0 "written and built on every run, but … unpublished": 1.1.0
+  remains the site's latest version.
+- **What the pinned URL serves.** `https://keepachangelog.com/en/2.0.0/` returns a page last modified on 2026-07-11.
+  - It lists the change types in the 1.1.0 order.
+  - It covers the `**Breaking:**` marker, stating which interfaces the versioning covers, CVE-first `Security`
+    entries, dependency updates, deprecation before removal and the preamble.
+  - It allows an optional release summary.
+  - The maintainers' own changelog on that page dates 2.0.0 to 2026-06-07, with the words "It breaks the guidance,
+    not the format".
+- **The newer draft.** `source/en/2.0.0/index.html.md` on the maintainers' main branch (commit `08d0df5a`,
+  2026-09-03) adds rules that the served page does not have:
+  - change types in order of urgency (Security, Removed, Changed, Deprecated, Fixed, Added);
+  - omit a change type with no entries;
+  - leave past entries as they are.
+- **The owner's direction** of 2026-12-02 is to adopt 2.0.0 as early as possible.
+- **The repository's history.** Releases since 6.0.0 already mark breaking entries with `**Breaking:**`. 12 of the 125
+  sections list their change types in another order than the draft's urgency order.
+- **ETHOS's check.** On 2026-12-02, ETHOS 0.2.0-beta.12's readiness refused prose before the first change type of the
+  `Unreleased` section with `release_changelog_content_uncategorized`.
 
 ## Goals / Non-Goals
 
 **Goals:**
 
-- Declare 2.0.0, with each convention's version pinned in the preamble.
-- Check the two format rules of 2.0.0 that a program can decide: urgency order and no empty change type.
-- Leave published history as it is.
-- Write down the parts of the guidance that need a person's judgment.
+- Declare 2.0.0 with both conventions pinned in the preamble.
+- Write down the guidance of the served 2.0.0 page that needs a person's judgment.
 
 **Non-Goals:**
 
+- Check rules that appear only in the unreleased draft. Urgency order and the omission of empty change types wait until
+  the maintainers publish them.
 - Rewrite past sections.
-- Add comparison links, area names or contributor credits. 2.0.0 leaves them optional, and this repository publishes
-  to two Forges, neither of which is the other's authority, so a comparison link would name one host.
 - Decide ETHOS's pin or derive the preamble line from it. That belongs to ETHOS.
 
 ## Decisions
 
 ### D1. Pin both conventions in the preamble
 
-The preamble names `https://keepachangelog.com/en/2.0.0/` and `https://semver.org/spec/v2.0.0.html`, as the 2.0.0
-example does. The check requires both URLs exactly. Before, `https://semver.org/` named no version.
+The preamble names `https://keepachangelog.com/en/2.0.0/` and `https://semver.org/spec/v2.0.0.html`. The check
+requires both URLs exactly and names the one that is missing.
 
-### D2. Urgency order from the first release after 8.0.1
+2.0.0 asks only that the Keep a Changelog link be pinned. Its example pins the Semantic Versioning link too, and this
+repository follows the example. Before, `https://semver.org/` named no version.
 
-2.0.0 lists the change types as Security, Removed, Changed, Deprecated, Fixed, Added. It also says to apply new
-conventions from the next release on and to leave past entries as they are. 12 published sections use another order,
-so the check cannot apply to all of history.
+### D2. Follow the page the pinned URL serves
 
-`CHANGELOG_URGENCY_ORDER_AFTER = "8.0.1"` in `tools/release/metadata.py` declares the boundary. The `Unreleased`
-section and every release after 8.0.1 must follow the order. A section may omit any type.
+2.0.0 is not released, and its text is still moving: the main-branch draft adds rules the served page lacks. The
+pinned URL is what a reader follows, so this repository follows the served page and checks only what that page states.
 
-Alternative considered: derive the boundary from the summary line that notes the switch. Rejected, because prose is
-not a stable key. This is the same pattern as `RELEASE_PLATFORMS_SINCE`.
+This adoption is an exception to the latest-stable version policy, made on the owner's direction. When the maintainers
+release 2.0.0, a later Change compares the released text with this one.
 
-### D3. An empty change type is refused everywhere
+### D3. Judgment stays with people; the brief is written down
 
-2.0.0 says to omit a change type with no entries. No published section has one, so the check applies to every section.
-A release with no entries at all keeps its existing diagnostic.
-
-### D4. Judgment stays with people; the brief is written down
-
-2.0.0 adds guidance that no check can decide:
+The served page adds guidance that no check can decide:
 
 - when a change is breaking;
 - which type fits;
 - leading a security entry with its CVE identifier;
+- deprecating before removing;
 - describing a dependency update by its effect, or leaving it out;
-- curating instead of copying commits.
+- curating instead of copying commits, and giving the reason.
 
 It asks for this brief to be recorded where contributors and agents read it. `AGENTS.md` sends both to
 `CONTRIBUTING.md`, so the brief goes in its Release section.
+
+The brief's readers are the people who install, run or release the proxy, because the Changelog has always recorded
+release tooling as well as the product.
 
 2.0.0 also says to state which interfaces the version number covers. Releases 6.0.0 to 8.0.0 were major because of
 these interfaces:
 
 - how clients address and reach the listener;
-- installation, upgrade, rollback and handoff;
+- the command line and its JSON output, including installation, upgrade, rollback and handoff;
 - the installed payload's format;
 - the supported platforms.
 
-The release policy now names them.
+The release policy now names them. Two earlier removals of status counters were not marked breaking: one in 7.0.2 and
+one in 8.0.0. Published entries stay as they are.
 
-### D5. The switch is noted under `Unreleased`
+### D4. The switch is an entry, not a summary
 
-A short summary line opens the `Unreleased` section and moves with it into the next release, as 2.0.0 suggests. The
-check already allows prose before the first change type.
+The served page allows an optional summary before a release's change types, and suggests noting the switch to 2.0.0.
+ETHOS's readiness refuses prose before the first change type, so the switch is recorded as an entry under `Changed`.
+
+### D5. Comparison links stay out
+
+2.0.0 asks for a reference link per version, pointing at a comparison on the host. This repository publishes to two
+Forges, neither of which is the other's authority, so a comparison link would name one of them. The Changelog keeps no
+version links. This is a deliberate departure from 2.0.0, as it was from 1.1.0.
 
 ## Risks / Trade-offs
 
-- **The maintainers could publish 2.0.0 with different text.** The format is unchanged, and the checked rules
-  (urgency order, no empty change type) are stated in the 2.0.0 text read above. If the published text differs, a later
-  Change follows it.
-- **ETHOS may later derive the preamble line.** ETHOS checks only the heading grammar, which 2.0.0 keeps. If ETHOS
-  pins 2.0.0 and derives the line, this repository takes the derivation and drops its local URL constants.
-- **A boundary constant can go stale.** It names a published release, so it never needs to move.
+- **The maintainers could release 2.0.0 with different text.** The draft already differs from the served page. The
+  check here depends only on the pinned URL. The brief follows the served page, and a later Change aligns it with the
+  released text.
+- **ETHOS may later derive the preamble line.** If ETHOS pins 2.0.0 and derives the line, this repository takes the
+  derivation and drops its local URL constants.
