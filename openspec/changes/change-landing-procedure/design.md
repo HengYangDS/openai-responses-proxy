@@ -1,69 +1,70 @@
 ## Context
 
-`CONTRIBUTING.md` names `mise run check` as the repository's verification command. It does not describe what a Change
-runs before it reaches a Forge, in what order, or which hosted checks gate the second Forge.
+Facts read on 2026-12-02 and 2026-12-03:
 
-Facts measured on 2026-12-01 and 2026-12-02:
-
-- **The check repeats the proof.** `.ethos/profile.toml` sets `python-quality` to `nox -s quality` and `python-matrix`
-  to `nox -s coverage tests-3.13 tests-3.14`; `noxfile.py`'s `full` session notifies `governance`, `quality`,
-  `coverage`, `tests-3.13` and `tests-3.14`. So a full check and a full proof run the same five sessions, and only the
-  proof's own gates also read the results. On 2026-12-01 one lane spent 11 minutes on the check and 17 minutes queued.
-- **GitHub refuses `dev` before a pull request's `Admission`.** On 2026-12-02 the `dev` push of `dc0600f5` failed: its
-  macOS native-asset job was cancelled at its 20-minute limit (`verify.yml` line 315), the branch proof refused for
-  the missing job, and `Admission` failed with `VERIFY_RESULT=abandoned`. The same head had passed the same job on the
-  pull request in 8 minutes. The order, not the code, was the problem: the pull request must pass first.
-- **The gates of seconds are not in the documents.** The session runs governance, the prose gate with its codespell
-  pass, spelling, the Nox quality session and ETHOS readiness before it queues a ticket. Each of the last four first
-  appeared as a failure inside a ticket in November.
+- **The check and the proof overlap.** `.ethos/profile.toml` declares two proof gates: `python-quality` runs
+  `nox -s quality`, and `python-matrix` runs `nox -s coverage tests-3.13 tests-3.14`. `noxfile.py`'s `full` session,
+  which `mise run check` runs, notifies `governance`, `quality`, `coverage` and the `tests` session of each later
+  Python. Only `governance` is outside those two gates. The `quality` session took 4 seconds on `dc0600f5`.
+- **Three documents own the procedure.** The Quality section of `docs/governance/release-and-change-policy.md` lists
+  `nox -s full` as required local evidence. `CONTRIBUTING.md` tells a contributor to run `mise run check`.
+  `docs/operations/forge-operations.md` orders a landing on both peers: the proposal, its pull request's `Admission`,
+  the closeout, then `dev` on each peer.
+- **Durations of one landing**, for `dc0600f5`: pull request 240 passed `Admission` 25 min 45 s after it opened
+  (09:54:44Z to 10:20:29Z); GitLab pipeline 20256 took 12 min 17 s; GitHub's `dev` runs for the four heads before it
+  took between 8 min 32 s and 10 min 13 s.
+- **A published ref is not a passed run.** GitHub's `dev` ref named `dc0600f5` from 13:15:23Z, while its `dev` run
+  46889515676 failed twice because a macOS job never received a runner. The same jobs had passed on pull request 240.
 
 ## Goals / Non-Goals
 
 **Goals:**
 
-- One stated procedure, the one the repository actually uses, with each check run once.
-- A Change's tasks plan work before the ticket and name the hosted checks it waits for.
+- The repository's documents agree on what a Change runs, and no command repeats the proof's long sessions.
+- A landing is reported on each Forge from that Forge's own `dev` run.
 
 **Non-Goals:**
 
-- Weaken any gate. The proof runs every product gate, and both Forges run their hosted verification.
-- Move ETHOS's gate list into this repository. That list is ETHOS's, and it changes with ETHOS releases.
-- Track the session's own scripts as source.
+- Weaken any gate. The proof runs every declared gate, and both Forges run their hosted verification.
+- Copy ETHOS's own gates, or the tools behind them, into this repository. They change with ETHOS releases.
+- Change the order of the two Forges' rounds (D2).
+- Track the session scripts that drive a landing.
 
 ## Decisions
 
-### D1. The proof is the complete product proof; the pre-queue holds only the gates of seconds
+### D1. A Change's proof stands in for `full`
 
-Before a ticket: the gates that take seconds (formatting, prose, spelling, the Nox quality session, ETHOS readiness)
-and `mise run dependencies:check` when the Change touches a dependency input. Then the full proof under one ticket.
+The policy keeps `nox -s full` as the whole-tree verification and adds that, for a Change, the ETHOS full proof stands
+in for it, with `governance` run beside it. `CONTRIBUTING.md` gives the order: `governance` and `quality` before the
+proof is queued, plus `mise run dependencies:check` when a dependency input changes, so that a failure costs seconds
+instead of a queued proof. `quality` therefore runs twice per Change, once before the proof and once inside it; that
+repeat costs seconds and is the price of the early refusal.
 
-The full check adds nothing the proof does not run, so a Change no longer runs it. A maintainer who wants the check as
-a single command still has it: `mise run check` remains the documented command for a whole-tree verification outside a
-Change.
+Alternative considered: keep `check` and skip the proof. Rejected, because the proof's attestation is what landing
+and archiving read.
 
-Alternative considered: keep the check and skip the proof's own gates. Rejected, because the proof's gates produce the
-attestation the Landing and archiving steps read.
+### D2. The Forge order stays; a landing is complete per peer when that peer's `dev` run passes
 
-### D2. Both Forges' rounds start together; GitHub `dev` waits for `Admission`
+`forge-operations.md` keeps its order and gains a last step: a landing is complete on a peer once that peer's `dev`
+run for the head has passed; a published ref alone is publication. This states for reporting what the
+release-governance specification already requires for promotion.
 
-After local `dev` names the proved head, the GitLab `dev` push starts under its host ticket and the GitHub proposal is
-published at the same time. GitHub `dev` is pushed once the pull request's `Admission` passes on that head. The
-GitLab round and the GitHub proposal round then overlap, and neither Forge waits for the other's completion.
+Alternative considered: start GitLab's `dev` round together with the GitHub proposal. With the durations above, the
+documented order takes about 38 minutes (25.8 + 12.3) and the overlapping one about 36 (25.8 + 10.2, against 12.3 for
+GitLab in parallel), so it saves about 2 minutes. A failure seen only on GitHub would then leave GitLab's `dev` ahead
+of GitHub's until a forward fix. Rejected.
 
-The GitLab ticket runs as a launchd Interactive job, so it holds until its pipeline's last job ends even if the desktop
-app that started it exits. That form was measured on 2026-12-02: the ticket held from 17:55:39 to 18:07:56 and the
-pipeline succeeded.
+### D3. Each statement goes to its owner
 
-### D3. The rule goes to the native owner of each statement
-
-CONTRIBUTING owns what a contributor does. `openspec/config.yaml`'s task rules own what a Change's tasks say. Neither
-repeats the other's text.
+The policy owns what evidence a Change needs, `CONTRIBUTING.md` owns what a contributor runs and in what order, and
+`forge-operations.md` owns the Forge order and when a landing counts. Each links to the others instead of repeating
+them. `openspec/config.yaml`'s task rules already require a Change's tasks to carry its verification and are not
+changed.
 
 ## Risks / Trade-offs
 
-- **A gate that only the check runs could be missed.** The check's sessions are the proof's gates, read from
-  `.ethos/profile.toml` and `noxfile.py` above. If a later Change adds a session to one and not the other, a test that
-  compares the two lists fails; this Change relies on the profile and the noxfile as they are today, and a test binds
-  the two only where it already exists.
-- **A launchd job outlives the app.** Its plist carries the head's short id, and the script unloads it and removes the
-  plist when the ticket reports its release. A job left unloaded-but-failed is visible in `launchctl print`.
+- **The session lists could drift.** If a later Change adds a session to `full` but not to the proof's gates, the
+  policy's sentence becomes wrong. That Change touches `noxfile.py` or `.ethos/profile.toml`, and its review reads this
+  paragraph; no test binds the two lists today, and this Change adds none.
+- **A Forge can stay red without a product fault**, as GitHub's macOS runner did on 2026-12-02. The landing is then
+  reported as published but not complete on that peer, which is what happened.

@@ -1,10 +1,11 @@
 ## 1. The stated procedure
 
-- [ ] 1.1 `CONTRIBUTING.md` describes the landing procedure: the gates of seconds and the dependency-policy check
-      before a ticket, the full proof as the complete product proof, and both Forges' rounds started together with
-      GitHub `dev` published only after the pull request's `Admission`.
-- [ ] 1.2 `openspec/config.yaml`'s task rules carry the same procedure for a Change's tasks, without repeating
-      CONTRIBUTING's text.
+- [ ] 1.1 `docs/governance/release-and-change-policy.md` states that a Change's ETHOS full proof stands in for
+      `nox -s full`, with `governance` run beside it.
+- [ ] 1.2 `CONTRIBUTING.md` states what a Change runs before its proof is queued: the `governance` and `quality`
+      sessions, and `mise run dependencies:check` when it touches a dependency input.
+- [ ] 1.3 The landing order in `docs/operations/forge-operations.md` ends with each peer's `dev` run, and a landing
+      is complete on a peer once that run has passed.
 
 ## 2. Verification
 

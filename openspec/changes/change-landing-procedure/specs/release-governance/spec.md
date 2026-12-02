@@ -1,37 +1,25 @@
 ## ADDED Requirements
 
-### Requirement: A Change reaches the Forges through one stated procedure
+### Requirement: A Change runs its long sessions once and lands per Forge
 
-The repository's contribution guide SHALL state the procedure by which a Change reaches both Forges. That procedure
-SHALL run each gate once, ending before a ticket when its quick gates fail, and its full proof SHALL be the complete
-product proof. Both Forges' rounds SHALL then start together, and GitHub `dev` SHALL follow the pull request's
-`Admission`.
+The repository's guides SHALL order a Change's checks so that its quick sessions run before its full proof and no
+other command runs the proof's coverage and test sessions for that head. They SHALL count a landing as complete on a
+Forge only after that Forge's `dev` run for the landed head has passed.
 
 #### Scenario: A Change is ready for its proof
 
-- **WHEN** a Change's head has passed the gates of seconds and, if it touches a dependency input, the dependency-policy
-  check
-- **THEN** the full proof SHALL be queued once, and no other command SHALL repeat the proof's own sessions for that
-  head.
+- **WHEN** a Change's head has passed the governance and static-quality sessions and, if it touches a dependency
+  input, the dependency-policy check
+- **THEN** its full proof SHALL be queued once
+- **AND** the whole-tree check SHALL NOT also run for that head.
 
-#### Scenario: A gate of seconds fails
+#### Scenario: A quick session fails
 
-- **WHEN** any gate before the ticket fails
-- **THEN** no ticket SHALL be queued for that head.
+- **WHEN** the governance or static-quality session, or a required dependency-policy check, fails on a Change's head
+- **THEN** no full proof SHALL be queued for that head.
 
-#### Scenario: The two Forges' rounds start
+#### Scenario: A Forge's dev run has not passed
 
-- **WHEN** local `dev` names the proved head
-- **THEN** the GitLab `dev` push and the GitHub proposal SHALL start without waiting for each other
-- **AND** GitHub `dev` SHALL be published only after the pull request's `Admission` passes on that head.
-
-#### Scenario: GitHub `dev` is pushed first
-
-- **WHEN** a `dev` push to GitHub reaches a head whose pull request has not passed `Admission`
-- **THEN** GitHub SHALL refuse the push, and the procedure SHALL NOT treat a failed push as a published `dev`.
-
-#### Scenario: A Change's tasks plan the procedure
-
-- **WHEN** a Change declares its tasks
-- **THEN** its tasks SHALL carry the checks that run before the ticket and the hosted checks it waits for, without
-  copying the proof's gate list.
+- **WHEN** a Forge's `dev` names the landed head and that Forge's `dev` run for it has failed or not finished
+- **THEN** the landing SHALL NOT be counted complete on that Forge
+- **AND** the published ref SHALL count only as publication.
