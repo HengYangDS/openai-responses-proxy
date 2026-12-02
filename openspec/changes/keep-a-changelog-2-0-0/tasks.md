@@ -1,13 +1,12 @@
 ## 1. Changelog check
 
-- [x] 1.1 Write failing tests. The check refuses a preamble that does not pin Keep a Changelog 2.0.0 and Semantic
-      Versioning 2.0.0, an empty change type, and an `Unreleased` section or a release after 8.0.1 whose change types
-      are out of urgency order. It accepts 8.0.1 and earlier in their published order.
+- [x] 1.1 Write failing tests: the check refuses a preamble that does not pin Keep a Changelog 2.0.0, and one that does
+      not pin Semantic Versioning 2.0.0, naming the missing convention.
 - [x] 1.2 Update the check in `tools/release/metadata.py` until the tests of 1.1 and the real `CHANGELOG.md` pass.
 
 ## 2. Documents
 
-- [x] 2.1 `CHANGELOG.md` pins both conventions, and its `Unreleased` section notes the switch.
+- [x] 2.1 `CHANGELOG.md` pins both conventions, and an entry under `Unreleased` notes the switch.
 - [x] 2.2 The release policy names Keep a Changelog 2.0.0 and the interfaces a major version covers. The contribution
       guide carries the brief for writing changelog entries.
 

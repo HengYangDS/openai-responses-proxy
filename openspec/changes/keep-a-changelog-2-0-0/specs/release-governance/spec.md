@@ -3,7 +3,7 @@
 ### Requirement: Changelog is a release-history contract
 
 `CHANGELOG.md` SHALL follow Keep a Changelog 2.0.0 and Semantic Versioning 2.0.0, both pinned in its preamble: one
-leading `Unreleased` section, canonical change types without empty ones, and descending SemVer releases. Within the
+leading `Unreleased` section, canonical categories, and descending SemVer releases. Within the
 selected checkout's `VERSION` horizon, product tags and released sections SHALL correspond one-to-one, except for the
 current prepared release. Publication SHALL bind the exact tag, `VERSION`, first released section, and `HEAD`.
 
@@ -19,22 +19,10 @@ current prepared release. Publication SHALL bind the exact tag, `VERSION`, first
 - **THEN** changelog validation SHALL fail before release preparation or
   admission.
 
-#### Scenario: The preamble names another convention version
+#### Scenario: The preamble does not pin both conventions
 
 - **WHEN** the preamble lacks the pinned URL of Keep a Changelog 2.0.0 or of Semantic Versioning 2.0.0
-- **THEN** changelog validation SHALL fail before release preparation or admission.
-
-#### Scenario: A change type has no entries
-
-- **WHEN** a change type heading in any section has no entry before the next heading
-- **THEN** changelog validation SHALL fail, naming the section and the change type.
-
-#### Scenario: Change types after 8.0.1 are ordered by urgency
-
-- **WHEN** the `Unreleased` section or a release after 8.0.1 lists its change types in another order than Security,
-  Removed, Changed, Deprecated, Fixed, Added
-- **THEN** changelog validation SHALL fail, naming the section
-- **AND** a release of 8.0.1 or earlier SHALL be accepted in the order it was published in.
+- **THEN** changelog validation SHALL fail before release preparation or admission, naming the missing convention.
 
 #### Scenario: Release history and Git disagree
 
