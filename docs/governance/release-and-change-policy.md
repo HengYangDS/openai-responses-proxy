@@ -127,6 +127,11 @@ processes alike.
 locked governance tools, strict Python 3.12 quality and coverage owner, and the
 remaining Python compatibility runs without repeating equivalent work.
 
+For a Change, the ETHOS full proof stands in for `full`. Its gates in
+[`.ethos/profile.toml`](../../.ethos/profile.toml) run the `quality`, `coverage`
+and `tests` sessions, so the Change runs `governance` beside the proof and does
+not also run `full`. [CONTRIBUTING](../../CONTRIBUTING.md) gives the order.
+
 Statement and measured branch coverage must each be strictly above 95%.
 Warnings are errors. Product and development dependencies come from this
 repository's locked environment.
