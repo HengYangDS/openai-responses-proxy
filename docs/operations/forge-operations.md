@@ -66,6 +66,9 @@ A landed Work Lane reaches both peers in this order:
    root, then publish `refs/heads/dev` and `refs/heads/main` as separate
    requests.
 4. Retire the absorbed proposal.
+5. Read each peer's CI run for the published `dev` head. The landing is
+   complete on a peer only when that run has passed; the published ref alone is
+   publication, not hosted acceptance.
 
 ```bash
 ethos publish --ref refs/heads/proposal/<lane> --probe-remote --expect-head <head> --json
