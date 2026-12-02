@@ -214,6 +214,21 @@ existence, and speculative future use are not necessity.
 `VERSION` is the version source of truth. `CHANGELOG.md` records published
 history, not planned work.
 
+A changelog entry is written for the people who install and run the proxy,
+following Keep a Changelog 2.0.0:
+
+- Record notable, user-visible changes only, and describe each from the
+  reader's side. A commit message is not an entry, and one entry may cover
+  several commits.
+- Use the six change types, in the order Security, Removed, Changed,
+  Deprecated, Fixed, Added, and omit a type that has no entries. `Fixed` means
+  the old behavior was a bug; `Changed` means it worked as intended and now
+  works differently.
+- Open a `Security` entry with its CVE identifier when it has one.
+- Start a breaking change with `**Breaking:**`, under `Changed` or `Removed`.
+  The release policy names the interfaces that a major version covers.
+- Describe a dependency update by its effect on users, or leave it out.
+
 GitLab and GitHub are independent publication planes:
 
 ```mermaid

@@ -25,9 +25,12 @@ CHANGELOG_HEADING = re.compile(
     r"^## \[(?P<version>Unreleased|(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*))\]"
     r"(?: - (?P<date>\d{4}-\d{2}-\d{2}))?$"
 )
-CHANGELOG_CATEGORIES = frozenset({"Added", "Changed", "Deprecated", "Removed", "Fixed", "Security"})
-KEEP_A_CHANGELOG_URL = "https://keepachangelog.com/en/1.1.0/"
-SEMVER_URL = "https://semver.org/"
+# Keep a Changelog 2.0.0's change types, in its order of urgency.
+CHANGELOG_CATEGORIES = ("Security", "Removed", "Changed", "Deprecated", "Fixed", "Added")
+# Sections of this release and earlier keep the order they were published in.
+CHANGELOG_URGENCY_ORDER_AFTER = "8.0.1"
+KEEP_A_CHANGELOG_URL = "https://keepachangelog.com/en/2.0.0/"
+SEMVER_URL = "https://semver.org/spec/v2.0.0.html"
 
 
 def read_version() -> str:
@@ -80,10 +83,12 @@ def changelog_releases(path: Path | None = None) -> list[tuple[str, str]]:
     preamble = "\n".join(
         lines[: next((i for i, line in enumerate(lines) if line.startswith("## ")), len(lines))]
     )
-    if KEEP_A_CHANGELOG_URL not in preamble or SEMVER_URL not in preamble:
-        raise ValueError(
-            "CHANGELOG.md must identify Keep a Changelog 1.1.0 and Semantic Versioning"
-        )
+    for name, url in (
+        ("Keep a Changelog 2.0.0", KEEP_A_CHANGELOG_URL),
+        ("Semantic Versioning 2.0.0", SEMVER_URL),
+    ):
+        if url not in preamble:
+            raise ValueError(f"CHANGELOG.md must pin {name} in its preamble: {url}")
 
     headings: list[tuple[int, str, str | None]] = []
     for line_number, line in enumerate(lines, start=1):
@@ -119,8 +124,7 @@ def changelog_releases(path: Path | None = None) -> list[tuple[str, str]]:
 
 
 def _validate_changelog_section(lines: list[str], version: str) -> None:
-    categories: set[str] = set()
-    item_count = 0
+    items: dict[str, int] = {}
     for line in lines:
         if line.startswith("### "):
             category = line.removeprefix("### ")
@@ -128,20 +132,31 @@ def _validate_changelog_section(lines: list[str], version: str) -> None:
                 raise ValueError(
                     f"CHANGELOG.md section {version} uses a non-canonical category: {category}"
                 )
-            if category in categories:
+            if category in items:
                 raise ValueError(
                     f"CHANGELOG.md section {version} has a duplicate category: {category}"
                 )
-            categories.add(category)
+            items[category] = 0
             continue
         if line.startswith("- "):
-            if not categories:
+            if not items:
                 raise ValueError(
                     f"CHANGELOG.md section {version} has a change item outside a category"
                 )
-            item_count += 1
-    if version != "Unreleased" and item_count == 0:
+            items[next(reversed(items))] += 1
+    if version != "Unreleased" and sum(items.values()) == 0:
         raise ValueError(f"CHANGELOG.md release {version} must contain a categorized change item")
+    empty = [category for category, count in items.items() if count == 0]
+    if empty:
+        raise ValueError(f"CHANGELOG.md section {version} has an empty change type: {empty[0]}")
+    ordered = version == "Unreleased" or _version_key(version) > _version_key(
+        CHANGELOG_URGENCY_ORDER_AFTER
+    )
+    if ordered and list(items) != sorted(items, key=CHANGELOG_CATEGORIES.index):
+        raise ValueError(
+            f"CHANGELOG.md section {version} must list its change types in the order "
+            + ", ".join(CHANGELOG_CATEGORIES)
+        )
 
 
 def _git(*args: str) -> str:

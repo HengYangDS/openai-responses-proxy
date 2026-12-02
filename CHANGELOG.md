@@ -1,12 +1,16 @@
 # Changelog
 
-This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
-and [Semantic Versioning](https://semver.org/). It preserves
-all released, user-visible changes. GitLab and GitHub keep independent signed
-tags and Releases for the same product versions; neither Forge is the other's
-publication authority.
+This file records every notable, user-visible change. Its format is based on
+[Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and this project
+adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). GitLab
+and GitHub keep independent signed tags and Releases for the same product
+versions; neither Forge is the other's publication authority.
 
 ## [Unreleased]
+
+From this release on, the changelog follows Keep a Changelog 2.0.0: change
+types are listed by urgency, and earlier releases keep the order they were
+published in.
 
 ### Changed
 

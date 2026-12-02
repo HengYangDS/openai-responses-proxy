@@ -234,13 +234,22 @@ exactly the supported set.
 ## Release identity
 
 `VERSION` owns the strict SemVer release identity. `CHANGELOG.md` follows Keep
-a Changelog 1.1.0 with one leading `Unreleased` section, canonical change
-categories, and released sections in descending SemVer order. Every local
+a Changelog 2.0.0 with one leading `Unreleased` section, canonical change types
+without empty ones, and released sections in descending SemVer order. From the
+first release after 8.0.1, each section lists its change types in the order
+Security, Removed, Changed, Deprecated, Fixed, Added; earlier releases keep the
+order they were published in. Every local
 product tag appears once in the Changelog, and every released section names a
 real product tag except for the current version while its release commit is
 being prepared. The exact tag, `VERSION`, first released section, and `HEAD`
 must agree before publication. Failed tags and runs are retained; a repair uses
 a later version and never rewrites published provenance.
+
+A major version marks a breaking change to one of the interfaces that users
+rely on: how clients address and reach the listener; the command line,
+including installation, upgrade, rollback and handoff; the installed payload's
+format; and the supported platforms. Each such change is marked `**Breaking:**`
+in the Changelog.
 
 Commit and tag identity is one protected product execution input. Each selected
 Forge must accept its public key and verified email. Transport credentials and
