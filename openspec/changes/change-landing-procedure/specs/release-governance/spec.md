@@ -1,25 +1,34 @@
 ## ADDED Requirements
 
-### Requirement: A Change runs its long sessions once and lands per Forge
+### Requirement: A Change's local checks do not repeat its proof
 
-The repository's guides SHALL order a Change's checks so that its quick sessions run before its full proof and no
-other command runs the proof's coverage and test sessions for that head. They SHALL count a landing as complete on a
-Forge only after that Forge's `dev` run for the landed head has passed.
+The repository's guides SHALL have a Change run the governance session before its full proof, and SHALL NOT have any
+other local command run the proof's static-quality, coverage or test sessions for that head.
 
 #### Scenario: A Change is ready for its proof
 
-- **WHEN** a Change's head has passed the governance and static-quality sessions and, if it touches a dependency
-  input, the dependency-policy check
-- **THEN** its full proof SHALL be queued once
-- **AND** the whole-tree check SHALL NOT also run for that head.
+- **WHEN** a Change's head has passed the governance session and, if the Change edits the dependency proposal policy
+  or an input it reads, the dependency-policy tasks
+- **THEN** the guides SHALL direct its full proof to be queued
+- **AND** they SHALL NOT direct the whole-tree check to run for that head.
 
-#### Scenario: A quick session fails
+#### Scenario: A check before the proof fails
 
-- **WHEN** the governance or static-quality session, or a required dependency-policy check, fails on a Change's head
-- **THEN** no full proof SHALL be queued for that head.
+- **WHEN** the governance session or a required dependency-policy task fails on a Change's head
+- **THEN** the guides SHALL NOT direct a full proof to be queued for that head.
 
-#### Scenario: A Forge's dev run has not passed
+### Requirement: A landing is complete on a Forge when that Forge's runs pass
 
-- **WHEN** a Forge's `dev` names the landed head and that Forge's `dev` run for it has failed or not finished
+The Forge guide SHALL count a landing as complete on a Forge only after that Forge's CI runs for every ref the landing
+published have passed.
+
+#### Scenario: A Forge's run has not passed
+
+- **WHEN** a Forge holds a ref the landing published and that Forge's CI run for it has not passed
 - **THEN** the landing SHALL NOT be counted complete on that Forge
 - **AND** the published ref SHALL count only as publication.
+
+#### Scenario: Every run on a Forge has passed
+
+- **WHEN** a Forge's CI runs for every ref the landing published have passed
+- **THEN** the landing SHALL be counted complete on that Forge, whatever the other Forge's state.
