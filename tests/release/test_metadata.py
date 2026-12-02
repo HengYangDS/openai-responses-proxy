@@ -46,8 +46,8 @@ def changelog_document(sections: str) -> str:
     """Return one minimal Keep a Changelog document."""
     return (
         "# Changelog\n\n"
-        "This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) "
-        "and [Semantic Versioning](https://semver.org/).\n\n"
+        "This project follows [Keep a Changelog](https://keepachangelog.com/en/2.0.0/) "
+        "and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).\n\n"
         f"{sections}"
     )
 
@@ -221,6 +221,38 @@ def test_release_train_admission_uses_exact_local_chronology(
             changelog_document("## [Unreleased]\n\n## [1.0.0] - 2026-07-01\n\n### Fixed\n"),
             "change item",
         ),
+        (
+            (
+                "# Changelog\n\n[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and "
+                "[Semantic Versioning](https://semver.org/spec/v2.0.0.html).\n\n## [Unreleased]\n"
+            ),
+            "Keep a Changelog 2.0.0",
+        ),
+        (
+            (
+                "# Changelog\n\n[Keep a Changelog](https://keepachangelog.com/en/2.0.0/) and "
+                "[Semantic Versioning](https://semver.org/).\n\n## [Unreleased]\n"
+            ),
+            "Semantic Versioning 2.0.0",
+        ),
+        (
+            changelog_document(
+                "## [Unreleased]\n\n## [1.0.0] - 2026-07-01\n\n### Fixed\n\n"
+                "### Added\n\n- Initial release.\n"
+            ),
+            r"1\.0\.0 has an empty change type: Fixed",
+        ),
+        (
+            changelog_document("## [Unreleased]\n\n### Added\n\n- New.\n\n### Fixed\n\n- Fix.\n"),
+            "Unreleased must list its change types in the order Security, Removed, Changed",
+        ),
+        (
+            changelog_document(
+                "## [Unreleased]\n\n## [8.0.2] - 2026-12-03\n\n### Fixed\n\n- Fix.\n\n"
+                "### Changed\n\n- Change.\n"
+            ),
+            r"8\.0\.2 must list its change types in the order",
+        ),
     ],
 )
 def test_changelog_requires_ordered_dated_release_sections(
@@ -246,6 +278,22 @@ def test_changelog_accepts_unreleased_only_and_canonical_categories(tmp_path: Pa
         encoding="utf-8",
     )
     assert metadata.changelog_releases(released) == [("1.0.0", "2026-07-01")]
+
+
+def test_changelog_orders_change_types_by_urgency_only_after_8_0_1(tmp_path: Path) -> None:
+    path = tmp_path / "CHANGELOG.md"
+    path.write_text(
+        changelog_document(
+            "## [Unreleased]\n\nThe changelog follows Keep a Changelog 2.0.0.\n\n"
+            "### Security\n\n- CVE-2026-0001: refuse a forged header.\n\n"
+            "### Changed\n\n- Change.\n\n### Added\n\n- New.\n\n"
+            "## [8.0.2] - 2026-12-03\n\n### Removed\n\n- Drop.\n\n### Fixed\n\n- Fix.\n\n"
+            "## [8.0.1] - 2026-11-28\n\n### Added\n\n- New.\n\n### Fixed\n\n- Fix.\n\n"
+            "### Security\n\n- Harden.\n"
+        ),
+        encoding="utf-8",
+    )
+    assert metadata.changelog_releases(path) == [("8.0.2", "2026-12-03"), ("8.0.1", "2026-11-28")]
 
 
 def test_exact_release_tag_contract(*, mocker: MockerFixture) -> None:
