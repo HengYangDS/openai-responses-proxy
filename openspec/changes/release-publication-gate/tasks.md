@@ -19,5 +19,6 @@
 - [x] 3.1 Forge operations states the maintainer sequence from a published tag to an installed release, with the
       seven-day artifact window and the GitLab credential's handling.
 - [x] 3.2 `CHANGELOG.md` records the change under Unreleased.
-- [ ] 3.3 The pre-queue checks pass, one fresh independent review is answered, and the full ETHOS proof passes on the
-      lane head.
+- [x] 3.3 The pre-queue checks pass, one fresh independent review is answered, and the full ETHOS proof passes on the
+      lane head. All on `d533ad94`: the pre-queue checks passed, the review was answered, and the proof passed with
+      ten gates, attestation `0d2d9ea2`.
