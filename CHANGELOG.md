@@ -8,6 +8,8 @@ other's publication authority.
 
 ## [Unreleased]
 
+## [8.0.2] - 2026-12-03
+
 ### Changed
 
 - Release publication writes nothing to a Forge until that Forge's tag CI has
