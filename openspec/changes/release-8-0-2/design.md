@@ -24,7 +24,7 @@ Non-Goals:
 ## Decisions
 
 - D1. The release record is the only file change. `tools.release.metadata
-  --prepare-release` is the acceptance for the moved entries; releasing with
+--prepare-release` is the acceptance for the moved entries; releasing with
   an Unreleased section is refused by that check, so the alternative of
   leaving the entries in place cannot produce a release.
 - D2. The lane head passes the ETHOS full proof under a host ticket before
