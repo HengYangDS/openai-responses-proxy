@@ -9,6 +9,8 @@
 
 ## 2. Verification
 
-- [ ] 2.1 The pre-queue checks pass on the lane head.
-- [ ] 2.2 One fresh independent review of the whole Change is answered in code or design.
-- [ ] 2.3 The full ETHOS proof passes on the lane head.
+- [x] 2.1 The pre-queue checks pass on the lane head. They passed on `77cb7ae9`.
+- [x] 2.2 One fresh independent review of the whole Change is answered in code or design. A fresh review of
+      `6d3be656` returned no Critical finding and four Important ones; all are answered in `77cb7ae9`.
+- [x] 2.3 The full ETHOS proof passes on the lane head. It passed on `77cb7ae9` with ten gates, attestation
+      `e374992b`.
