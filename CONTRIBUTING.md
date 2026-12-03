@@ -231,7 +231,7 @@ existence, and speculative future use are not necessity.
 history, not planned work.
 
 A changelog entry is written for the people who install, run or release the
-proxy, following Keep a Changelog 2.0.0:
+proxy, following the format that `CHANGELOG.md` names in its preamble:
 
 - Record notable changes only, described from the reader's side and with their
   reason. A commit message is not an entry, and one entry may cover several

@@ -26,8 +26,15 @@ CHANGELOG_HEADING = re.compile(
     r"(?: - (?P<date>\d{4}-\d{2}-\d{2}))?$"
 )
 CHANGELOG_CATEGORIES = frozenset({"Added", "Changed", "Deprecated", "Removed", "Fixed", "Security"})
-KEEP_A_CHANGELOG_URL = "https://keepachangelog.com/en/2.0.0/"
-SEMVER_URL = "https://semver.org/spec/v2.0.0.html"
+KEEP_A_CHANGELOG_URL = "https://keepachangelog.com/"
+SEMVER_URL = "https://semver.org/"
+PREAMBLE_SENTENCE = (
+    "The format follows [Keep a Changelog](https://keepachangelog.com/), "
+    "and versions follow [Semantic Versioning](https://semver.org/)."
+)
+CONVENTION_VERSION = re.compile(
+    r"keepachangelog\.com/en/|semver\.org/spec/|\b(?:Keep a Changelog|Semantic Versioning) \d+\.\d+"
+)
 
 
 def read_version() -> str:
@@ -71,6 +78,20 @@ def known_release_versions() -> list[str]:
     )
 
 
+def _check_preamble(preamble: str) -> None:
+    """One versionless sentence states the conventions before the first release."""
+    normalized = " ".join(preamble.split())
+    if CONVENTION_VERSION.search(normalized):
+        raise ValueError(
+            "CHANGELOG.md must not name a Keep a Changelog or Semantic Versioning version in its preamble; "
+            "the version belongs to the repository's paradigm pin"
+        )
+    if " ".join(PREAMBLE_SENTENCE.split()) not in normalized:
+        raise ValueError(
+            f"CHANGELOG.md must state which conventions it follows in its preamble: {PREAMBLE_SENTENCE}"
+        )
+
+
 def changelog_releases(path: Path | None = None) -> list[tuple[str, str]]:
     """Return dated Changelog releases after validating section structure."""
     changelog = path or ROOT / "CHANGELOG.md"
@@ -80,12 +101,7 @@ def changelog_releases(path: Path | None = None) -> list[tuple[str, str]]:
     preamble = "\n".join(
         lines[: next((i for i, line in enumerate(lines) if line.startswith("## ")), len(lines))]
     )
-    for name, url in (
-        ("Keep a Changelog 2.0.0", KEEP_A_CHANGELOG_URL),
-        ("Semantic Versioning 2.0.0", SEMVER_URL),
-    ):
-        if url not in preamble:
-            raise ValueError(f"CHANGELOG.md must pin {name} in its preamble: {url}")
+    _check_preamble(preamble)
 
     headings: list[tuple[int, str, str | None]] = []
     for line_number, line in enumerate(lines, start=1):

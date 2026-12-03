@@ -48,13 +48,20 @@ Facts read on 2026-12-02:
 
 ## Decisions
 
-### D1. Pin both conventions in the preamble
+### D1. Name both conventions without a version
 
-The preamble names `https://keepachangelog.com/en/2.0.0/` and `https://semver.org/spec/v2.0.0.html`. The check
-requires both URLs exactly and names the one that is missing.
+The preamble carries the sentence that ETHOS 产品构建 stated on 2026-12-03 13:21:
 
-2.0.0 asks only that the Keep a Changelog link be pinned. Its example pins the Semantic Versioning link too, and this
-repository follows the example. Before, `https://semver.org/` named no version.
+> The format follows [Keep a Changelog](https://keepachangelog.com/), and versions follow
+> [Semantic Versioning](https://semver.org/).
+
+The check requires that sentence after normalizing its whitespace, and refuses a preamble that names a version of
+either convention in words (`Keep a Changelog 2.0.0`) or in a link (`keepachangelog.com/en/`, `semver.org/spec/`).
+The version a repository follows is written once, in ETHOS's paradigm pin, on the owner's direction of 2026-12-02
+(ETHOS's R-59).
+
+Alternative considered: keep the pinned 2.0.0 and Semantic Versioning 2.0.0 URLs. Rejected on the owner's direction,
+and because a preamble that names a version duplicates the pin, which then has two places to disagree.
 
 ### D2. Follow the page the pinned URL serves
 
@@ -92,10 +99,11 @@ these interfaces:
 The release policy now names them. Two earlier removals of status counters were not marked breaking: one in 7.0.2 and
 one in 8.0.0. Published entries stay as they are.
 
-### D4. The switch is an entry, not a summary
+### D4. No entry records a format switch
 
 The served page allows an optional summary before a release's change types, and suggests noting the switch to 2.0.0.
-ETHOS's readiness refuses prose before the first change type, so the switch is recorded as an entry under `Changed`.
+This Change records no switch: the preamble names no version, so there is no switch to note, and an entry that named
+one would break the rule it states. ETHOS's readiness also refuses prose before the first change type.
 
 ### D5. Comparison links stay out
 
@@ -108,5 +116,5 @@ version links. This is a deliberate departure from 2.0.0, as it was from 1.1.0.
 - **The maintainers could release 2.0.0 with different text.** The draft already differs from the served page. The
   check here depends only on the pinned URL. The brief follows the served page, and a later Change aligns it with the
   released text.
-- **ETHOS may later derive the preamble line.** If ETHOS pins 2.0.0 and derives the line, this repository takes the
-  derivation and drops its local URL constants.
+- **ETHOS owns the pinned version.** This repository's check reads no version, so a change to ETHOS's pin needs no
+  change here. If ETHOS later derives the sentence, this repository takes the derivation and drops the constant.

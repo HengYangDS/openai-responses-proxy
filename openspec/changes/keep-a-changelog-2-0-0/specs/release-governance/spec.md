@@ -1,9 +1,26 @@
+## ADDED Requirements
+
+### Requirement: The changelog preamble names no format version
+
+`CHANGELOG.md`'s preamble SHALL carry one sentence naming the two conventions it follows, with links that name no
+version, and SHALL name the version of neither convention.
+
+#### Scenario: The preamble names a convention version
+
+- **WHEN** the preamble names a version of Keep a Changelog or of Semantic Versioning, in a link or in words
+- **THEN** changelog validation SHALL fail before release preparation or admission, naming the versionless rule.
+
+#### Scenario: The preamble omits the convention sentence
+
+- **WHEN** the preamble does not carry the sentence that names both conventions
+- **THEN** changelog validation SHALL fail before release preparation or admission, quoting the sentence it needs.
+
 ## MODIFIED Requirements
 
 ### Requirement: Changelog is a release-history contract
 
-`CHANGELOG.md` SHALL follow Keep a Changelog 2.0.0 and Semantic Versioning 2.0.0, both pinned in its preamble: one
-leading `Unreleased` section, canonical categories, and descending SemVer releases. Within the
+`CHANGELOG.md` SHALL follow Keep a Changelog, versioned by Semantic Versioning: one leading `Unreleased` section,
+canonical categories, and descending SemVer releases. Within the
 selected checkout's `VERSION` horizon, product tags and released sections SHALL correspond one-to-one, except for the
 current prepared release. Publication SHALL bind the exact tag, `VERSION`, first released section, and `HEAD`.
 
@@ -18,11 +35,6 @@ current prepared release. Publication SHALL bind the exact tag, `VERSION`, first
 - **WHEN** the `Unreleased` heading carries a date
 - **THEN** changelog validation SHALL fail before release preparation or
   admission.
-
-#### Scenario: The preamble does not pin both conventions
-
-- **WHEN** the preamble lacks the pinned URL of Keep a Changelog 2.0.0 or of Semantic Versioning 2.0.0
-- **THEN** changelog validation SHALL fail before release preparation or admission, naming the missing convention.
 
 #### Scenario: Release history and Git disagree
 

@@ -42,14 +42,15 @@ def require_tokens(source: str, tokens: tuple[str, ...], context: str) -> None:
     assert not missing, f"{context} is missing {missing[0] if missing else ''}"
 
 
+PREAMBLE = (
+    "The format follows [Keep a Changelog](https://keepachangelog.com/), and versions follow\n"
+    "[Semantic Versioning](https://semver.org/)."
+)
+
+
 def changelog_document(sections: str) -> str:
     """Return one minimal Keep a Changelog document."""
-    return (
-        "# Changelog\n\n"
-        "This project follows [Keep a Changelog](https://keepachangelog.com/en/2.0.0/) "
-        "and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).\n\n"
-        f"{sections}"
-    )
+    return f"# Changelog\n\n{PREAMBLE}\n\n{sections}"
 
 
 def test_release_identity_has_one_strict_semver_and_tag_contract() -> None:
@@ -223,17 +224,24 @@ def test_release_train_admission_uses_exact_local_chronology(
         ),
         (
             (
-                "# Changelog\n\n[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and "
-                "[Semantic Versioning](https://semver.org/spec/v2.0.0.html).\n\n## [Unreleased]\n"
+                "# Changelog\n\nThe format follows [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), "
+                "and versions follow [Semantic Versioning](https://semver.org/).\n\n## [Unreleased]\n"
             ),
-            "Keep a Changelog 2.0.0",
+            "must not name a Keep a Changelog or Semantic Versioning version",
         ),
         (
             (
-                "# Changelog\n\n[Keep a Changelog](https://keepachangelog.com/en/2.0.0/) and "
+                "# Changelog\n\nThe format follows [Keep a Changelog](https://keepachangelog.com/), and versions "
+                "follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).\n\n## [Unreleased]\n"
+            ),
+            "must not name a Keep a Changelog or Semantic Versioning version",
+        ),
+        (
+            (
+                "# Changelog\n\nThis project follows [Keep a Changelog](https://keepachangelog.com/) and "
                 "[Semantic Versioning](https://semver.org/).\n\n## [Unreleased]\n"
             ),
-            "Semantic Versioning 2.0.0",
+            "must state",
         ),
     ],
 )

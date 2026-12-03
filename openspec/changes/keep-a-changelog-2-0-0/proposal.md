@@ -15,9 +15,10 @@ The page also asks that the brief for writing entries be recorded where contribu
 
 ## What Changes
 
-- `CHANGELOG.md` names Keep a Changelog 2.0.0 and Semantic Versioning 2.0.0 by their pinned URLs. An entry under
-  `Unreleased` notes the switch.
-- The release metadata check requires both pinned URLs and names the missing one.
+- `CHANGELOG.md`'s preamble carries one sentence naming both conventions, with links that name no version, and
+  names no version of either.
+- The release metadata check requires that sentence, refuses a preamble that names a convention version, and names
+  what it needs.
 - The release policy states which interfaces a major version covers.
 - The contribution guide carries the brief for writing changelog entries.
 
@@ -31,13 +32,13 @@ None.
 
 ### Modified Capabilities
 
-- `release-governance`: the changelog requirement names Keep a Changelog 2.0.0 and Semantic Versioning 2.0.0, pinned
-  in the preamble.
+- `release-governance`: the changelog follows Keep a Changelog, versioned by Semantic Versioning, and its preamble
+  names no version of either.
 
 ## Impact
 
 - `CHANGELOG.md`, `tools/release/metadata.py`, `tests/release/test_metadata.py`.
 - `docs/governance/release-and-change-policy.md`, `CONTRIBUTING.md`.
-- ETHOS's repository paradigm also names Keep a Changelog 1.1.0, and its check accepts the unchanged format. Whether
-  ETHOS will pin 2.0.0 and derive each repository's preamble line is open in ETHOS. If it derives the line, this
-  repository adopts the derivation in a later Change.
+- ETHOS's repository paradigm holds the version each repository follows. ETHOS 产品构建 stated the shared preamble
+  sentence on 2026-12-03 13:21; the owner's direction of 2026-12-02 is that the preamble name no version. Read on
+  2026-12-03: no code on ETHOS's dev reads a changelog preamble, so its gates accept the new sentence.

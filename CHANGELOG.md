@@ -1,17 +1,15 @@
 # Changelog
 
-This file records every notable change to the proxy. Its format is based on
-[Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and this project
-adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). GitLab
-and GitHub keep independent signed tags and Releases for the same product
-versions; neither Forge is the other's publication authority.
+This file records every notable change to the proxy. The format follows
+[Keep a Changelog](https://keepachangelog.com/), and versions follow
+[Semantic Versioning](https://semver.org/). GitLab and GitHub keep independent
+signed tags and Releases for the same product versions; neither Forge is the
+other's publication authority.
 
 ## [Unreleased]
 
 ### Changed
 
-- This changelog follows Keep a Changelog 2.0.0 and names Semantic Versioning
-  2.0.0; earlier entries stay as they were published.
 - Release publication writes nothing to a Forge until that Forge's tag CI has
   passed its required jobs on the release commit, so the GitLab publication
   command now takes `--commit-oid`. A publisher also refuses a bundle of
