@@ -510,11 +510,10 @@ that the Node runtime bundles. The Node tools themselves SHALL stay owned by the
 
 ### Requirement: Changelog is a release-history contract
 
-`CHANGELOG.md` SHALL follow Keep a Changelog 1.1.0: one leading `Unreleased`
-section, canonical categories, and descending SemVer releases. Within the
-selected checkout's `VERSION` horizon, product tags and released sections SHALL
-correspond one-to-one, except for the current prepared release. Publication
-SHALL bind the exact tag, `VERSION`, first released section, and `HEAD`.
+`CHANGELOG.md` SHALL follow Keep a Changelog, versioned by Semantic Versioning: one leading `Unreleased` section,
+canonical categories, and descending SemVer releases. Within the
+selected checkout's `VERSION` horizon, product tags and released sections SHALL correspond one-to-one, except for the
+current prepared release. Publication SHALL bind the exact tag, `VERSION`, first released section, and `HEAD`.
 
 #### Scenario: Development continues between releases
 
@@ -709,3 +708,25 @@ wait for a running CI.
   release asset trust, and only then expose it at the output path
 - **AND** a bundle that fails download or verification SHALL leave no output directory
 - **AND** an existing output path, including one that appears during acquisition, SHALL fail without being changed.
+
+### Requirement: The changelog preamble names no format version
+
+`CHANGELOG.md`'s preamble SHALL carry the sentence shared by every governed repository, with any line wrapping:
+"The format follows [Keep a Changelog](https://keepachangelog.com/), and versions follow
+[Semantic Versioning](https://semver.org/)." It SHALL carry no version number and no link below either site's root.
+
+#### Scenario: The preamble names a version
+
+- **WHEN** the preamble carries a link below `keepachangelog.com/` or `semver.org/`, a dotted version number, or a
+  number written after the name of Keep a Changelog, Semantic Versioning or SemVer
+- **THEN** changelog validation SHALL fail before release preparation or admission, quoting what it found.
+
+#### Scenario: The preamble omits the shared sentence
+
+- **WHEN** the preamble does not carry the shared sentence, even if it names both conventions in other words
+- **THEN** changelog validation SHALL fail before release preparation or admission, quoting the sentence it needs.
+
+#### Scenario: The sentence wraps differently
+
+- **WHEN** the preamble carries the shared sentence broken across lines at other spaces
+- **THEN** changelog validation SHALL accept it.
