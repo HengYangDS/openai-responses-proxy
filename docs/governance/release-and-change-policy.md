@@ -238,9 +238,11 @@ exactly the supported set.
 
 ## Release identity
 
-`VERSION` owns the strict SemVer release identity. `CHANGELOG.md` follows Keep
-a Changelog 2.0.0 with one leading `Unreleased` section, canonical change
-categories, and released sections in descending SemVer order. Every local
+`VERSION` owns the strict SemVer release identity. `CHANGELOG.md` follows the
+format its preamble names: Keep a Changelog, versioned by Semantic Versioning,
+with one leading `Unreleased` section, canonical change categories, and released
+sections in descending SemVer order. The preamble names neither convention's
+version; ETHOS's paradigm pin holds the version each repository follows. Every local
 product tag appears once in the Changelog, and every released section names a
 real product tag except for the current version while its release commit is
 being prepared. The exact tag, `VERSION`, first released section, and `HEAD`
