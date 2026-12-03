@@ -26,14 +26,19 @@ CHANGELOG_HEADING = re.compile(
     r"(?: - (?P<date>\d{4}-\d{2}-\d{2}))?$"
 )
 CHANGELOG_CATEGORIES = frozenset({"Added", "Changed", "Deprecated", "Removed", "Fixed", "Security"})
-KEEP_A_CHANGELOG_URL = "https://keepachangelog.com/"
-SEMVER_URL = "https://semver.org/"
 PREAMBLE_SENTENCE = (
     "The format follows [Keep a Changelog](https://keepachangelog.com/), "
     "and versions follow [Semantic Versioning](https://semver.org/)."
 )
-CONVENTION_VERSION = re.compile(
-    r"keepachangelog\.com/en/|semver\.org/spec/|\b(?:Keep a Changelog|Semantic Versioning) \d+\.\d+"
+# A version in the preamble shows as a link below either site's root, a dotted version number, or a
+# number written after a convention's name; they are searched in that order.
+PREAMBLE_VERSIONS = (
+    re.compile(r"(?:keepachangelog\.com|semver\.org)/[^\s)/]+/?"),
+    re.compile(r"\bv?\d+\.\d+(?:\.\d+)?\b"),
+    re.compile(
+        r"\b(?:keep a changelog|semantic versioning|semver)\s+(?:version\s+)?v?\d+",
+        re.IGNORECASE,
+    ),
 )
 
 
@@ -81,11 +86,13 @@ def known_release_versions() -> list[str]:
 def _check_preamble(preamble: str) -> None:
     """One versionless sentence states the conventions before the first release."""
     normalized = " ".join(preamble.split())
-    if CONVENTION_VERSION.search(normalized):
-        raise ValueError(
-            "CHANGELOG.md must not name a Keep a Changelog or Semantic Versioning version in its "
-            "preamble; the version belongs to the repository's paradigm pin"
-        )
+    for pattern in PREAMBLE_VERSIONS:
+        if found := pattern.search(normalized):
+            raise ValueError(
+                "CHANGELOG.md must not name a Keep a Changelog or Semantic Versioning version in "
+                f"its preamble (found {found.group(0)!r}); ETHOS records the version for every "
+                "governed repository"
+            )
     if " ".join(PREAMBLE_SENTENCE.split()) not in normalized:
         raise ValueError(
             "CHANGELOG.md must state which conventions it follows in its preamble: "

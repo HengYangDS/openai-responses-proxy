@@ -5,9 +5,11 @@ release it. `CHANGELOG.md`, the release metadata check, its tests and the releas
 1.1.0.
 
 Keep a Changelog 2.0.0 keeps the 1.1.0 format: the six change types, the dated version headings and the `Unreleased`
-section. What changes is the guidance. Three parts of the page that the pinned URL serves bear on this repository:
+section. What changes is the guidance. Three parts of the page that the 2.0.0 URL serves bear on this repository:
 
-- The preamble pins the Keep a Changelog version it follows.
+- The preamble pins the Keep a Changelog version it follows. On the owner's later direction of 2026-12-02 this
+  repository departs from that rule: the changelog names no version, and ETHOS records it once for every governed
+  repository.
 - A breaking change carries a `**Breaking:**` marker, and the project states which interfaces its versions cover.
 - A `Security` entry with a CVE identifier opens with it.
 
@@ -15,10 +17,10 @@ The page also asks that the brief for writing entries be recorded where contribu
 
 ## What Changes
 
-- `CHANGELOG.md`'s preamble carries one sentence naming both conventions, with links that name no version, and
-  names no version of either.
-- The release metadata check requires that sentence, refuses a preamble that names a convention version, and names
-  what it needs.
+- `CHANGELOG.md`'s preamble carries the sentence shared by every governed repository, which names both conventions
+  with links to their sites and no version.
+- The release metadata check requires that sentence and refuses a preamble that carries a version number or a link
+  below either site's root, quoting what it found.
 - The release policy states which interfaces a major version covers.
 - The contribution guide carries the brief for writing changelog entries.
 
@@ -39,6 +41,7 @@ None.
 
 - `CHANGELOG.md`, `tools/release/metadata.py`, `tests/release/test_metadata.py`.
 - `docs/governance/release-and-change-policy.md`, `CONTRIBUTING.md`.
-- ETHOS's repository paradigm holds the version each repository follows. ETHOS 产品构建 stated the shared preamble
-  sentence on 2026-12-03 13:21; the owner's direction of 2026-12-02 is that the preamble name no version. Read on
-  2026-12-03: no code on ETHOS's dev reads a changelog preamble, so its gates accept the new sentence.
+- ETHOS records the Keep a Changelog version for every governed repository; on 2026-12-03 its record still names
+  1.1.0, and its maintainers plan the move to 2.0.0. ETHOS's maintainers set the shared sentence on 2026-12-03, after
+  the owner's direction of 2026-12-02 that the changelog name no version. No code on ETHOS's `dev` reads a changelog
+  preamble, so its gates accept the sentence.
