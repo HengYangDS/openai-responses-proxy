@@ -13,5 +13,7 @@
 
 ## 3. Verification
 
-- [ ] 3.1 The pre-queue checks pass, one fresh independent review is answered, and the full ETHOS proof passes on the
-      lane head.
+- [x] 3.1 The pre-queue checks pass, one fresh independent review is answered, and the full ETHOS proof passes on the
+      lane head. All on `80342493`: the pre-queue checks passed, the review was answered, and the proof passed with
+      ten gates, attestation `5e3cbc78`. The earlier head `dc0600f5` had also passed the pre-queue checks, its own
+      review and a proof of ten gates, attestation `9e1a1391`.
