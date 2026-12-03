@@ -242,7 +242,9 @@ exactly the supported set.
 format its preamble names: Keep a Changelog, versioned by Semantic Versioning,
 with one leading `Unreleased` section, canonical change categories, and released
 sections in descending SemVer order. The preamble names neither convention's
-version; ETHOS's paradigm pin holds the version each repository follows. Every local
+version: ETHOS records it once for every governed repository, in its
+repository-paradigm requirement that governed repositories keep a version
+identity. Every local
 product tag appears once in the Changelog, and every released section names a
 real product tag except for the current version while its release commit is
 being prepared. The exact tag, `VERSION`, first released section, and `HEAD`

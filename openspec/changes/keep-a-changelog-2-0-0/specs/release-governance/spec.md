@@ -2,18 +2,25 @@
 
 ### Requirement: The changelog preamble names no format version
 
-`CHANGELOG.md`'s preamble SHALL carry one sentence naming the two conventions it follows, with links that name no
-version, and SHALL name the version of neither convention.
+`CHANGELOG.md`'s preamble SHALL carry the sentence shared by every governed repository, with any line wrapping:
+"The format follows [Keep a Changelog](https://keepachangelog.com/), and versions follow
+[Semantic Versioning](https://semver.org/)." It SHALL carry no version number and no link below either site's root.
 
-#### Scenario: The preamble names a convention version
+#### Scenario: The preamble names a version
 
-- **WHEN** the preamble names a version of Keep a Changelog or of Semantic Versioning, in a link or in words
-- **THEN** changelog validation SHALL fail before release preparation or admission, naming the versionless rule.
+- **WHEN** the preamble carries a link below `keepachangelog.com/` or `semver.org/`, a dotted version number, or a
+  number written after the name of Keep a Changelog, Semantic Versioning or SemVer
+- **THEN** changelog validation SHALL fail before release preparation or admission, quoting what it found.
 
-#### Scenario: The preamble omits the convention sentence
+#### Scenario: The preamble omits the shared sentence
 
-- **WHEN** the preamble does not carry the sentence that names both conventions
+- **WHEN** the preamble does not carry the shared sentence, even if it names both conventions in other words
 - **THEN** changelog validation SHALL fail before release preparation or admission, quoting the sentence it needs.
+
+#### Scenario: The sentence wraps differently
+
+- **WHEN** the preamble carries the shared sentence broken across lines at other spaces
+- **THEN** changelog validation SHALL accept it.
 
 ## MODIFIED Requirements
 

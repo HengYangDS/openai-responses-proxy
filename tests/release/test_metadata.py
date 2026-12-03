@@ -235,11 +235,19 @@ def test_release_train_admission_uses_exact_local_chronology(
             ),
             "must not name a Keep a Changelog or Semantic Versioning version",
         ),
-        (
-            changelog_document(
-                "## [Unreleased]\n", f"{PREAMBLE} It follows Keep a Changelog 2.0.0."
-            ),
-            "must not name a Keep a Changelog or Semantic Versioning version",
+        *(
+            (
+                changelog_document("## [Unreleased]\n", f"{PREAMBLE} {addition}"),
+                re.escape(f"found {found!r}"),
+            )
+            for addition, found in (
+                ("See [the rules](https://semver.org/spec/v2.0.0.html).", "semver.org/spec/"),
+                ("See [Deutsch](https://keepachangelog.com/de/1.1.0/).", "keepachangelog.com/de/"),
+                ("It follows Keep a Changelog 2.0.0.", "2.0.0"),
+                ("Versions follow Semantic Versioning 2.", "Semantic Versioning 2"),
+                ("It follows SemVer v2.", "SemVer v2"),
+                ("It follows keep a changelog version 1.", "keep a changelog version 1"),
+            )
         ),
         (
             changelog_document(
