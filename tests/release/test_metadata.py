@@ -48,9 +48,9 @@ PREAMBLE = (
 )
 
 
-def changelog_document(sections: str) -> str:
+def changelog_document(sections: str, preamble: str = PREAMBLE) -> str:
     """Return one minimal Keep a Changelog document."""
-    return f"# Changelog\n\n{PREAMBLE}\n\n{sections}"
+    return f"# Changelog\n\n{preamble}\n\n{sections}"
 
 
 def test_release_identity_has_one_strict_semver_and_tag_contract() -> None:
@@ -223,23 +223,29 @@ def test_release_train_admission_uses_exact_local_chronology(
             "change item",
         ),
         (
-            (
-                "# Changelog\n\nThe format follows [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), "
-                "and versions follow [Semantic Versioning](https://semver.org/).\n\n## [Unreleased]\n"
+            changelog_document(
+                "## [Unreleased]\n",
+                PREAMBLE.replace("keepachangelog.com/", "keepachangelog.com/en/2.0.0/"),
             ),
             "must not name a Keep a Changelog or Semantic Versioning version",
         ),
         (
-            (
-                "# Changelog\n\nThe format follows [Keep a Changelog](https://keepachangelog.com/), and versions "
-                "follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).\n\n## [Unreleased]\n"
+            changelog_document(
+                "## [Unreleased]\n", PREAMBLE.replace("semver.org/", "semver.org/spec/v2.0.0.html")
             ),
             "must not name a Keep a Changelog or Semantic Versioning version",
         ),
         (
-            (
-                "# Changelog\n\nThis project follows [Keep a Changelog](https://keepachangelog.com/) and "
-                "[Semantic Versioning](https://semver.org/).\n\n## [Unreleased]\n"
+            changelog_document(
+                "## [Unreleased]\n", f"{PREAMBLE} It follows Keep a Changelog 2.0.0."
+            ),
+            "must not name a Keep a Changelog or Semantic Versioning version",
+        ),
+        (
+            changelog_document(
+                "## [Unreleased]\n",
+                "This project follows [Keep a Changelog](https://keepachangelog.com/) and "
+                "[Semantic Versioning](https://semver.org/).",
             ),
             "must state",
         ),

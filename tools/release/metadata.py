@@ -83,12 +83,13 @@ def _check_preamble(preamble: str) -> None:
     normalized = " ".join(preamble.split())
     if CONVENTION_VERSION.search(normalized):
         raise ValueError(
-            "CHANGELOG.md must not name a Keep a Changelog or Semantic Versioning version in its preamble; "
-            "the version belongs to the repository's paradigm pin"
+            "CHANGELOG.md must not name a Keep a Changelog or Semantic Versioning version in its "
+            "preamble; the version belongs to the repository's paradigm pin"
         )
     if " ".join(PREAMBLE_SENTENCE.split()) not in normalized:
         raise ValueError(
-            f"CHANGELOG.md must state which conventions it follows in its preamble: {PREAMBLE_SENTENCE}"
+            "CHANGELOG.md must state which conventions it follows in its preamble: "
+            f"{PREAMBLE_SENTENCE}"
         )
 
 
