@@ -24,4 +24,5 @@
 - [x] 2.2 Answer one fresh independent review of the whole Change in code or design. Done when every finding has an
       answer. Reviewed on 2026-11-29 at `c8fb21c5`; its two Important and eight Minor findings are answered in this
       Change's documents, `CHANGELOG.md` and the two tests.
-- [ ] 2.3 Pass the ETHOS full proof under a host ticket. Done when the proof of the lane head passes.
+- [x] 2.3 Pass the ETHOS full proof under a host ticket. Done when the proof of the lane head passes. Passed on
+      `7a3c5c08`, ten gates, attestation `64ba5a95`.
