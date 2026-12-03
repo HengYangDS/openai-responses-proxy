@@ -1,7 +1,7 @@
 ## Why
 
 On 2026-12-03 the owner asked that 8.0.2 be published. The supply chain upgrade
-(certifi 2026.11.20, cyclopts 5.5.3, filelock 4.3.2) and the publication gate that
+(certifi 2026.11.20, Cyclopts 5.5.3, filelock 4.3.2) and the publication gate that
 writes nothing to a Forge before that Forge's tag CI has passed landed on both
 Forges' `dev`; `CHANGELOG.md` still lists both entries under Unreleased, so the
 release record must be moved before tagging.

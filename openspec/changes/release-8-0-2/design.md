@@ -3,7 +3,7 @@
 ## Context
 
 On 2026-12-03 the owner authorized publishing 8.0.2. The supply chain move
-(certifi 2026.11.20, cyclopts 5.5.3, filelock 4.3.2) and the release
+(certifi 2026.11.20, Cyclopts 5.5.3, filelock 4.3.2) and the release
 publication gate landed on both Forges' `dev`, and `CHANGELOG.md` lists both
 entries under Unreleased. `VERSION` is still 8.0.1. No product code changes.
 
