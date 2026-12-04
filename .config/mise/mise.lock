@@ -93,38 +93,38 @@ url = "https://github.com/cue-lang/cue/releases/download/v0.18.0/cue_v0.18.0_dar
 url_api = "https://api.github.com/repos/cue-lang/cue/releases/assets/786930830"
 
 [[tools."github:HengYangDS/ethos"]]
-version = "0.2.0-beta.12"
+version = "0.2.0-beta.13"
 backend = "github:HengYangDS/ethos"
-specifiers = ["0.2.0-beta.12"]
+specifiers = ["0.2.0-beta.13"]
 
 [tools."github:HengYangDS/ethos"."platforms.linux-arm64"]
-checksum = "sha256:b7eb93ada12f82f9c755562429367a5e2792a1a2c96013598382fc08a16c873d"
-url = "https://github.com/HengYangDS/ethos/releases/download/v0.2.0-beta.12/ethos-0.2.0-beta.12-linux-arm64.tar.gz"
-url_api = "https://api.github.com/repos/HengYangDS/ethos/releases/assets/801374803"
+checksum = "sha256:10282300a97ab2c337e36fd4ecfbfa5980064f1eaa84dfc4f34b12fd638b50b6"
+url = "https://github.com/HengYangDS/ethos/releases/download/v0.2.0-beta.13/ethos-0.2.0-beta.13-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/HengYangDS/ethos/releases/assets/832969910"
 provenance = "github-attestations"
 
 [tools."github:HengYangDS/ethos"."platforms.linux-arm64-musl"]
-checksum = "sha256:b7eb93ada12f82f9c755562429367a5e2792a1a2c96013598382fc08a16c873d"
-url = "https://github.com/HengYangDS/ethos/releases/download/v0.2.0-beta.12/ethos-0.2.0-beta.12-linux-arm64.tar.gz"
-url_api = "https://api.github.com/repos/HengYangDS/ethos/releases/assets/801374803"
+checksum = "sha256:10282300a97ab2c337e36fd4ecfbfa5980064f1eaa84dfc4f34b12fd638b50b6"
+url = "https://github.com/HengYangDS/ethos/releases/download/v0.2.0-beta.13/ethos-0.2.0-beta.13-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/HengYangDS/ethos/releases/assets/832969910"
 provenance = "github-attestations"
 
 [tools."github:HengYangDS/ethos"."platforms.linux-x64"]
-checksum = "sha256:e5e4a390c9a7616067522606160dc0cc63ee8725acd54b30ab3df89b6cf286f0"
-url = "https://github.com/HengYangDS/ethos/releases/download/v0.2.0-beta.12/ethos-0.2.0-beta.12-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/HengYangDS/ethos/releases/assets/801374843"
+checksum = "sha256:3d417fa474da8b6e658e240e665c1c7fd141415948f5eb7cd621fe1e3ee72e8f"
+url = "https://github.com/HengYangDS/ethos/releases/download/v0.2.0-beta.13/ethos-0.2.0-beta.13-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/HengYangDS/ethos/releases/assets/832969998"
 provenance = "github-attestations"
 
 [tools."github:HengYangDS/ethos"."platforms.linux-x64-musl"]
-checksum = "sha256:e5e4a390c9a7616067522606160dc0cc63ee8725acd54b30ab3df89b6cf286f0"
-url = "https://github.com/HengYangDS/ethos/releases/download/v0.2.0-beta.12/ethos-0.2.0-beta.12-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/HengYangDS/ethos/releases/assets/801374843"
+checksum = "sha256:3d417fa474da8b6e658e240e665c1c7fd141415948f5eb7cd621fe1e3ee72e8f"
+url = "https://github.com/HengYangDS/ethos/releases/download/v0.2.0-beta.13/ethos-0.2.0-beta.13-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/HengYangDS/ethos/releases/assets/832969998"
 provenance = "github-attestations"
 
 [tools."github:HengYangDS/ethos"."platforms.macos-arm64"]
-checksum = "sha256:71929b950100188c39a76026e4ff6a6d2d7a35a8fda608483e1e9b2a18729f59"
-url = "https://github.com/HengYangDS/ethos/releases/download/v0.2.0-beta.12/ethos-0.2.0-beta.12-macos-arm64.tar.gz"
-url_api = "https://api.github.com/repos/HengYangDS/ethos/releases/assets/801374909"
+checksum = "sha256:0c1b61b09aa453912acae3c9c7315aa1063d98210f314662c90218d49fb51efa"
+url = "https://github.com/HengYangDS/ethos/releases/download/v0.2.0-beta.13/ethos-0.2.0-beta.13-macos-arm64.tar.gz"
+url_api = "https://api.github.com/repos/HengYangDS/ethos/releases/assets/832970013"
 provenance = "github-attestations"
 
 [[tools."github:gitleaks/gitleaks"]]
