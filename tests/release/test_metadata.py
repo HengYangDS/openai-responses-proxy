@@ -14,6 +14,7 @@ from typing import Literal
 import pytest
 
 from openai_responses_proxy.lifecycle import records
+from tools.quality.python_matrix import supported_requirement
 from tools.release import identity
 from tools.release import metadata
 
@@ -21,6 +22,7 @@ if TYPE_CHECKING:
     from pytest_mock import MockerFixture
 
 ROOT = Path(__file__).resolve().parents[2]
+_SUPPORTED = supported_requirement(ROOT / ".config/ci/python-versions")
 METADATA_MODULE = "tools.release.metadata"
 GITLAB_LOCKED_PYTHON = "uv run --locked --no-sync --python python --no-python-downloads"
 
@@ -124,7 +126,7 @@ def test_version_file_uses_the_product_grammar(
 @pytest.mark.parametrize(
     ("before", "after", "diagnostic"),
     [
-        ('requires-python = ">=3.12,<3.15"', 'requires-python = ">=3.12"', "require Python"),
+        (f'requires-python = "{_SUPPORTED}"', 'requires-python = ">=3.14"', "require Python"),
         ('dynamic = ["version"]', "dynamic = []", "sole version owner"),
         ('path = "VERSION"', 'path = "version.txt"', "read package version"),
     ],
