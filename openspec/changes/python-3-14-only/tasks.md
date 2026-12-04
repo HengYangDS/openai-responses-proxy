@@ -30,8 +30,16 @@
 
 ## 4. Verification
 
-- [ ] 4.1 Pass the pre-queue checks and every test package that the interpreter matrix runs. Done when each passes on
-      the head that the proof proves.
-- [ ] 4.2 Answer one fresh independent review of the whole Change in code or design. Done when every finding has an
-      answer.
+- [x] 4.1 Pass the pre-queue checks and every test package that the interpreter matrix runs. Done when each passes on
+      the head that the proof proves. On `8b485b2b` governance, prose, spelling and the quality session pass, and the
+      `ci`, `forge`, `quality` and `serving.handoff` packages pass (838 tests, `native_observer` and
+      `native_distribution` deselected because this lane builds no released executable).
+- [x] 4.2 Answer one fresh independent review of the whole Change in code or design. Done when every finding has an
+      answer. Reviewed on 2026-12-05 at `ea908046`: no Critical, two Important (the release policy still named the
+      `tests` session as a proof gate; the handoff control's nesting case left the decoder's `RecursionError` branch
+      untested) and six Minor, all answered in `8b485b2b`: the policy names `quality` and `coverage`, a decoder that
+      raises proves the refusal (it fails with the branch removed), D2 and task 1.2 say the floor and latest images are
+      what CUE refuses to leave out, the metadata test derives the requirement from the matrix, a new test holds the
+      proof profile to the matrix floor, and the changelog and the observation mocks name the platforms and version
+      they have.
 - [ ] 4.3 Pass the ETHOS full proof under a host ticket. Done when the proof of the lane head passes.
