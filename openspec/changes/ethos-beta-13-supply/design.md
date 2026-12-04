@@ -102,7 +102,16 @@ runtime dependency that moves, within major 5, and the CLI tests exercise it.
 
 uv resolves `uv.lock` again with `--upgrade` under `exclude-newer = "24 hours"`; npm resolves `package-lock.json` with
 scripts ignored under its one-day `min-release-age`; Mise writes `mise.lock` for the moved tools on every declared
-platform. The packages that only a lock pins move with them.
+platform. The packages that only a lock pins move with them: in uv's lock `python-discovery` 1.9.9; in npm's, among
+others, `cross-spawn` 7.1.2, which OpenSpec 2.3.0 admits and which leaves the two critical advisories that npm reported
+on the base (GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh).
+
+One high advisory stays, as on the base: OpenSpec's `skills` declares `tar ^7.5.22`, and npm names every tar through 8.0.1
+(GHSA-25mm-r35j-6hgm among them). The decision of 2026-12-02 holds: no override. tar 8 is a rewrite whose
+`ReadEntry` is no longer a stream, `skills` was written against tar 7, and this repository runs only
+`openspec validate`, which takes only `getSupportedAgents` from `skills` and extracts no archive. ETHOS 0.2.0-beta.13 overrides tar to 8.0.4
+inside its own runtime; that does not reach this repository's npm graph. The override joins here when OpenSpec or
+`skills` admits tar 8.
 
 ### D7. Mise tasks check the environment against the lock
 
