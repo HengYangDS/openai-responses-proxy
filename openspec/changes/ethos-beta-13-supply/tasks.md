@@ -25,17 +25,23 @@
 
 ## 3. Environment check
 
-- [ ] 3.1 Add the `environment` task, make the developer Python tasks depend on it and keep Forge governance outside
+- [x] 3.1 Add the `environment` task, make the developer Python tasks depend on it and keep Forge governance outside
       it, as the `ci-diagnostics` delta states (D7). Done when it passes on a bootstrapped checkout, fails, naming the
       fix and bootstrap tasks, on one whose environment differs from the lock, and the test refuses a governance task
-      that reaches it.
-- [ ] 3.2 State the check in CONTRIBUTING and record the Change under `## [Unreleased]` in `CHANGELOG.md`. Done when
-      governance and the prose gate pass.
+      that reaches it. On `f08925d1`, with `certifi` moved off the lock in the lane's environment, `mise run check`
+      stopped at the check with uv's error and that message; after bootstrap the check passed. The test failed when
+      `workflow-supply` was made to depend on the check again, and passes without.
+- [x] 3.2 State the check in CONTRIBUTING and record the Change under `## [Unreleased]` in `CHANGELOG.md`. Done when
+      governance and the prose gate pass. Both pass on `c0e608ec`.
 
 ## 4. Verification
 
 - [ ] 4.1 Pass the pre-queue checks and every test package that the interpreter matrix runs. Done when each passes on
       the head that the proof proves.
-- [ ] 4.2 Answer one fresh independent review of the whole Change in code or design. Done when every finding has an
-      answer.
+- [x] 4.2 Answer one fresh independent review of the whole Change in code or design. Done when every finding has an
+      answer. Reviewed on 2026-12-05 at `5bc87227`: one Critical (the check reached GitLab governance), two Important
+      (Node's musl ARM64 source row; the npm advisory account and its decision record) and six Minor findings, all
+      answered in `f08925d1`, `444ff900` and `c0e608ec`: the workflow tasks left the check, the test derives the
+      developer tasks from the task graph, D6 records the source row and the `tar` decision, and the `ci-diagnostics`
+      delta states the check.
 - [ ] 4.3 Pass the ETHOS full proof under a host ticket. Done when the proof of the lane head passes.
