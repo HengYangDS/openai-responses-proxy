@@ -161,7 +161,10 @@ The read-only dual-Forge verifier accepts explicit `--gitlab-git-url` and
 remote names: verification runs in an isolated bare repository that deliberately
 does not inherit the caller's remote configuration. Both peers must be verified
 against the same product trust anchor bytes; provider-specific account email or
-transport credentials do not create different release identities.
+transport credentials do not create different release identities. `verify`
+reads no token variable: it reads GitHub through the host's `gh` login, GitLab
+through the host's `glab` login, and fetches each tag over its Git URL with the
+caller's Git transport.
 
 Example:
 
@@ -202,11 +205,12 @@ mise exec --locked -- uv run --locked --no-sync python -m tools.release.publicat
 Then publish that bundle with `both`, below, or with one provider command for
 one-sided publication. Each publisher first requires its own peer's tag CI to
 have passed its required jobs on the commit and writes nothing otherwise; a CI
-that is still running is refused, not awaited. Publication is complete only
-when `verify`, above, reports `VERIFIED`; one peer's Release, on its own, is
-not completion. Read both Releases back with `verify`, then install the
-platform asset as the [README](../../README.md#install) describes and read
-`openai-responses-proxy status --json`.
+that is still running is refused, not awaited. Dual-Forge publication is
+complete only when `verify`, above, exits 0, printing
+`publication proof: VERIFIED`, or `"verified":true` with `--json`; one peer's
+Release, on its own, is not completion. Read both Releases back with `verify`,
+then install the platform asset as the [README](../../README.md#install)
+describes and read `openai-responses-proxy status --json`.
 
 Keep the downloaded bundle until both peers have published it. Running the tag
 run's jobs again after the artifact has expired would rebuild the native assets
@@ -239,12 +243,11 @@ maintainer publishes with `private-token`. A maintainer sets the private token i
 environment of that one command from their own credential store; it is never
 written to a file or passed as an argument. GitHub publication runs through the
 host's `gh` login, but GitLab publication never reads the host's `glab` login:
-a host whose only GitLab credential is that login still supplies this token.
-`verify` reads GitLab through the `glab` login and needs no token. The command
-attempts both peers,
-reports every failure, and returns nonzero unless both provider-local
-publications complete. The provider-specific subcommands support an explicitly
-one-sided topology; neither result alone is dual-Forge parity.
+a host whose only GitLab credential is that login must still set this token.
+The `both` command attempts both peers, reports every failure, and returns
+nonzero unless both provider-local publications succeed. The provider-specific
+subcommands support an explicitly one-sided topology; neither result alone is
+dual-Forge parity.
 
 The GitHub workflows read one release secret,
 `CODEX_RESPONSES_PROXY_RELEASE_ASSET_SIGNING_KEY`: the signing key, under its
