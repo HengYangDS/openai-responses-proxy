@@ -5,7 +5,7 @@
       `tools.release.metadata --prepare-release` reports 8.0.2 OK. Done in
       `49815121`; after tagging, `--tag v8.0.2` reports 8.0.2 OK.
 
-## 2. Verification
+## 2. Release record verification
 
 - [x] 2.1 Pass the ETHOS full proof under a host ticket. Done when the proof of
       the lane head passes. It passed on `29d2e1fd` with ten gates, attestation
@@ -13,9 +13,9 @@
 
 ## 3. Publication procedure
 
-- [ ] 3.1 `docs/operations/forge-operations.md` states that publication is
-      complete only when `verify` reports `VERIFIED`, and which credential
-      GitHub publication, GitLab publication and `verify` each read (D3).
-      Done when the pre-queue checks pass on the lane head.
-- [ ] 3.2 One fresh independent review of section 3 is answered in the
-      document or the design.
+- [ ] 3.1 State in `docs/operations/forge-operations.md` that dual-Forge
+      publication is complete only when `verify` exits 0, and which credential
+      GitHub publication, GitLab publication and `verify` each read (D3). Done
+      when the pre-queue checks pass on the lane head that holds it.
+- [ ] 3.2 Have one fresh independent reviewer review the 3.1 commit. Done when
+      every finding is answered in the document or the design.

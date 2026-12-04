@@ -27,26 +27,31 @@ Goals:
 Non-Goals:
 
 - Any other change to the 8.0.2 entries.
-- Tagging, publishing, installing or upgrading the release; those follow the
-  landing as lifecycle steps.
+- Tagging, publishing, installing or upgrading the release. These followed the
+  release record's landing as lifecycle steps: `v8.0.2` names `29d2e1fd`. The
+  document correction lands after that tag and is not part of 8.0.2.
 
 ## Decisions
 
-- D1. The release record is the only file change. `tools.release.metadata
---prepare-release` is the acceptance for the moved entries; releasing with
-  an Unreleased section is refused by that check, so the alternative of
-  leaving the entries in place cannot produce a release.
-- D2. The lane head passes the ETHOS full proof under a host ticket before
-  landing, as for any Change; the proof runs on the release record with no
-  code delta.
+- D1. The release record changes only `VERSION` and `CHANGELOG.md`; D3 adds one
+  operations document. `tools.release.metadata --prepare-release` is the
+  acceptance for the moved entries; releasing with an Unreleased section is
+  refused by that check, so the alternative of leaving the entries in place
+  cannot produce a release.
+- D2. Every head that lands passes the ETHOS full proof under a host ticket
+  first, as for any Change. The release record's proof ran on `29d2e1fd`. The
+  head that carries the document correction and the archive is proved before
+  it lands too; `ethos land` refuses an unproved head, and a Change records
+  neither its landing nor its archive as a task, so that proof is a landing
+  precondition rather than a task.
 - D3. The operations document changes and the publisher does not. GitLab
   publication keeps reading only `OPENAI_RESPONSES_PROXY_GITLAB_PRIVATE_TOKEN`
   or `CI_JOB_TOKEN`; the document states this, that GitHub publication runs
-  through the host's `gh` login, that `verify` reads GitLab through the host's
-  `glab` login, and that publication is complete only when `verify` passes.
-  Letting the publisher fall back to the `glab` login would change the
-  declared credential contract, which is product work outside a release
-  record. The owner asked for the document to be corrected in this Change.
+  through the host's `gh` login, that `verify` reads no token variable, and
+  that dual-Forge publication is complete only when `verify` exits 0. Letting
+  the publisher fall back to the `glab` login would change the declared
+  credential contract, which is product work outside a release record. The
+  owner asked for the document to be corrected in this Change.
 
 ## Risks / Trade-offs
 
