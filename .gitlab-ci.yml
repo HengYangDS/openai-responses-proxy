@@ -1,7 +1,7 @@
 source-and-governance:
   stage: verify
   image:
-    name: ghcr.io/jdx/mise:2026.11.14-debian@sha256:a7df8beaeca2fc6d2e829278e5eef253330db5cde50bb196462616573107b120
+    name: ghcr.io/jdx/mise:2026.12.2-debian@sha256:815eaa02f9c410d44e212b5b7c12073283c14ffa176de3f91e13d5d4fa55e375
     entrypoint:
       - ""
   tags:
@@ -108,7 +108,7 @@ verify-performance:
 source-and-governance-accepted:
   stage: verify
   image:
-    name: ghcr.io/jdx/mise:2026.11.14-debian@sha256:a7df8beaeca2fc6d2e829278e5eef253330db5cde50bb196462616573107b120
+    name: ghcr.io/jdx/mise:2026.12.2-debian@sha256:815eaa02f9c410d44e212b5b7c12073283c14ffa176de3f91e13d5d4fa55e375
     entrypoint:
       - ""
   tags:
@@ -307,7 +307,7 @@ commit-admission:
   stage: verify
   timeout: 15m
   image:
-    name: ghcr.io/jdx/mise:2026.11.14-debian@sha256:a7df8beaeca2fc6d2e829278e5eef253330db5cde50bb196462616573107b120
+    name: ghcr.io/jdx/mise:2026.12.2-debian@sha256:815eaa02f9c410d44e212b5b7c12073283c14ffa176de3f91e13d5d4fa55e375
     entrypoint:
       - ""
   variables:
@@ -344,7 +344,7 @@ commit-admission-accepted:
   stage: verify
   timeout: 15m
   image:
-    name: ghcr.io/jdx/mise:2026.11.14-debian@sha256:a7df8beaeca2fc6d2e829278e5eef253330db5cde50bb196462616573107b120
+    name: ghcr.io/jdx/mise:2026.12.2-debian@sha256:815eaa02f9c410d44e212b5b7c12073283c14ffa176de3f91e13d5d4fa55e375
     entrypoint:
       - ""
   variables:
@@ -386,8 +386,8 @@ stages:
   - release
 variables:
   DEBIAN_FRONTEND: noninteractive
-  UV_PYTHON_FLOOR_IMAGE: ghcr.io/astral-sh/uv:0.13.10-python3.12-trixie-slim@sha256:a3fdff607889036fef414975e3701d14a2b6734ffec10cbdd5ce60d2b6c8853a
-  UV_PYTHON_LATEST_IMAGE: ghcr.io/astral-sh/uv:0.13.10-python3.14-trixie-slim@sha256:b093dbbd7963c765325ecdf866d42915f5327e135569f9dae9c77cac63559bf2
+  UV_PYTHON_FLOOR_IMAGE: ghcr.io/astral-sh/uv:0.13.12-python3.12-trixie-slim@sha256:e887a80d56c5de4f852a9e3af036fb659f5bdf8d630f78bbd946ebcaa56719e0
+  UV_PYTHON_LATEST_IMAGE: ghcr.io/astral-sh/uv:0.13.12-python3.14-trixie-slim@sha256:43543ac0088cb17d2d690ee9a837bbabbdf4a7ca688789514390ef5839cb4401
   UV_CACHE_DIR: $CI_PROJECT_DIR/.cache/uv
   UV_PYTHON_INSTALL_DIR: $CI_PROJECT_DIR/.cache/uv/python
   OPENAI_RESPONSES_PROXY_CI_TARGET: linux-arm64
