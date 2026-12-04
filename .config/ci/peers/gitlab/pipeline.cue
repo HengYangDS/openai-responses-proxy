@@ -67,8 +67,8 @@ gitlab: {
 	stages: ["verify", "release"]
 	variables: {
 		DEBIAN_FRONTEND:                  "noninteractive"
-		UV_PYTHON_FLOOR_IMAGE:            "ghcr.io/astral-sh/uv:0.13.10-python3.12-trixie-slim@sha256:a3fdff607889036fef414975e3701d14a2b6734ffec10cbdd5ce60d2b6c8853a"
-		UV_PYTHON_LATEST_IMAGE:           "ghcr.io/astral-sh/uv:0.13.10-python3.14-trixie-slim@sha256:b093dbbd7963c765325ecdf866d42915f5327e135569f9dae9c77cac63559bf2"
+		UV_PYTHON_FLOOR_IMAGE:            "ghcr.io/astral-sh/uv:0.13.12-python3.12-trixie-slim@sha256:e887a80d56c5de4f852a9e3af036fb659f5bdf8d630f78bbd946ebcaa56719e0"
+		UV_PYTHON_LATEST_IMAGE:           "ghcr.io/astral-sh/uv:0.13.12-python3.14-trixie-slim@sha256:43543ac0088cb17d2d690ee9a837bbabbdf4a7ca688789514390ef5839cb4401"
 		UV_CACHE_DIR:                     _uvCache.UV_CACHE_DIR
 		UV_PYTHON_INSTALL_DIR:            _uvCache.UV_PYTHON_INSTALL_DIR
 		OPENAI_RESPONSES_PROXY_CI_TARGET: "linux-arm64"
