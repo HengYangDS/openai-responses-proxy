@@ -79,9 +79,10 @@ NPM_CONFIG_USERCONFIG = "{{ config_root }}/.config/npm/npmrc"
 NPM_CONFIG_GLOBALCONFIG = "/dev/null"
 
 [tasks.environment]
-description = "Refuse an environment that differs from uv.lock; mise run bootstrap repairs it"
-# Every task below runs its Python tools with --no-sync, so none of them repairs or notices a stale environment.
-run = 'uv sync --locked --check --all-groups --python "{{tools.python.path}}" || { echo "The environment differs from uv.lock; run mise run bootstrap." >&2; exit 1; }'
+description = "Refuse an environment that differs from uv.lock, before a developer task runs Python tools from it"
+# The tasks that depend on this run their Python tools with --no-sync, so none of them repairs or notices a stale
+# environment. Governance runs workflow-check in Forge jobs that sync one group, so the workflow tasks stay outside.
+run = 'uv sync --locked --check --all-groups --python "{{tools.python.path}}" || { echo "The environment or uv.lock is out of date: after a pyproject.toml change run mise run fix, then mise run bootstrap." >&2; exit 1; }'
 
 [tasks.bootstrap]
 description = "Install the locked Python and Node development dependencies"
@@ -94,7 +95,6 @@ run = [
 
 [tasks.workflow-supply]
 description = "Require the original workflow checker and both native integrations"
-depends = ["environment"]
 run = [
   "actionlint -version",
   "shellcheck --version",

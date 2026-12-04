@@ -392,19 +392,41 @@ class TestVerificationContracts:
             'uv run --locked --no-sync --python "{{tools.python.path}}" nox -s ' + session
         )
 
-    def test_python_tasks_check_the_environment_against_the_lock_first(self) -> None:
+    def test_developer_python_tasks_check_the_environment_and_forge_governance_does_not(
+        self,
+    ) -> None:
         tasks = tomllib.loads((ROOT / ".config/mise/config.toml").read_text(encoding="utf-8"))[
             "tasks"
         ]
-        assert tasks["environment"]["run"] == (
-            'uv sync --locked --check --all-groups --python "{{tools.python.path}}"'
-            ' || { echo "The environment differs from uv.lock; run mise run bootstrap." >&2;'
-            " exit 1; }"
+
+        def lines(task: str) -> tuple[str, ...]:
+            run = tasks[task]["run"]
+            return (run,) if isinstance(run, str) else tuple(run)
+
+        def reaches(task: str, target: str) -> bool:
+            called = [
+                line.removeprefix("mise run ")
+                for line in lines(task)
+                if line.startswith("mise run ")
+            ]
+            following = [*tasks[task].get("depends", []), *called]
+            return target in following or any(reaches(name, target) for name in following)
+
+        check = lines("environment")[0]
+        assert check.startswith(
+            'uv sync --locked --check --all-groups --python "{{tools.python.path}}" || '
         )
-        for task in ("quick", "check", "native", "release", "workflow-supply"):
+        assert "mise run fix" in check
+        assert "mise run bootstrap" in check
+        python_tasks = {name for name in tasks if any("uv run " in line for line in lines(name))}
+        # `fix` refreshes the lock itself; governance runs `workflow-check`, through
+        # `workflow-supply`, in Forge jobs whose environments sync only the quality group.
+        outside = {"fix", "workflow-supply", "workflow-check", "bootstrap"}
+        assert python_tasks - outside == {"quick", "check", "native", "release"}
+        for task in python_tasks - outside:
             assert tasks[task]["depends"] == ["environment"], task
-        assert "depends" not in tasks["fix"]
-        assert "depends" not in tasks["bootstrap"]
+        for task in outside:
+            assert not reaches(task, "environment"), task
 
     def test_repository_declares_the_supported_python_matrix_once(self) -> None:
         github = (ROOT / ".github/workflows/verify.yml").read_text(encoding="utf-8")
