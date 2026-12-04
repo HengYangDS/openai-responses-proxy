@@ -73,8 +73,8 @@ gitlab: {
 		UV_PYTHON_INSTALL_DIR:            _uvCache.UV_PYTHON_INSTALL_DIR
 		OPENAI_RESPONSES_PROXY_CI_TARGET: "linux-arm64"
 	}
-	// One digest-pinned uv image for each supported Python minor; the floor and latest images are read from it,
-	// so a minor of the matrix without an image fails to compile.
+	// One digest-pinned uv image for each supported Python minor, keyed by minor. The floor and latest images
+	// are read from it, so a floor or latest minor without an image fails to compile.
 	_uvPythonImages: {
 		"3.14": "ghcr.io/astral-sh/uv:0.13.12-python3.14-trixie-slim@sha256:43543ac0088cb17d2d690ee9a837bbabbdf4a7ca688789514390ef5839cb4401"
 	}

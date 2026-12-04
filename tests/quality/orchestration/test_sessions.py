@@ -6,6 +6,7 @@ import json
 import os
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 from types import ModuleType
 from types import SimpleNamespace
@@ -42,6 +43,18 @@ def test_nox_console_discovers_the_repository_sessions_without_pythonpath() -> N
     sessions = {item["session"] for item in json.loads(result.stdout)}
     supported = (ROOT / ".config/ci/python-versions").read_text(encoding="utf-8").splitlines()
     assert {"quality", "coverage", *(f"tests-{python}" for python in supported)} <= sessions
+
+
+def test_ethos_proof_profile_names_the_matrix_floor() -> None:
+    """The proof's Python sessions and runtimes follow the matrix instead of a second copy of it."""
+    supported = (ROOT / ".config/ci/python-versions").read_text(encoding="utf-8").splitlines()
+    profile = tomllib.loads((ROOT / ".ethos/profile.toml").read_text(encoding="utf-8"))
+    outputs = [
+        output for gate in profile["proof"]["gates"] for output in gate.get("native_outputs", ())
+    ]
+    sessions = {session for output in outputs for session in output["sessions"]}
+    assert {session.rpartition("-")[2] for session in sessions} == {supported[0]}
+    assert {output["python"] for output in outputs if "python" in output} == {supported[0]}
 
 
 @pytest.mark.parametrize(

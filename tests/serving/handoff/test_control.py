@@ -24,7 +24,6 @@ if TYPE_CHECKING:
 
 ROOT = Path(__file__).resolve().parents[3]
 _OVERLONG_NUMBER = b'{"lease_seconds": ' + b"9" * 4301 + b"}"
-_DEEP_NESTING = b"[" * 16_000 + b"]" * 16_000
 
 
 class TestHandoffControlHandler:
@@ -80,6 +79,23 @@ class TestHandoffControlHandler:
 
                 thread_cls.return_value.start.assert_called_once_with()
                 assert thread_cls.call_args.kwargs["target"] == handoff_module.commit
+
+    def test_handler_refuses_json_the_decoder_cannot_descend(
+        self, *, mocker: MockerFixture
+    ) -> None:
+        """A decoder that refuses the nesting is a request the handler answers and never reads.
+
+        The control body limit keeps a real body under the interpreter's depth, so the
+        decoder is made to raise and the handler's own refusal is proved.
+        """
+        fake_self = fake_handler({}, mocker=mocker)
+        fake_self.headers = {**fake_self.headers, "Content-Length": "2"}
+        fake_self.rfile = io.BytesIO(b"{}")
+        mocker.patch.object(control.json, "loads", side_effect=RecursionError)
+        prepare = mocker.patch.object(handoff_module, "prepare")
+        control.prepare_handoff(fake_self, self.bindings)
+        prepare.assert_not_called()
+        fake_self.send_error.assert_called_once_with(400, "invalid handoff JSON")
 
     def test_handler_rejects_non_loopback_clients(self, *, mocker: MockerFixture) -> None:
         handler = fake_handler(expected_metadata(), mocker=mocker)
@@ -190,10 +206,8 @@ class TestHandoffControlHandler:
             ({"Content-Length": "2"}, b"{", 400),
             ({"Content-Length": "1"}, b"{", 400),
             ({"Content-Length": "2"}, b"[]", 400),
-            # A number that Python refuses to convert, and a nesting that Python 3.12 and
-            # 3.13 refuse to descend, are no JSON that the handler reads; each gets an answer.
+            # A number that Python refuses to convert is no JSON that the handler reads.
             ({"Content-Length": str(len(_OVERLONG_NUMBER))}, _OVERLONG_NUMBER, 400),
-            ({"Content-Length": str(len(_DEEP_NESTING))}, _DEEP_NESTING, 400),
         )
         for headers, raw, expected_status in cases:
             with subtests.test(headers=headers, raw=raw[:16]):
