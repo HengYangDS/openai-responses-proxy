@@ -400,8 +400,11 @@ class TestVerificationContracts:
         ]
 
         def lines(task: str) -> tuple[str, ...]:
-            run = tasks[task]["run"]
-            return (run,) if isinstance(run, str) else tuple(run)
+            run: object = tasks[task]["run"]
+            if isinstance(run, str):
+                return (run,)
+            assert isinstance(run, list)
+            return tuple(str(line) for line in run)
 
         def reaches(task: str, target: str) -> bool:
             called = [
