@@ -7,6 +7,13 @@ On 2026-12-03 the owner authorized publishing 8.0.2. The supply chain move
 publication gate landed on both Forges' `dev`, and `CHANGELOG.md` lists both
 entries under Unreleased. `VERSION` is still 8.0.1. No product code changes.
 
+After tagging, the first 8.0.2 Releases were made without the documented
+publication commands, and `verify` refused them. GitHub's was republished with
+the repository's command; GitLab's was republished through the host's `glab`
+login in the publisher's exact form, because no token was in the environment.
+`verify` then passed. The operations document gave neither the completion
+condition nor which host login each command uses.
+
 ## Goals / Non-Goals
 
 Goals:
@@ -14,6 +21,8 @@ Goals:
 - `VERSION` is `8.0.2`.
 - The two Unreleased entries become `## [8.0.2] - 2026-12-03` and Unreleased
   stays empty.
+- The operations document states when publication is complete and which
+  credential each publication and verification command reads.
 
 Non-Goals:
 
@@ -30,6 +39,14 @@ Non-Goals:
 - D2. The lane head passes the ETHOS full proof under a host ticket before
   landing, as for any Change; the proof runs on the release record with no
   code delta.
+- D3. The operations document changes and the publisher does not. GitLab
+  publication keeps reading only `OPENAI_RESPONSES_PROXY_GITLAB_PRIVATE_TOKEN`
+  or `CI_JOB_TOKEN`; the document states this, that GitHub publication runs
+  through the host's `gh` login, that `verify` reads GitLab through the host's
+  `glab` login, and that publication is complete only when `verify` passes.
+  Letting the publisher fall back to the `glab` login would change the
+  declared credential contract, which is product work outside a release
+  record. The owner asked for the document to be corrected in this Change.
 
 ## Risks / Trade-offs
 
