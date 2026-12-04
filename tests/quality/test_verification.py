@@ -392,6 +392,20 @@ class TestVerificationContracts:
             'uv run --locked --no-sync --python "{{tools.python.path}}" nox -s ' + session
         )
 
+    def test_python_tasks_check_the_environment_against_the_lock_first(self) -> None:
+        tasks = tomllib.loads((ROOT / ".config/mise/config.toml").read_text(encoding="utf-8"))[
+            "tasks"
+        ]
+        assert tasks["environment"]["run"] == (
+            'uv sync --locked --check --all-groups --python "{{tools.python.path}}"'
+            ' || { echo "The environment differs from uv.lock; run mise run bootstrap." >&2;'
+            " exit 1; }"
+        )
+        for task in ("quick", "check", "native", "release", "workflow-supply"):
+            assert tasks[task]["depends"] == ["environment"], task
+        assert "depends" not in tasks["fix"]
+        assert "depends" not in tasks["bootstrap"]
+
     def test_repository_declares_the_supported_python_matrix_once(self) -> None:
         github = (ROOT / ".github/workflows/verify.yml").read_text(encoding="utf-8")
         gitlab = (ROOT / ".gitlab-ci.yml").read_text(encoding="utf-8")
