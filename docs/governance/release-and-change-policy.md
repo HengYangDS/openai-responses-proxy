@@ -124,14 +124,16 @@ toolchain authoritative in interactive shells, agents, and other non-login
 processes alike.
 
 `quick` is optional feedback, not a second admission graph. `full` composes the
-locked governance tools, the strict quality and coverage owner on the lowest
-supported Python, and the remaining Python compatibility runs without repeating
-equivalent work.
+locked governance tools and the strict quality and coverage owner on the lowest
+supported Python; with one supported minor, that coverage run is the whole local
+behavior run.
 
 For a Change, the ETHOS full proof stands in for `full`. Its gates in
-[`.ethos/profile.toml`](../../.ethos/profile.toml) run the `quality`, `coverage`
-and `tests` sessions, so the Change runs `governance` in addition to the proof
-and does not also run `full`. [CONTRIBUTING](../../CONTRIBUTING.md) gives the order.
+[`.ethos/profile.toml`](../../.ethos/profile.toml) run the `quality` and
+`coverage` sessions on the lowest supported Python; the compatibility `tests`
+session runs only in each Forge's own job. The Change runs `governance` in
+addition to the proof and does not also run `full`.
+[CONTRIBUTING](../../CONTRIBUTING.md) gives the order.
 
 Statement and measured branch coverage must each be strictly above 95%.
 Warnings are errors. Product and development dependencies come from this

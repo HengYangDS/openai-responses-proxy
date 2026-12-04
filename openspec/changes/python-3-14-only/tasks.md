@@ -6,9 +6,9 @@
       the tests that bind the matrix pass. On `29f4db20` governance reports no drift, the file reads `3.14`, and the
       `ci`, `forge` and `quality` test packages pass; their matrix tests read `.config/ci/python-versions`.
 - [x] 1.2 Declare one uv image per supported minor in `pipeline.cue` and derive the floor and latest images from it
-      (D2). Done when both rendered variables name the 3.14 image and CUE refuses a matrix minor without one. Both
-      variables in `.gitlab-ci.yml` name it; with `3.15` added to the matrix in a copy, `cue export` stopped at
-      `undefined field: "3.15"`.
+      (D2). Done when both rendered variables name the 3.14 image and CUE refuses a floor or latest minor without an
+      image. Both variables in `.gitlab-ci.yml` name it; with `3.15` added to the matrix in a copy, `cue export`
+      stopped at `undefined field: "3.15"`.
 
 ## 2. Static analysis and lock
 

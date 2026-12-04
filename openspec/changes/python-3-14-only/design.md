@@ -36,10 +36,12 @@ GitLab job images and their tests for no behavior, and the next supported minor 
 
 ### D2. One uv image per minor on GitLab
 
-`pipeline.cue` declares `_uvPythonImages`, one digest-pinned uv image for each supported minor, and derives
-`UV_PYTHON_FLOOR_IMAGE` and `UV_PYTHON_LATEST_IMAGE` from it by the matrix's first and last minor. CUE refuses a
-matrix minor without an image. The rendered pipeline holds the same image in both variables; the declaration holds it
-once. Renovate's image rule matches any quoted image literal in `pipeline.cue`, so it still finds it.
+`pipeline.cue` declares `_uvPythonImages`, one digest-pinned uv image keyed by supported minor, and derives
+`UV_PYTHON_FLOOR_IMAGE` and `UV_PYTHON_LATEST_IMAGE` from it by the matrix's first and last minor, so a floor or
+latest minor without an image fails to compile. A middle minor needs no image because nothing reads one; CUE does not
+refuse it, since a type-only field of the hidden declaration is evaluated only where it is read. The rendered pipeline
+holds the same image in both variables; the declaration holds it once. Renovate's image rule matches any quoted image
+literal in `pipeline.cue`, so it still finds it.
 
 ### D3. The proof's behavior gate runs `coverage` alone
 
@@ -62,9 +64,10 @@ call becomes `Path.exists`.
 
 ### D6. Documents state the range by owner
 
-README, CONTRIBUTING, the release policy, the responsibilities policy and the Renovate description name the floor or
-the matrix without listing minors, since the matrix owns them; the OpenSpec project context, which models read without
-the repository, says 3.14.
+README, CONTRIBUTING, the release policy and the responsibilities policy name the floor or the matrix without listing
+minors, since the matrix owns them. Two descriptions keep a version for the declaration they govern: the OpenSpec
+project context says 3.14, and the Renovate release-runtime rule says 3.14 because `.config/mise/python-release`, not
+the support matrix, owns that version.
 The three spec scenarios that list 3.12, 3.13 and 3.14 name the supported minors instead, so the CUE declaration stays
 their one inventory.
 

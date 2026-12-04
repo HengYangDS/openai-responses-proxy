@@ -109,7 +109,7 @@ def test_native_helper_supply_refuses_unsupplied_or_invalid_requirements(
 def _native_session(
     name: str, tmp_path: Path, mocker: MockerFixture, nox_configuration: ModuleType
 ) -> tuple[Path, list[tuple[tuple[str, ...], dict[str, object]]]]:
-    """Run one 3.12 session with native output selected.
+    """Run one session of the lowest supported Python with native output selected.
 
     Returns the output directory and each command that the session ran, with its options.
     """
@@ -117,7 +117,7 @@ def _native_session(
     output.mkdir()
     work = tmp_path / "work"
     work.mkdir()
-    session = mocker.Mock(python="3.12", bin=str(tmp_path))
+    session = mocker.Mock(python="3.14", bin=str(tmp_path))
     session.name = name
     session.env = {}
     session.create_tmp.return_value = str(work)
@@ -157,7 +157,7 @@ def test_quality_reports_bind_the_static_checker_and_run_no_test_case(
         "ethos.domain.quality.nox",
         "run",
     )
-    assert checker[checker.index("--session") + 1] == "quality-3.12"
+    assert checker[checker.index("--session") + 1] == "quality-3.14"
     assert checker[checker.index("--runtime-output") + 1] == str(
         output / "quality-ruff-runtime.json"
     )
@@ -180,7 +180,7 @@ def test_coverage_reports_bind_the_behavior_run_and_preserve_outer_attempt(
 
     assert [args for args, _options in calls if "ruff" in args] == []
     behavior, nested = [(args, options) for args, options in calls if "pytest" in args]
-    assert behavior[0][behavior[0].index("--ethos-native-session") + 1] == "coverage-3.12"
+    assert behavior[0][behavior[0].index("--ethos-native-session") + 1] == "coverage-3.14"
     assert behavior[0][behavior[0].index("--ethos-runtime-output") + 1] == str(
         output / "coverage-runtime.json"
     )
