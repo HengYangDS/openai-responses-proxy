@@ -1,8 +1,8 @@
 schema: spec-driven
 context: |
   OpenAI Responses Proxy is a runtime-files compatibility adapter for third-party
-  Responses endpoints. VERSION owns release identity. Python support is 3.12,
-  3.13, and 3.14. GitLab and GitHub are independent publication planes.
+  Responses endpoints. VERSION owns release identity. Python support is 3.14
+  only. GitLab and GitHub are independent publication planes.
 rules:
   proposal:
     - Follow the official proposal template. State why the change is needed, what changes, the

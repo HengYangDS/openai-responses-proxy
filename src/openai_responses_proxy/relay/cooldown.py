@@ -75,7 +75,7 @@ def retry_after_seconds(
             if target.tzinfo is None:
                 target = target.replace(tzinfo=UTC)
             seconds = int((target - current).total_seconds() + 0.999)
-        except (TypeError, ValueError, OverflowError):
+        except TypeError, ValueError, OverflowError:
             seconds = 0
     if seconds <= 0:
         return RATE_LIMIT_FALLBACK_SECONDS

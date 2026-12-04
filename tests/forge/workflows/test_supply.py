@@ -4,8 +4,7 @@ import json
 import re
 import subprocess
 import tomllib
-from collections.abc import Mapping
-from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import Literal
 
 import pytest
@@ -18,6 +17,10 @@ from tests.forge.workflows.fixtures import _string
 from tests.forge.workflows.fixtures import _strings
 from tests.quality.fixtures import ROOT
 from tools.ci.project import render
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+    from pathlib import Path
 
 GITLAB_LOCKED_PYTHON = "uv run --locked --no-sync --python python --no-python-downloads"
 
@@ -38,7 +41,8 @@ def test_uv_consumers_share_the_integrity_locked_version() -> None:
         assert re.fullmatch(r"sha256:[0-9a-f]{64}", platform["checksum"])
         assert platform["provenance"] == "github-attestations"
     variables = _mapping(_load_yaml(ROOT / ".gitlab-ci.yml")["variables"])
-    for name, python in (("FLOOR", "3.12"), ("LATEST", "3.14")):
+    supported = (ROOT / ".config/ci/python-versions").read_text(encoding="utf-8").splitlines()
+    for name, python in (("FLOOR", supported[0]), ("LATEST", supported[-1])):
         assert re.fullmatch(
             rf"ghcr.io/astral-sh/uv:{re.escape(version)}-python{re.escape(python)}"
             r"-trixie-slim@sha256:[0-9a-f]{64}",

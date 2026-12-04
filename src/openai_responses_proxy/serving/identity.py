@@ -170,7 +170,7 @@ def is_earlier_payload_shape(executable: Path) -> bool:
         schema = _read_manifest(_runtime_root(executable) / inventory.MANIFEST_FILENAME).get(
             "schema_version"
         )
-    except (IndexError, OSError, TypeError, ValueError):
+    except IndexError, OSError, TypeError, ValueError:
         return False
     return type(schema) is int and 0 < schema < inventory.MANIFEST_SCHEMA_VERSION
 

@@ -95,8 +95,8 @@ mise run check
 ```
 
 `quick` is the editing feedback loop. `check` calls Nox's `full` admission and avoids
-rerunning `quick` or the Python 3.12 behavior inventory already exercised by
-strict branch-aware coverage. Nox stops at the first failing session, and `full`
+rerunning `quick` or the behavior inventory that strict branch-aware coverage
+already exercises on the lowest supported Python. Nox stops at the first failing session, and `full`
 starts governance first, so a governance failure ends the check in seconds.
 
 For a Change, the ETHOS full proof stands in for `check`, as the

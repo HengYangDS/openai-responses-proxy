@@ -240,7 +240,7 @@ def test_native_ty_enforces_the_declared_boundary_without_mutation(
             "--config-file",
             str(ROOT / ".config/checks/ty/ty.toml"),
             "--python-version",
-            "3.12",
+            (ROOT / ".config/ci/python-versions").read_text(encoding="utf-8").splitlines()[0],
             "--python-platform",
             "all",
             "--error-on-warning",

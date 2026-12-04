@@ -311,7 +311,7 @@ def _first_health(child: subprocess.Popen[bytes], port: int) -> bytes:
             body = response.read()
             if response.status == HTTPStatus.OK and time.monotonic() < deadline:
                 return body
-        except (OSError, http.client.HTTPException):
+        except OSError, http.client.HTTPException:
             pass
         finally:
             connection.close()

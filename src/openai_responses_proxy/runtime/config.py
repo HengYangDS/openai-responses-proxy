@@ -186,7 +186,7 @@ def _integer(source: Mapping[str, str], name: str, default: int, minimum: int, m
         raise ConfigurationError(f"{name} must be an integer in {minimum}..{maximum}")
     try:
         value = int(raw)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         raise ConfigurationError(f"{name} must be an integer in {minimum}..{maximum}") from None
     if not minimum <= value <= maximum:
         raise ConfigurationError(f"{name} must be an integer in {minimum}..{maximum}")
@@ -201,7 +201,7 @@ def _number(
         raise ConfigurationError(f"{name} must be a finite number in {minimum:g}..{maximum:g}")
     try:
         value = float(raw)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         raise ConfigurationError(
             f"{name} must be a finite number in {minimum:g}..{maximum:g}"
         ) from None

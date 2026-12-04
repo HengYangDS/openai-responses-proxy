@@ -286,7 +286,7 @@ def _observe_supervision(
         )
         if control_ctx is not None and bound and not native.projection_is_current(control_ctx):
             return "outdated", True
-    except (OSError, errors.InstallError, errors.UnsupportedPlatformError):
+    except OSError, errors.InstallError, errors.UnsupportedPlatformError:
         return "unknown", False
     else:
         return service, bound
@@ -300,7 +300,7 @@ def _stopped_supervisor_is_bound(active: runtime_context.RuntimeContext) -> bool
         ]
         control_ctx = generation.require_control_context(active)
         configured = adapter().configured_executable(control_ctx)
-    except (OSError, errors.InstallError, errors.UnsupportedPlatformError):
+    except OSError, errors.InstallError, errors.UnsupportedPlatformError:
         return False
     return (
         installed_port == str(active.port)
@@ -407,7 +407,7 @@ def reload(
                 lease_seconds=lease_seconds,
                 source_listener=source_listener,
             )
-        except (OSError, RuntimeError):
+        except OSError, RuntimeError:
             resolution, resolved_runtime = "unknown", None
         if resolution == "finalized" and isinstance(resolved_runtime, dict):
             reloaded = {

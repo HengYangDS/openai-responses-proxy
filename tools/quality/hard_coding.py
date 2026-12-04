@@ -58,7 +58,7 @@ def _python_constants(path: Path) -> dict[str, object]:
             continue
         try:
             value = ast.literal_eval(statement.value)
-        except (ValueError, TypeError):
+        except ValueError, TypeError:
             if isinstance(statement.value, ast.Name) and statement.value.id in constants:
                 value = constants[statement.value.id]
             else:
@@ -125,7 +125,7 @@ def _projection_errors(
         target_path = root / target
         try:
             selected = _toml_selection(target_path, selector)
-        except (OSError, KeyError, tomllib.TOMLDecodeError):
+        except OSError, KeyError, tomllib.TOMLDecodeError:
             errors.append(
                 f"hard_coding_projection_selector_missing:{identifier}:{target}:{selector}"
             )

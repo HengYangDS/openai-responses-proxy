@@ -88,7 +88,7 @@ def sanitize_responses_body(raw: bytes) -> ProjectionResult:
         payload = json.loads(
             raw, parse_float=_finite_json_number, parse_constant=_finite_json_number
         )
-    except (TypeError, ValueError, RecursionError, UnicodeError):
+    except TypeError, ValueError, RecursionError, UnicodeError:
         return ProjectionResult(None, "rejected", reason="invalid_json")
     if not isinstance(payload, dict):
         return ProjectionResult(None, "rejected", reason="request_not_object")
@@ -149,7 +149,7 @@ def sanitize_responses_body(raw: bytes) -> ProjectionResult:
         encoded = json.dumps(
             candidate, ensure_ascii=False, separators=(",", ":"), allow_nan=False
         ).encode()
-    except (TypeError, ValueError, RecursionError, UnicodeError):
+    except TypeError, ValueError, RecursionError, UnicodeError:
         return ProjectionResult(None, "rejected", reason="serialization_failed")
     return ProjectionResult(
         encoded,

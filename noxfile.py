@@ -41,7 +41,8 @@ performance_measurement = _load_repository_module(
     "proxy_performance_measurement", "tools/performance/measurement.py"
 )
 PYTHONS = tuple((ROOT / ".config/ci/python-versions").read_text(encoding="utf-8").splitlines())
-MIN_PYTHON, *_, MAX_PYTHON = PYTHONS
+# The floor and the latest supported minor; they are one minor while the matrix holds one.
+MIN_PYTHON, MAX_PYTHON = PYTHONS[0], PYTHONS[-1]
 RELEASE_PYTHON = (ROOT / ".config/mise/python-release").read_text(encoding="utf-8").strip()
 PYTEST_COMMAND = (
     "python",

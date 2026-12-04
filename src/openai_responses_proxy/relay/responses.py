@@ -138,7 +138,7 @@ def _read_responses_body(handler: BaseHTTPRequestHandler) -> tuple[bytes | None,
         return None, "invalid_content_length"
     try:
         length = int(value)
-    except (ValueError, OverflowError):
+    except ValueError, OverflowError:
         return None, "invalid_content_length"
     if length > _SETTINGS.request_body_max_bytes:
         return None, "request_body_too_large"

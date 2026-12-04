@@ -40,7 +40,8 @@ def test_nox_console_discovers_the_repository_sessions_without_pythonpath() -> N
         timeout=30,
     )
     sessions = {item["session"] for item in json.loads(result.stdout)}
-    assert {"quality", "coverage", "tests-3.12", "tests-3.13", "tests-3.14"} <= sessions
+    supported = (ROOT / ".config/ci/python-versions").read_text(encoding="utf-8").splitlines()
+    assert {"quality", "coverage", *(f"tests-{python}" for python in supported)} <= sessions
 
 
 @pytest.mark.parametrize(

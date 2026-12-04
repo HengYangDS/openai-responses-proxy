@@ -3,8 +3,7 @@
 import re
 import shlex
 import subprocess
-from collections.abc import Mapping
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 from openai_responses_proxy import product_identity
 from tests.forge.workflows.fixtures import _load_yaml
@@ -17,6 +16,10 @@ from tests.quality.fixtures import git
 from tools.git_environment import isolated_config_environment
 from tools.quality.python import source_manifest
 from tools.release.publication.github import observe as github_observer
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+    from pathlib import Path
 
 GITLAB_LOCKED_PYTHON = "uv run --locked --no-sync --python python --no-python-downloads"
 

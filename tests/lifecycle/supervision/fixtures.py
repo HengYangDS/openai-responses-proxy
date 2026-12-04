@@ -27,7 +27,7 @@ def capture_generation(pid: int, expected_path: str) -> process.OwnedProcess | N
     """Capture an already-proven PID as one exact process generation without reading argv."""
     try:
         created_at = process._created_at(psutil.Process(pid))
-    except (OSError, TypeError, psutil.Error):
+    except OSError, TypeError, psutil.Error:
         return None
     return process.OwnedProcess(
         pid,

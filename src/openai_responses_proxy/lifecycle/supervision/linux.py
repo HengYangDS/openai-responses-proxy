@@ -79,7 +79,7 @@ def configured_executable(ctx: runtime_spec.NativeServiceContext) -> str | None:
     """Return the executable from one unambiguous product systemd unit."""
     try:
         lines = Path(_unit_path(ctx)).read_text(encoding="utf-8").splitlines()
-    except (OSError, UnicodeError):
+    except OSError, UnicodeError:
         return None
     commands = [line.removeprefix("ExecStart=") for line in lines if line.startswith("ExecStart=")]
     if len(commands) != 1:

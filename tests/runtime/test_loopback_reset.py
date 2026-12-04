@@ -224,7 +224,7 @@ def _accept(listening: socket.socket) -> socket.socket | None:
     """Return the next connection of the queue, or nothing where the platform gives none."""
     try:
         accepted, _peer = listening.accept()
-    except (ConnectionError, TimeoutError):
+    except ConnectionError, TimeoutError:
         return None
     return accepted
 

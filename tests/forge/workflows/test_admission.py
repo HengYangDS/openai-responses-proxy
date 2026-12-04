@@ -158,7 +158,8 @@ def test_forge_workflows_partition_review_accepted_and_release_proof() -> None:
     python = _mapping(gitlab["verify-python"])
     matrix_values = _sequence(_mapping(python["parallel"])["matrix"])
     matrix = _mapping(matrix_values[0])
-    assert matrix["PYTHON_VERSION"] == ["3.12", "3.13", "3.14"]
+    supported = (ROOT / ".config/ci/python-versions").read_text(encoding="utf-8").splitlines()
+    assert matrix["PYTHON_VERSION"] == supported
     python_script = _strings(python["script"])
     assert "nox -s full" not in "\n".join(python_script)
     assert any('nox -s "tests-$PYTHON_VERSION"' in command for command in python_script)

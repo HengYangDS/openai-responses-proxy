@@ -213,7 +213,7 @@ def install_native_helpers(session: nox.Session) -> None:
         return
     try:
         requirement = native_helper_requirement()
-    except (OSError, ValueError):
+    except OSError, ValueError:
         session.error("native evidence requires the selected immutable ETHOS wheel")
     session.install(
         "--no-deps",

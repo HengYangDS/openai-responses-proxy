@@ -43,18 +43,18 @@ writes_files = true
 [[proof.gates.native_outputs]]
 path = "quality-nox.json"
 format = "nox-json"
-sessions = ["quality-3.12"]
+sessions = ["quality-3.14"]
 
 [[proof.gates.native_outputs]]
 path = "quality-ruff.sarif"
 format = "sarif"
-sessions = ["quality-3.12"]
+sessions = ["quality-3.14"]
 
 [[proof.gates.native_outputs]]
 path = "quality-ruff-runtime.json"
 format = "python-runtime-json"
-sessions = ["quality-3.12"]
-python = "3.12"
+sessions = ["quality-3.14"]
+python = "3.14"
 configuration = ".config/checks/ruff/ruff.toml"
 dependency_groups = ["quality"]
 
@@ -76,8 +76,6 @@ command = [
   "nox",
   "-s",
   "coverage",
-  "tests-3.13",
-  "tests-3.14",
   "--report",
   "{native_output}/matrix-nox.json",
 ]
@@ -93,73 +91,27 @@ writes_files = true
 [[proof.gates.native_outputs]]
 path = "matrix-nox.json"
 format = "nox-json"
-sessions = ["coverage-3.12", "tests-3.13", "tests-3.14"]
+sessions = ["coverage-3.14"]
 
 [[proof.gates.native_outputs]]
 path = "coverage.xml"
 format = "junit-xml"
-sessions = ["coverage-3.12"]
+sessions = ["coverage-3.14"]
 
 [[proof.gates.native_outputs]]
 path = "coverage-pytest.jsonl"
 format = "pytest-jsonl"
-sessions = ["coverage-3.12"]
+sessions = ["coverage-3.14"]
 
 [[proof.gates.native_outputs]]
 path = "coverage-coverage.xml"
 format = "cobertura-xml"
-sessions = ["coverage-3.12"]
+sessions = ["coverage-3.14"]
 
 [[proof.gates.native_outputs]]
 path = "coverage-runtime.json"
 format = "python-runtime-json"
-sessions = ["coverage-3.12"]
-python = "3.12"
-configuration = ".config/checks/pytest/pytest.toml"
-dependency_groups = ["quality"]
-
-[[proof.gates.native_outputs]]
-path = "tests-3.13.xml"
-format = "junit-xml"
-sessions = ["tests-3.13"]
-
-[[proof.gates.native_outputs]]
-path = "tests-3.13-pytest.jsonl"
-format = "pytest-jsonl"
-sessions = ["tests-3.13"]
-
-[[proof.gates.native_outputs]]
-path = "tests-3.13-coverage.xml"
-format = "cobertura-xml"
-sessions = ["tests-3.13"]
-
-[[proof.gates.native_outputs]]
-path = "tests-3.13-runtime.json"
-format = "python-runtime-json"
-sessions = ["tests-3.13"]
-python = "3.13"
-configuration = ".config/checks/pytest/pytest.toml"
-dependency_groups = ["quality"]
-
-[[proof.gates.native_outputs]]
-path = "tests-3.14.xml"
-format = "junit-xml"
-sessions = ["tests-3.14"]
-
-[[proof.gates.native_outputs]]
-path = "tests-3.14-pytest.jsonl"
-format = "pytest-jsonl"
-sessions = ["tests-3.14"]
-
-[[proof.gates.native_outputs]]
-path = "tests-3.14-coverage.xml"
-format = "cobertura-xml"
-sessions = ["tests-3.14"]
-
-[[proof.gates.native_outputs]]
-path = "tests-3.14-runtime.json"
-format = "python-runtime-json"
-sessions = ["tests-3.14"]
+sessions = ["coverage-3.14"]
 python = "3.14"
 configuration = ".config/checks/pytest/pytest.toml"
 dependency_groups = ["quality"]

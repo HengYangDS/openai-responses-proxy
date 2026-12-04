@@ -47,7 +47,7 @@
   "platformAutomerge": false,
   "packageRules": [
     {
-      "description": "CUE owns the supported Python range, 3.12 to 3.14, so no proposal edits requires-python.",
+      "description": "CUE owns the supported Python range, so no proposal edits requires-python.",
       "matchManagers": ["pep621"],
       "matchDepNames": ["python"],
       "enabled": false
