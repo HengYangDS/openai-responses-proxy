@@ -31,7 +31,7 @@ command = [
   "--report",
   "{native_output}/quality-nox.json",
 ]
-verification_providers = ["ethos.adapters.gates.python_quality:static_report"]
+verification_providers = ["provider.python-static"]
 dimensions = ["static-analysis", "types", "structure", "coverage"]
 execution_mode = "subprocess"
 evidence_class = "proof"
@@ -81,7 +81,7 @@ command = [
   "--report",
   "{native_output}/matrix-nox.json",
 ]
-verification_providers = ["ethos.adapters.gates.python_quality:behavior_report"]
+verification_providers = ["provider.python-behavior"]
 dimensions = ["behavior", "test"]
 execution_mode = "subprocess"
 evidence_class = "proof"

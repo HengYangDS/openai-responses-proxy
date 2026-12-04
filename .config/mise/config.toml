@@ -53,7 +53,7 @@ cue = "0.18.0"
 "github:lycheeverse/lychee" = "lychee-v0.24.2"
 
 # Repository governance: ETHOS's own pin, which `ethos lane repair-paradigm --pin` writes
-"github:HengYangDS/ethos" = "0.2.0-beta.12"
+"github:HengYangDS/ethos" = "0.2.0-beta.13"
 
 [vars]
 # The digest-pinned Renovate release that validates and inspects the dependency proposal policy.
