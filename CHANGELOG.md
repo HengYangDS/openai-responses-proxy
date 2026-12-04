@@ -8,6 +8,21 @@ other's publication authority.
 
 ## [Unreleased]
 
+### Changed
+
+- Bind ETHOS 0.2.0-beta.13, which governs this repository, its lanes and hosted
+  commit admission on both forges. The two Python gates name their providers by
+  ETHOS's catalog IDs.
+- Move the supply chain to its latest stable releases at the repository's
+  24-hour release age. The next release assets bundle `cyclopts` 5.7.1. CI uses
+  `coverage` 7.18.0, `ty` 1.1.0, uv 0.13.12 with its GitLab images and
+  `setup-uv` v10.4.2, `jdx/mise-action` v5.5.0 with Mise 2026.12.2, Node
+  26.14.0, ShellCheck 0.12.0, OpenSpec 2.3.0 and Prettier 3.10.2; the local
+  dependency-policy tasks use Renovate 45.14.1. The uv and npm locks take the
+  newest releases their ranges admit at the release age.
+- The mise tasks that run Python tools stop when the checkout's environment
+  differs from `uv.lock`, and name `mise run bootstrap`.
+
 ## [8.0.2] - 2026-12-03
 
 ### Changed

@@ -80,7 +80,10 @@ inherited Python override does not select the development interpreter. Nox owns
 disposable `.nox/<session>` environments and selects compatibility interpreters
 independently. Download caches may be shared; mutable environments are local to
 their worktree or Nox session. Repeat bootstrap after dependency locks change;
-editing checks do not reinstall Node dependencies.
+editing checks do not reinstall Node dependencies. Every task that runs a
+Python tool from `.venv` first runs `mise run environment`, which compares the
+environment with `uv.lock` without writing and stops, naming bootstrap, when
+they differ; `fix` changes the lock itself and does not.
 
 Run the repository-owned gates:
 

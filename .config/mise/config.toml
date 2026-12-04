@@ -78,6 +78,11 @@ npm_config_registry = false
 NPM_CONFIG_USERCONFIG = "{{ config_root }}/.config/npm/npmrc"
 NPM_CONFIG_GLOBALCONFIG = "/dev/null"
 
+[tasks.environment]
+description = "Refuse an environment that differs from uv.lock; mise run bootstrap repairs it"
+# Every task below runs its Python tools with --no-sync, so none of them repairs or notices a stale environment.
+run = 'uv sync --locked --check --all-groups --python "{{tools.python.path}}" || { echo "The environment differs from uv.lock; run mise run bootstrap." >&2; exit 1; }'
+
 [tasks.bootstrap]
 description = "Install the locked Python and Node development dependencies"
 run = [
@@ -89,6 +94,7 @@ run = [
 
 [tasks.workflow-supply]
 description = "Require the original workflow checker and both native integrations"
+depends = ["environment"]
 run = [
   "actionlint -version",
   "shellcheck --version",
@@ -102,6 +108,7 @@ run = 'uv run --locked --no-sync --python "{{tools.python.path}}" actionlint'
 
 [tasks.quick]
 description = "Run the editing feedback loop"
+depends = ["environment"]
 run = 'uv run --locked --no-sync --python "{{tools.python.path}}" nox -s quick'
 
 [tasks.fix]
@@ -110,14 +117,17 @@ run = 'uv run --locked --no-sync --python "{{tools.python.path}}" nox -s fix'
 
 [tasks.check]
 description = "Run repository governance, quality, and Python compatibility gates"
+depends = ["environment"]
 run = 'uv run --locked --no-sync --python "{{tools.python.path}}" nox -s full'
 
 [tasks.native]
 description = "Verify the native artifact and real host service lifecycle"
+depends = ["environment"]
 run = 'uv run --locked --no-sync --python "{{tools.python.path}}" nox -s release'
 
 [tasks.release]
 description = "Build and verify the native release asset without service registration"
+depends = ["environment"]
 run = 'uv run --locked --no-sync --python "{{tools.python.path}}" nox -s release_asset'
 
 [tasks."dependencies:check"]
