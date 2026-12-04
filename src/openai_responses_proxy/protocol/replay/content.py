@@ -36,7 +36,7 @@ def _is_replayable_image_url(value: object) -> bool:
             return False
         try:
             return bool(base64.b64decode(payload, validate=True))
-        except (binascii.Error, ValueError):
+        except binascii.Error, ValueError:
             return False
     try:
         parsed = urllib.parse.urlsplit(value)

@@ -124,8 +124,9 @@ toolchain authoritative in interactive shells, agents, and other non-login
 processes alike.
 
 `quick` is optional feedback, not a second admission graph. `full` composes the
-locked governance tools, strict Python 3.12 quality and coverage owner, and the
-remaining Python compatibility runs without repeating equivalent work.
+locked governance tools, the strict quality and coverage owner on the lowest
+supported Python, and the remaining Python compatibility runs without repeating
+equivalent work.
 
 For a Change, the ETHOS full proof stands in for `full`. Its gates in
 [`.ethos/profile.toml`](../../.ethos/profile.toml) run the `quality`, `coverage`

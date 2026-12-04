@@ -96,7 +96,7 @@ def prepare_handoff(
         return
     try:
         content_length = int(handler.headers.get("Content-Length", "0"))
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         handler.send_error(400, "invalid handoff content length")
         return
     if content_length <= 0 or content_length > handoff_protocol.HANDOFF_CONTROL_MAX_BYTES:
@@ -114,7 +114,7 @@ def prepare_handoff(
         return
     try:
         request = json.loads(raw)
-    except (ValueError, RecursionError):
+    except ValueError, RecursionError:
         # Beside malformed JSON and bytes: a number over the interpreter's digit limit
         # and a nesting past its depth. Each is a request that gets its refusal.
         handler.send_error(400, "invalid handoff JSON")

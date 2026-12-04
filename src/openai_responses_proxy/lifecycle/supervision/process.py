@@ -47,7 +47,7 @@ def capture_executable(
             os.path.realpath(os.path.abspath(expected_path)),
             _created_at(candidate),
         )
-    except (OSError, TypeError, psutil.Error):
+    except OSError, TypeError, psutil.Error:
         return None
 
 
@@ -78,7 +78,7 @@ def owned_process_alive(owned: OwnedProcess) -> bool:
             and _status(candidate) != psutil.STATUS_ZOMBIE
             and _is_running(candidate)
         )
-    except (OSError, TypeError, psutil.Error):
+    except OSError, TypeError, psutil.Error:
         return False
 
 
@@ -130,7 +130,7 @@ def listener_pids(port: int) -> list[int]:
         for candidate in processes:
             try:
                 connections = candidate.info["net_connections"]
-            except (KeyError, OSError, psutil.Error):
+            except KeyError, OSError, psutil.Error:
                 continue
             if any(
                 connection.status == psutil.CONN_LISTEN
@@ -138,7 +138,7 @@ def listener_pids(port: int) -> list[int]:
                 for connection in connections or ()
             ):
                 listeners.add(candidate.pid)
-    except (OSError, psutil.Error):
+    except OSError, psutil.Error:
         pass
     return sorted(listeners)
 
@@ -147,7 +147,7 @@ def process_argv(pid: int) -> list[str]:
     """Return the native argv for one process without guessing shell quoting."""
     try:
         return _argv(psutil.Process(pid))
-    except (OSError, TypeError, psutil.Error):
+    except OSError, TypeError, psutil.Error:
         return []
 
 
@@ -159,11 +159,11 @@ def _process_inventory() -> list[tuple[int, list[str]]]:
         for candidate in processes:
             try:
                 argv = _argv(candidate)
-            except (OSError, TypeError, psutil.Error):
+            except OSError, TypeError, psutil.Error:
                 continue
             if argv:
                 inventory.append((candidate.pid, argv))
-    except (OSError, psutil.Error):
+    except OSError, psutil.Error:
         return []
     return inventory
 
@@ -199,7 +199,7 @@ def pid_names_executable(
     try:
         candidate = psutil.Process(pid)
         return _kernel_executable_matches(candidate, expected_path)
-    except (OSError, psutil.Error):
+    except OSError, psutil.Error:
         return False
 
 
@@ -222,7 +222,7 @@ def _kernel_executable_matches(candidate: psutil.Process, expected_path: str) ->
     """Compare the kernel-reported executable after the role is proven by argv."""
     try:
         actual_path = _executable(candidate)
-    except (OSError, TypeError, psutil.Error):
+    except OSError, TypeError, psutil.Error:
         return False
     expected = os.path.realpath(os.path.abspath(expected_path))
     actual = os.path.realpath(os.path.abspath(actual_path))

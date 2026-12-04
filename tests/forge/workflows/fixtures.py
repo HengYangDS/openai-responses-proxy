@@ -1,9 +1,12 @@
 """Typed workflow parsing and scalar admission shared by Forge contracts."""
 
 from collections.abc import Mapping
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 import yaml
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 
 def _load_yaml(path: Path) -> dict[str, object]:

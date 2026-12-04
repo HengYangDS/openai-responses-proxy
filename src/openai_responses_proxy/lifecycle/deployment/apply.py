@@ -411,7 +411,7 @@ def request_handoff(
                 lease_seconds=lease_seconds,
                 source_listener=source_listener,
             )
-        except (OSError, errors.InstallError):
+        except OSError, errors.InstallError:
             resolution, runtime = "unknown", None
         if resolution == "finalized" and runtime is not None:
             return runtime

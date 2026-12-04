@@ -67,11 +67,16 @@ gitlab: {
 	stages: ["verify", "release"]
 	variables: {
 		DEBIAN_FRONTEND:                  "noninteractive"
-		UV_PYTHON_FLOOR_IMAGE:            "ghcr.io/astral-sh/uv:0.13.12-python3.12-trixie-slim@sha256:e887a80d56c5de4f852a9e3af036fb659f5bdf8d630f78bbd946ebcaa56719e0"
-		UV_PYTHON_LATEST_IMAGE:           "ghcr.io/astral-sh/uv:0.13.12-python3.14-trixie-slim@sha256:43543ac0088cb17d2d690ee9a837bbabbdf4a7ca688789514390ef5839cb4401"
+		UV_PYTHON_FLOOR_IMAGE:            _uvPythonImages[#RuntimeMatrix.python[0]]
+		UV_PYTHON_LATEST_IMAGE:           _uvPythonImages[#RuntimeMatrix.python[len(#RuntimeMatrix.python)-1]]
 		UV_CACHE_DIR:                     _uvCache.UV_CACHE_DIR
 		UV_PYTHON_INSTALL_DIR:            _uvCache.UV_PYTHON_INSTALL_DIR
 		OPENAI_RESPONSES_PROXY_CI_TARGET: "linux-arm64"
+	}
+	// One digest-pinned uv image for each supported Python minor; the floor and latest images are read from it,
+	// so a minor of the matrix without an image fails to compile.
+	_uvPythonImages: {
+		"3.14": "ghcr.io/astral-sh/uv:0.13.12-python3.14-trixie-slim@sha256:43543ac0088cb17d2d690ee9a837bbabbdf4a7ca688789514390ef5839cb4401"
 	}
 	// Every job's uv cache lies in the project directory, which the job cache keeps.
 	_uvCache: {

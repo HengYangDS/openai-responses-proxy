@@ -18,7 +18,7 @@ class TestPackageMetadata:
         metadata = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
         project = metadata["project"]
         assert project["name"] == "openai-responses-proxy"
-        assert project["requires-python"] == ">=3.12,<3.15"
+        assert project["requires-python"] == ">=3.14,<3.15"
         assert project["dynamic"] == ["version"]
         assert project["scripts"] == {
             "openai-responses-proxy": "openai_responses_proxy.cli.application:main"
@@ -29,7 +29,8 @@ class TestPackageMetadata:
         assert "openai-responses-proxy" not in metadata["tool"]
 
     @pytest.mark.parametrize(
-        ("requirement", "accepted"), [(">=3.12,<3.15", True), (">=3.12", False)]
+        ("requirement", "accepted"),
+        [(">=3.14,<3.15", True), (">=3.12,<3.15", False), (">=3.14", False)],
     )
     def test_repository_audit_binds_python_support_to_its_matrix(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, requirement: str, *, accepted: bool

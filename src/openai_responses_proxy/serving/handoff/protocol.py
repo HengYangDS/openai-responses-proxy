@@ -142,7 +142,7 @@ class HandoffChild:
                             self._events.put(exc)
                             return
                         self._events.put(message)
-                except (OSError, ValueError):
+                except OSError, ValueError:
                     self._events.put(HandoffError("handoff child control pipe read failed"))
 
             threading.Thread(
@@ -181,7 +181,7 @@ class HandoffChild:
         try:
             action()
             self.process.wait(timeout=max(0.01, float(timeout)))
-        except (OSError, subprocess.TimeoutExpired):
+        except OSError, subprocess.TimeoutExpired:
             return self.process.poll() is not None
         else:
             return True

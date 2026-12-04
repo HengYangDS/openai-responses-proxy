@@ -1,4 +1,4 @@
-target-version = "py312"
+target-version = "py314"
 line-length = 100
 # The test tree is an implicit namespace package, which exempts it from INP001: pytest imports
 # tests in importlib mode, and test modules import shared fixtures through that namespace.
@@ -45,9 +45,6 @@ ignore = [
   # Ruff marks the pathlib fix unsafe: no pathlib form makes a path absolute and removes ".."
   # without resolving links, as the lexical install and process identities require.
   "PTH100",
-  # On Python 3.12, Path.exists raises PermissionError under an unreadable directory, where
-  # os.path.exists returns False.
-  "PTH110",
   # Ruff marks the fix unsafe: Path.expanduser raises when no home directory is known,
   # where os.path.expanduser returns its input.
   "PTH111",

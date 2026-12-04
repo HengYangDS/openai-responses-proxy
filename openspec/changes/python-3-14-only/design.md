@@ -62,8 +62,9 @@ call becomes `Path.exists`.
 
 ### D6. Documents state the range by owner
 
-README, CONTRIBUTING, the release policy and the responsibilities policy describe the sessions and the floor without
-listing minors where the matrix owns them, and the OpenSpec project context and the Renovate description say 3.14.
+README, CONTRIBUTING, the release policy, the responsibilities policy and the Renovate description name the floor or
+the matrix without listing minors, since the matrix owns them; the OpenSpec project context, which models read without
+the repository, says 3.14.
 The three spec scenarios that list 3.12, 3.13 and 3.14 name the supported minors instead, so the CUE declaration stays
 their one inventory.
 

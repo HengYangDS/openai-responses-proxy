@@ -1,7 +1,7 @@
 """Shared verification graph, Python compatibility and syntax contracts."""
 
 import re
-from collections.abc import Mapping
+from typing import TYPE_CHECKING
 
 from openai_responses_proxy import product_identity
 from tests.forge.workflows.fixtures import _load_yaml
@@ -10,6 +10,9 @@ from tests.forge.workflows.fixtures import _sequence
 from tests.forge.workflows.fixtures import _string
 from tests.forge.workflows.fixtures import _strings
 from tests.quality.fixtures import ROOT
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
 GITLAB_LOCKED_PYTHON = "uv run --locked --no-sync --python python --no-python-downloads"
 

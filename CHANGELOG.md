@@ -24,6 +24,13 @@ other's publication authority.
   checkout's environment differs from `uv.lock`, and name `mise run fix` and
   `mise run bootstrap`.
 
+### Removed
+
+- Python 3.12 and 3.13 support. The package requires Python `>=3.14,<3.15`;
+  static analysis and coverage run on 3.14, and each forge runs one
+  compatibility job per platform. Release assets bundle Python 3.14.10, as
+  before.
+
 ## [8.0.2] - 2026-12-03
 
 ### Changed

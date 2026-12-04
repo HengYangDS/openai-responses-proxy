@@ -192,7 +192,7 @@ def child_pid_matching_health(
     """Return the exact serving or finalized successor observed through health."""
     try:
         _, health = http_json(port, "/healthz", timeout=1)
-    except (OSError, urllib.error.URLError, ValueError):
+    except OSError, urllib.error.URLError, ValueError:
         return None
     pid = health.get("pid")
     required = matching_health(pid, expected)

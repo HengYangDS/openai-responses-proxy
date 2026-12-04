@@ -62,7 +62,7 @@ def posix_tool(
             continue
         try:
             target = candidate.resolve(strict=True)
-        except (OSError, RuntimeError):
+        except OSError, RuntimeError:
             continue
         if all(trusted(path) for path in (directory, candidate, target, target.parent)):
             return str(candidate)

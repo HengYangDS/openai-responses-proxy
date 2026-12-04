@@ -7,7 +7,7 @@ name = "openai-responses-proxy"
 dynamic = ["version"]
 description = "Local compatibility proxy between OpenAI Responses clients, such as Codex, and third-party providers: on qualified routes it keeps tool calls and collaboration messages intact and adapts streaming and replay, leaving conversation state untouched."
 readme = "README.md"
-requires-python = ">=3.12,<3.15"
+requires-python = ">=3.14,<3.15"
 license = "MIT"
 dependencies = [
   "certifi==2026.11.20",

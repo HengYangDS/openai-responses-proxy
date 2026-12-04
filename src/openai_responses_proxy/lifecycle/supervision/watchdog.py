@@ -61,7 +61,7 @@ def spawn_proxy(executable: str) -> subprocess.Popen[bytes] | None:
     Uses the exact installed executable path. Detaches via ``start_new_session``
     so a watchdog restart never signals the proxy.
     """
-    if not os.path.exists(executable):
+    if not Path(executable).exists():
         _log("event=listener_spawn_refused reason=executable_missing")
         return None
     try:

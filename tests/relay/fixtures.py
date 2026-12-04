@@ -263,7 +263,7 @@ def raw_exchange(proxy_port: int, payload: bytes, *, timeout: float = 5.0) -> by
         while True:
             try:
                 chunk = client.recv(65536)
-            except (ConnectionResetError, TimeoutError):
+            except ConnectionResetError, TimeoutError:
                 break
             if not chunk:
                 break

@@ -176,7 +176,7 @@ def verify_payload_manifest(ctx: runtime_context.RuntimeContext) -> tuple[bool, 
     """Verify the installed executable and its payload manifest."""
     try:
         manifest = json.loads(payload_manifest_path(ctx).read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
+    except OSError, json.JSONDecodeError:
         return False, "installed payload manifest is unavailable"
     if (
         not isinstance(manifest, dict)

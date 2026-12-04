@@ -85,7 +85,7 @@ def classify_upstream_failure(
     if status_code == HTTPStatus.BAD_REQUEST:
         try:
             document = json.loads(payload)
-        except (TypeError, ValueError, RecursionError):
+        except TypeError, ValueError, RecursionError:
             document = None
         error = document.get("error") if isinstance(document, dict) else None
         if (

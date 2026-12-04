@@ -170,7 +170,7 @@ def build_recovery(
     candidate["input"] = dialogue
     try:
         encoded = json.dumps(candidate, ensure_ascii=False, separators=(",", ":")).encode()
-    except (TypeError, ValueError, RecursionError, UnicodeError):
+    except TypeError, ValueError, RecursionError, UnicodeError:
         return None, None
     recovery = sanitize_responses_body(encoded).body
     if recovery is None or len(recovery) > budget or len(recovery) >= len(raw):
