@@ -11,8 +11,8 @@
 ## 2. Supply
 
 - [x] 2.1 Move `cyclopts`, `coverage` and `ty` in `pyproject.toml` and resolve `uv.lock` again with `--upgrade` under
-      the release age (D2, D6). Done when `uv lock --check` passes. In `bb8c58fb` uv 0.13.12 moved the three pins and
-      `python-discovery`.
+      the release age (D2, D6). Done when `uv lock --check` passes. It passes on `bb8c58fb`, where uv 0.13.12 moved the
+      three pins and `python-discovery`.
 - [x] 2.2 Move uv to 0.13.12 in the Mise declaration, uv's required version, the two GitLab uv images and `setup-uv`
       v10.4.2, and `mise-action` to v5.5.0 with the GitLab Mise image 2026.12.2, each pinned by digest or commit (D2,
       D3, D4). Done when the projections render without drift and differ from the base only in these pins. They do in
@@ -25,12 +25,12 @@
 
 ## 3. Environment check
 
-- [x] 3.1 Add the `environment` task and make the Python tasks depend on it (D7). Done when it passes on a
-      bootstrapped checkout and fails, naming `mise run bootstrap`, on one whose environment differs from the lock. In
-      `778d5265`, after `certifi` was moved off the lock in the lane's environment, `mise run quick` stopped with that
-      message; after bootstrap it passed.
-- [x] 3.2 State the check in CONTRIBUTING and record the Change under `## [Unreleased]` in `CHANGELOG.md`. Done when
-      governance and the prose gate pass. Recorded in `778d5265`.
+- [ ] 3.1 Add the `environment` task, make the developer Python tasks depend on it and keep Forge governance outside
+      it, as the `ci-diagnostics` delta states (D7). Done when it passes on a bootstrapped checkout, fails, naming the
+      fix and bootstrap tasks, on one whose environment differs from the lock, and the test refuses a governance task
+      that reaches it.
+- [ ] 3.2 State the check in CONTRIBUTING and record the Change under `## [Unreleased]` in `CHANGELOG.md`. Done when
+      governance and the prose gate pass.
 
 ## 4. Verification
 
