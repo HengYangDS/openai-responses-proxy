@@ -5,8 +5,9 @@
       changes only in ETHOS's entries and `ethos status` in the lane reports the pinned release. In `53795dd0` the pin
       line changed alone and the lock changed in ETHOS's five entries, whose checksums equal the release's
       `SHA256SUMS`; `ethos status` in the lane reports 0.2.0-beta.13.
-- [ ] 1.2 Declare `provider.python-static` and `provider.python-behavior` for the two Python gates in
+- [x] 1.2 Declare `provider.python-static` and `provider.python-behavior` for the two Python gates in
       `.ethos/profile.toml` (D1). Done when the lane's full proof reports no `gate_provider_legacy_name` for them.
+      It reports none on `3df439ae`, the head the lane landed (proof attestation `2b692ec2`).
 
 ## 2. Supply
 
@@ -36,12 +37,15 @@
 
 ## 4. Verification
 
-- [ ] 4.1 Pass the pre-queue checks and every test package that the interpreter matrix runs. Done when each passes on
-      the head that the proof proves.
+- [x] 4.1 Pass the pre-queue checks and every test package that the interpreter matrix runs. Done when each passes on
+      the head that the proof proves. Each passed on `3df439ae`, the head the proof attested (`2b692ec2`).
 - [x] 4.2 Answer one fresh independent review of the whole Change in code or design. Done when every finding has an
       answer. Reviewed on 2026-12-05 at `5bc87227`: one Critical (the check reached GitLab governance), two Important
       (Node's musl ARM64 source row; the npm advisory account and its decision record) and six Minor findings, all
       answered in `f08925d1`, `444ff900` and `c0e608ec`: the workflow tasks left the check, the test derives the
       developer tasks from the task graph, D6 records the source row and the `tar` decision, and the `ci-diagnostics`
       delta states the check.
-- [ ] 4.3 Pass the ETHOS full proof under a host ticket. Done when the proof of the lane head passes.
+
+The former task 4.3, the ETHOS full proof under a host ticket, carries no checkbox: the proof is a lifecycle
+precondition, not a task, as CONTRIBUTING states. It passed on `3df439ae` under a host ticket before the lane landed
+(attestation `2b692ec2`, 2026-12-05).
