@@ -6,6 +6,7 @@ import json
 import os
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import Annotated
 
 from cyclopts import App
@@ -19,6 +20,16 @@ from tools.release.publication import verification
 from tools.release.publication.github import observe as github_observer
 from tools.release.publication.github import publish as github
 from tools.release.publication.gitlab import publish as gitlab
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+
+# The environment variable each variable-owned GitLab credential kind reads;
+# the glab kind resolves its own source instead and has no entry here.
+_GITLAB_TOKEN_VARIABLES: Mapping[gitlab.CredentialKind, str] = {
+    gitlab.CredentialKind.JOB_TOKEN: "CI_JOB_TOKEN",
+    gitlab.CredentialKind.PRIVATE_TOKEN: product_identity.environment_name("GITLAB_PRIVATE_TOKEN"),
+}
 
 
 class PublicationError(RuntimeError):
@@ -60,6 +71,13 @@ def _bundle(*, repository: str, tag: str, commit_oid: str, output: Path) -> None
     print(f"release bundle verified: {len(digests)} files in {output}")
 
 
+def _gitlab_token(*, api_base: str, credential_kind: gitlab.CredentialKind) -> str:
+    """Return the credential of one declared kind from its own source alone."""
+    if credential_kind is gitlab.CredentialKind.GLAB:
+        return gitlab.glab_login(api_base)
+    return os.environ.get(_GITLAB_TOKEN_VARIABLES[credential_kind], "")
+
+
 def _gitlab(
     *,
     api_base: str,
@@ -70,12 +88,7 @@ def _gitlab(
     credential_kind: gitlab.CredentialKind,
 ) -> None:
     """Publish or verify one exact GitLab release."""
-    token_variable = (
-        "CI_JOB_TOKEN"
-        if credential_kind is gitlab.CredentialKind.JOB_TOKEN
-        else product_identity.environment_name("GITLAB_PRIVATE_TOKEN")
-    )
-    token = os.environ.get(token_variable, "")
+    token = _gitlab_token(api_base=api_base, credential_kind=credential_kind)
     trust = os.environ.get("RELEASE_ASSET_TRUST", "")
     if not token or not trust:
         raise gitlab.GitLabPublishError(

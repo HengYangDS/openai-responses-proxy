@@ -116,6 +116,87 @@ def test_gitlab_command_reads_only_the_declared_credential(
     )
 
 
+def test_gitlab_command_reads_the_glab_login_of_the_api_base_host(
+    tmp_path: Path, mocker: MockerFixture
+) -> None:
+    adapter = mocker.patch.object(gitlab, "publish", return_value="matched")
+    login = mocker.patch.object(gitlab, "glab_login", return_value="glab login")
+    mocker.patch.dict(
+        commands.os.environ,
+        {
+            "CI_JOB_TOKEN": "unused job token",
+            "OPENAI_RESPONSES_PROXY_GITLAB_PRIVATE_TOKEN": "unused private token",
+            "RELEASE_ASSET_TRUST": "asset trust",
+        },
+        clear=True,
+    )
+
+    commands.main(
+        (
+            "gitlab",
+            "--api-base",
+            "https://gitlab.example/api/v4",
+            "--project-id",
+            "101",
+            "--tag",
+            "v1.2.3",
+            "--commit-oid",
+            "a" * 40,
+            "--assets",
+            str(tmp_path / "assets"),
+            "--credential-kind",
+            "glab",
+        )
+    )
+
+    login.assert_called_once_with("https://gitlab.example/api/v4")
+    adapter.assert_called_once_with(
+        api_base="https://gitlab.example/api/v4",
+        project_id=101,
+        tag="v1.2.3",
+        commit_oid="a" * 40,
+        token="glab login",
+        credential_kind=gitlab.CredentialKind.GLAB,
+        source=tmp_path / "assets",
+        trust="asset trust",
+    )
+
+
+def test_gitlab_command_stops_when_glab_holds_no_login(
+    tmp_path: Path, mocker: MockerFixture
+) -> None:
+    mocker.patch.object(gitlab, "publish", return_value="matched")
+    mocker.patch.object(
+        gitlab,
+        "glab_login",
+        side_effect=gitlab.GitLabPublishError(
+            "no glab login for gitlab.example; run `glab auth login`"
+        ),
+    )
+    mocker.patch.dict(commands.os.environ, {"RELEASE_ASSET_TRUST": "asset trust"}, clear=True)
+
+    with pytest.raises(SystemExit) as failure:
+        commands.main(
+            (
+                "gitlab",
+                "--api-base",
+                "https://gitlab.example/api/v4",
+                "--project-id",
+                "101",
+                "--tag",
+                "v1.2.3",
+                "--commit-oid",
+                "a" * 40,
+                "--assets",
+                str(tmp_path / "assets"),
+                "--credential-kind",
+                "glab",
+            )
+        )
+
+    assert failure.value.code == 1
+
+
 def test_command_fails_closed_without_provider_credentials(
     tmp_path: Path, mocker: MockerFixture
 ) -> None:

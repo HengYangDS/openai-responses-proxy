@@ -228,22 +228,27 @@ mise exec --locked -- uv run --locked --no-sync python -m tools.release.publicat
   --commit-oid "$RELEASE_COMMIT_OID" \
   --assets "$RELEASE_BUNDLE" \
   --workspace "$RELEASE_WORKSPACE" \
-  --gitlab-credential-kind private-token
+  --gitlab-credential-kind glab
 ```
 
 `OPENAI_RESPONSES_PROXY_GITHUB_TAG_TRUST` and `RELEASE_ASSET_TRUST` are protected
-execution inputs. `--gitlab-credential-kind job-token` reads `CI_JOB_TOKEN` and
-sends `JOB-TOKEN`; `--gitlab-credential-kind private-token` reads
+execution inputs. `--gitlab-credential-kind glab` reads the login `glab` holds
+for the host of `--gitlab-api-base`, in its configuration or the operating
+system keyring, and sends it as `Authorization: Bearer`;
+`--gitlab-credential-kind job-token` reads `CI_JOB_TOKEN` and sends `JOB-TOKEN`;
+`--gitlab-credential-kind private-token` reads
 `OPENAI_RESPONSES_PROXY_GITLAB_PRIVATE_TOKEN` and sends `PRIVATE-TOKEN`. The
-selected kind never falls through to the other variable or header. GitLab
-publication reads the tag, its pipeline and the pipeline's jobs with the same
-credential before it writes. A job token exists only inside a GitLab CI job,
-where the tag pipeline is still running and publication therefore refuses, so a
-maintainer publishes with `private-token`. A maintainer sets the private token in the
-environment of that one command from their own credential store; it is never
-written to a file or passed as an argument. GitHub publication runs through the
-host's `gh` login, but GitLab publication never reads the host's `glab` login:
-a host whose only GitLab credential is that login must still set this token.
+selected kind reads its own source alone and never falls through to another
+source or header; when that source is absent, publication stops before it sends
+any request, and the `glab` kind names `glab auth login`. GitLab publication
+reads the tag, its pipeline and the pipeline's jobs with the same credential
+before it writes. A job token exists only inside a GitLab CI job, where the tag
+pipeline is still running and publication therefore refuses, so a maintainer
+publishes outside a job: through the host's `glab` login as GitHub publication
+runs through the host's `gh` login, or, on a host that holds no `glab` login,
+with the private token set in the environment of that one command from the
+maintainer's own credential store. The token is never written to a file or
+passed as an argument.
 The `both` command attempts both peers, reports every failure, and returns
 nonzero unless both provider-local publications succeed. The provider-specific
 subcommands support an explicitly one-sided topology; neither result alone is
