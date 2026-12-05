@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import subprocess
 from typing import TYPE_CHECKING
 
 import pytest
@@ -163,15 +164,14 @@ def test_gitlab_command_reads_the_glab_login_of_the_api_base_host(
 
 
 def test_gitlab_command_stops_when_glab_holds_no_login(
-    tmp_path: Path, mocker: MockerFixture
+    tmp_path: Path, mocker: MockerFixture, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    mocker.patch.object(gitlab, "publish", return_value="matched")
+    adapter = mocker.patch.object(gitlab, "publish", return_value="matched")
+    mocker.patch.object(gitlab.hosted, "executable", return_value="/opt/glab")
     mocker.patch.object(
-        gitlab,
-        "glab_login",
-        side_effect=gitlab.GitLabPublishError(
-            "no glab login for gitlab.example; run `glab auth login`"
-        ),
+        gitlab.subprocess,
+        "run",
+        return_value=subprocess.CompletedProcess(("glab",), 1, stdout="", stderr=""),
     )
     mocker.patch.dict(commands.os.environ, {"RELEASE_ASSET_TRUST": "asset trust"}, clear=True)
 
@@ -195,6 +195,8 @@ def test_gitlab_command_stops_when_glab_holds_no_login(
         )
 
     assert failure.value.code == 1
+    adapter.assert_not_called()
+    assert "glab auth login" in capsys.readouterr().err
 
 
 def test_command_fails_closed_without_provider_credentials(
