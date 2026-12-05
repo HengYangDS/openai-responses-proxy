@@ -633,6 +633,10 @@ proposes; only a security fix skips it. Only minor and patch updates of stable
 dependencies MAY merge automatically; toolchains, Actions, images, pre-1.0 and
 major versions SHALL need deliberate admission.
 
+Every Change SHALL read its declared supply inputs before it is archived and
+move each pin to its newest stable release that has passed the release age,
+under the rules above.
+
 #### Scenario: The release age changes
 
 - **WHEN** the release age is raised or lowered
@@ -672,6 +676,18 @@ major versions SHALL need deliberate admission.
   Action or an image
 - **THEN** the policy does not merge it automatically
 - **AND** a Work Lane admits it with its own evidence.
+
+#### Scenario: A Change reaches its close
+
+- **WHEN** a Change's implementation is complete and its lane is about to
+  archive it
+- **THEN** its lane reads every declared supply input and each input's newest
+  stable release, and moves each pin to its newest stable release that has
+  passed the release age, under the rules on kind above
+- **AND** the archived head carries those moves, so its proof covers them
+- **AND** a newer release still inside the age stays where it is and the next
+  Change's refresh reads it again, and an input that moves by its own rule
+  stays outside the refresh.
 
 ### Requirement: Publication starts from the tag's verified hosted evidence
 
