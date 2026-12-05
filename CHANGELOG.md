@@ -23,6 +23,14 @@ other's publication authority.
 - The developer tasks `quick`, `check`, `native` and `release` stop when the
   checkout's environment differs from `uv.lock`, and name `mise run fix` and
   `mise run bootstrap`.
+- Refresh the supply at every change's close, under the 24-hour release age, so
+  no change lands a proof against pins that had already fallen behind. This
+  refresh moves `cyclopts` to 5.7.2, the GitLab Mise image to 2026.12.3 and the
+  local Renovate image to 45.15.1; `min_version` becomes 2026.12.3, the Mise
+  every runner runs, so a runner that falls behind stops at Mise's own version
+  check instead of failing inside an attestation check.
+- A change's full proof runs on its archived head, after its implementation
+  tasks are ticked and the change is archived; the proof is no task.
 
 ### Removed
 
