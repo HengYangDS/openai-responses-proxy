@@ -15,13 +15,13 @@
 
 ## 2. Policy and guide
 
-- [ ] 2.1 State the standing refresh as the `release-governance` delta adds it: each Change's lane reads every
+- [x] 2.1 State the standing refresh as the `release-governance` delta adds it: each Change's lane reads every
       declared supply input before the Change is archived and moves each pin to its newest stable release that has
       passed the release age, under the existing rules on age and kind (D1). Done when the policy's "Dependency
       maintenance" text and the delta's SHALL and scenario say the same rule about when the refresh runs, who runs
       it and which rules it follows. They do at `d5013427`, after the review found that the first wording would not
       have moved two of this Change's own three pins.
-- [ ] 2.2 State a source-only Change's order in CONTRIBUTING: refresh its supply, tick the implementation tasks,
+- [x] 2.2 State a source-only Change's order in CONTRIBUTING: refresh its supply, tick the implementation tasks,
       archive the Change in its lane, run the full proof on the archived head, then land, and the proof is not a task
       (D4). Done when the Change method says that order, names the release policy for a Change that carries delivery,
       and the policy's quality section agrees with it. They do at `d5013427`.
