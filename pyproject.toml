@@ -11,7 +11,7 @@ requires-python = ">=3.14,<3.15"
 license = "MIT"
 dependencies = [
   "certifi==2026.11.20",
-  "cyclopts==5.7.1",
+  "cyclopts==5.7.2",
   "filelock==4.3.2",
   "psutil==7.2.2",
   "rich==15.0.0",
