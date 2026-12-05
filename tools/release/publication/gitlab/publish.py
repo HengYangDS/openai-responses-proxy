@@ -5,6 +5,7 @@ from __future__ import annotations
 import contextlib
 import json
 import shutil
+import subprocess
 import tempfile
 import urllib.error
 import urllib.request
@@ -12,10 +13,13 @@ from collections.abc import Mapping
 from enum import StrEnum
 from http import HTTPStatus
 from pathlib import Path
+from typing import NamedTuple
+from urllib.parse import urlsplit
 
 from openai_responses_proxy import product_identity
 from tools.release import identity
 from tools.release.artifact import assembly
+from tools.release.publication import hosted
 from tools.release.publication.gitlab import observe as gitlab_observer
 
 # A provider error body is reported up to this many bytes.
@@ -35,15 +39,73 @@ class CredentialKind(StrEnum):
 
     JOB_TOKEN = "job-token"
     PRIVATE_TOKEN = "private-token"
+    GLAB = "glab"
 
 
-def _authentication_header(kind: CredentialKind) -> str:
-    """Return the GitLab header owned by one declared credential kind."""
-    match kind:
-        case CredentialKind.JOB_TOKEN:
-            return "JOB-TOKEN"
-        case CredentialKind.PRIVATE_TOKEN:
-            return "PRIVATE-TOKEN"
+class _GitLabAuthentication(NamedTuple):
+    """The header one credential kind sends, and the prefix of its value."""
+
+    header: str
+    prefix: str
+
+
+_AUTHENTICATION: Mapping[CredentialKind, _GitLabAuthentication] = {
+    CredentialKind.JOB_TOKEN: _GitLabAuthentication("JOB-TOKEN", ""),
+    CredentialKind.PRIVATE_TOKEN: _GitLabAuthentication("PRIVATE-TOKEN", ""),
+    CredentialKind.GLAB: _GitLabAuthentication("Authorization", "Bearer "),
+}
+
+# The command that gives a host one GitLab login; it names glab's own surface.
+GLAB_LOGIN_COMMAND = "glab auth login"
+# glab prints the stored login under one of these labels: its configuration, or
+# the operating system keyring, where glab keeps it unless told otherwise.
+_GLAB_TOKEN_LABELS = ("Token found in operating system keyring: ", "Token: ")
+
+
+def _authentication(kind: CredentialKind, token: str) -> tuple[str, str]:
+    """Return the header one declared credential kind sends and its value."""
+    entry = _AUTHENTICATION[kind]
+    return entry.header, f"{entry.prefix}{token}"
+
+
+def _api_host(api_base: str) -> str:
+    """Return the host glab keys a login by for one GitLab API base."""
+    host = urlsplit(api_base).netloc
+    if not host:
+        raise GitLabPublishError(f"GitLab API base names no host: {api_base}")
+    return host
+
+
+def _glab_token(output: str) -> str:
+    """Return the login glab printed, ignoring its status and scope lines."""
+    for line in output.splitlines():
+        text = line.strip().removeprefix("✓ ")
+        for label in _GLAB_TOKEN_LABELS:
+            if text.startswith(label):
+                token = text[len(label) :].strip()
+                if token and set(token) != {"*"}:
+                    return token
+    return ""
+
+
+def glab_login(api_base: str) -> str:
+    """Read the login glab holds for the host of one GitLab API base."""
+    host = _api_host(api_base)
+    glab = hosted.executable("glab", GitLabPublishError)
+    try:
+        completed = subprocess.run(
+            [glab, "auth", "status", "--hostname", host, "--show-token"],
+            check=False,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+        )
+    except OSError as error:
+        raise GitLabPublishError(f"no glab login for {host}; run `{GLAB_LOGIN_COMMAND}`") from error
+    token = _glab_token(completed.stdout) if completed.returncode == 0 else ""
+    if not token:
+        raise GitLabPublishError(f"no glab login for {host}; run `{GLAB_LOGIN_COMMAND}`")
+    return token
 
 
 def _request(
@@ -55,7 +117,8 @@ def _request(
     method: str = "GET",
 ) -> bytes:
     request = urllib.request.Request(url, data=data, method=method)
-    request.add_header(_authentication_header(credential_kind), token)
+    header, value = _authentication(credential_kind, token)
+    request.add_header(header, value)
     if data is not None and method == "POST":
         request.add_header("Content-Type", "application/json")
     try:

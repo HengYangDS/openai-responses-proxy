@@ -10,6 +10,12 @@ other's publication authority.
 
 ### Changed
 
+- Publish to GitLab with the host's `glab` login:
+  `--gitlab-credential-kind glab` reads the login `glab` holds for the host of
+  `--gitlab-api-base`, in its configuration or the operating system keyring,
+  and sends it as `Authorization: Bearer`. The `job-token` and `private-token`
+  kinds keep their own sources and headers, and no kind falls through to
+  another source.
 - Bind ETHOS 0.2.0-beta.13, which governs this repository, its lanes and hosted
   commit admission on both forges. The two Python gates name their providers by
   ETHOS's catalog IDs.
