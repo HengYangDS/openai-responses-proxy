@@ -49,9 +49,12 @@
       `python-3-14-only` now does. Done when neither landed Change carries a proof checkbox and each names its
       attestation. `db647d9a` records the ticks and `27362502` gives both Changes the same sentence form
       (`2b692ec2` on `3df439ae`, `5381244b` on `40eb506f`).
-- [ ] 4.2 Archive `ethos-beta-13-supply` and `python-3-14-only` in this lane with
+- [x] 4.2 Archive `ethos-beta-13-supply` and `python-3-14-only` in this lane with
       `ethos lane archive-change --change <name> --expect-head <head> --apply`, following each archive's guarded
       continuation. Done when both sit under `openspec/changes/archive/` and `openspec validate --strict` passes.
+      `169e075b` and `e846cff1` move them to `openspec/changes/archive/2026-12-05-*` and merge their deltas into
+      `openspec/specs/`; `openspec validate --all --strict` passes 12/12 at `e846cff1`, and `ethos lane status`
+      reports no gap.
 
 This Change's own archive follows 4.2 as a lifecycle step, then the ETHOS full proof runs on that head and the lane
 lands; none of that is a task. A Change never records its own archive, landing or lane retirement as a completed task.
