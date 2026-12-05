@@ -104,7 +104,7 @@ and exclude Python discovery through the product `PATH`.
 
 #### Scenario: The supported matrix runs
 
-- **WHEN** Python 3.12, 3.13, and 3.14 sessions execute
+- **WHEN** the session of each supported Python minor executes
 - **THEN** each tests the installed wheel rather than source-import fallback
 - **AND** hosted jobs select minor release lines rather than one host-specific
   patch build

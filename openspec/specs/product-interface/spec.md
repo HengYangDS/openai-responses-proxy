@@ -108,8 +108,7 @@ dependency resolution.
 #### Scenario: A contributor verifies a fresh clone
 
 - **WHEN** a contributor with Git and uv runs the documented locked command
-- **THEN** repository-local environments execute the declared Python 3.12,
-  3.13, and 3.14 matrix
+- **THEN** repository-local environments execute the declared Python matrix
 - **AND** local and hosted verification use the same session owners.
 
 ### Requirement: Terminal lane state
