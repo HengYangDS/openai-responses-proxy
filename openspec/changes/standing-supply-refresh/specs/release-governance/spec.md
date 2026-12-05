@@ -7,6 +7,10 @@ proposes; only a security fix skips it. Only minor and patch updates of stable
 dependencies MAY merge automatically; toolchains, Actions, images, pre-1.0 and
 major versions SHALL need deliberate admission.
 
+Every Change SHALL read its declared supply inputs before it is archived and
+move each pin to its newest stable release that has passed the release age,
+under the rules above.
+
 #### Scenario: The release age changes
 
 - **WHEN** the release age is raised or lowered
@@ -49,12 +53,12 @@ major versions SHALL need deliberate admission.
 
 #### Scenario: A Change reaches its close
 
-- **WHEN** a Change's implementation is complete and its full proof is about to
-  run
+- **WHEN** a Change's implementation is complete and its lane is about to
+  archive it
 - **THEN** its lane reads every declared supply input and each input's newest
-  stable release, and moves the pins whose newest release has passed the
-  release age, under the rules on kind above
-- **AND** the proof runs on the head that carries those moves
+  stable release, and moves each pin to its newest stable release that has
+  passed the release age, under the rules on kind above
+- **AND** the archived head carries those moves, so its proof covers them
 - **AND** a newer release still inside the age stays where it is and the next
-  Change's refresh reads it again, and an input that moves by its own rule,
-  such as ETHOS's pin, stays outside the refresh.
+  Change's refresh reads it again, and an input that moves by its own rule
+  stays outside the refresh.

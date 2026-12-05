@@ -17,15 +17,15 @@ preconditions.
 
 ## What Changes
 
-- The dependency policy states the owner's standing refresh: before its proof, each Change's lane reads every
-  declared supply input and moves those whose newest stable release has passed the release age, under the existing
-  rules on release age and kind.
+- The dependency policy states the owner's standing refresh: before it is archived, each Change's lane reads every
+  declared supply input and moves each pin to its newest stable release that has passed the release age, under the
+  existing rules on release age and kind.
 - `cyclopts` moves to 5.7.2, and uv resolves `uv.lock` again.
 - The GitLab Mise image moves to 2026.12.3, which GitHub's `jdx/mise-action` installs too, and `min_version` moves to
   2026.12.3, the Mise that every runner runs.
 - The Renovate image of the local dependency-policy tasks moves to 45.15.1.
-- CONTRIBUTING states a Change's order: tick the implementation tasks, archive the Change in its lane, run the full
-  proof on the archived head, then land. The proof is no task.
+- CONTRIBUTING states a source-only Change's order: refresh its supply, tick the implementation tasks, archive the
+  Change in its lane, run the full proof on the archived head, then land. The proof is not a task.
 - `CHANGELOG.md` records the moves under Unreleased.
 
 ## Capabilities

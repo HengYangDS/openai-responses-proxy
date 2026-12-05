@@ -180,16 +180,16 @@ Forge-discovered Renovate configuration.
   pre-1.0 and major versions need deliberate admission.
 - Proposals target `dev` from `proposal/dependencies/`, one at a time.
 
-Every change refreshes the supply by itself at its close, whether or not a
-maintenance run preceded it: before its full proof, its lane reads every
-declared input from its declaration and each input's newest stable release, and
-moves the pins whose newest release has passed the release age, admitting
-toolchains, Actions, images and major versions with the change's own evidence.
-The proof then runs on the head that carries those moves, so no change lands a
-proof against pins that had already fallen behind. A newer release still inside
-the age waits for the next change's refresh, and an input that moves by its own
-rule, such as ETHOS's pin (`ethos lane repair-paradigm --pin`), stays outside
-the refresh.
+Every change refreshes the supply at its close, whether or not a maintenance
+run preceded it: before it is archived, its lane reads every declared input
+from its declaration and each input's newest stable release, and moves each pin
+to its newest stable release that has passed the release age plus Renovate's
+30-minute buffer, so a hand refresh and a proposal agree on what has passed. An
+input that the rule on kind above holds for deliberate admission is admitted by
+the change's own evidence. The archived head carries the moves, so its proof
+covers them. A newer release still inside the age waits for the next change's
+refresh, and an input that moves by its own rule, such as ETHOS's pin (`ethos
+lane repair-paradigm --pin`), stays outside the refresh.
 
 A maintenance run computes candidates against one selected Forge with
 Renovate's `--dry-run=full` and publishes nothing. The Work Lane owner admits

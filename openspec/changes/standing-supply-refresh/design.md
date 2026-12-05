@@ -7,8 +7,8 @@
   images, pre-1.0 and major versions. Renovate is the one proposal policy, and its maintenance run is manual: no Forge
   schedules it (`docs/governance/release-and-change-policy.md`, "Dependency maintenance").
 - The supply moved in two Changes on purpose, `supply-latest-stable` (2026-11-29) and `ethos-beta-13-supply`
-  (2026-12-05), each read from every registry by hand. On 2026-12-05 the owner first asked 「供应链全部升到最新稳定版」
-  and then chose the option "以后每个 Change 收尾时，我按 24 小时规则顺带升级" (「按照你的建议」).
+  (2026-12-05), each read from every registry by hand. On 2026-12-05 the owner decided that the refresh is
+  standing: every Change moves the supply at its close, under the release age.
 - `min_version` is the oldest Mise that the configuration accepts, held no newer than the Mise of any runner
   (`tests/forge/workflows/test_supply.py`). On 2026-12-05 the GitLab macOS runner ran 2026.11.14, which passed the
   floor and then failed `mise install --locked`: sigstore refused uv 0.13.12's attestation with "bad protocol
@@ -29,7 +29,8 @@ The goals and non-goals are the proposal's.
 ### D1. The refresh is part of every Change, stated as a scenario of the existing requirement
 
 The owner's rule changes when the supply is read, not how a release is admitted, so it joins "Dependency updates
-follow release age and kind" as a scenario and the policy's "Dependency maintenance" list as one item. The release
+follow release age and kind" as a SHALL and a scenario, and the policy's "Dependency maintenance" as a paragraph after
+its list. The release
 age, the security rule and deliberate admission keep their wording; the refresh applies them. A Change reads every
 declared input before its proof, so the proof covers what moved. A pin that moves in its own way stays outside the
 refresh: ETHOS's pin moves through `ethos lane repair-paradigm --pin` (`ethos-release-pin` D2), and its releases are
@@ -40,9 +41,10 @@ and it is how the supply fell behind between 2026-11-29 and 2026-12-04.
 
 ### D2. Read on 2026-12-05 at 13:37Z, every declaration at once
 
-The reading derives each current pin from its declaration (`pyproject.toml`, `package.json`, `.config/mise/config.toml`
-and `.config/ci/graph/toolchains.cue`), not from a list kept beside them, and reads each candidate's publication
-time from its registry: PyPI, npm, nodejs.org, python.org and GitHub Releases. A release qualifies at 24 hours and 30
+The reading derives each current pin from its declaration (`pyproject.toml`, `package.json`, `.config/mise/config.toml`,
+`.config/mise/uv.toml`, `.config/ci/graph/toolchains.cue` and `.config/ci/peers/gitlab/pipeline.cue`), not from a list
+kept beside them, and reads each candidate's publication time from its registry: PyPI, npm, nodejs.org, python.org and
+GitHub Releases. Times below are UTC. A release qualifies at 24 hours and 30
 minutes, the age plus Renovate's buffer, as in `supply-latest-stable` D1. Of 42 pins three moved:
 
 | Pin                 | From      | To        | Published        |
@@ -64,14 +66,16 @@ image is pinned by the digest its tag named at the reading: `ghcr.io/jdx/mise:20
 `min_version` moves to 2026.12.3. Every runner runs it now: the GitLab image after this Change, GitHub through
 `mise-action`, which installs the image's release, and the macOS runner (job 92236). A runner that falls behind stops
 at Mise's own version check, which names the update, instead of failing later inside an attestation check that a
-newer supply needs. The floor stays no newer than any runner's Mise, as the test requires.
+newer supply needs. The test holds the floor against the GitLab image's release and GitHub's `mise-action` version;
+the macOS runner's own Mise is outside it, and job 92236 reads 2026.12.3.
 
 ### D4. The proof is no task
 
-CONTRIBUTING's paragraph on a Change states the order of D1's last bullet in Context and that the proof covers the
-archived head. This Change follows it: its tasks hold only implementation and review, and the full proof runs after
-its archive. The landed `ethos-beta-13-supply` ticks 1.2 and 4.1 with the evidence of the head it landed
-(`3df439ae`, proof attestation `2b692ec2`) and keeps 4.3 without a checkbox, with its reason.
+CONTRIBUTING states the order that Context's last bullet gives, and that the proof covers the archived head. This
+Change follows it: its tasks hold only implementation and review, and the full proof runs after its archive. The two
+landed Changes record their proofs the same way: `ethos-beta-13-supply` ticks 1.2 and 4.1 with the evidence of the
+head it landed (`3df439ae`, attestation `2b692ec2`), and each of the two keeps its proof as a sentence outside the
+task list, naming the attestation.
 
 ## Risks / Trade-offs
 
