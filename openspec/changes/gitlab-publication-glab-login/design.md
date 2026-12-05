@@ -59,11 +59,28 @@ Alternatives considered:
 `glab auth status --hostname <host> --show-token` once per publication,
 through an absolute path resolved with `hosted.executable`, with no shell.
 
-The resolver takes the value after the last `": "` on the line that starts
-with `Token`, which covers both storage shapes glab prints (`Token: <value>`
-and `Token found in operating system keyring: <value>`). A nonzero exit, a
-missing `Token` line or an empty value raises the adapter's own error, whose
-message names `glab auth login`.
+The resolver reads the login glab names for that host, from either printed
+shape: `Token found in <source>: <value>`, whatever source glab names (its
+configuration, the operating system keyring or another store it supports), and
+`Token: <value>`. A nonzero exit, a line without a value, a masked value or an
+empty value raises the adapter's own error, whose message names
+`glab auth login`.
+
+Two further cases fail closed instead of guessing:
+
+- glab prints `Token is from environment variable <NAME>` when an exported
+  variable overrides its stored login. The `glab` kind reads only the stored
+  login, so publication stops with a message naming that variable: the
+  maintainer either unsets it or selects `private-token`.
+- The host is taken from the URL's hostname and port, never from userinfo, and
+  no part of the API base is printed. A base below a path prefix (an instance
+  under a relative URL root) is refused with a message naming the prefix,
+  because glab keys logins by host and the host alone would not identify that
+  instance; such a host publishes with `private-token`.
+
+The call has a 30-second deadline and closed standard input, so a prompt or a
+hang fails closed; a host without glab at all is told to install it and run
+`glab auth login`.
 
 Alternative considered: `glab config get token --host <host>`. Rejected
 because it reads the plain configuration only, while this host and glab's
@@ -77,6 +94,11 @@ The existing rule stays: `job-token` reads `CI_JOB_TOKEN`, `private-token`
 reads the product-scoped variable, and `glab` reads glab's login. The
 resolver is chosen by the declared kind alone; an exported `CI_JOB_TOKEN` or
 private-token variable neither replaces nor backs up the `glab` login.
+
+The command layer keeps one mapping from each variable-reading kind to its
+variable. The mapping is total by construction over those kinds: a kind added
+to `CredentialKind` without an entry fails closed at that lookup, before any
+request, rather than sending an empty or another kind's token.
 
 ### D4. The kind lives with the header table it feeds
 

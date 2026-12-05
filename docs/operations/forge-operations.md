@@ -247,8 +247,10 @@ pipeline is still running and publication therefore refuses, so a maintainer
 publishes outside a job: through the host's `glab` login as GitHub publication
 runs through the host's `gh` login, or, on a host that holds no `glab` login,
 with the private token set in the environment of that one command from the
-maintainer's own credential store. The token is never written to a file or
-passed as an argument.
+maintainer's own credential store. The publishing host installs glab once and
+runs `glab auth login --hostname <the host of --gitlab-api-base>` for that
+host before its first `glab` publication. The token is never written to a file
+or passed as an argument.
 The `both` command attempts both peers, reports every failure, and returns
 nonzero unless both provider-local publications succeed. The provider-specific
 subcommands support an explicitly one-sided topology; neither result alone is

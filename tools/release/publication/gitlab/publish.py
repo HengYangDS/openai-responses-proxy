@@ -57,9 +57,14 @@ _AUTHENTICATION: Mapping[CredentialKind, _GitLabAuthentication] = {
 
 # The command that gives a host one GitLab login; it names glab's own surface.
 GLAB_LOGIN_COMMAND = "glab auth login"
-# glab prints the stored login under one of these labels: its configuration, or
-# the operating system keyring, where glab keeps it unless told otherwise.
-_GLAB_TOKEN_LABELS = ("Token found in operating system keyring: ", "Token: ")
+# glab answers one login query within this many seconds or the adapter fails closed.
+GLAB_STATUS_TIMEOUT_SECONDS = 30
+# glab names the source of the login it would use: a stored one under
+# `Token found in <source>: <value>` or `Token: <value>`, or an environment
+# variable that overrides it, which this kind does not read.
+_GLAB_STORED_TOKEN_PREFIX = "Token found in "
+_GLAB_CONFIGURED_TOKEN_PREFIX = "Token: "
+_GLAB_ENVIRONMENT_TOKEN_PREFIX = "Token is from environment variable "
 
 
 def _authentication(kind: CredentialKind, token: str) -> tuple[str, str]:
@@ -69,29 +74,56 @@ def _authentication(kind: CredentialKind, token: str) -> tuple[str, str]:
 
 
 def _api_host(api_base: str) -> str:
-    """Return the host glab keys a login by for one GitLab API base."""
-    host = urlsplit(api_base).netloc
-    if not host:
-        raise GitLabPublishError(f"GitLab API base names no host: {api_base}")
-    return host
+    """Return the host under which glab stores a login for one GitLab API base."""
+    parts = urlsplit(api_base)
+    if parts.hostname is None:
+        raise GitLabPublishError("GitLab API base names no host")
+    try:
+        port = parts.port
+    except ValueError as error:
+        raise GitLabPublishError("GitLab API base names an invalid port") from error
+    path = parts.path.rstrip("/").removesuffix("/api/v4")
+    if path:
+        raise GitLabPublishError(
+            f"glab logins are keyed by host, and the GitLab API base names the "
+            f"path prefix {path}; use the private-token kind for that instance"
+        )
+    return f"{parts.hostname}:{port}" if port is not None else parts.hostname
 
 
 def _glab_token(output: str) -> str:
     """Return the login glab printed, ignoring its status and scope lines."""
     for line in output.splitlines():
         text = line.strip().removeprefix("✓ ")
-        for label in _GLAB_TOKEN_LABELS:
-            if text.startswith(label):
-                token = text[len(label) :].strip()
-                if token and set(token) != {"*"}:
-                    return token
+        if text.startswith(_GLAB_ENVIRONMENT_TOKEN_PREFIX):
+            variable = text[len(_GLAB_ENVIRONMENT_TOKEN_PREFIX) :].split(".", 1)[0].strip()
+            raise GitLabPublishError(
+                f"glab takes its token from the environment variable {variable}; "
+                f"this kind reads only the login glab stores, so unset it or use "
+                f"the private-token kind"
+            )
+        if text.startswith(_GLAB_STORED_TOKEN_PREFIX):
+            _, separator, value = text.rpartition(": ")
+            token = value.strip() if separator else ""
+        elif text.startswith(_GLAB_CONFIGURED_TOKEN_PREFIX):
+            token = text[len(_GLAB_CONFIGURED_TOKEN_PREFIX) :].strip()
+        else:
+            continue
+        if token and set(token) != {"*"}:
+            return token
     return ""
 
 
 def glab_login(api_base: str) -> str:
     """Read the login glab holds for the host of one GitLab API base."""
     host = _api_host(api_base)
-    glab = hosted.executable("glab", GitLabPublishError)
+    try:
+        glab = hosted.executable("glab", GitLabPublishError)
+    except GitLabPublishError as error:
+        raise GitLabPublishError(
+            f"glab is unavailable, so no login for {host} can be read; "
+            f"install glab and run `{GLAB_LOGIN_COMMAND}`"
+        ) from error
     try:
         completed = subprocess.run(
             [glab, "auth", "status", "--hostname", host, "--show-token"],
@@ -99,8 +131,10 @@ def glab_login(api_base: str) -> str:
             capture_output=True,
             text=True,
             encoding="utf-8",
+            stdin=subprocess.DEVNULL,
+            timeout=GLAB_STATUS_TIMEOUT_SECONDS,
         )
-    except OSError as error:
+    except (OSError, subprocess.SubprocessError) as error:
         raise GitLabPublishError(f"no glab login for {host}; run `{GLAB_LOGIN_COMMAND}`") from error
     token = _glab_token(completed.stdout) if completed.returncode == 0 else ""
     if not token:
@@ -134,6 +168,11 @@ def _request(
                 raise _GitLabResourceMissingError(f"GitLab resource is missing{detail}") from error
             if error.code == HTTPStatus.CONFLICT:
                 raise FileExistsError(url) from error
+            if error.code == HTTPStatus.UNAUTHORIZED and credential_kind is CredentialKind.GLAB:
+                raise GitLabPublishError(
+                    f"GitLab rejected the glab login for this host{detail}; "
+                    f"it may have expired, run `{GLAB_LOGIN_COMMAND}`"
+                ) from error
             raise GitLabPublishError(
                 f"GitLab publication failed with HTTP {error.code}{detail}"
             ) from error
