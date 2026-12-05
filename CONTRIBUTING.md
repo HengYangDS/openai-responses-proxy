@@ -111,17 +111,18 @@ mise exec --locked -- uv run --locked --no-sync nox -s governance
 When the Change edits the dependency proposal policy or a manifest or lock that
 it reads, also run the two tasks under
 [Dependency maintenance](docs/governance/release-and-change-policy.md#dependency-maintenance).
-Every change also reads its declared supply before its proof and moves what has
-passed the release age there, as that section states.
 The proof runs its static gate, the `quality` session, before it is admitted to
 the host, and its test gates afterwards. The landing then follows
 [Forge operations](docs/operations/forge-operations.md#branches).
 
-A Change closes in one order: its implementation tasks are ticked, it is
-archived in its lane (`ethos lane archive-change`), the full proof runs on the
-archived head, and the lane lands. The proof is a lifecycle precondition, not a
-task: a task checkbox is never a substitute for it, and a Change never records
-its own archive, landing or lane retirement as a completed task.
+A source-only Change closes in one order: it refreshes its declared supply,
+its implementation tasks are ticked, it is archived in its lane
+(`ethos lane archive-change`), the full proof runs on the archived head, and the
+lane lands. A Change that carries delivery stays active until that delivery
+completes, and the [release policy](docs/governance/release-and-change-policy.md#quality)
+states when it archives. The proof is a lifecycle precondition, not a task: a
+task checkbox is never a substitute for it, and a Change never records its own
+archive, landing or lane retirement as a completed task.
 
 `mise run release` builds and verifies a native release asset without service
 registration. `mise run native` additionally exercises the real host service
