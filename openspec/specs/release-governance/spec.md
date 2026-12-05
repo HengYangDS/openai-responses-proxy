@@ -108,8 +108,8 @@ verification node.
 #### Scenario: Reviewed source change
 
 - **WHEN** an MR or PR evaluates a proposed product commit
-- **THEN** source governance, quality, Python 3.12, Python 3.13, Python 3.14,
-  and every available native-platform proof SHALL be separate visible nodes
+- **THEN** source governance, quality, each supported Python minor, and every
+  available native-platform proof SHALL be separate visible nodes
 - **AND** the nodes SHALL bind to the exact proposed product commit
 - **AND** a proposal branch push SHALL NOT run a duplicate complete proof.
 
