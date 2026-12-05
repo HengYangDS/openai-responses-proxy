@@ -42,7 +42,8 @@
       what CUE refuses to leave out, the metadata test derives the requirement from the matrix, a new test holds the
       proof profile to the matrix floor, and the changelog and the observation mocks name the platforms and version
       they have.
-- [x] 4.3 Pass the ETHOS full proof under a host ticket. Done when the proof of the lane head passes. The proof of
-      `40eb506f` passed under one ticket (verdict pass, state proven, no gaps, 10 gates, attestation `5381244b`);
-      this tick is the head the landing accepts. A first run on `835a7c4e` failed on one release-metadata test case
-      and is answered in `40eb506f`.
+
+The former task 4.3, the ETHOS full proof under a host ticket, carries no checkbox: the proof is a lifecycle
+precondition, not a task. The proof of `40eb506f` passed under one ticket (verdict pass, state proven, no gaps, 10
+gates, attestation `5381244b`), and that head is the one the landing accepts. A first run on `835a7c4e` failed on one
+release-metadata test case and is answered in `40eb506f`.
