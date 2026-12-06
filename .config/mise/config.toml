@@ -38,7 +38,7 @@ npm = "12.2.3"
 python = "3.14.10"
 
 # Dependency management
-uv = "0.13.12"
+uv = "0.13.13"
 
 # Specification and CI modeling
 cue = "0.18.0"
@@ -57,7 +57,7 @@ cue = "0.18.0"
 
 [vars]
 # The digest-pinned Renovate release that validates and inspects the dependency proposal policy.
-renovate_image = "ghcr.io/renovatebot/renovate:45.15.1@sha256:0d37a781904ab1b7823111381afae912a12b669ea88ef7f63cd52fceb032158e"
+renovate_image = "ghcr.io/renovatebot/renovate:45.15.3@sha256:f4c70585410bf5dde200c00985dd518991257dad21d55e455e071269a0fbe726"
 
 [env]
 UV_PROJECT_ENVIRONMENT = "{{config_root}}/.venv"
