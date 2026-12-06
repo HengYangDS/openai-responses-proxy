@@ -89,6 +89,24 @@ Non-Goals:
   `ethos land --release`, after every commit of this lane.
 - D5. Every head that lands passes the ETHOS full proof under a host ticket
   first. The proof is a landing precondition, not a task.
+- D6. The `glab` kind failed on its first live host, and this Change repairs
+  it. `glab 1.135.0` prints its whole `auth status` report, the
+  `✓ Token found in operating system keyring: …` line included, on standard
+  error, and writes nothing to standard output; the adapter parsed standard
+  output alone, so `both` reported `no glab login for 192.168.64.101:18086` on
+  a host whose login was present and working. Read on 2026-12-06: the same
+  invocation the adapter makes wrote 0 bytes to stdout and 469 to stderr, and a
+  `GET /user` with the value the combined transcript yields answered 200 as
+  `hengyang`. The repair joins both streams into one transcript, as the source
+  of the login and not as a token, and still refuses every line that is not a
+  stored login, so the environment-variable and masked-token refusals keep
+  their meaning. The tag is not rewritten: `v8.0.3` was already published to
+  both Forges as `3c1ece8c…` on `ebe03ddd`, and the published assets carry no
+  publication tooling, since the sdist includes only `src/openai_responses_proxy`.
+  The repair therefore rides under this Change, as the risk paragraph above
+  predicted for a GitLab-side failure, and the Changelog records it under
+  Unreleased for the next release. Both Forges hold the same signed bundle
+  either way; the tag names the same commit.
 
 ## Risks / Trade-offs
 

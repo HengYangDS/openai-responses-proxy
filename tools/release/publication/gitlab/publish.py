@@ -92,7 +92,12 @@ def _api_host(api_base: str) -> str:
 
 
 def _glab_token(output: str) -> str:
-    """Return the login glab printed, ignoring its status and scope lines."""
+    """Return the login glab printed, ignoring its status and scope lines.
+
+    glab 1.135.0 writes the whole report to stderr and leaves stdout empty, so the
+    caller passes both streams joined as one transcript; the parser does not care
+    which stream a line came from.
+    """
     for line in output.splitlines():
         text = line.strip().removeprefix("✓ ")
         if text.startswith(_GLAB_ENVIRONMENT_TOKEN_PREFIX):
@@ -136,7 +141,11 @@ def glab_login(api_base: str) -> str:
         )
     except (OSError, subprocess.SubprocessError) as error:
         raise GitLabPublishError(f"no glab login for {host}; run `{GLAB_LOGIN_COMMAND}`") from error
-    token = _glab_token(completed.stdout) if completed.returncode == 0 else ""
+    # glab 1.135.0 prints its report on stderr while older releases used stdout.
+    # Read the transcript it wrote, whichever stream carried it, and never merge
+    # the two into a token: a line is either a login or not.
+    transcript = "\n".join(part for part in (completed.stdout, completed.stderr) if part)
+    token = _glab_token(transcript) if completed.returncode == 0 else ""
     if not token:
         raise GitLabPublishError(f"no glab login for {host}; run `{GLAB_LOGIN_COMMAND}`")
     return token
