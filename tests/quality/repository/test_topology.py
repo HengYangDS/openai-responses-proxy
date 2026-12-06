@@ -167,6 +167,25 @@ class TestArchitectureContracts:
         assert "architecture_disallowed_edge:relay->runtime" not in gaps
         assert "architecture_disallowed_edge:extra->relay" in gaps
 
+    def test_architecture_gate_reads_module_source_rather_than_a_directory_name(
+        self,
+    ) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            stale = {
+                "src/openai_responses_proxy/common/__pycache__/value.cpython-314.pyc": b"",
+                "src/openai_responses_proxy/serving/__pycache__/app.cpython-314.pyc": b"",
+            }
+            for relative, content in stale.items():
+                path = root / relative
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(content)
+
+            gaps = architecture_gaps(root)
+
+        assert "architecture_undeclared_package:common" not in gaps
+        assert "architecture_package_missing:serving" in gaps
+
     def test_architecture_gate_rejects_semantic_package_cycles(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
