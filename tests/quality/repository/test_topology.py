@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 from tests.quality.fixtures import ROOT
-from tools.quality.repository.topology import architecture_gaps
+from tools.quality.repository.topology import architecture_gaps, package_children
 
 
 def test_release_artifacts_have_one_construction_owner() -> None:
@@ -170,21 +170,39 @@ class TestArchitectureContracts:
     def test_architecture_gate_reads_module_source_rather_than_a_directory_name(
         self,
     ) -> None:
+        policy: dict[str, object] = {
+            "owner": "quality",
+            "risk_model": "a stale directory hides or invents a product package",
+            "measurement": "evaluate the declared policy against the checkout",
+            "false_positive_cost": "one look at the tree tells which reading is true",
+            "remediation": "restore the package's source or remove the bytecode",
+            "review_condition": "reassess when a tool writes a new cache directory",
+            "source_roots": ["src/openai_responses_proxy"],
+            "test_roots": ["tests"],
+            "package_root": "src/openai_responses_proxy",
+            "package_root_modules": [],
+            "root_configuration_modules": [],
+            "package_initializers": "ordinary-modules",
+            "control_nesting": {"max_depth": 5},
+            "product_concepts": {"relay": "src/openai_responses_proxy/relay/owner.py"},
+            "external_responsibilities": {"credentials": "client-control-plane"},
+            "allowed_package_edges": {"relay": [], "serving": []},
+        }
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            stale = {
+            files = {
+                "src/openai_responses_proxy/relay/owner.py": b"VALUE = 1\n",
                 "src/openai_responses_proxy/common/__pycache__/value.cpython-314.pyc": b"",
                 "src/openai_responses_proxy/serving/__pycache__/app.cpython-314.pyc": b"",
             }
-            for relative, content in stale.items():
+            for relative, content in files.items():
                 path = root / relative
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(content)
 
-            gaps = architecture_gaps(root)
+            gaps = architecture_gaps(root, policy)
 
-        assert "architecture_undeclared_package:common" not in gaps
-        assert "architecture_package_missing:serving" in gaps
+        assert gaps == ["architecture_package_missing:serving"]
 
     def test_architecture_gate_rejects_semantic_package_cycles(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -494,11 +512,7 @@ class TestArchitectureContracts:
 
 def test_semantic_packages_are_declarative_and_facade_free() -> None:
     package_root = ROOT / "src/openai_responses_proxy"
-    packages = {
-        path.name
-        for path in package_root.iterdir()
-        if path.is_dir() and not path.name.startswith("__")
-    }
+    packages = package_children(package_root)
     assert packages == {
         "cli",
         "lifecycle",
