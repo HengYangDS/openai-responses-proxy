@@ -8,6 +8,15 @@ other's publication authority.
 
 ## [Unreleased]
 
+### Fixed
+
+- Read the `glab` login from whichever stream `glab` writes it on.
+  `glab 1.135.0` prints its whole `auth status` report, the `Token found in …`
+  line included, on standard error and leaves standard output empty, so the
+  `glab` credential kind reported "no glab login" on a host whose login was
+  present and working. The adapter now parses both streams, and never joins
+  them into a token. 8.0.3 shipped the defect; its tag is not rewritten.
+
 ## [8.0.3] - 2026-12-06
 
 ### Changed

@@ -26,11 +26,18 @@
 
 ## 2. Publication
 
-- [ ] 2.1 Create `v8.0.3` on the release commit with `ethos land --release`
+- [x] 2.1 Create `v8.0.3` on the release commit with `ethos land --release`
       and publish it to both Forges (D4). Done when each Forge's tag CI has
       passed its required jobs on the release commit.
       `tools.release.metadata --prepare-release` runs on the release commit
-      itself before this step.
-- [ ] 2.2 Take the bundle from the GitHub tag run and publish it to both Forges
+      itself before this step. Done on `ebe03ddd`: the tag object `3c1ece8c…`
+      names that commit on both Forges, GitHub's tag Verify run passed, and
+      GitLab's tag pipeline 21452 passed.
+- [x] 2.2 Take the bundle from the GitHub tag run and publish it to both Forges
       with `both`, GitLab through `--gitlab-credential-kind glab` (D4). Done
-      when `verify --json` prints `"verified":true`.
+      when `verify --json` prints `"verified":true`. The first `both` run
+      failed on the `glab` kind because `glab 1.135.0` prints its report on
+      standard error; D6 records the repair, and the second run created both
+      Releases from the same signed bundle. `verify --json` then printed
+      `"verified":true` with `"tree_equal":true`, and both Forges list the same
+      six asset digests (`build/ethos/proxy-864c4964/verify-8.0.3.json`).

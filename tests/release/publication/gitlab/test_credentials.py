@@ -31,8 +31,10 @@ def test_credential_kind_selects_one_exact_gitlab_authentication(
     assert publish._authentication(kind, "token") == authentication
 
 
-def _glab_status(stdout: str, returncode: int = 0) -> subprocess.CompletedProcess[str]:
-    return subprocess.CompletedProcess(("glab",), returncode, stdout=stdout, stderr="")
+def _glab_status(
+    stdout: str, returncode: int = 0, stderr: str = ""
+) -> subprocess.CompletedProcess[str]:
+    return subprocess.CompletedProcess(("glab",), returncode, stdout=stdout, stderr=stderr)
 
 
 @pytest.mark.parametrize(
@@ -65,6 +67,22 @@ def test_glab_login_reads_the_login_held_for_the_api_base_host(
     )
 
 
+@pytest.mark.parametrize("stream", ["stdout", "stderr"], ids=["stdout", "stderr"])
+def test_glab_login_reads_the_login_from_either_stream_glab_prints_it_on(
+    stream: str, mocker: MockerFixture
+) -> None:
+    transcript = (
+        "192.168.64.101:18086\n"
+        "  \u2713 Logged in to 192.168.64.101:18086 as hengyang (keyring)\n"
+        "  \u2713 Token found in operating system keyring: glpat-example.01.0y08m0dm3\n"
+    )
+    stdout, stderr = (transcript, "") if stream == "stdout" else ("", transcript)
+    mocker.patch.object(publish.subprocess, "run", return_value=_glab_status(stdout, stderr=stderr))
+    mocker.patch.object(publish.hosted, "executable", return_value="/opt/glab")
+
+    assert publish.glab_login("http://192.168.64.101:18086/api/v4/") == "glpat-example.01.0y08m0dm3"
+
+
 @pytest.mark.parametrize(
     ("returncode", "stdout"),
     [
@@ -86,6 +104,25 @@ def test_glab_login_fails_closed_without_a_login(
         publish.glab_login("https://gitlab.example/api/v4")
 
     assert "glpat" not in str(raised.value)
+
+
+@pytest.mark.parametrize(
+    "stderr",
+    [
+        "192.168.64.101:18086\n  \u2713 Token scopes: api\n",
+        "192.168.64.101:18086\n  \u2713 Token: *****\n",
+        "192.168.64.101:18086\n  \u2713 Token found in a nameless place\n",
+    ],
+    ids=["no-token-line", "masked-token", "storage-without-value"],
+)
+def test_glab_login_fails_closed_on_a_stderr_transcript_without_a_login(
+    stderr: str, mocker: MockerFixture
+) -> None:
+    mocker.patch.object(publish.subprocess, "run", return_value=_glab_status("", stderr=stderr))
+    mocker.patch.object(publish.hosted, "executable", return_value="/opt/glab")
+
+    with pytest.raises(publish.GitLabPublishError, match="glab auth login"):
+        publish.glab_login("https://gitlab.example/api/v4")
 
 
 def test_glab_login_requires_an_api_base_host() -> None:
