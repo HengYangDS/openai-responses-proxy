@@ -6,16 +6,17 @@ The owner adopted a plan of three steps on 2026-12-05: close the standing
 supply refresh, then let the GitLab publisher use the host's `glab` login, then
 publish one release; installation needs a separate word from the owner. The
 first two Changes landed on both Forges' `dev` at `e50f4321` on 2026-12-06, and
-the `dev` runs of both Forges passed on that commit. `CHANGELOG.md` lists their
-entries under Unreleased: five under Changed and one under Removed. `VERSION`
-is 8.0.2 and both Forges' `main` still names `v8.0.2`.
+the `dev` runs of both Forges passed on that commit. `CHANGELOG.md` lists the
+entries of all four Changes that closed since 8.0.2 under Unreleased: six under
+Changed and one under Removed. `VERSION` is 8.0.2 and both Forges' `main` still
+names `v8.0.2`.
 
 ## Goals / Non-Goals
 
 Goals:
 
-- The supply is refreshed at this Change's close, as every Change's close
-  requires.
+- The supply is refreshed before this Change is archived, with the archived
+  head carrying the moves, as every Change's close requires.
 - `VERSION` is `8.0.3`; the Unreleased entries become `## [8.0.3] - 2026-12-06`
   and Unreleased stays empty.
 - `v8.0.3` is tagged and published to both Forges and `verify` reports it
@@ -43,20 +44,28 @@ Non-Goals:
   change it until the tag exists.
 - D2. The refresh follows the standing rule: each pin moves to its newest
   stable release that has passed the 24-hour release age plus Renovate's
-  30-minute buffer. The reading at 2026-12-06 03:21Z over 42 pins moved four
-  and held `ty` 1.2.0 until 03:33:40Z, when it passed the age; the refresh then
-  moved five: `cyclopts` 5.7.2 to 5.7.3 and `filelock` 4.3.2 to 4.3.3, which
-  the release assets bundle; `ty` 1.1.0 to 1.2.0; uv 0.13.12 to 0.13.13 in the
-  Mise pin, uv's `required-version` and the GitLab uv image, whose digest is
-  read from the registry; and the local Renovate image 45.15.1 to 45.15.3.
-  Renovate 45.16.0 is younger than the age. The uv and npm locks keep their
-  other resolutions; `uv lock --upgrade-package` moves only the named packages.
+  30-minute buffer, and a digest-pinned image moves to the digest its tag
+  resolves to when the registry has rebuilt it. The first reading, 2026-12-06
+  03:21Z over 42 pins, and a re-read after it found six moves. `cyclopts` 5.7.2
+  to 5.7.3 and `filelock` 4.3.2 to 4.3.3, which the release assets bundle;
+  `ty` 1.1.0 to 1.2.0, held at 03:21Z and admitted at 03:33:40Z when it passed
+  the age; uv 0.13.12 to 0.13.13 in the Mise pin, uv's `required-version` and
+  the GitLab uv image, whose digest is read from the registry; the local
+  Renovate image 45.15.1 to 45.15.3; the release Python image, whose
+  `3.14.10-bookworm` tag the registry rebuilt on 2026-12-05 02:10Z, so the
+  pinned digest `fbaf9120…` moved to `13a57226…`, as 8.0.2's entry counted the
+  same-kind rebuild before it; and the uv lock's `python-discovery` 1.9.9 to
+  1.9.10, which the entry that states the locks take the newest releases
+  their ranges admit at the release age requires. Renovate 45.16.0 is younger
+  than the age. A reading that compares only versions had missed the image
+  rebuild; the reading now compares every digest-pinned tag with the digest
+  the tag resolves to, so the release record rests on that reading.
 - D3. The released section states what 8.0.3 carries. Its supply entries were
   written as each Change landed, so they name versions that a later refresh
   replaced (`cyclopts` 5.7.1 and 5.7.2, uv 0.13.12, Mise 2026.12.2, Renovate
   45.14.1 and 45.15.1). The release record keeps every entry and rewrites only
   those version sentences, so that each names the version the release carries;
-  the alternative of appending this refresh as a seventh entry would leave
+  the alternative of appending this refresh as an eighth entry would leave
   three versions of `cyclopts` in one released section.
 - D4. Publication follows `docs/operations/forge-operations.md`, Tags and
   releases: `tools.release.metadata --prepare-release` on the release commit,
@@ -67,6 +76,17 @@ Non-Goals:
   publishes it with `--gitlab-credential-kind glab`, and `verify` closes the
   publication. This Change is delivery-inclusive: it stays active until
   `verify` passes, and a closing commit then ticks 2.1 and 2.2 and archives it.
+  Its reading is this one, before the release commit: the policy puts the
+  refresh before the archive and the archived head carries the moves, and the
+  tag, once created, fixes the release commit, so a pin that passed the age
+  after the reading waits for the next Change's refresh, as the rule states
+  for any release still inside the age. The predecessor journey that
+  `release_compatibility` proves is 8.0.2 to 8.0.3, an unchanged payload shape,
+  so the fixture's admission runs locally against the published 8.0.2 asset
+  before the proof, and the handoff upgrade and rollback run in the hosted
+  `Published release compatibility` jobs on the tag. `tools.release.metadata
+--prepare-release` runs on the release commit itself, immediately before
+  `ethos land --release`, after every commit of this lane.
 - D5. Every head that lands passes the ETHOS full proof under a host ticket
   first. The proof is a landing precondition, not a task.
 
