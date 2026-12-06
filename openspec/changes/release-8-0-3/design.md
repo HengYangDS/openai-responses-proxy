@@ -43,13 +43,14 @@ Non-Goals:
   change it until the tag exists.
 - D2. The refresh follows the standing rule: each pin moves to its newest
   stable release that has passed the 24-hour release age plus Renovate's
-  30-minute buffer. The reading at 2026-12-06 03:3xZ over 42 pins moves five:
-  `cyclopts` 5.7.2 to 5.7.3 and `filelock` 4.3.2 to 4.3.3, which the release
-  assets bundle; `ty` 1.1.0 to 1.2.0; uv 0.13.12 to 0.13.13 in the Mise pin,
-  uv's `required-version` and the GitLab uv image, whose digest is read from
-  the registry; and the local Renovate image 45.15.1 to 45.15.3. Renovate
-  45.16.0 is younger than the age. The uv and npm locks keep their other
-  resolutions; `uv lock --upgrade-package` moves only the named packages.
+  30-minute buffer. The reading at 2026-12-06 03:21Z over 42 pins moved four
+  and held `ty` 1.2.0 until 03:33:40Z, when it passed the age; the refresh then
+  moved five: `cyclopts` 5.7.2 to 5.7.3 and `filelock` 4.3.2 to 4.3.3, which
+  the release assets bundle; `ty` 1.1.0 to 1.2.0; uv 0.13.12 to 0.13.13 in the
+  Mise pin, uv's `required-version` and the GitLab uv image, whose digest is
+  read from the registry; and the local Renovate image 45.15.1 to 45.15.3.
+  Renovate 45.16.0 is younger than the age. The uv and npm locks keep their
+  other resolutions; `uv lock --upgrade-package` moves only the named packages.
 - D3. The released section states what 8.0.3 carries. Its supply entries were
   written as each Change landed, so they name versions that a later refresh
   replaced (`cyclopts` 5.7.1 and 5.7.2, uv 0.13.12, Mise 2026.12.2, Renovate
