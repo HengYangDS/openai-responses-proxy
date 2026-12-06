@@ -16,6 +16,11 @@ other's publication authority.
   `glab` credential kind reported "no glab login" on a host whose login was
   present and working. The adapter now parses both streams, and never joins
   them into a token. 8.0.3 shipped the defect; its tag is not rewritten.
+- Tell a product package by the module source below it rather than by its
+  directory's name. A directory left holding only the bytecode of a previous
+  run was reported as an undeclared package, and a declared package whose
+  sources were gone stopped being reported as missing; both readings came from
+  the same predicate.
 
 ## [8.0.3] - 2026-12-06
 

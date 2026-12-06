@@ -267,10 +267,11 @@ def architecture_gaps(root: Path = ROOT, policy: Mapping[str, object] | None = N
             gaps.append(f"architecture_concept_owner_outside_product:{concept}")
     if not external:
         gaps.append("architecture_external_responsibilities_empty")
+    # A child is a package when module source exists below it. A directory left with nothing but the bytecode of a
+    # previous run therefore declares no package, and a declared package whose sources are gone stays reported as
+    # missing however much bytecode remains where it was.
     actual_packages = {
-        child.name
-        for child in package.iterdir()
-        if child.is_dir() and not child.name.startswith("__")
+        child.name for child in package.iterdir() if child.is_dir() and any(child.rglob("*.py"))
     }
     actual_root_modules = {path.stem for path in package.glob("*.py") if path.name != "__init__.py"}
     gaps.extend(
