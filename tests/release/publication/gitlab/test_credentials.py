@@ -217,6 +217,26 @@ def test_glab_login_reads_the_login_from_any_source_glab_names(
     assert publish.glab_login("https://gitlab.example/api/v4") == "glpat-example"
 
 
+def test_glab_login_refuses_the_real_environment_variable_transcript(
+    mocker: MockerFixture,
+) -> None:
+    """The transcript glab 1.135.0 prints when a variable supplies its token."""
+    stderr = (
+        "192.168.64.101:18086\n"
+        "  ! Token is from environment variable GITLAB_TOKEN. A wrapper may be injecting "
+        "a different or expired token.\n"
+        "  \u2713 Token found in environment variable GITLAB_TOKEN: glpat-injected\n"
+    )
+    mocker.patch.object(publish.subprocess, "run", return_value=_glab_status("", stderr=stderr))
+    mocker.patch.object(publish.hosted, "executable", return_value="/opt/glab")
+
+    with pytest.raises(publish.GitLabPublishError, match="GITLAB_TOKEN") as raised:
+        publish.glab_login("https://gitlab.example/api/v4")
+
+    assert "glpat" not in str(raised.value)
+    assert "private-token" in str(raised.value)
+
+
 def test_glab_login_refuses_a_login_glab_takes_from_the_environment(
     mocker: MockerFixture,
 ) -> None:

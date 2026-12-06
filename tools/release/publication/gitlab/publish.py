@@ -61,10 +61,16 @@ GLAB_LOGIN_COMMAND = "glab auth login"
 GLAB_STATUS_TIMEOUT_SECONDS = 30
 # glab names the source of the login it would use: a stored one under
 # `Token found in <source>: <value>` or `Token: <value>`, or an environment
-# variable that overrides it, which this kind does not read.
+# variable that overrides it, which this kind does not read. glab 1.135.0 names
+# that override twice, once as a `!` note and once as
+# `✓ Token found in environment variable <NAME>: <value>`, so the stored-login
+# prefix alone would accept the environment's token as a stored one.
 _GLAB_STORED_TOKEN_PREFIX = "Token found in "
 _GLAB_CONFIGURED_TOKEN_PREFIX = "Token: "
 _GLAB_ENVIRONMENT_TOKEN_PREFIX = "Token is from environment variable "
+_GLAB_ENVIRONMENT_STORED_PREFIX = "Token found in environment variable "
+# glab marks a note with "!" where it marks a fact with "✓"; both carry a source.
+_GLAB_LINE_MARKERS = ("✓ ", "! ")
 
 
 def _authentication(kind: CredentialKind, token: str) -> tuple[str, str]:
@@ -91,6 +97,21 @@ def _api_host(api_base: str) -> str:
     return f"{parts.hostname}:{port}" if port is not None else parts.hostname
 
 
+def _glab_environment_variable(text: str) -> str | None:
+    """Return the variable glab says supplies its token, in either form it prints."""
+    if text.startswith(_GLAB_ENVIRONMENT_STORED_PREFIX):
+        return (
+            text[len(_GLAB_ENVIRONMENT_STORED_PREFIX) :].split(":", 1)[0].strip()
+            or "an unnamed variable"
+        )
+    if text.startswith(_GLAB_ENVIRONMENT_TOKEN_PREFIX):
+        return (
+            text[len(_GLAB_ENVIRONMENT_TOKEN_PREFIX) :].split(".", 1)[0].strip()
+            or "an unnamed variable"
+        )
+    return None
+
+
 def _glab_token(output: str) -> str:
     """Return the login glab printed, ignoring its status and scope lines.
 
@@ -99,9 +120,11 @@ def _glab_token(output: str) -> str:
     which stream a line came from.
     """
     for line in output.splitlines():
-        text = line.strip().removeprefix("✓ ")
-        if text.startswith(_GLAB_ENVIRONMENT_TOKEN_PREFIX):
-            variable = text[len(_GLAB_ENVIRONMENT_TOKEN_PREFIX) :].split(".", 1)[0].strip()
+        text = line.strip()
+        for marker in _GLAB_LINE_MARKERS:
+            text = text.removeprefix(marker)
+        variable = _glab_environment_variable(text)
+        if variable is not None:
             raise GitLabPublishError(
                 f"glab takes its token from the environment variable {variable}; "
                 f"this kind reads only the login glab stores, so unset it or use "

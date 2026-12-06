@@ -19,6 +19,11 @@ The release is also the first real use of the `glab` credential kind.
   published to both Forges, and the release bundle is published to both, GitLab
   through `--gitlab-credential-kind glab`. Publication is complete when
   `verify` reports the release verified.
+- The `glab` credential kind is repaired inside this Change after its first
+  live use failed, and the repair is recorded under `## [Unreleased]` for the
+  next release rather than shipped in the already published 8.0.3 (D6). This
+  Change therefore changes a publication command path; the tag and the
+  published assets do not carry it.
 
 ## Capabilities
 
