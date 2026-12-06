@@ -173,9 +173,10 @@ def _package_declaration_gaps(root: Path, package: Path) -> list[str]:
 def package_children(package: Path) -> set[str]:
     """Return the directories below the product package that hold module source.
 
-    A package is a directory with module source below it. One holding only the bytecode of a previous run
-    declares no package, and a declared package whose sources are gone still fails as missing. This is the one
-    reader of that decision: the gate and every test that names a package ask it, so the two cannot disagree.
+    A package is a directory with module source below it. One holding only the
+    bytecode of a previous run declares no package, and a declared package whose
+    sources are gone still fails as missing. This is the one reader of that
+    decision: the gate and every test that names a package ask it.
     """
     return {
         child.name for child in package.iterdir() if child.is_dir() and any(child.rglob("*.py"))

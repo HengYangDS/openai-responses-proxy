@@ -11,7 +11,8 @@ from pathlib import Path
 import pytest
 
 from tests.quality.fixtures import ROOT
-from tools.quality.repository.topology import architecture_gaps, package_children
+from tools.quality.repository.topology import architecture_gaps
+from tools.quality.repository.topology import package_children
 
 
 def test_release_artifacts_have_one_construction_owner() -> None:
