@@ -8,6 +8,8 @@ other's publication authority.
 
 ## [Unreleased]
 
+## [8.0.3] - 2026-12-06
+
 ### Changed
 
 - Publish to GitLab with the host's `glab` login:
@@ -20,22 +22,22 @@ other's publication authority.
   commit admission on both forges. The two Python gates name their providers by
   ETHOS's catalog IDs.
 - Move the supply chain to its latest stable releases at the repository's
-  24-hour release age. The next release assets bundle `cyclopts` 5.7.1. Local
-  checks and CI use `coverage` 7.18.0, `ty` 1.1.0, uv 0.13.12 with its GitLab
-  images and `setup-uv` v10.4.2, `jdx/mise-action` v5.5.0 with Mise 2026.12.2,
-  Node 26.14.0, ShellCheck 0.12.0, OpenSpec 2.3.0 and Prettier 3.10.2; the
-  local dependency-policy tasks use Renovate 45.14.1. The uv and npm locks take
-  the newest releases their ranges admit at the release age.
+  24-hour release age. Local checks and CI use `coverage` 7.18.0, `setup-uv`
+  v10.4.2, `jdx/mise-action` v5.5.0, Node 26.14.0, ShellCheck 0.12.0, OpenSpec
+  2.3.0 and Prettier 3.10.2. The uv and npm locks take the newest releases
+  their ranges admit at the release age.
 - The developer tasks `quick`, `check`, `native` and `release` stop when the
   checkout's environment differs from `uv.lock`, and name `mise run fix` and
   `mise run bootstrap`.
 - Refresh the supply at every change's close, at the 24-hour release age, so
   each release carries pins refreshed at the age rather than whenever someone
-  last ran the updater. This refresh moves `cyclopts` to 5.7.2, the GitLab Mise
-  image to 2026.12.3 and the local Renovate image to 45.15.1; `min_version`
-  becomes 2026.12.3, the Mise every runner runs, so a runner that falls behind
-  stops at Mise's own version check instead of failing inside an attestation
-  check.
+  last ran the updater. With the refreshes up to this release, both release
+  assets bundle `cyclopts` 5.7.3 and `filelock` 4.3.3; local checks and CI use
+  `ty` 1.2.0, uv 0.13.13 with its GitLab images and Mise 2026.12.3 on both
+  forges; and the local dependency-policy tasks use Renovate 45.15.3.
+  `min_version` becomes 2026.12.3, the Mise every runner runs, so a runner that
+  falls behind stops at Mise's own version check instead of failing inside an
+  attestation check.
 - A source-only change's full proof runs on its archived head, after its
   implementation tasks are ticked and the change is archived; the proof is not
   a task.
