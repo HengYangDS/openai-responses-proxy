@@ -25,7 +25,7 @@ other's publication authority.
   24-hour release age. Local checks and CI use `coverage` 7.18.0, `setup-uv`
   v10.4.2, `jdx/mise-action` v5.5.0, Node 26.14.0, ShellCheck 0.12.0, OpenSpec
   2.3.0 and Prettier 3.10.2. The uv and npm locks take the newest releases
-  their ranges admit at the release age.
+  their ranges admit at the release age, moving `python-discovery` to 1.9.10.
 - The developer tasks `quick`, `check`, `native` and `release` stop when the
   checkout's environment differs from `uv.lock`, and name `mise run fix` and
   `mise run bootstrap`.
@@ -37,7 +37,9 @@ other's publication authority.
   forges; and the local dependency-policy tasks use Renovate 45.15.3.
   `min_version` becomes 2026.12.3, the Mise every runner runs, so a runner that
   falls behind stops at Mise's own version check instead of failing inside an
-  attestation check.
+  attestation check. The release Python image `python:3.14.10-bookworm` was
+  rebuilt by Docker Hub on 2026-12-05; the digest moves from `fbaf9120…` to
+  `13a57226…`.
 - A source-only change's full proof runs on its archived head, after its
   implementation tasks are ticked and the change is archived; the proof is not
   a task.
