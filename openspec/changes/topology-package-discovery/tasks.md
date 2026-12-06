@@ -32,7 +32,9 @@
 
 - [x] 4.1 Run governance, Vale, codespell, Nox quality and
       `openspec validate --all --strict` on the change's head. Done when each exits
-      zero. Evidence: governance, prose, spelling and quality `rc=0`, `openspec validate --all --strict` 10/10 at `22d01a0e`.
+      zero. Evidence: governance, prose, spelling and quality `rc=0`, and
+      `openspec validate --all --strict` 10/10, at `8bdaf8b6`; the commits after it change only this
+      checklist, and the full proof covers the head that lands.
 - [x] 4.2 Read one independent review of the change. Done when every Important
       finding is answered in code or design. Evidence: one Important (the second reader
       of the predicate, answered by 2.2), three Minor and six Nit answered in the code,
