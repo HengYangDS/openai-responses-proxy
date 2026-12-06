@@ -26,7 +26,9 @@ Non-Goals:
 
 - Installing or upgrading 8.0.3 on this host. That needs the owner's separate
   word.
-- Changing any publication command, credential kind or release check.
+- Changing a publication command or release check except the one repair D6
+  records: the `glab` credential kind failed on its first live use, and this
+  Change fixes that path under the owner's delegation of the release.
 - Moving the ETHOS pin: ETHOS has no stable release, and beta.13 stays.
 
 ## Decisions
@@ -94,27 +96,38 @@ Non-Goals:
   `✓ Token found in operating system keyring: …` line included, on standard
   error, and writes nothing to standard output; the adapter parsed standard
   output alone, so `both` reported `no glab login for 192.168.64.101:18086` on
-  a host whose login was present and working. Read on 2026-12-06: the same
-  invocation the adapter makes wrote 0 bytes to stdout and 469 to stderr, and a
-  `GET /user` with the value the combined transcript yields answered 200 as
-  `hengyang`. The repair joins both streams into one transcript, as the source
-  of the login and not as a token, and still refuses every line that is not a
-  stored login, so the environment-variable and masked-token refusals keep
-  their meaning. The tag is not rewritten: `v8.0.3` was already published to
-  both Forges as `3c1ece8c…` on `ebe03ddd`, and the published assets carry no
-  publication tooling, since the sdist includes only `src/openai_responses_proxy`.
-  The repair therefore rides under this Change, as the risk paragraph above
-  predicted for a GitLab-side failure, and the Changelog records it under
+  a host whose login was present and working. Read on 2026-12-06 with the exact
+  invocation the adapter makes: standard output held 0 bytes and standard
+  error held the whole report (its length moves with the token and the paths,
+  so no byte count is stated here as a property), and a `GET /user` with the
+  value the transcript yields answered 200 as `hengyang`. The repair joins
+  both streams into one transcript, as the source of the login and not as a
+  token, and never glues a trailing half-line of one stream to a leading
+  half-line of the other.
+  Reading the transcript then exposed a second defect the first repair would
+  have kept: with `GITLAB_TOKEN` set, glab prints both
+  `! Token is from environment variable GITLAB_TOKEN. …` and
+  `✓ Token found in environment variable GITLAB_TOKEN: <value>`, and the
+  second line matched the stored-login prefix, so an environment token was
+  accepted as a stored login. That contradicts the documented promise that no
+  kind falls through to another source. The parser now recognises both forms,
+  takes glab's `!` marker as well as `✓`, and refuses the named variable; a
+  test feeds the two-line transcript glab 1.135.0 really prints.
+  The tag is not rewritten: `v8.0.3` was already published to both Forges as
+  `3c1ece8c…` on `ebe03ddd`, and the published assets carry no publication
+  tooling, since the sdist includes only `src/openai_responses_proxy`. The
+  repair therefore rides under this Change, as the first risk below names
+  for a GitLab-side failure, and the Changelog records it under
   Unreleased for the next release. Both Forges hold the same signed bundle
   either way; the tag names the same commit.
 
 ## Risks / Trade-offs
 
-- The `glab` kind runs against a real GitLab host for the first time. Its unit
-  tests pin both storage shapes and the failure paths, but not a live host. If
-  GitLab publication fails, GitHub's Release stands, `both` exits nonzero, and
-  the GitLab side is repaired with the same bundle under this Change; the tag
-  is never rewritten.
+- The `glab` kind ran against a real GitLab host for the first time and failed
+  there (D6). Its unit tests pin both storage shapes, both streams and the
+  failure paths; the first live use caught what they could not, and the repair
+  was proved by them and by that host. A glab release that changes the
+  report's shape again fails closed, naming `glab auth login`.
 - `ty` 1.2.0 is a minor release of the type checker and may report new
   diagnostics. The quality session runs before the review and the proof, so a
   new diagnostic is answered in the lane before anything lands.
