@@ -170,6 +170,18 @@ def _package_declaration_gaps(root: Path, package: Path) -> list[str]:
     return gaps
 
 
+def package_children(package: Path) -> set[str]:
+    """Return the directories below the product package that hold module source.
+
+    A package is a directory with module source below it. One holding only the bytecode of a previous run
+    declares no package, and a declared package whose sources are gone still fails as missing. This is the one
+    reader of that decision: the gate and every test that names a package ask it, so the two cannot disagree.
+    """
+    return {
+        child.name for child in package.iterdir() if child.is_dir() and any(child.rglob("*.py"))
+    }
+
+
 def _policy_gaps(policy: Mapping[str, object]) -> list[str]:
     gaps = [f"architecture_policy_schema:{field}" for field in sorted(set(policy) ^ _POLICY_FIELDS)]
     for field in (
@@ -267,12 +279,7 @@ def architecture_gaps(root: Path = ROOT, policy: Mapping[str, object] | None = N
             gaps.append(f"architecture_concept_owner_outside_product:{concept}")
     if not external:
         gaps.append("architecture_external_responsibilities_empty")
-    # A package is a directory with module source below it.
-    # One holding only the bytecode of a previous run declares no package,
-    # and a declared package whose sources are gone still fails as missing.
-    actual_packages = {
-        child.name for child in package.iterdir() if child.is_dir() and any(child.rglob("*.py"))
-    }
+    actual_packages = package_children(package)
     actual_root_modules = {path.stem for path in package.glob("*.py") if path.name != "__init__.py"}
     gaps.extend(
         f"architecture_undeclared_root_module:{name}"

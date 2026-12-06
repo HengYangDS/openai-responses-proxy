@@ -18,8 +18,10 @@ the two is true.
 - The architecture gate counts a directory below the product package as a
   package only when module source exists below it, so a directory holding only
   bytecode declares nothing.
-- A declared package whose sources are absent keeps failing as missing even
-  when its bytecode is still present.
+- A declared package with no module source below it — its initializer included —
+  keeps failing as missing even when its bytecode is still present.
+- The gate and the tests that name a package ask one function which directories
+  are packages, so the two cannot read it differently.
 
 ## Capabilities
 
@@ -29,9 +31,11 @@ None.
 
 ### Modified Capabilities
 
-- `quality-boundaries`: the scenario that decides whether a repository entity is
-  a package states that bytecode alone does not declare one, and that absent
-  sources still fail as a missing declared package.
+- `quality-boundaries`: a new requirement states that a directory below the
+  product package is a package only when module source exists below it, so
+  bytecode alone declares nothing, and that a declared package with no module
+  source still fails as missing. The baseline scenario for an undeclared package
+  is unchanged.
 
 ## Impact
 

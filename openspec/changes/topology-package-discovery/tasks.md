@@ -15,6 +15,11 @@
 - [x] 2.1 Make `actual_packages` count a child directory only when module source
       exists below it. Done when the test of 1.1 passes and the whole topology
       module's tests pass. Evidence: 24 passed at `ecaa2543`.
+- [x] 2.2 Answer "which directories are packages" in one function, `package_children`,
+      and make the gate and every test that names a package ask it. Done when no test
+      restates the predicate. Evidence: `test_semantic_packages_are_declarative_and_facade_free`
+      reads `package_children`; the review's Important finding was that it still read by
+      directory name.
 
 ## 3. Record the change for release
 
@@ -28,5 +33,7 @@
 - [x] 4.1 Run governance, Vale, codespell, Nox quality and
       `openspec validate --all --strict` on the change's head. Done when each exits
       zero. Evidence: governance, prose, spelling and quality `rc=0`, `openspec validate --all --strict` 10/10 at `22d01a0e`.
-- [ ] 4.2 Read one independent review of the change. Done when every Important
-      finding is answered in code or design.
+- [x] 4.2 Read one independent review of the change. Done when every Important
+      finding is answered in code or design. Evidence: one Important (the second reader
+      of the predicate, answered by 2.2), three Minor and six Nit answered in the code,
+      the requirement, the design and the proposal.
