@@ -8,6 +8,15 @@ other's publication authority.
 
 ## [Unreleased]
 
+## [8.0.4] - 2026-12-07
+
+### Changed
+
+- Move the supply chain to its latest stable releases at the repository's
+  24-hour release age: the local dependency-policy tasks use Renovate
+  45.16.0. Renovate 45.17.1 is younger than the age. Every other declared
+  pin already names its newest admitted release.
+
 ### Fixed
 
 - Read the `glab` login from whichever stream `glab` writes it on.
