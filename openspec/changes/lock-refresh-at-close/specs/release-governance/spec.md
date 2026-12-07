@@ -1,0 +1,67 @@
+## MODIFIED Requirements
+
+### Requirement: Dependency updates follow release age and kind
+
+The policy SHALL declare one release age, in hours, for every update it
+proposes; only a security fix skips it. Only minor and patch updates of stable
+dependencies MAY merge automatically; toolchains, Actions, images, pre-1.0 and
+major versions SHALL need deliberate admission.
+
+Before a Change is archived, it SHALL move each declared pin, under the rules
+above, and each package that only a lock pins to its newest stable release that
+has passed the release age.
+
+#### Scenario: The release age changes
+
+- **WHEN** the release age is raised or lowered
+- **THEN** one value of the policy changes, written as a whole number of hours,
+  and every proposed update follows it
+- **AND** repository tests SHALL fail while another rule, a preset, a schedule
+  or a package manager's own setting holds or admits releases by another rule
+- **AND** they SHALL fail while the security rule is disabled, scheduled, or
+  without its advisory source.
+
+#### Scenario: A release is younger than the release age
+
+- **WHEN** the release age is above zero and the newest stable release of a
+  pinned input is younger than it, and no advisory names the pinned release
+- **THEN** the policy proposes the newest release that has passed the age, or
+  none
+- **AND** a release whose registry publishes no time stays held, so a refresh
+  that takes it first reads its age from the publisher's release record.
+
+#### Scenario: A package is locked only as a transitive dependency
+
+- **WHEN** a package is pinned only by a lock, as a dependency of a declared one
+- **THEN** the policy proposes no update for it, and a lock refresh moves it
+- **AND** that refresh SHALL apply the declared release age itself.
+
+#### Scenario: A security fix is published
+
+- **WHEN** an advisory affects a locked version
+- **THEN** its fixed release is proposed without the release age and ahead of
+  queued proposals
+- **AND** admission still requires signatures, the current-commit tests and the
+  Change's approval.
+
+#### Scenario: A major or pre-1.0 update is available
+
+- **WHEN** a candidate is a major version, a pre-1.0 release, a toolchain, an
+  Action or an image
+- **THEN** the policy does not merge it automatically
+- **AND** a Work Lane admits it with its own evidence.
+
+#### Scenario: A Change reaches its close
+
+- **WHEN** a Change's implementation is complete and its lane is about to
+  archive it
+- **THEN** its lane reads every declared supply input and each input's newest
+  stable release, and moves each pin to its newest stable release that has
+  passed the release age, under the rules on kind above
+- **AND** it refreshes uv's and npm's locks, which apply the release age
+  themselves, so a package that only a lock pins moves to its newest release
+  past the age
+- **AND** the archived head carries those moves, so its proof covers them
+- **AND** a newer release still inside the age stays where it is and the next
+  Change's refresh reads it again, and an input that moves by its own rule
+  stays outside the refresh.
