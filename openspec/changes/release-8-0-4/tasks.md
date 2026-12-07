@@ -24,14 +24,20 @@
 
 ## 2. Verify the release record
 
-- [ ] 2.1 Run `tools.release.metadata --prepare-release`, governance, Vale,
+- [x] 2.1 Run `tools.release.metadata --prepare-release`, governance, Vale,
       codespell, Nox quality and `openspec validate --all --strict`. Done when each
-      exits zero and `--prepare-release` accepts 8.0.4.
-- [ ] 2.2 Read one independent review of the Change. Done when every Important
-      finding is answered. Evidence so far: the first review found two Important —
-      that the supply sentence named only the newest release younger than the age
-      (answered in the Changelog, this design and this task) and that 1.4 was
-      missing (added and run).
+      exits zero and `--prepare-release` accepts 8.0.4. Evidence at `eaa18f7e`:
+      8.0.4 OK, each gate `rc=0`, and 10 of 10 validated; the commit after it
+      changes only this checklist.
+- [x] 2.2 Read one independent review of the Change. Done when every Important
+      finding is answered. It found two Important, answered in `eaa18f7e`: the
+      supply sentence named only the newest release younger than the age (the
+      Changelog, the design and 1.3 now name every one, and the reading is kept),
+      and the predecessor admission was missing (1.4, run). Its four Minor
+      findings are answered too: the repairs live in `tools/` and ship in no
+      payload, the reading's fifth file is named, the ETHOS pre-release pin is
+      left to its own rule, and the environment-token refusal is in the
+      Changelog.
 
 ## 3. Publish and verify
 
