@@ -15,11 +15,13 @@ other's publication authority.
   dependency-policy tasks use Renovate 45.16.1; the uv lock moves `virtualenv`,
   which Nox uses in development, to 21.16.0; and the npm lock moves fifteen
   `@inquirer` packages, among them `@inquirer/prompts` 8.8.2 that OpenSpec
-  uses, and `fast-wrap-ansi` 0.2.4, all patch releases. Every Renovate release
-  after 45.16.1, through 45.18.0, is younger than the age, as is Mise
-  2026.12.4. Both locks' moves had already passed the age when 8.0.4 was
-  prepared: that refresh read the declared pins but not the locks, so its entry
-  saying that neither lock took a newer release was wrong.
+  uses, and `fast-wrap-ansi` 0.2.4, all patch releases; and the GitLab Mise
+  image and `min_version` move to 2026.12.4, which GitHub's `jdx/mise-action`
+  installs too, so both Forges' jobs run it. Every Renovate release after
+  45.16.1, through 45.18.0, is younger than the age, as is Mise 2026.12.5,
+  published 2026-12-07T11:23:31Z. Both locks' moves had already passed the age
+  when 8.0.4 was prepared: that refresh read the declared pins but not the
+  locks, so its entry saying that neither lock took a newer release was wrong.
 - Refresh uv's and npm's locks at every change's close, not only the declared
   pins: the close runs `mise exec --locked -- uv lock --upgrade` and
   `mise exec --locked -- npm update --package-lock-only`, the environment that
