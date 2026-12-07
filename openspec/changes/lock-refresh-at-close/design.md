@@ -10,7 +10,11 @@ declaration names moves at the close by a reading of its newest stable release
 past the age plus Renovate's 30-minute buffer. A package that only a lock pins
 gets no Renovate proposal, and the policy says that a lock refresh moves it, but
 the close names no lock refresh. The refresh before 8.0.4 therefore read the
-pins alone and missed one release in `uv.lock`.
+pins alone and left both locks behind. The next close, `publication-inputs-doc`,
+dry-ran both: uv's dry run showed its move, but npm 12 reported
+`npm update --package-lock-only --dry-run` as up to date while the same command
+without `--dry-run`, run in this Change's lane, moved sixteen packages that had
+passed the age a day earlier.
 
 ## Goals / Non-Goals
 
@@ -42,10 +46,16 @@ age themselves.
 ### D3. No check that fails on an admissible lock move
 
 A check would need the network and the clock, so the same commit would pass one
-hour and fail the next. The close is a procedure step, as the pin reading is,
-and its evidence is the dry run that the Change records.
+hour and fail the next. The close is a procedure step, as the pin reading is.
 
-### D4. Change each statement of the close
+### D4. Read the lock's diff, not a dry run
+
+The refresh runs for real in the lane, whose commits are reviewed and proved
+before they land, and what moved is read from each lock's own diff. npm's dry
+run of a lock-only update reported nothing, so the rule names that limit rather
+than leaving a dry run as the evidence.
+
+### D5. Change each statement of the close
 
 The policy paragraph, the source-only close order in `CONTRIBUTING.md` and the
 `release-governance` scenario each state what the close does. All three change

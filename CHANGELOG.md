@@ -12,17 +12,19 @@ other's publication authority.
 
 - Move the supply chain to its latest stable releases at the repository's
   24-hour release age plus Renovate's 30-minute buffer: the local
-  dependency-policy tasks use Renovate 45.16.1, and the uv lock moves
-  `virtualenv`, which Nox uses in development, to 21.16.0. Every Renovate
-  release after 45.16.1, through 45.17.1, is younger than the age, as is Mise
-  2026.12.4; the npm lock takes nothing. `virtualenv` 21.16.0 had already
-  passed the age when 8.0.4 was prepared: that refresh read the declared pins
-  but not the locks, so its entry saying that neither lock took a newer release
-  was unchecked.
+  dependency-policy tasks use Renovate 45.16.1; the uv lock moves `virtualenv`,
+  which Nox uses in development, to 21.16.0; and the npm lock moves fifteen
+  `@inquirer` packages, among them `@inquirer/prompts` 8.8.2 that OpenSpec
+  uses, and `fast-wrap-ansi` 0.2.4, all patch releases. Every Renovate release
+  after 45.16.1, through 45.18.0, is younger than the age, as is Mise
+  2026.12.4. Both locks' moves had already passed the age when 8.0.4 was
+  prepared: that refresh read the declared pins but not the locks, so its entry
+  saying that neither lock took a newer release was wrong.
 - Refresh both locks at every change's close, not only the declared pins: the
   close runs `uv lock --upgrade` and `npm update --package-lock-only`, which
-  apply the release age themselves, so a package that only a lock pins moves in
-  the same change instead of waiting for someone to notice it.
+  apply the release age themselves, and reads what moved from each lock's own
+  diff, because npm's `--dry-run` reports a lock-only update as up to date. A
+  package that only a lock pins now moves in the same change.
 
 ### Fixed
 
