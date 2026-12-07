@@ -7,9 +7,9 @@ proposes; only a security fix skips it. Only minor and patch updates of stable
 dependencies MAY merge automatically; toolchains, Actions, images, pre-1.0 and
 major versions SHALL need deliberate admission.
 
-Before a Change is archived, it SHALL move each declared pin, under the rules
-above, and each package that only a lock pins to its newest stable release that
-has passed the release age.
+Every Change SHALL read its declared supply inputs before it is archived and
+move each pin to its newest stable release that has passed the release age,
+under the rules above, and refresh uv's and npm's locks at that age.
 
 #### Scenario: The release age changes
 
@@ -58,9 +58,13 @@ has passed the release age.
 - **THEN** its lane reads every declared supply input and each input's newest
   stable release, and moves each pin to its newest stable release that has
   passed the release age, under the rules on kind above
-- **AND** it refreshes uv's and npm's locks, which apply the release age
-  themselves, so a package that only a lock pins moves to its newest release
-  past the age
+- **AND** it refreshes uv's and npm's locks in the repository's environment,
+  which is what makes each read its declared age, and reads the diff for
+  removals as well as moves
+- **AND** the refresh SHALL NOT lower a version that a previous change admitted
+  younger than the age, such as a security fix
+- **AND** a lock-only pre-1.0 or major move SHALL be admitted by the change's
+  own evidence
 - **AND** the archived head carries those moves, so its proof covers them
 - **AND** a newer release still inside the age stays where it is and the next
   Change's refresh reads it again, and an input that moves by its own rule

@@ -20,11 +20,14 @@ other's publication authority.
   2026.12.4. Both locks' moves had already passed the age when 8.0.4 was
   prepared: that refresh read the declared pins but not the locks, so its entry
   saying that neither lock took a newer release was wrong.
-- Refresh both locks at every change's close, not only the declared pins: the
-  close runs `uv lock --upgrade` and `npm update --package-lock-only`, which
-  apply the release age themselves, and reads what moved from each lock's own
-  diff, because npm's `--dry-run` reports a lock-only update as up to date. A
-  package that only a lock pins now moves in the same change.
+- Refresh uv's and npm's locks at every change's close, not only the declared
+  pins: the close runs `mise exec --locked -- uv lock --upgrade` and
+  `mise exec --locked -- npm update --package-lock-only`, the environment that
+  makes each read its declared release age, and reads what moved from each
+  lock's own diff for removals as well as moves, because npm's `--dry-run`
+  reports a lock-only update as up to date. The refresh never lowers a version
+  that an earlier change admitted younger than the age, such as a security fix.
+  A package that only a lock pins now moves in the same change.
 
 ### Fixed
 

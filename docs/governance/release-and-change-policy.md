@@ -162,7 +162,8 @@ Forge-discovered Renovate configuration.
   its releases held: a refresh takes one after reading its age from the
   publisher's release record.
 - Packages that only a lock pins, as dependencies of declared ones, get no
-  proposal. A lock refresh moves them, and uv and npm apply the age themselves.
+  proposal. A lock refresh moves them under the age that `mise run fix` fills
+  for uv and npm.
 - A security fix skips the release age and the proposal queue. It still needs
   signatures, the current-commit tests and Change admission. uv and npm know no
   advisory, so the change that takes a fix younger than the age names every
@@ -185,16 +186,22 @@ run preceded it: before it is archived, its lane reads every declared input
 from its declaration and each input's newest stable release, and moves each pin
 to its newest stable release that has passed the release age plus Renovate's
 30-minute buffer, so a hand refresh and a proposal agree on what has passed.
-The lane then refreshes both locks, `uv lock --upgrade` and
-`npm update --package-lock-only`, which apply the release age themselves, and
-reads what moved from each lock's own diff: npm 12 reports a lock-only update as
-up to date under `--dry-run`. A package that only a lock pins appears in no
-declaration, so reading the pins alone leaves it behind. An input that the rule
-on kind above holds for deliberate admission is admitted by the change's own
-evidence. The archived head carries the moves, so its proof covers them. A newer
-release still inside the age waits for the next change's refresh, and an input
-that moves by its own rule, such as ETHOS's pin
-(`ethos lane repair-paradigm --pin`), stays outside the refresh.
+The lane then refreshes uv's and npm's locks in the repository's environment,
+`mise exec --locked -- uv lock --upgrade` and
+`mise exec --locked -- npm update --package-lock-only`, which is what makes each
+read its declared age, and reads what moved from each lock's own diff: npm 12
+reports a lock-only update as up to date under `--dry-run`. A package that only
+a lock pins appears in no declaration, so reading the pins alone leaves it
+behind. It moves only as far as its declared parents admit, and a pre-1.0 or
+major move needs the same deliberate admission as a pin. The refresh never
+lowers a version that a previous change admitted younger than the age, such as
+a security fix, so its diff is read for removals as well as moves. Mise's own
+`mise.lock` follows the toolchain pins that its declaration names and stays
+outside this refresh. An input that the rule on kind above holds for deliberate
+admission is admitted by the change's own evidence. The archived head carries
+the moves, so its proof covers them. A newer release still inside the age waits
+for the next change's refresh, and an input that moves by its own rule, such as
+ETHOS's pin (`ethos lane repair-paradigm --pin`), stays outside the refresh.
 
 A maintenance run computes candidates against one selected Forge with
 Renovate's `--dry-run=full` and publishes nothing. The Work Lane owner admits

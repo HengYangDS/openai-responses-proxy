@@ -4,10 +4,13 @@
 
 - [ ] 1.1 Add the lock refresh to the paragraph "Every change refreshes the
       supply at its close" in `docs/governance/release-and-change-policy.md`.
-      Done when it names `uv lock --upgrade` and
-      `npm update --package-lock-only`, says that they apply the release age
-      themselves and that what moved is read from each lock's diff, not from
-      npm's `--dry-run`, and says why reading the pins alone is not enough.
+      Done when it names `mise exec --locked -- uv lock --upgrade` and
+      `mise exec --locked -- npm update --package-lock-only` as the environment
+      that makes each read the declared age, says that what moved is read from
+      each lock's diff for removals as well as moves rather than from npm's
+      `--dry-run`, says that the refresh never lowers a version an earlier
+      change admitted younger than the age, and says why reading the pins alone
+      is not enough.
 - [ ] 1.2 Name the lock refresh in the close order of a source-only Change in
       `CONTRIBUTING.md`. Done when the order's first step covers the declared
       pins and both locks.
@@ -22,10 +25,12 @@
 ## 2. Refresh the supply
 
 - [ ] 2.1 Move every declared pin to its newest stable release past the 24-hour
-      release age plus Renovate's 30-minute buffer, and refresh both locks under
-      their own age. Done when a reading of the declarations reports no
-      admissible move and both refreshes, run again shortly before the archive,
-      leave their locks unchanged, and the Changelog names every move.
+      release age plus Renovate's 30-minute buffer, and refresh uv's and npm's
+      locks at their own age in the repository's environment. Done when a
+      reading of the declarations reports no admissible move, both refreshes run
+      again shortly before the archive leave their locks unchanged, no lock
+      lowers a version an earlier change admitted, and the Changelog names every
+      move.
 
 ## 3. Verify the repository's gates
 
