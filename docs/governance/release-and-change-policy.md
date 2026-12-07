@@ -184,12 +184,16 @@ Every change refreshes the supply at its close, whether or not a maintenance
 run preceded it: before it is archived, its lane reads every declared input
 from its declaration and each input's newest stable release, and moves each pin
 to its newest stable release that has passed the release age plus Renovate's
-30-minute buffer, so a hand refresh and a proposal agree on what has passed. An
-input that the rule on kind above holds for deliberate admission is admitted by
-the change's own evidence. The archived head carries the moves, so its proof
-covers them. A newer release still inside the age waits for the next change's
-refresh, and an input that moves by its own rule, such as ETHOS's pin (`ethos
-lane repair-paradigm --pin`), stays outside the refresh.
+30-minute buffer, so a hand refresh and a proposal agree on what has passed.
+The lane then refreshes both locks, `uv lock --upgrade` and
+`npm update --package-lock-only`, which apply the release age themselves: a
+package that only a lock pins appears in no declaration, so reading the pins
+alone leaves it behind. An input that the rule on kind above holds for
+deliberate admission is admitted by the change's own evidence. The archived
+head carries the moves, so its proof covers them. A newer release still inside
+the age waits for the next change's refresh, and an input that moves by its own
+rule, such as ETHOS's pin (`ethos lane repair-paradigm --pin`), stays outside
+the refresh.
 
 A maintenance run computes candidates against one selected Forge with
 Renovate's `--dry-run=full` and publishes nothing. The Work Lane owner admits

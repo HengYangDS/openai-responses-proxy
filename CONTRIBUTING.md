@@ -115,8 +115,8 @@ The proof runs its static gate, the `quality` session, before it is admitted to
 the host, and its test gates afterwards. The landing then follows
 [Forge operations](docs/operations/forge-operations.md#branches).
 
-A source-only Change closes in one order: it refreshes its declared supply,
-its implementation tasks are ticked, it is archived in its lane
+A source-only Change closes in one order: it refreshes its declared supply
+and both locks, its implementation tasks are ticked, it is archived in its lane
 (`ethos lane archive-change`), the full proof runs on the archived head, and the
 lane lands. A Change that carries delivery stays active until that delivery
 completes, and the [release policy](docs/governance/release-and-change-policy.md#quality)
