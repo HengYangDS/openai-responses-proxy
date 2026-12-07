@@ -36,9 +36,18 @@
 
 ## 3. Verify the repository's gates
 
-- [ ] 3.1 Run governance, Vale, codespell, Nox quality,
+- [x] 3.1 Run governance, Vale, codespell, Nox quality,
       `openspec validate --all --strict`, `mise run dependencies:check` and
       `mise run dependencies:inspect` on the Change's head. Done when each exits
-      zero.
-- [ ] 3.2 Read one independent review of the Change. Done when every Important
-      finding is answered.
+      zero. Evidence at `a20e9664`: each gate `rc=0` and 10 of 10 validated; the
+      commit after it changes only this checklist.
+- [x] 3.2 Read one independent review of the Change. Done when every Important
+      finding is answered. It found one Important, answered in `a20e9664`:
+      `bundle` reads only `RELEASE_ASSET_TRUST`, so the guide now names which
+      commands read each variable. Its eight Minor findings are answered too:
+      the proposal links the guide by path text, since the archive moves it; the
+      guide names the Git SSH settings that do not apply, narrows "no Git
+      configuration" to the caller's, and names the other causes of the failure
+      reason; the supply is read again before the archive; the design states the
+      drift risk plainly and names 8.0.4's publication as its measurement; and
+      3.1 runs the two dependency-policy tasks.
