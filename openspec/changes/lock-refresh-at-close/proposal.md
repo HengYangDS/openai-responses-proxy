@@ -20,6 +20,11 @@ so that the next close does not repeat it.
   refresh.
 - `release-governance`: the requirement "Dependency updates follow release age
   and kind" and its scenario "A Change reaches its close" add the lock refresh.
+- This Change's own close follows the rule: the npm lock moves sixteen patch
+  releases that had passed the age, fifteen `@inquirer` packages and
+  `fast-wrap-ansi`, all reached through OpenSpec. npm's dry run had reported that
+  lock as up to date, so the Unreleased entry that said it took nothing is
+  corrected.
 - `## [Unreleased]` in `CHANGELOG.md` records the rule under `### Changed`.
 
 ## Capabilities
@@ -36,5 +41,6 @@ None.
 ## Impact
 
 Only the maintainers' close procedure changes: two more commands, each of which
-took a few seconds in dry runs on 2026-12-07. No source, command, workflow or
-release asset changes.
+took a few seconds on 2026-12-07. The npm lock's moves are development tools
+that no release asset carries. No source, command, workflow or release asset
+changes.

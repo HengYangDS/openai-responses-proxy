@@ -6,7 +6,8 @@
       supply at its close" in `docs/governance/release-and-change-policy.md`.
       Done when it names `uv lock --upgrade` and
       `npm update --package-lock-only`, says that they apply the release age
-      themselves, and says why reading the pins alone is not enough.
+      themselves and that what moved is read from each lock's diff, not from
+      npm's `--dry-run`, and says why reading the pins alone is not enough.
 - [ ] 1.2 Name the lock refresh in the close order of a source-only Change in
       `CONTRIBUTING.md`. Done when the order's first step covers the declared
       pins and both locks.
@@ -22,9 +23,9 @@
 
 - [ ] 2.1 Move every declared pin to its newest stable release past the 24-hour
       release age plus Renovate's 30-minute buffer, and refresh both locks under
-      their own age. Done when a reading of the declarations and dry runs of both
-      lock refreshes report no admissible move, read shortly before the archive,
-      and the Changelog names any move.
+      their own age. Done when a reading of the declarations reports no
+      admissible move and both refreshes, run again shortly before the archive,
+      leave their locks unchanged, and the Changelog names every move.
 
 ## 3. Verify the repository's gates
 
