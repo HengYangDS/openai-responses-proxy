@@ -13,7 +13,7 @@ import "strings"
 		download: "actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333" // v8.0.2
 	}
 	// The Debian variant carries the shell that GitLab's Docker executor runs; the scratch default has none.
-	gitlabMiseImage: "ghcr.io/jdx/mise:2026.12.4-debian@sha256:b761c6a33dbc86da173005139c9dfc5fe008586154a083ece3c0c4921056e0f6"
+	gitlabMiseImage: "ghcr.io/jdx/mise:2026.12.3-debian@sha256:4af4af0fdd0545c9bc5a7cde5522501d7745a055d53917e9ed445039d3702096"
 	// GitHub's mise-action installs this release, read from the GitLab image's tag, so both peers run one Mise.
 	miseVersion: strings.TrimSuffix(strings.Split(strings.Split(gitlabMiseImage, ":")[1], "@")[0], "-debian")
 	// Every Mise job enables only the tools it runs. The Python compatibility job needs Python and uv;
