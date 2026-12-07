@@ -5,14 +5,17 @@
 `VERSION` owns release identity and `tools.release.metadata` binds a tag to the
 head it names. Both Forges hold `dev` and `main` at `b5647271`, which carries
 two unreleased fixes; `v8.0.3` names `ebe03ddd` and is immutable. The supply
-policy asks each release to read every declared pin and move it to its newest
-stable release past the 24-hour age plus Renovate's 30-minute buffer.
+policy asks every change to refresh the supply at its close, a release
+included: read every declared pin and move it to its newest stable release past
+the 24-hour age plus Renovate's 30-minute buffer.
 
 The reading on 2026-12-07 covered 46 declared pins from `pyproject.toml`,
-`package.json`, `.config/mise/config.toml` and
-`.config/ci/graph/toolchains.cue`. One moves: the Renovate image admits 45.16.0
-and 45.17.1 is younger than the age. The rest already name their newest
-admitted release.
+`package.json`, `.config/mise/config.toml`, `.config/ci/graph/toolchains.cue`
+and `.config/ci/peers/gitlab/pipeline.cue`, which supplies the uv image digest.
+One pin moves: the Renovate image admits 45.16.0, and every release after it —
+45.16.1, 45.16.2, 45.16.3, 45.17.0 and 45.17.1 — is younger than the age. The
+reading compares stable releases only, so it leaves the ETHOS pre-release pin to
+the rule that owns it.
 
 ## Goals / Non-Goals
 

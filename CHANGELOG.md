@@ -13,9 +13,10 @@ other's publication authority.
 ### Changed
 
 - Move the supply chain to its latest stable releases at the repository's
-  24-hour release age: the local dependency-policy tasks use Renovate
-  45.16.0. Renovate 45.17.1 is younger than the age. Every other declared
-  pin already names its newest admitted release.
+  24-hour and 30-minute release age: the local dependency-policy tasks use
+  Renovate 45.16.0, and every Renovate release after it, through 45.17.1, is
+  younger than the age. No other comparable pin has a newer admitted release,
+  and neither lock took one.
 
 ### Fixed
 
@@ -24,7 +25,10 @@ other's publication authority.
   line included, on standard error and leaves standard output empty, so the
   `glab` credential kind reported "no glab login" on a host whose login was
   present and working. The adapter now parses both streams, and never joins
-  them into a token. 8.0.3 shipped the defect; its tag is not rewritten.
+  them into a token. The kind also refuses a token that another source
+  supplies — `GITLAB_TOKEN` in the environment — rather than reading it as the
+  stored login, so a host that sets one now sees that refusal where 8.0.3 read
+  it as a login. 8.0.3 shipped the defect; its tag is not rewritten.
 - Tell a product package by the module source below it rather than by its
   directory's name. A directory left holding only the bytecode of a previous
   run was reported as an undeclared package, and a declared package whose
