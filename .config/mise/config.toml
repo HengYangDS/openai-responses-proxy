@@ -1,8 +1,8 @@
 # The oldest Mise that this configuration accepts, never above the Mise that a runner runs: the
 # release of the GitLab image in graph/toolchains.cue, which GitHub installs too, and the
-# macOS runner's own, which runs its job outside that image (2026.12.3 read from GitLab job 93870
-# on 2026-12-07). The image cannot move past a runner's own release until that runner is upgraded.
-min_version = "2026.12.3"
+# macOS runner's own, which runs its job outside that image. That runner's PATH resolves
+# 2026.12.4 (Homebrew, login and non-interactive shells, read 2026-12-07), the release below.
+min_version = "2026.12.4"
 
 [settings]
 idiomatic_version_file_enable_tools = []
