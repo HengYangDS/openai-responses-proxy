@@ -58,7 +58,7 @@ cue = "0.18.0"
 
 [vars]
 # The digest-pinned Renovate release that validates and inspects the dependency proposal policy.
-renovate_image = "ghcr.io/renovatebot/renovate:45.16.1@sha256:78168e37a90aeb8f20fae8ac236b65fedcbbed22f939219989d05254f9098b4f"
+renovate_image = "ghcr.io/renovatebot/renovate:45.16.3@sha256:6c84e7e51d517bddbb0f62c1c2d4dc5288c1d4ee6436a202b85155c981eca9e4"
 
 [env]
 UV_PROJECT_ENVIRONMENT = "{{config_root}}/.venv"
