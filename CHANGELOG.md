@@ -11,22 +11,25 @@ other's publication authority.
 ### Changed
 
 - Move the supply chain to its latest stable releases at the repository's
-  24-hour and 30-minute release age: the local dependency-policy tasks use
-  Renovate 45.16.1, and the uv lock moves `virtualenv`, which Nox uses in
-  development, to 21.16.0. Every Renovate release after 45.16.1, through
-  45.17.1, is younger than the age, as is Mise 2026.12.4; the npm lock takes
-  nothing. `virtualenv` 21.16.0 had already passed the age when 8.0.4 was
-  prepared: that refresh read the declared pins but not the locks, so its entry
-  saying that neither lock took a newer release was unchecked.
+  24-hour release age plus Renovate's 30-minute buffer: the local
+  dependency-policy tasks use Renovate 45.16.1, and the uv lock moves
+  `virtualenv`, which Nox uses in development, to 21.16.0. Every Renovate
+  release after 45.16.1, through 45.17.1, is younger than the age, as is Mise
+  2026.12.4; the npm lock takes nothing. `virtualenv` 21.16.0 had already
+  passed the age when 8.0.4 was prepared: that refresh read the declared pins
+  but not the locks, so its entry saying that neither lock took a newer release
+  was unchecked.
 
 ### Fixed
 
 - Say in the Forge operations guide what the publication commands read.
   `OPENAI_RESPONSES_PROXY_GITHUB_TAG_TRUST` and `RELEASE_ASSET_TRUST` carry the
-  allowed-signers text, not a path, while `verify` takes its anchors as paths;
-  and `verify` reads no Git configuration, so each Git URL it is given must
-  fetch without a credential helper. The guide left both to be found in the
-  code after a refusal.
+  allowed-signers text, not a path, while `verify` takes its anchors as paths.
+  `verify` reads none of the caller's Git configuration, so each Git URL it is
+  given must fetch without a credential helper, and an SSH URL must
+  authenticate through `~/.ssh/config` or the agent rather than through Git's
+  own SSH settings. The guide left these to be found in the code after a
+  refusal.
 
 ## [8.0.4] - 2026-12-07
 
