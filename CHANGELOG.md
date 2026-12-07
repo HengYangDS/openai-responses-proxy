@@ -19,6 +19,10 @@ other's publication authority.
   passed the age when 8.0.4 was prepared: that refresh read the declared pins
   but not the locks, so its entry saying that neither lock took a newer release
   was unchecked.
+- Refresh both locks at every change's close, not only the declared pins: the
+  close runs `uv lock --upgrade` and `npm update --package-lock-only`, which
+  apply the release age themselves, so a package that only a lock pins moves in
+  the same change instead of waiting for someone to notice it.
 
 ### Fixed
 
