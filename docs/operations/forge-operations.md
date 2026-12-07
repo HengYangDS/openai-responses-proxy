@@ -158,13 +158,18 @@ An existing mismatched Release fails without rewriting its metadata.
 
 The read-only dual-Forge verifier accepts explicit `--gitlab-git-url` and
 `--github-git-url` values. These are fetchable Git URLs, not checkout-local
-remote names: verification runs in an isolated bare repository that deliberately
-does not inherit the caller's remote configuration. Both peers must be verified
-against the same product trust anchor bytes; provider-specific account email or
-transport credentials do not create different release identities. `verify`
-reads no token variable: it reads GitHub through the host's `gh` login, GitLab
-through the host's `glab` login, and fetches each tag over its Git URL with the
-caller's Git transport.
+remote names: verification runs in an isolated bare repository that reads no
+Git configuration, system, global or repository, in the environment that
+[`tools/git_environment.py`](../../tools/git_environment.py) builds for it. No
+credential helper answers there and Git never prompts, so each URL must fetch
+without one: a public HTTPS URL, or an SSH URL that the caller's own `ssh`
+authenticates with its configuration and agent. A URL that needs a credential
+helper fails with the provider's `remote_git_evidence_invalid` reason. Both
+peers must be verified against the same product trust anchor bytes;
+provider-specific account email or transport credentials do not create
+different release identities. `verify` reads no token variable: it reads GitHub
+through the host's `gh` login, GitLab through the host's `glab` login, and
+fetches each tag over its Git URL.
 
 Example:
 
@@ -231,8 +236,13 @@ mise exec --locked -- uv run --locked --no-sync python -m tools.release.publicat
   --gitlab-credential-kind glab
 ```
 
-`OPENAI_RESPONSES_PROXY_GITHUB_TAG_TRUST` and `RELEASE_ASSET_TRUST` are protected
-execution inputs. `--gitlab-credential-kind glab` reads the login `glab` holds
+`OPENAI_RESPONSES_PROXY_GITHUB_TAG_TRUST` and `RELEASE_ASSET_TRUST`, which
+`bundle` also reads, are protected execution inputs. Each carries the
+allowed-signers text itself, not the path of a file that holds it: the command
+writes the value to an allowed-signers file of its own, so a path is refused as
+an invalid signature. `verify` takes its anchors as paths instead:
+`--gitlab-anchor` and `--github-anchor` each name an allowed-signers file.
+`--gitlab-credential-kind glab` reads the login `glab` holds
 for the host of `--gitlab-api-base`, in its configuration or the operating
 system keyring, and sends it as `Authorization: Bearer`;
 `--gitlab-credential-kind job-token` reads `CI_JOB_TOKEN` and sends `JOB-TOKEN`;
