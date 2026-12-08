@@ -48,9 +48,16 @@
 
 ## 3. Publish and verify
 
-- [ ] 3.1 Bind `v8.0.5` to the accepted head and publish the tag to both
+- [x] 3.1 Bind `v8.0.5` to the accepted head and publish the tag to both
       Forges. Done when each Forge holds the tag and its tag run passes.
-- [ ] 3.2 Build the bundle from the release head, create both Releases with
+      `v8.0.5` is the signed annotated tag `95ea1f06` on `049efd61`, on both
+      Forges; GitHub's tag Verify run 48008683327 passed and GitLab's tag
+      pipeline 21985 passed.
+- [x] 3.2 Build the bundle from the release head, create both Releases with
       `both --gitlab-credential-kind glab`, and read them back with
       `verify --json`. Done when `verify` prints `"verified":true` with
-      `"tree_equal":true`.
+      `"tree_equal":true`. `bundle` verified six files; `both` created both
+      Releases from that one bundle through the host's `glab` login; `verify`
+      printed `"verified":true` and `"tree_equal":true`, both Forges listing
+      the same six asset digests and tag object `95ea1f06`, signatures
+      verified on both.
