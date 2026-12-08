@@ -2,18 +2,18 @@
 
 ## Context
 
-Readings of GitHub's check runs for this repository (2026-12-08 and
-2026-12-09), each a `macos-latest` job with no runner and no step:
+Readings of GitHub's check runs for this repository, taken on 2026-12-08
+and 2026-12-09; dates and times are UTC. Each is a `macos-latest` job with no runner and no step:
 
 - pull request run 47091847674, attempt 1 (2026-12-03): two jobs cancelled
   15 minutes after creation;
 - dev push run 47852609233, attempt 1 (2026-12-07): one job, the one whose
   cancellation blocked main;
 - dev push run 48072725901, attempts 7 to 9 (2026-12-08): two jobs each time;
-- dev push run 48133028002, attempt 1 (2026-12-09): one job, created
+- dev push run 48133028002, attempt 1 (2026-12-08): one job, created
   18:48:41Z and cancelled 19:03:43Z.
 
-The annotations of the 2026-12-07, 2026-12-08 and 2026-12-09 jobs read
+The annotations of the 2026-12-07 and 2026-12-08 jobs read
 "[failure] The job was not acquired by Runner of type hosted even after
 multiple attempts" and "[notice] Due to capacity constraints, jobs targeting
 macOS arm64 runners may experience longer queue times."; the 2026-12-03 run's
