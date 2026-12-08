@@ -66,6 +66,13 @@ flowchart LR
   A source-only Change may archive earlier. Repair an open obligation in its
   existing Change; a defect discovered after archive starts a successor Change.
   Never rewrite an immutable published tag when recording later acceptance.
+- A release Change records its publication after the publication exists. Once
+  its review is answered it lands the release record, creates and publishes the
+  signed tag, creates both Releases from the one verified bundle and reads them
+  back, ticks its publication tasks from that evidence, and only then archives
+  and proves the archived head. A publication task ticked before its tag or
+  Release exists is a claim ahead of its evidence, and such a tick never admits
+  an archive.
 - Do not preserve aliases, facades, or compatibility residue without a current requirement.
 - Do not write personal identity, local path, credential, key, fingerprint, or private Forge coordinate into product source.
 
