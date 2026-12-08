@@ -12,10 +12,11 @@ supply refresh at 2026-12-09 08:17 CST touches the same Mise configuration, so
 this Change moves ETHOS first.
 
 beta.14 reports one obligation for this repository that blocks nothing:
-`agents-entry`, the paradigm's opening paragraph for `AGENTS.md`. Its two
-breaking changes do not reach this repository: ETHOS now runs only on Python
-3.14, which this repository already declares, and `ethos land --release`
-derives the tag `v<VERSION>`, which is the form of every release tag here.
+`agents-entry`, the paradigm's paragraph for the opening of `AGENTS.md`. Its
+two breaking changes do not reach this repository, for the reasons design D4
+reads: ETHOS's own Python line moves to 3.14 while the repositories it manages
+keep their declared versions, and `ethos land --release` derives the tag
+`v<VERSION>`, which is the form of every release tag here.
 
 ## What Changes
 
@@ -42,9 +43,10 @@ None. This Change changes configuration, locks and the agent entry, and its
 
 ## Impact
 
-No source, command, workflow shape or release asset changes. Hooks, lanes and
-proofs in this repository run ETHOS 0.2.0-beta.14 once the Change lands; a
-local proof is not hosted CI, and neither is a publication or installation of
-this product. Out of scope: the other supply moves that are still younger than
-the age (they wait for the next refresh) and every beta.14 obligation that this
-repository does not report.
+No source, command, workflow shape or release asset changes. Local hooks,
+lanes and proofs run ETHOS 0.2.0-beta.14 from the moment the lane selects it,
+because the selection is shared by every worktree of the repository; hosted
+commit admission runs it once the lock lands. A local proof is not hosted CI,
+and neither is a publication or installation of this product. Out of scope:
+releases still inside the age at the archive, which wait for the next refresh,
+and every beta.14 obligation that this repository does not report.
