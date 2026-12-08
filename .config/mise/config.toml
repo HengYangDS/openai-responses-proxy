@@ -1,8 +1,7 @@
 # The oldest Mise that this configuration accepts, never above the Mise that a runner runs: the
 # release of the GitLab image in graph/toolchains.cue, which GitHub installs too, and the
-# macOS runner's own, which runs its job outside that image. That runner is the guest
-# `CI macOS ARM64`, and its /opt/homebrew/bin/mise reads 2026.12.5 macos-arm64 (2026-12-07); this
-# host's own Mise reads the same, and both were read on 2026-12-08. That is the release below.
+# macOS runner's own, which runs its job outside that image. The GitLab macOS runner's own
+# Homebrew Mise reads 2026.12.5 macos-arm64 (2026-12-07), read 2026-12-08, the release below.
 min_version = "2026.12.5"
 
 [settings]

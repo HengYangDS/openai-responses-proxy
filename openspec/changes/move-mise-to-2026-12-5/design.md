@@ -6,14 +6,17 @@ The reading `build/runtime/work/supply-reading/reading-20261208.json`, taken at
 2026-12-08T12:11:06Z, reports three admissible moves and three held releases.
 Admitted: Mise 2026.12.5 (published 2026-12-07T11:23:31Z, runner 2026.12.5),
 Renovate 45.19.0 (published 2026-12-07T11:35:04Z) and the npm lock's
-`brace-expansion` 5.1.2 → 5.1.4. Held: Renovate 45.20.7, ty 1.3.0 and
-`jdx/mise-action` 5.6.0. The previous Change, `move-mise-to-2026-12-4`, left
-Mise 2026.12.5 held until the age passed, and 8.0.5's entry names it as held.
+`brace-expansion` 5.1.2 → 5.1.4. Held: every Renovate release after 45.19.0,
+through 45.20.7, ty 1.3.0 and `jdx/mise-action` 5.6.0. The previous Change,
+`move-mise-to-2026-12-4`, left Mise 2026.12.5 held until the age passed, and
+8.0.5's entry names it as held.
 
 ## Goals / Non-Goals
 
-**Goals:** every CI job runs Mise 2026.12.5, `min_version` names that release,
-and the close's own reading reports no admissible move when the Change archives.
+**Goals:** every CI job that runs Mise runs 2026.12.5, `min_version` names that
+release, and a reading taken immediately before the archive reports no
+admissible move. Renovate 45.19.1 passes the age at 2026-12-08T13:39:48Z; a
+reading after that time moves Renovate again before the archive.
 
 **Non-Goals:** changing the release age, the refresh rule, or how the
 dependency-policy tasks run; no source or product change.
@@ -31,9 +34,11 @@ release changes neither the action's code nor the image it installs.
 
 The GitLab macOS job runs in the guest `CI macOS ARM64` with the guest's own
 Mise, not the image's. The guest read `2026.12.5 macos-arm64 (2026-12-07)` from
-`/opt/homebrew/bin/mise`, and this host's own Mise reads the same, so the floor
-does not exceed any Mise that a job or a local task runs. The comment in
-`.config/mise/config.toml` names both readings.
+`/opt/homebrew/bin/mise` on 2026-12-08, also through the runner user's login
+shell, so the floor does not exceed the Mise of any job. The developer host's
+own Mise, which runs local tasks and no job, reads the same. The comment in
+`.config/mise/config.toml` names the runner by its role; the VM name and the
+host reading stay here.
 
 ### D3. Take all three admissible moves in this Change
 
@@ -55,8 +60,9 @@ cannot slip under a tag.
 - [the GitLab macOS job fails if the guest's Mise is reverted] → the guest runs
   2026.12.5 now, and the landing's own dev pipeline runs that job; a refusal
   names the floor it read.
-- [a newer Renovate validator rejects the repository's configuration] → the
-  governance session runs `dependencies:check` with the pinned image; it fails
-  here, not in a later proposal.
+- [a newer Renovate validator rejects the repository's configuration] → task
+  2.1 runs `dependencies:check` and `dependencies:inspect` offline with the
+  pinned digest; neither the governance session nor any CI job runs the
+  Renovate image, so this task is the only check of the validator.
 - [the npm lock moves something beyond `brace-expansion`] → the lock's own diff
   is read and the reading lists every move.
