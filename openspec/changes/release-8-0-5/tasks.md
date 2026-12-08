@@ -38,8 +38,13 @@
       seconds; quality successful in 6 seconds under one host ticket; both
       dependency tasks exit zero offline against the pulled 45.17.1 image
       (`build/ethos/proxy-864c4964/dependencies-45171.txt`).
-- [ ] 2.2 Read one independent review of the Change. Done when every Important
-      finding is answered.
+- [x] 2.2 Read one independent review of the Change. Done when every Important
+      finding is answered. A fresh review session at `a9c93028` returned pass
+      with two Important and four Minor findings; all six are answered in
+      `a9c93028`: the dependency-policy gates run and are kept in
+      `build/ethos/proxy-864c4964/dependencies-45171.txt`, D2's workflow
+      sentence is corrected, the trust file and digests are named, the
+      `fast-wrap-ansi` count is split, and the four held releases are named.
 
 ## 3. Publish and verify
 
