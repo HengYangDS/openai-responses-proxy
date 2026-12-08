@@ -24,7 +24,7 @@ derives the tag `v<VERSION>`, which is the form of every release tag here.
   beta.14's platform entries.
 - `AGENTS.md`: the paradigm's opening paragraph joins the text before the first
   level-two heading.
-- The close refresh: `vars.renovate_image` moves to Renovate 45.19.2 by its
+- The close refresh: `vars.renovate_image` moves to Renovate 45.20.1 by its
   index digest, and uv's and npm's locks are refreshed under the age.
 - `CHANGELOG.md`: `## [Unreleased]` records the moves and the releases still
   younger than the age.
