@@ -8,6 +8,8 @@ other's publication authority.
 
 ## [Unreleased]
 
+## [8.0.5] - 2026-12-08
+
 ### Changed
 
 - Move the supply chain to its latest stable releases at the repository's
