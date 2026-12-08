@@ -4,8 +4,9 @@
 
 `v8.0.4` is tagged at `bfae6e92`; `dev` has carried thirty commits since and no
 `src/` line differs from that tag. Two supply moves landed today (Mise 2026.12.4
-and Renovate 45.16.3), and Mise 2026.12.5 is published but still inside the
-repository's 24-hour-30-minute age until 2026-12-08T11:53:31Z.
+and Renovate 45.16.3), the release's own reading admits Renovate 45.17.1, and
+Mise 2026.12.5 is published but still inside the repository's 24-hour-30-minute
+age until 2026-12-08T11:53:31Z.
 
 ## Goals / Non-Goals
 

@@ -14,7 +14,7 @@ other's publication authority.
 
 - Move the supply chain to its latest stable releases at the repository's
   24-hour release age plus Renovate's 30-minute buffer: the local
-  dependency-policy tasks use Renovate 45.16.3; the uv lock moves `virtualenv`,
+  dependency-policy tasks use Renovate 45.17.1; the uv lock moves `virtualenv`,
   which Nox uses in development, to 21.16.0; and the npm lock moves fifteen
   `@inquirer` packages, among them `@inquirer/prompts` 8.8.2 that OpenSpec
   uses, and `fast-wrap-ansi` 0.2.4, all patch releases; and the GitLab Mise
@@ -22,7 +22,7 @@ other's publication authority.
   installs too, so every job runs it. The macOS runner's own Mise, which runs
   its job outside the image, resolves 2026.12.4 through its PATH (read
   2026-12-07); an earlier attempt failed when it still ran 2026.12.3. Every
-  Renovate release after 45.16.3, through 45.20.1, is younger than the age, as
+  Renovate release after 45.17.1, through 45.20.3, is younger than the age, as
   is Mise 2026.12.5, published 2026-12-07T11:23:31Z. Both locks' moves had already passed the age when 8.0.4
   was prepared: that refresh read the declared pins but not the locks, so its
   entry saying that neither lock took a newer release was wrong.
