@@ -19,10 +19,10 @@
 
 ## 2. Verify the Change
 
-- [ ] 2.1 Pull the pinned Renovate digest, then run `mise run quick`, the
+- [x] 2.1 Pull the pinned Renovate digest, then run `mise run quick`, the
       governance session, `mise run dependencies:check`,
       `mise run dependencies:inspect` and `openspec validate --all --strict`.
       Done when each exits zero.
-- [ ] 2.2 Re-read the supply immediately before the archive. Done when it
+- [x] 2.2 Re-read the supply immediately before the archive. Done when it
       reports no admissible move; a Renovate release that has passed the age by
       then moves first, tag and digest.
