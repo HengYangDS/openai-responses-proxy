@@ -20,18 +20,24 @@
       `admitted_predecessor` from `tests.release.compatibility.fixtures` exits
       without assertion error, with the reading kept in the lane's evidence. It
       admitted 8.0.4's macOS asset against its signed checksums and the trust
-      anchor of `OPENAI_RESPONSES_PROXY_RELEASE_ASSET_TRUST` (sha256
-      `b30c0749…`); version order 8.0.4 < 8.0.5, executable present
+      anchor file `build/ethos/proxy-864c4964/release-asset-trust.txt`
+      (sha256 `b30c0749…`, the bytes of the repository variable
+      `OPENAI_RESPONSES_PROXY_RELEASE_ASSET_TRUST`); the 8.0.4 macOS archive
+      hashes to `89f9b069…` and its `SHA256SUMS.sig` verified against that
+      anchor; version order 8.0.4 < 8.0.5, executable present
       (`build/ethos/proxy-864c4964/predecessor-admission.txt`).
 
 ## 2. Verify the release record
 
-- [x] 2.1 Run `tools.release.metadata --prepare-release`, governance, Vale,
-      codespell, Nox quality and `openspec validate --all --strict`. Done when
-      each exits zero and `--prepare-release` accepts 8.0.5. On `aff64456`:
-      `--prepare-release` "8.0.5 OK", `openspec validate` 10 of 10,
-      governance successful in 41 seconds (Vale and codespell among its
-      checks), quality successful in 6 seconds under one host ticket.
+- [x] 2.1 Run `tools.release.metadata --prepare-release`, governance, Nox
+      quality, `openspec validate --all --strict`, and the dependency-policy
+      gates the pin move triggers (`mise run dependencies:check` and
+      `mise run dependencies:inspect`). Done when each exits zero and
+      `--prepare-release` accepts 8.0.5. On `aff64456`: `--prepare-release`
+      "8.0.5 OK"; `openspec validate` 10 of 10; governance successful in 41
+      seconds; quality successful in 6 seconds under one host ticket; both
+      dependency tasks exit zero offline against the pulled 45.17.1 image
+      (`build/ethos/proxy-864c4964/dependencies-45171.txt`).
 - [ ] 2.2 Read one independent review of the Change. Done when every Important
       finding is answered.
 

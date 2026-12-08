@@ -27,9 +27,11 @@ The age is a rule about what a release may pin, so the release cannot carry
 
 ### D2. The payload is 8.0.4's, so the predecessor admission is the compatibility proof
 
-No `src/`, command, workflow or packaged file changed since `v8.0.4`. The
-predecessor fixture admits 8.0.4's published asset and proves the transition;
-the full proof runs on the archived head with the new `VERSION`.
+No `src/` line, product command or packaged file changed since `v8.0.4`; only
+the two CI workflows' Mise pins and the repository's own rule text did, and
+neither ships. The predecessor fixture admits 8.0.4's published asset and
+proves the transition; the full proof runs on the archived head with the new
+`VERSION`.
 
 ### D3. One bundle, published to both Forges
 
