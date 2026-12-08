@@ -14,7 +14,7 @@
 ## 2. Close refresh
 
 - [ ] 2.1 Move `vars.renovate_image` to
-      `ghcr.io/renovatebot/renovate:45.19.2@sha256:d336f443…` (D3). Done when
+      `ghcr.io/renovatebot/renovate:45.20.1@sha256:8c90c1ab…` (D3). Done when
       `mise run dependencies:check` and `mise run dependencies:inspect` pass
       with it.
 - [ ] 2.2 Refresh uv's and npm's locks with the policy's commands and read

@@ -21,6 +21,17 @@ other's publication authority.
   through 45.20.7, is younger than the age, as are ty 1.3.0 and
   `jdx/mise-action` 5.6.0 (supply reading of 2026-12-08T12:11:06Z, read again
   before the archive).
+- Move repository governance to ETHOS 0.2.0-beta.14, written by its own
+  `ethos lane repair-paradigm --pin` and locked with the release's platform
+  checksums. `AGENTS.md` opens with the paradigm's agent-entry paragraph, the
+  one obligation beta.14 reports for this repository. beta.14's breaking
+  changes do not reach it: the repository already runs only on Python 3.14,
+  and its release tags already take the `v<VERSION>` form that
+  `ethos land --release` now derives. The close refresh moves the local
+  dependency-policy tasks to Renovate 45.20.1; uv's and npm's locks did not
+  change. ty 1.3.0, `jdx/mise-action` 5.6.0, Python 3.14.11 and every Renovate
+  release after 45.20.1, through 45.22.0, are younger than the age (supply
+  reading of 2026-12-08T17:45:47Z, read again before the archive).
 
 ## [8.0.5] - 2026-12-08
 

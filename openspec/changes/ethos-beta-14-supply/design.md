@@ -4,12 +4,12 @@
 
 The repository pins ETHOS 0.2.0-beta.13 in `.config/mise/config.toml`, and its
 Git-common runtime selection followed that pin until this lane selected
-beta.14. A supply reading at 2026-12-08T16:1xZ reports ETHOS as
+beta.14. A supply reading at 2026-12-08T17:44:08Z reports ETHOS as
 `no stable release read`, because ETHOS publishes only pre-releases; the GitHub
 release record gives beta.14's publication time, 2026-12-07T06:06:01Z. The same
-reading admits Renovate 45.19.2 (published 2026-12-07T14:19:31Z) and holds ty
+reading admits Renovate 45.20.1 (published 2026-12-07T16:15:49Z) and holds ty
 1.3.0, `jdx/mise-action` 5.6.0, Python 3.14.11 and every Renovate release after
-45.19.2 through 45.22.0.
+45.20.1 through 45.22.0.
 
 ## Goals / Non-Goals
 
@@ -45,8 +45,8 @@ one source. It goes after the existing opening paragraph and before
 ### D3. Refresh the supply at the close, as every Change does
 
 The dependency policy moves every declared input to its newest release past
-the age before the archive. Renovate 45.19.2 moves by its index digest
-`sha256:d336f443…`, read with `docker buildx imagetools inspect`; uv's and
+the age before the archive. Renovate 45.20.1 moves by its index digest
+`sha256:8c90c1ab…`, read with `docker buildx imagetools inspect`; uv's and
 npm's locks are refreshed with the repository's commands. The reading is taken
 again immediately before the archive: ty 1.3.0 passes the age at
 2026-12-08T22:04:53Z, so an archive after that time moves it too.
