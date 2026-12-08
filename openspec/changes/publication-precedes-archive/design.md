@@ -29,10 +29,11 @@ where process lives. `skip_specs` is therefore correct.
 
 ### D2. One section names the five steps and the tick rule beside them
 
-A reader decides from one place. The tick rule is written as a prohibition with
-its reason — a task ticked before its tag or Release exists is a claim ahead of
-its evidence — because the cost the repository paid was writing the answer
-before the question, not a missing checklist entry.
+A reader decides from one place. The order is written as the sequence the
+repository has actually used twice, with the one condition the file already
+carries held beside it: a peer's absence makes a publication one-sided rather
+than blocking, so the Releases step names the declared topology instead of
+demanding both Forges.
 
 ### D3. The second proof of the release head stays
 
