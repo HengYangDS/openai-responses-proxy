@@ -13,13 +13,14 @@ other's publication authority.
 - Move the supply chain to the newest releases that the 24-hour release age
   plus Renovate's 30-minute buffer admits: the GitLab Mise image and
   `min_version` move to 2026.12.5, which GitHub's `jdx/mise-action` installs
-  too, so every job runs it. The guest `CI macOS ARM64`, which runs the GitLab
-  macOS job outside that image, reads `2026.12.5 macos-arm64 (2026-12-07)` from
-  its `/opt/homebrew/bin/mise`, and this host's own Mise reads the same; both
-  were read on 2026-12-08. The local dependency-policy tasks use Renovate
-  45.19.0, and the npm lock moves `brace-expansion` from 5.1.2 to 5.1.4.
-  Renovate 45.20.7, ty 1.3.0 and `jdx/mise-action` 5.6.0 are younger than the
-  age (supply reading of 2026-12-08T12:11:06Z).
+  too, so every job that runs Mise runs it. The GitLab macOS runner, which runs
+  its job outside that image with its own Homebrew Mise, reads
+  `2026.12.5 macos-arm64 (2026-12-07)` (read 2026-12-08). The local
+  dependency-policy tasks use Renovate 45.19.0, and the npm lock moves
+  `brace-expansion` from 5.1.2 to 5.1.4. Every Renovate release after 45.19.0,
+  through 45.20.7, is younger than the age, as are ty 1.3.0 and
+  `jdx/mise-action` 5.6.0 (supply reading of 2026-12-08T12:11:06Z, read again
+  before the archive).
 
 ## [8.0.5] - 2026-12-08
 
