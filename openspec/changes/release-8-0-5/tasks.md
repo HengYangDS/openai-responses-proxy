@@ -2,23 +2,36 @@
 
 ## 1. Record the release
 
-- [ ] 1.1 Set `VERSION` to 8.0.5. Done when `VERSION` names it.
-- [ ] 1.2 Move the Unreleased entries under `## [8.0.5] - 2026-12-08`. Done when
+- [x] 1.1 Set `VERSION` to 8.0.5. Done when `VERSION` names it. `VERSION` reads 8.0.5 at `f2071343`.
+- [x] 1.2 Move the Unreleased entries under `## [8.0.5] - 2026-12-08`. Done when
       `## [Unreleased]` holds no entry and the released section carries every
-      one of them.
-- [ ] 1.3 Read the declared supply at the release head. Done when the reading
+      one of them. `## [Unreleased]` is empty and `## [8.0.5] - 2026-12-08`
+      carries both Changed entries and the Fixed entry at `f2071343`.
+- [x] 1.3 Read the declared supply at the release head. Done when the reading
       reports no admissible move, names the releases held by the age (Mise
-      2026.12.5 first among them), and is kept in the lane's evidence.
-- [ ] 1.4 Run the predecessor fixture's admission locally against the published
+      2026.12.5 first among them), and is kept in the lane's evidence. The
+      first reading admitted Renovate 45.17.1 and the release took it at
+      `aff64456`; the final reading
+      `build/ethos/proxy-864c4964/supply-read-20261208-final.json` (read
+      2026-12-08T04:34:42Z) reports 0 moves and 4 held, Mise 2026.12.5 and
+      Renovate 45.20.3 among them.
+- [x] 1.4 Run the predecessor fixture's admission locally against the published
       8.0.4 asset, as a change that sets a new `VERSION` requires. Done when
       `admitted_predecessor` from `tests.release.compatibility.fixtures` exits
-      without assertion error, with the reading kept in the lane's evidence.
+      without assertion error, with the reading kept in the lane's evidence. It
+      admitted 8.0.4's macOS asset against its signed checksums and the trust
+      anchor of `OPENAI_RESPONSES_PROXY_RELEASE_ASSET_TRUST` (sha256
+      `b30c0749…`); version order 8.0.4 < 8.0.5, executable present
+      (`build/ethos/proxy-864c4964/predecessor-admission.txt`).
 
 ## 2. Verify the release record
 
-- [ ] 2.1 Run `tools.release.metadata --prepare-release`, governance, Vale,
+- [x] 2.1 Run `tools.release.metadata --prepare-release`, governance, Vale,
       codespell, Nox quality and `openspec validate --all --strict`. Done when
-      each exits zero and `--prepare-release` accepts 8.0.5.
+      each exits zero and `--prepare-release` accepts 8.0.5. On `aff64456`:
+      `--prepare-release` "8.0.5 OK", `openspec validate` 10 of 10,
+      governance successful in 41 seconds (Vale and codespell among its
+      checks), quality successful in 6 seconds under one host ticket.
 - [ ] 2.2 Read one independent review of the Change. Done when every Important
       finding is answered.
 
