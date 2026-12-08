@@ -36,8 +36,9 @@ other's publication authority.
 - Document in the Forge operations guide how GitHub reports a hosted job that
   no runner acquires — no step, cancelled about 15 minutes after creation, the
   annotation "The job was not acquired by Runner of type hosted even after
-  multiple attempts" — and that the response is a rerun of the run's failed
-  jobs, never a bypass of Admission.
+  multiple attempts" — and that, when every other failed job of the attempt is
+  such a job, the response is `gh run rerun <run> --failed`, never a bypass of
+  `Admission`; a job that a runner took is a verdict.
 
 ## [8.0.5] - 2026-12-08
 

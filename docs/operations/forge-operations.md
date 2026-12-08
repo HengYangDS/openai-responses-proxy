@@ -336,10 +336,17 @@ privileges remain separate from ordinary verification. Missing runner capacity
 is an infrastructure fact, never permission to weaken product gates.
 
 GitHub cancels a hosted job that no runner acquires. Such a job runs no step,
-ends about 15 minutes after it was created (the interval observed, not a
-documented limit), and its check run carries the annotation "The job was not
+ends about 15 minutes after it was created (the interval observed; it is not a
+documented limit, nor the job's `timeout-minutes`, which counts only time
+spent running), and its check run carries the annotation "The job was not
 acquired by Runner of type hosted even after multiple attempts"; `macos-latest`
 jobs have met it under GitHub's macOS arm64 capacity constraints. The
-cancellation is no verdict on the change, but it keeps Admission from passing.
-Rerun the run's failed jobs and read Admission again. A job that ran a step and
-failed is a verdict, and neither case is a reason to bypass Admission.
+cancellation is no verdict on the change, but `Branch proof` then fails and
+keeps `Admission` from passing. When every other failed or cancelled job of
+the attempt is such an unacquired job, rerun them with
+`gh run rerun <run> --failed`, which also reruns cancelled jobs and their
+dependents, and read `Admission` again; a rerun can meet the same limit, and is
+then repeated on the same condition. A job that a runner took, one with steps,
+is a verdict whether it failed or was cancelled by its own `timeout-minutes`,
+and so is a run that a person cancelled; none of these is a reason to bypass
+`Admission`.
