@@ -6,9 +6,9 @@ GitHub cancels a hosted job that no runner acquires. The job ends about 15
 minutes after it was created, runs no step, and carries the check-run
 annotation "The job was not acquired by Runner of type hosted even after
 multiple attempts", with GitHub's notice that macOS arm64 runners face capacity
-constraints. The run records show it on 2026-12-03, 2026-12-07, 2026-12-08 and
-2026-12-09, each time on a `macos-latest` job, and each time the cancelled job
-made Admission fail and held a landing until the run's failed jobs were rerun.
+constraints. The run records show it on 2026-12-03, 2026-12-07 and 2026-12-08 (UTC),
+each time on a `macos-latest` job, and each time the cancelled job kept
+Admission from passing until the run's failed jobs were rerun.
 `docs/operations/forge-operations.md` says that missing runner capacity never
 permits weakening a gate, but not how to recognize this cancellation or what to
 do about it.

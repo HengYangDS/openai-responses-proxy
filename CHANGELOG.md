@@ -33,6 +33,11 @@ other's publication authority.
   change. ty 1.3.0, `jdx/mise-action` 5.6.0, Python 3.14.11 and every Renovate
   release after 45.20.1, through 45.22.0, are younger than the age (supply
   reading of 2026-12-08T17:45:47Z, read again before the archive).
+- Document in the Forge operations guide how GitHub reports a hosted job that
+  no runner acquires — no step, cancelled about 15 minutes after creation, the
+  annotation "The job was not acquired by Runner of type hosted even after
+  multiple attempts" — and that the response is a rerun of the run's failed
+  jobs, never a bypass of Admission.
 
 ## [8.0.5] - 2026-12-08
 

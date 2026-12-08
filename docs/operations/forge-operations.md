@@ -334,3 +334,12 @@ A runner belongs to one `Forge × repository × platform × executor × purpose`
 boundary. Tags describe capability, jobs prove the actual platform, and release
 privileges remain separate from ordinary verification. Missing runner capacity
 is an infrastructure fact, never permission to weaken product gates.
+
+GitHub cancels a hosted job that no runner acquires. Such a job runs no step,
+ends about 15 minutes after it was created (the interval observed, not a
+documented limit), and its check run carries the annotation "The job was not
+acquired by Runner of type hosted even after multiple attempts"; `macos-latest`
+jobs have met it under GitHub's macOS arm64 capacity constraints. The
+cancellation is no verdict on the change, but it keeps Admission from passing.
+Rerun the run's failed jobs and read Admission again. A job that ran a step and
+failed is a verdict, and neither case is a reason to bypass Admission.
