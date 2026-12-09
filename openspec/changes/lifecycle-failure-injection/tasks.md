@@ -38,15 +38,19 @@
 
 ## 2. Native kill
 
-- [ ] 2.1 Add `tests/release/lifecycle/test_injection.py`, which kills the
+- [x] 2.1 Add `tests/release/lifecycle/test_injection.py`, which kills the
       released executable's `install` once the candidate generation appears,
       its `rollback` once the reverse transaction's journal appears, and its
       `reload` once a successor listener appears, then runs `recover` (D8).
       Done when each test asserts the terminal state, no transaction or
       temporary file, unchanged service projections and a serving listener.
-- [ ] 2.2 Run `nox -s release` under one host ticket. Done when it exits zero
+      They do on `5890b96d`; the first release run found only a leaked stderr
+      pipe in the kill helper, which `5890b96d` closes.
+- [x] 2.2 Run `nox -s release` under one host ticket. Done when it exits zero
       with the new tests passed, its START and DONE lines in the session's
-      record.
+      record. It exits zero on `5890b96d` with 78 passed and 1 skipped in
+      3m46s; the ticket is queued 2026-12-09T14:41:25Z, admitted 15:16:34Z and
+      released 15:20:43Z.
 
 ## 3. Records
 
