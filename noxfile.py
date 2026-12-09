@@ -69,9 +69,9 @@ def quick(session: nox.Session) -> None:
     python_quality.static(session, environment=_environment(), minimum_python=MIN_PYTHON)
     session.run(
         *PYTEST_COMMAND,
-        "tests/quality/test_policy.py",
-        "tests/quality/repository",
-        "tests/quality/orchestration/test_governance.py",
+        "tests/quality",
+        "-m",
+        python_quality.PORTABLE_MARKERS,
         env=_environment(),
     )
 

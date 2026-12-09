@@ -168,10 +168,11 @@ def test_sessions_accept_built_artifacts_before_publication(
             str(installed.executable),
         )
     elif session_name == "quick":
+        # The directory owns the loop's membership; a hand list falls behind it.
         assert calls[behavior][-3:] == (
-            "tests/quality/test_policy.py",
-            "tests/quality/repository",
-            "tests/quality/orchestration/test_governance.py",
+            "tests/quality",
+            "-m",
+            nox_configuration.python_quality.PORTABLE_MARKERS,
         )
     else:
         assert calls[behavior][-6:] == (
