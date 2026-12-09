@@ -16,11 +16,11 @@ other's publication authority.
   too, so every job that runs Mise runs it. The GitLab macOS runner, which runs
   its job outside that image with its own Homebrew Mise, reads
   `2026.12.5 macos-arm64 (2026-12-07)` (read 2026-12-08). The local
-  dependency-policy tasks use Renovate 45.19.0, and the npm lock moves
-  `brace-expansion` from 5.1.2 to 5.1.4. At that reading (2026-12-08T12:11:06Z,
-  read again before the archive), every Renovate release after 45.19.0, through
-  45.20.7, was younger than the age, as were ty 1.3.0 and `jdx/mise-action`
-  5.6.0.
+  dependency-policy tasks move to Renovate 45.19.0, and the npm lock moves
+  `brace-expansion` from 5.1.2 to 5.1.4. At the supply reading of
+  2026-12-08T12:11:06Z (read again before the archive), every Renovate release
+  after 45.19.0, through 45.20.7, was younger than the age, as were ty 1.3.0
+  and `jdx/mise-action` 5.6.0.
 - Move repository governance to ETHOS 0.2.0-beta.14, written by its own
   `ethos lane repair-paradigm --pin` and locked with the release's platform
   checksums. `AGENTS.md` carries the paradigm's agent-entry paragraph in its
@@ -30,7 +30,7 @@ other's publication authority.
   tags already take the `v<VERSION>` form that `ethos land --release` now
   derives. The close refresh moves the local
   dependency-policy tasks to Renovate 45.20.1; uv's and npm's locks did not
-  change. At that reading (2026-12-08T17:45:47Z, read again before the
+  change. At the supply reading of 2026-12-08T17:45:47Z (read again before the
   archive), ty 1.3.0, `jdx/mise-action` 5.6.0, Python 3.14.11 and every
   Renovate release after 45.20.1, through 45.22.0, were younger than the age.
 - Document in the Forge operations guide how GitHub reports a hosted job that
@@ -45,15 +45,15 @@ other's publication authority.
   `jdx/mise-action` to 5.6.0 with the Mise it installs unchanged at 2026.12.5,
   the local dependency-policy tasks to Renovate 45.20.3, and the uv lock moves
   `pyinstaller-hooks-contrib`, whose build hooks PyInstaller runs, from 2026.10
-  to 2026.11 for packages this product does not bundle. At those readings
-  (2026-12-09T00:19:29Z and 2026-12-09T01:22:07Z, kept under
-  `build/runtime/work/supply-reading/`), every Renovate release after 45.20.3,
-  through 45.23.2, was younger than the age, as was Python 3.14.11; the npm
-  lock did not change.
-- Move the local dependency-policy tasks to Renovate 45.20.4, whose index
-  digest the pin carries. The uv and npm locks did not change. Every Renovate
-  release after 45.20.4, through 45.24.1, is younger than the age, as is
-  Python 3.14.11 (supply reading of 2026-12-09T05:46:27Z).
+  to 2026.11 for packages this product does not bundle. At the supply readings
+  of 2026-12-09T00:19:29Z and 2026-12-09T01:22:07Z, every Renovate release
+  after 45.20.3, through 45.23.2, was younger than the age, as was Python
+  3.14.11; the npm lock did not change.
+- Move the local dependency-policy tasks, `mise run dependencies:check` and
+  `dependencies:inspect`, to Renovate 45.20.4, whose index digest the pin
+  carries; the uv and npm locks did not change. At the supply reading of
+  2026-12-09T06:17:20Z, every Renovate release after 45.20.4, through 45.24.2,
+  was younger than the age, as were filelock 4.4.1 and Python 3.14.11.
 
 ## [8.0.5] - 2026-12-08
 
