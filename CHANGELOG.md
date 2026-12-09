@@ -54,6 +54,11 @@ other's publication authority.
   carries; the uv and npm locks did not change. At the supply reading of
   2026-12-09T06:17:20Z, every Renovate release after 45.20.4, through 45.24.2,
   was younger than the age, as were filelock 4.4.1 and Python 3.14.11.
+- Move the local dependency-policy tasks, `mise run dependencies:check` and
+  `dependencies:inspect`, to Renovate 45.20.5, whose index digest the pin
+  carries; the uv and npm locks did not change. At the supply reading of
+  2026-12-09T08:34:27Z, every Renovate release after 45.20.5, through 45.24.4,
+  was younger than the age, as were filelock 4.4.1 and Python 3.14.11.
 
 ## [8.0.5] - 2026-12-08
 
