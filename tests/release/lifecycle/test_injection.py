@@ -134,6 +134,7 @@ class _Isolated:
             stderr=subprocess.PIPE,
             text=True,
         )
+        stderr = ""
         try:
             deadline = time.monotonic() + WAIT_SECONDS
             while not ready():
@@ -149,8 +150,11 @@ class _Isolated:
             if child.poll() is None:
                 child.kill()
             child.wait()
+            if child.stderr is not None and not child.stderr.closed:
+                stderr = child.stderr.read()
+                child.stderr.close()
         assert child.returncode is not None
-        assert child.returncode < 0, f"{arguments[0]} exited {child.returncode} before its kill"
+        assert child.returncode < 0, f"{arguments[0]} exited {child.returncode}: {stderr}"
 
     def assert_recovered(self) -> None:
         assert records.status(self.ctx) is None
