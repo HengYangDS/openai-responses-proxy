@@ -14,7 +14,7 @@
       Done when the entry names the tag, the locks' inactivity and, in the
       past tense with its time, what the reading of 2026-12-09T08:34:27Z held
       back.
-- [ ] 1.3 Take a supply reading immediately before the archive. Done when
+- [x] 1.3 Take a supply reading immediately before the archive. Done when
       `vars.renovate_image` admits no move, its digest row reads
       `digest_current` equal to the pin's digest with no error, and any other
       pin that has come due is named in the design for the next Change rather
@@ -22,9 +22,9 @@
 
 ## 2. Verify
 
-- [ ] 2.1 Run `mise run quick`, the governance and quality sessions, and
+- [x] 2.1 Run `mise run quick`, the governance and quality sessions, and
       `openspec validate --all --strict`. Done when each exits zero on the
       head and Prettier reports `CHANGELOG.md` and this Change's files clean.
-- [ ] 2.2 Read `## [Unreleased]` whole as its reader. Done when no entry
+- [x] 2.2 Read `## [Unreleased]` whole as its reader. Done when no entry
       contradicts another, no held list reads as present fact, and the
       section's order matches its commits.
