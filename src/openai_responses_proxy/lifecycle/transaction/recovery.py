@@ -41,6 +41,7 @@ def recover(
     pending would be restored.
     """
     if records.status(ctx) is None:
+        records.remove_stale_journal_temporaries(ctx)
         return {"state": "not_required"}
     try:
         journal = records.read_journal(ctx)

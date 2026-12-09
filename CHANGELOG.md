@@ -60,7 +60,9 @@ other's publication authority.
   2026-12-09T08:34:27Z, every Renovate release after 45.20.5, through 45.24.4,
   was younger than the age, as were filelock 4.4.1 and Python 3.14.11.
 - Move the close refresh's three due pins. The local Node moves from 26.14.0 to
-  26.15.0, and `mise lock` resolves the lock's five platform checksums for it.
+  26.15.0, and `mise lock` resolves the lock's five platform checksums for it;
+  on Linux arm64 musl the artifact moves from a source build to the
+  unofficial-builds prebuilt tarball the other musl platform already used.
   The local dependency-policy tasks move to Renovate 45.20.7: the
   registry's manifest of that tag answers HTTP 200 with
   `Docker-Content-Digest: sha256:890afa9d…`, the pin carries that digest, and
@@ -80,7 +82,10 @@ other's publication authority.
   file and its OS error instead of an internal error, keeps the file's
   previous bytes and leaves no temporary file; a temporary file that a killed
   write left beside a target is removed when that target is next written or
-  disposed of. A fresh installation, an upgrade and a reverse rollback recover
+  disposed of, and terminal cleanup removes the one that a killed write of the
+  journal or of the control root's selector or installed record left behind,
+  so a later install is not refused for it. A fresh installation, an upgrade
+  and a reverse rollback recover
   exactly when a durable write fails once or because the disk is full: the
   payload transaction is left at the state before it, or at the finalized
   candidate, with no transaction root, journal or temporary file remaining.

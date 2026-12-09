@@ -241,6 +241,16 @@ def store_journal(ctx: runtime_context.InstallationContext, journal: ReadOnlyJso
     owned_files.write_bytes(journal_path(ctx), digest.canonical_json(journal), mode=0o600)
 
 
+def remove_stale_journal_temporaries(ctx: runtime_context.InstallationContext) -> None:
+    """Remove what a killed write of this transaction's journal left beside it.
+
+    The journal lives beside the install root, so no generation removal reaches its
+    temporary file. Only a temporary named for it whose writer no longer exists is removed.
+    """
+    journal = journal_path(ctx)
+    owned_files.remove_stale_temporaries(journal.parent, journal.name)
+
+
 def read_installed(ctx: runtime_context.InstallationContext) -> JsonObject | None:
     """Read and validate the installed release state when present."""
     path = installed_path(ctx)

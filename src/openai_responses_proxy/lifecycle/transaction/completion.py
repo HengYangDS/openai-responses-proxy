@@ -269,6 +269,7 @@ def finish_cleanup(
     ctx: runtime_context.InstallationContext, journal: Mapping[str, object]
 ) -> dict[str, object]:
     """Resume only disposal; terminal projections and supervision remain unchanged."""
+    _remove_stale_root_temporaries(ctx)
     match journal["state"]:
         case "purged":
             files = records.removal_files(journal)
@@ -319,6 +320,20 @@ def finish_cleanup(
         "version": journal["version"],
         "state": journal["state"],
     }
+
+
+def _remove_stale_root_temporaries(ctx: runtime_context.InstallationContext) -> None:
+    """Remove what killed writes of the control root's own metadata files left behind.
+
+    The selector and the installed record are written beside the generations, so no
+    generation removal and no purge inventory reaches their temporary files. Only a
+    temporary named for one of them whose writer no longer exists is removed.
+    """
+    install = Path(ctx.install_dir)
+    if not install.exists():
+        return
+    owned_files.remove_stale_temporaries(install, generation.SELECTOR_FILENAME)
+    owned_files.remove_stale_temporaries(install, records.installed_path(ctx).name)
 
 
 def _require_real_directory(root: Path) -> None:

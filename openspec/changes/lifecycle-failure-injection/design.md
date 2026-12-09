@@ -139,9 +139,9 @@ removal to a later write.
 
 ### D7. One journal writer
 
-`records` gains the single function that writes a journal object, after the
-same schema check `read_journal` applies, and the four direct writers call
-it. The failure naming of D3 and the stale-file removal of D6 then hold for
+`records` gains the single function that writes a journal object in the
+canonical form `read_journal` accepts, and the four direct writers call it.
+The failure naming of D3 and the stale-file removal of D6 then hold for
 every journal write without repetition.
 
 ### D8. The native kill tests time the kill by the state they wait for
@@ -149,8 +149,8 @@ every journal write without repetition.
 A test that kills the released executable cannot stop it at a line of code
 without a hook in the product, which the non-goals exclude. Each test starts
 the command, polls for the first state of the window it targets (the
-candidate generation's directory for `install` and `rollback`, a successor
-listener for `reload`), sends `SIGKILL` and then runs `recover`. It asserts
+candidate generation's directory for `install`, the reverse transaction's
+journal for `rollback`, a successor listener for `reload`), sends `SIGKILL` and then runs `recover`. It asserts
 the outcome that the state reached allows: the prior or the candidate
 terminal state, byte for byte against the isolated root before the command or
 the candidate's finalized shape, no transaction, no temporary file, the
@@ -162,8 +162,9 @@ D2 proves every write point deterministically.
 
 - [The full-disk model fails writes but not removals or directory creation]
   → A disk that also refuses `mkdir` fails before any journal exists or at
-  `rollback/`, which D4 and D5 already close; directory failures stay out of
-  scope.
+  `rollback/`, which D4 and D5 already close. A `mkdir` that fails there
+  reaches the command as an internal error rather than a named lifecycle one;
+  directory failures stay out of scope.
 - [A prewarm child outlives a controller killed during prewarm] → Prewarm runs
   the candidate in a mode that exits by itself within its 120-second bound,
   and recovery's removal of candidate files does not depend on it having
@@ -171,3 +172,43 @@ D2 proves every write point deterministically.
 - [A reload killed after its handoff leaves native supervision unbound] → The
   existing requirement already makes a second `reload` rebind a serving
   installation; the native test records which state the kill reached.
+
+## Review answers
+
+One fresh independent review of `7849929d..ba2cef66` reports one Important
+finding and seven Minor ones. Each is answered in code or here.
+
+- **A kill inside `activate`'s selector write left a temporary file that
+  recovery did not remove, so the next fresh install was refused** — fixed.
+  `finish_cleanup` now removes what a killed write of the control root's own
+  metadata left behind, the selector and the installed record, before it
+  disposes of anything; a rolled-back fresh installation removes its root and
+  a later install is not refused.
+  `test_a_kill_inside_the_selector_write_leaves_nothing_that_refuses_an_install`
+  fails before the change and passes after it.
+- **A kill inside the first journal write left its temporary file beside the
+  root, and `recover` reported `not_required` without removing it** — fixed.
+  `recover` removes what a killed write of the journal left before it returns
+  `not_required`;
+  `test_a_kill_inside_the_first_journal_write_is_swept_by_recovery` covers
+  it.
+- **The command projection's temporary link cannot be swept** — answered
+  here: the link lives in the user's command directory, outside every
+  recovery root, and the next projection removes its own temporary. A killed
+  one leaves an inert dangling link; the product sweeps only its own roots.
+- **A reused PID turns a dead writer's temporary into refused content** —
+  answered: the rule is fail-closed on purpose. The name embeds the dead
+  writer's PID, so a false positive needs a foreign file with that exact
+  name; the refusal ends when the reusing process exits, and no product
+  command removes content it cannot prove dead.
+- **D7 claimed a schema check that `store_journal` does not perform** — the
+  sentence now says what the writer does: it writes the canonical form
+  `read_journal` accepts.
+- **D8 named the candidate directory as the rollback kill window** — the
+  sentence now names the reverse transaction's journal, which the test waits
+  for; the journal is written before the root, so the window is wider.
+- **A `mkdir` failure still surfaces as an internal error** — the risks now
+  name it; directory creation failures stay a declared exclusion.
+- **The Node move changes the Linux arm64-musl provenance** — the Changelog
+  now states that this platform moves from a source build to the
+  unofficial-builds prebuilt.
