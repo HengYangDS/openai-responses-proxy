@@ -104,21 +104,22 @@ sites.
 `commit_projection` creates the transaction root with its `rollback`
 directory. The lifecycle lock already serializes writers, and `status`
 already treats a journal alone as a transaction, so the root's creation is no
-longer needed as an exclusive claim. A failed or interrupted begin then
-leaves nothing or a `prepared` journal alone, which recovery already closes.
-The alternative, teaching recovery that an empty root without a journal is
-the product's own residue, keeps a window that the product can avoid and
-weakens the invalid-carrier rule.
+longer needed as an exclusive claim; `read_journal` admits a `prepared`
+journal whose root does not exist yet. A failed or interrupted begin then
+leaves nothing or a `prepared` journal alone. The alternative, teaching
+recovery that an empty root without a journal is the product's own residue,
+keeps a window that the product can avoid and weakens the invalid-carrier
+rule.
 
 ### D5. Recovery admits exactly what a prepared transaction can own
 
 A transaction whose journal is still `prepared` never selected its candidate
 nor changed the command, so recovery first requires the current selection to
 equal the one the journal records as prior. It then admits, before any
-change, a transaction root that holds at most `rollback/` and the command
-snapshot whose digest the journal records, and a candidate generation whose
-files the journal lists with their digests, together with their stale
-temporary files. It closes the transaction as `closed` when no candidate
+change, a transaction root that may still be absent and otherwise holds at
+most `rollback/` and the command snapshot whose digest the journal records,
+and a candidate generation that holds the files the journal lists with their
+digests, the directories that lead to them, and their stale temporary files. It closes the transaction as `closed` when no candidate
 generation exists, and as `rolled_back` when one does, through the existing
 terminal cleanup, which removes only listed files whose digests match. Any
 other content is refused before the terminal journal is written, so the
