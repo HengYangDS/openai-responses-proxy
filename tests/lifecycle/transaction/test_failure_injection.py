@@ -11,6 +11,8 @@ import contextlib
 import errno
 import os
 import shutil
+import subprocess
+import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -264,3 +266,48 @@ def test_every_failed_durable_write_recovers_exactly(
             expected = finalized if result["state"] == "finalized" else before
             assert result["state"] in {"not_required", "closed", "rolled_back", "finalized"}
             assert listing_with_digests(root) == expected
+
+
+def _dead_writer() -> int:
+    """Return the PID of a process that has exited and been reaped."""
+    child = subprocess.Popen([sys.executable, "-c", ""], stdin=subprocess.DEVNULL)
+    child.wait()
+    return child.pid
+
+
+def test_a_kill_inside_the_selector_write_leaves_nothing_that_refuses_an_install(
+    tmp_path: Path, *, mocker: MockerFixture
+) -> None:
+    root = tmp_path / "installation"
+    assert _prepare(root, "fresh", mocker=mocker) is None
+    ctx = install_context(root)
+    install = Path(ctx.install_dir)
+    transaction = begin_transaction(ctx, released_artifact("1.2.3"), mocker=mocker)
+    transaction.commit_projection()
+    # The kill that activate's selector write interrupts leaves its temporary beside the
+    # selector, and no selector.
+    stale = install / f".{generation.SELECTOR_FILENAME}.tmp-{_dead_writer()}-{'a' * 32}"
+    stale.write_bytes(b"partial")
+    assert generation.read(ctx) is None
+
+    result = recover_transaction(install_context(root), runtime=None)
+
+    assert result["state"] == "rolled_back"
+    assert not install.exists()
+    # The dead writer's residue refuses no fresh installation.
+    install_payload(install_context(root), "1.2.3", mocker=mocker)
+
+
+def test_a_kill_inside_the_first_journal_write_is_swept_by_recovery(
+    tmp_path: Path, *, mocker: MockerFixture
+) -> None:
+    root = tmp_path / "installation"
+    assert _prepare(root, "fresh", mocker=mocker) is None
+    ctx = install_context(root)
+    journal = records.journal_path(ctx)
+    stale = journal.with_name(f".{journal.name}.tmp-{_dead_writer()}-{'b' * 32}")
+    stale.write_bytes(b"partial")
+
+    assert recover_transaction(install_context(root), runtime=None) == {"state": "not_required"}
+
+    assert not stale.exists()
