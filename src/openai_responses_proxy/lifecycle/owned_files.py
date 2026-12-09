@@ -123,8 +123,8 @@ def write_bytes(
     if target.is_symlink() or (target.exists() and not target.is_file()):
         raise errors.InstallError(f"owned path is not a regular file: {target.relative_to(root)}")
     temporary = target.with_name(f".{target.name}.tmp-{os.getpid()}-{uuid.uuid4().hex}")
-    descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, mode)
     try:
+        descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, mode)
         with os.fdopen(descriptor, "wb") as stream:
             stream.write(content)
             stream.flush()
@@ -133,6 +133,11 @@ def write_bytes(
         if target.is_symlink() or (target.exists() and not target.is_file()):
             raise errors.InstallError(f"owned path changed type: {target.relative_to(root)}")
         temporary.replace(target)
+    except OSError as exc:
+        raise errors.InstallError(
+            f"owned file could not be written: {target.relative_to(root)}"
+            f"{errors.os_error_detail(exc)}"
+        ) from exc
     finally:
         temporary.unlink(missing_ok=True)
 
