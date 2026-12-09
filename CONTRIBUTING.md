@@ -260,6 +260,11 @@ proxy, following the format that `CHANGELOG.md` names in its preamble:
 - Mark a feature `Deprecated` in a release before the one that removes it, and
   name the release that will remove it.
 - Describe a dependency update by its effect on these readers, or leave it out.
+- Append a new entry at the end of its type, so that a section reads in the
+  order its entries were written.
+- State the releases that a refresh held back as what the named supply reading
+  reported, in the past tense and with the reading's time. A later entry may
+  move such a release, and the earlier entry stays true as a record.
 
 GitLab and GitHub are independent publication planes:
 
