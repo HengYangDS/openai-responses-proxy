@@ -7,14 +7,17 @@ and disposal. It never reconstructs a live controller capability.
 from __future__ import annotations
 
 from pathlib import Path
+from pathlib import PurePosixPath
 from typing import TYPE_CHECKING
 
 from openai_responses_proxy import errors
 from openai_responses_proxy.lifecycle import command
 from openai_responses_proxy.lifecycle import context as runtime_context
 from openai_responses_proxy.lifecycle import generation
+from openai_responses_proxy.lifecycle import owned_files
 from openai_responses_proxy.lifecycle import records
 from openai_responses_proxy.lifecycle.transaction import completion
+from openai_responses_proxy.serving import digest
 from openai_responses_proxy.serving import identity
 
 if TYPE_CHECKING:
@@ -160,11 +163,91 @@ def _reconcile(
 def _close_prepared(
     ctx: runtime_context.InstallationContext, journal: Mapping[str, object]
 ) -> dict[str, object]:
-    """Remove only a valid journal that proves no payload mutation began."""
+    """Close a transaction that never selected its candidate nor changed the command.
+
+    Its writer may have stopped anywhere before it recorded ``materialized``. Only what that
+    writer writes may remain beside the journal, and all of it is proved before any change:
+    the transaction root and its ``rollback`` directory, the command snapshot whose digest
+    the journal records, the candidate files whose digests it lists, and the temporary files
+    that killed writes of those files left. Terminal cleanup then removes exactly these.
+    """
+    if generation.read(ctx) != completion.prior_selection(journal):
+        raise errors.RecoveryStateError("prepared transaction selection changed")
+    _require_owned_rollback(ctx, journal)
+    candidate = not completion.reuses_retained_generation(journal) and _owned_candidate(
+        ctx, journal
+    )
+    return completion.complete_transaction(
+        ctx, journal, outcome="rolled_back" if candidate else "closed"
+    )
+
+
+def _require_owned_rollback(
+    ctx: runtime_context.InstallationContext, journal: Mapping[str, object]
+) -> None:
+    """Prove that the transaction root holds at most its rollback directory and snapshot."""
     root = records.transaction_root(ctx)
-    if any(root.iterdir()):
-        raise errors.RecoveryStateError("prepared transaction contains unowned content")
-    return completion.complete_transaction(ctx, journal, outcome="closed")
+    if not root.exists():
+        return
+    unowned = errors.RecoveryStateError("prepared transaction contains unowned content")
+    if any(entry.name != "rollback" for entry in root.iterdir()):
+        raise unowned
+    rollback = root / "rollback"
+    if not rollback.exists() and not rollback.is_symlink():
+        return
+    if rollback.is_symlink() or not rollback.is_dir():
+        raise unowned
+    for entry in rollback.iterdir():
+        if owned_files.stale_temporary_target(entry) == command.SNAPSHOT_FILENAME:
+            continue
+        if entry.name != command.SNAPSHOT_FILENAME or journal.get("snapshot_sha256") is None:
+            raise unowned
+        try:
+            snapshot = owned_files.regular_file(
+                root, f"rollback/{command.SNAPSHOT_FILENAME}", "command snapshot"
+            )
+        except errors.InstallError as exc:
+            raise unowned from exc
+        if digest.sha256_file(snapshot) != journal["snapshot_sha256"]:
+            raise unowned
+
+
+def _owned_candidate(
+    ctx: runtime_context.InstallationContext, journal: Mapping[str, object]
+) -> bool:
+    """Return whether the candidate generation exists, proving that only its listed files do."""
+    candidate = generation.path(ctx, str(journal["transaction_id"]))
+    if not candidate.exists() and not candidate.is_symlink():
+        return False
+    unowned = errors.RecoveryStateError("prepared transaction contains unowned content")
+    if candidate.is_symlink() or not candidate.is_dir():
+        raise unowned
+    prefix = f"{generation.GENERATIONS_DIRNAME}/{journal['transaction_id']}/"
+    listed = {
+        name.removeprefix(prefix): expected
+        for name, expected in records.removal_files(journal).items()
+    }
+    directories = {
+        parent.as_posix()
+        for relative in listed
+        for parent in PurePosixPath(relative).parents
+        if parent != PurePosixPath(".")
+    }
+    for path in candidate.rglob("*"):
+        relative = path.relative_to(candidate).as_posix()
+        if path.is_symlink():
+            raise unowned
+        if path.is_dir():
+            if relative not in directories:
+                raise unowned
+            continue
+        if (target := owned_files.stale_temporary_target(path)) is not None:
+            if PurePosixPath(relative).with_name(target).as_posix() not in listed:
+                raise unowned
+            continue
+        if relative not in listed or digest.sha256_file(path) != listed[relative]:
+            raise unowned
+    return True
 
 
 def _recovery_candidate(

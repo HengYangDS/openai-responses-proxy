@@ -7,6 +7,11 @@ full disk.
 
 from __future__ import annotations
 
+import contextlib
+import errno
+import os
+import shutil
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
@@ -14,22 +19,28 @@ import pytest
 from openai_responses_proxy import errors
 from openai_responses_proxy.lifecycle import artifact
 from openai_responses_proxy.lifecycle import control
+from openai_responses_proxy.lifecycle import generation
 from openai_responses_proxy.lifecycle import install
 from openai_responses_proxy.lifecycle import owned_files
 from openai_responses_proxy.lifecycle import records
 from openai_responses_proxy.lifecycle.transaction import completion
+from openai_responses_proxy.lifecycle.transaction import execution
 from openai_responses_proxy.serving import digest as payload_digest
+from openai_responses_proxy.serving import identity
+from tests.lifecycle.fixtures import begin_transaction
 from tests.lifecycle.fixtures import healthy_status_dependencies
 from tests.lifecycle.fixtures import install_context
 from tests.lifecycle.fixtures import install_payload
 from tests.lifecycle.fixtures import listing_with_digests
 from tests.lifecycle.fixtures import released_artifact
+from tests.lifecycle.fixtures import retained_rollback
 from tests.lifecycle.transaction.fixtures import interrupted_transition
+from tests.lifecycle.transaction.fixtures import recover_transaction
+from tests.lifecycle.transaction.fixtures import recovery_runtime
 
 if TYPE_CHECKING:
-    from pathlib import Path
-
     from pytest_mock import MockerFixture
+    from pytest_mock import MockType
 
     from openai_responses_proxy.json_value import ReadOnlyJsonObject
     from openai_responses_proxy.lifecycle import context as runtime_context
@@ -130,3 +141,126 @@ def test_every_journal_write_goes_through_the_journal_owner(
 
     assert written
     assert written == ["owner", "journal"] * (len(written) // 2)
+
+
+class _Disk:
+    """Fail ``fsync`` at the k-th durable write, once or from then on as a full disk."""
+
+    def __init__(self) -> None:
+        self.writes = 0
+        self.fail_at: int | None = None
+        self.full = False
+        self._fsync = os.fsync
+
+    def arm(self, fail_at: int | None, *, full: bool) -> None:
+        self.writes, self.fail_at, self.full = 0, fail_at, full
+
+    def fsync(self, descriptor: int) -> None:
+        self.writes += 1
+        if self.fail_at is not None and (
+            self.writes == self.fail_at or (self.full and self.writes > self.fail_at)
+        ):
+            raise OSError(errno.ENOSPC, os.strerror(errno.ENOSPC))
+        self._fsync(descriptor)
+
+
+def _health(executable: str) -> dict[str, object]:
+    """Return what the listener of one committed payload answers when it serves at rest."""
+    committed = identity.committed_payload(Path(executable))
+    assert committed is not None
+    return recovery_runtime(committed, committed)
+
+
+def _named(transaction_id: str, *, mocker: MockerFixture) -> MockType:
+    naming = mocker.patch.object(execution, "uuid")
+    naming.uuid4.return_value.hex = transaction_id
+    return naming
+
+
+def _prepare(root: Path, kind: str, *, mocker: MockerFixture) -> dict[str, object] | None:
+    """Lay down the installation that the transition starts from; return its health."""
+    if root.exists():
+        shutil.rmtree(root)
+    for directory in ("data", "commands"):
+        (root / directory).mkdir(parents=True)
+    ctx = install_context(root)
+    if kind == "fresh":
+        return None
+    install_payload(ctx, "1.2.2", mocker=mocker)
+    if kind == "reverse":
+        naming = _named("9" * 32, mocker=mocker)
+        upgrade = begin_transaction(ctx, released_artifact("1.2.3"), mocker=mocker)
+        mocker.stop(naming)
+        upgrade.commit_projection()
+        upgrade.activate()
+        upgrade.finalize(_health(upgrade.context.executable))
+    return _health(generation.require_control_context(ctx).executable)
+
+
+def _transition(
+    root: Path, kind: str, prior: dict[str, object] | None, *, mocker: MockerFixture
+) -> tuple[BaseException | None, dict[str, object] | None]:
+    """Drive one transition in the deployment controller's order.
+
+    Return the failure that stopped it and the health that the listener then shows: the
+    prior listener's until finalization, the candidate's from then on.
+    """
+    ctx = install_context(root)
+    try:
+        if kind == "reverse":
+            transaction = execution.begin_rollback_transaction(ctx, retained_rollback(ctx))
+        else:
+            naming = _named("8" * 32, mocker=mocker)
+            try:
+                transaction = begin_transaction(ctx, released_artifact("1.2.3"), mocker=mocker)
+            finally:
+                mocker.stop(naming)
+        transaction.commit_projection()
+    except errors.InstallError as failure:
+        return failure, prior
+    try:
+        transaction.activate()
+    except errors.InstallError as failure:
+        with contextlib.suppress(errors.InstallError):
+            transaction.rollback()
+        return failure, prior
+    candidate = _health(transaction.context.executable)
+    try:
+        transaction.finalize(candidate)
+    except errors.InstallError as failure:
+        return failure, candidate
+    return None, candidate
+
+
+@pytest.mark.parametrize("kind", ["fresh", "upgrade", "reverse"])
+@pytest.mark.parametrize("full", [False, True], ids=["once", "full-disk"])
+def test_every_failed_durable_write_recovers_exactly(
+    tmp_path: Path, *, kind: str, full: bool, mocker: MockerFixture, subtests: pytest.Subtests
+) -> None:
+    root = tmp_path / "installation"
+    disk = _Disk()
+    mocker.patch.object(owned_files.os, "fsync", side_effect=disk.fsync)
+    prior = _prepare(root, kind, mocker=mocker)
+    disk.arm(None, full=False)
+    failure, _ = _transition(root, kind, prior, mocker=mocker)
+    assert failure is None
+    writes = disk.writes
+    finalized = listing_with_digests(root)
+
+    for fail_at in range(1, writes + 1):
+        with subtests.test(write=fail_at):
+            prior = _prepare(root, kind, mocker=mocker)
+            before = listing_with_digests(root)
+            disk.arm(fail_at, full=full)
+            failure, health = _transition(root, kind, prior, mocker=mocker)
+            disk.arm(None, full=False)
+            assert isinstance(failure, errors.InstallError)
+
+            result = recover_transaction(
+                install_context(root), runtime=health, read_after_wait=lambda health=health: health
+            )
+
+            assert records.status(install_context(root)) is None
+            expected = finalized if result["state"] == "finalized" else before
+            assert result["state"] in {"not_required", "closed", "rolled_back", "finalized"}
+            assert listing_with_digests(root) == expected

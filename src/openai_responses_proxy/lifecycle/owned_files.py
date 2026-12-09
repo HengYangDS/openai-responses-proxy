@@ -25,8 +25,8 @@ OWNED_PAYLOAD_METADATA = (
     inventory.RELEASE_RECEIPT_FILENAME,
     inventory.RUNTIME_CONFIG_FILENAME,
 )
-# What follows ".<target name>" in the name of one atomic write's temporary file.
-_TEMPORARY_SUFFIX = re.compile(r"\.tmp-(?P<pid>[1-9][0-9]*)-[0-9a-f]{32}")
+# The name of one atomic write's temporary file, beside the file that it replaces.
+_TEMPORARY = re.compile(r"\.(?P<target>.+)\.tmp-(?P<pid>[1-9][0-9]*)-[0-9a-f]{32}")
 
 
 def declared_files(manifest: JsonObject) -> frozenset[str]:
@@ -163,18 +163,8 @@ def remove_stale_temporaries(root: Path, relative: str) -> None:
             metadata = directory.lstat()
             if stat.S_ISLNK(metadata.st_mode) or not stat.S_ISDIR(metadata.st_mode):
                 return
-        prefix = f".{parts[-1]}"
         for entry in directory.iterdir():
-            written = (
-                _TEMPORARY_SUFFIX.fullmatch(entry.name.removeprefix(prefix))
-                if entry.name.startswith(prefix)
-                else None
-            )
-            if (
-                written is not None
-                and stat.S_ISREG(entry.lstat().st_mode)
-                and not psutil.pid_exists(int(written["pid"]))
-            ):
+            if stale_temporary_target(entry) == parts[-1]:
                 entry.unlink(missing_ok=True)
     except FileNotFoundError:
         return
@@ -182,6 +172,21 @@ def remove_stale_temporaries(root: Path, relative: str) -> None:
         raise errors.InstallError(
             f"stale temporary file could not be removed: {relative}{errors.os_error_detail(exc)}"
         ) from exc
+
+
+def stale_temporary_target(entry: Path) -> str | None:
+    """Return the name of the file whose killed atomic write left ``entry``, if one did.
+
+    That is a regular file named for an atomic write whose writing process no longer exists.
+    """
+    written = _TEMPORARY.fullmatch(entry.name)
+    if (
+        written is None
+        or not stat.S_ISREG(entry.lstat().st_mode)
+        or psutil.pid_exists(int(written["pid"]))
+    ):
+        return None
+    return written["target"]
 
 
 def read_json_object(target: Path, label: str) -> JsonObject:

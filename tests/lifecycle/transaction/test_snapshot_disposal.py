@@ -123,7 +123,7 @@ def test_transaction_disposal_preserves_unowned_content(
         transaction.commit_projection()
         transaction.activate()
     directory = root if location == "root" else root / "rollback"
-    directory.mkdir(exist_ok=True)
+    directory.mkdir(parents=True, exist_ok=True)
     retained = directory / "operator-content"
     external = tmp_path / "external-content"
     external.write_bytes(b"operator data")

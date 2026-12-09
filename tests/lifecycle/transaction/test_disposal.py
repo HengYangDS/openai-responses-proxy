@@ -41,9 +41,8 @@ def test_nonfresh_rollback_without_retained_snapshot_only_closes_transaction(
     ctx = install_context(tmp_path)
     install_payload(ctx, "1.2.2", mocker=mocker)
     transaction = begin_transaction(ctx, released_artifact("1.2.3"), mocker=mocker)
-    rollback = Path(records.transaction_root(ctx), "rollback")
-    rollback.mkdir()
-    rollback.rmdir()
+    # The commit created the root and stopped before its rollback directory.
+    Path(records.transaction_root(ctx)).mkdir(mode=0o700)
 
     transaction.rollback()
 
