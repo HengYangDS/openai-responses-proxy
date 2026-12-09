@@ -14,8 +14,11 @@
       Done when the entry names the tag, the locks' inactivity and, in the
       past tense with its time, what the reading of 2026-12-09T08:34:27Z held
       back.
-- [ ] 1.3 Take a supply reading immediately before the archive. Done when it
-      admits no move, or the move is taken and recorded as in 1.1 and 1.2.
+- [ ] 1.3 Take a supply reading immediately before the archive. Done when
+      `vars.renovate_image` admits no move, its digest row reads
+      `digest_current` equal to the pin's digest with no error, and any other
+      pin that has come due is named in the design for the next Change rather
+      than moved here.
 
 ## 2. Verify
 
