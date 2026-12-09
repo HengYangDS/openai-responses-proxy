@@ -25,6 +25,8 @@
       `openspec validate --all --strict`. Done when each exits zero.
 - [x] 2.2 Pull the pinned Renovate digest and run `mise run dependencies:check`
       and `mise run dependencies:inspect`. Done when both exit zero offline.
-- [ ] 2.3 Re-read the supply immediately before the archive. Done when it
+- [x] 2.3 Re-read the supply immediately before the archive. Done when it
       reports no admissible move; a release that has passed the age by then
-      moves first.
+      moves first. Done: the reading at 2026-12-09T01:22:07Z admitted Renovate
+      45.20.3, which moved in commit 9d789ef1 with its index digest; the
+      reading at 2026-12-09T01:32:38Z reports no admissible move.
