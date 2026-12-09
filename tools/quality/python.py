@@ -25,6 +25,8 @@ COVERAGE_CONFIG = ROOT / ".config/checks/coverage/coverage.toml"
 COVERAGE_POLICY = ROOT / ".config/checks/coverage/policy.toml"
 COVERAGE_TOOL = ROOT / "tools/quality/branch_coverage.py"
 PYTEST_CONFIG = ROOT / ".config/checks/pytest/pytest.toml"
+# The selection every portable run uses: no native distribution, observer or repository toolchain.
+PORTABLE_MARKERS = "not native_distribution and not native_observer and not repository_toolchain"
 OBSERVER_REQUIREMENT = "ETHOS_NATIVE_OBSERVER_REQUIREMENT"
 OBSERVER_MODULE = "ethos.domain.quality.nox"
 
@@ -111,7 +113,7 @@ def behavior(
             else ("python", "-m", "pytest")
         ),
         "-m",
-        "not native_distribution and not native_observer and not repository_toolchain",
+        PORTABLE_MARKERS,
         "--rootdir",
         str(ROOT),
         "-c",

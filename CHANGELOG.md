@@ -95,6 +95,14 @@ other's publication authority.
   prepared transaction can own. `status` reports a journal state that no
   release writes as invalid, and `recover`, `install`, `rollback` and `reload`
   refuse it while preserving every byte.
+- Run the whole `tests/quality` directory in the editing loop. `mise run quick`
+  selected three hand-listed paths, so a check such as the subprocess text rule
+  ran only in the full proof's matrix; a test that passed the loop and the
+  release suite then failed there, and with its Change already archived the
+  one-line fix cost a compensation and a second proof. The loop now names the
+  directory under the marker expression that `tools/quality/python.py` owns,
+  and the full inventory and the loop read that one constant. The loop runs 584
+  tests instead of 167 and takes 78-108 s instead of about 40 s on this host.
 
 ## [8.0.5] - 2026-12-08
 

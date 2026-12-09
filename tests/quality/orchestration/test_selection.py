@@ -460,9 +460,12 @@ def test_every_declared_marker_is_selected_by_a_gate_session_that_runs_its_cases
         assert _unselected(names, carriers, partial, admitted) == _carried(
             carriers, admitted, selections - partial
         )
-    only_loop = next(
-        path for _expression, paths in loop - selections for path in paths if path.endswith(".py")
-    )
+    # The editing loop is no gate: a module that only its directory selection reaches is still
+    # reported while every gate that reaches the marker is withdrawn.
+    only_loop = "tests/quality/test_subprocess_text.py"
+    assert any(
+        any(only_loop.startswith(f"{path}/") for path in paths) for _expression, paths in loop
+    ), "the editing loop must select the directory this test reasons about"
     for name in names:
         # Withdrawing the gates that reach a marker reports every module that carries it.
         withdrawn: set[Selection] = {
@@ -473,10 +476,14 @@ def test_every_declared_marker_is_selected_by_a_gate_session_that_runs_its_cases
         assert _unselected(frozenset({name}), carriers, withdrawn, admitted) == {
             name: sorted(module for module, applied in carriers.items() if name in applied)
         }
-        # The editing loop is no gate: a module that it alone selects is still reported.
         forced = {only_loop: frozenset({name})}
         assert _unselected(frozenset({name}), forced, withdrawn, admitted) == {name: [only_loop]}
-        assert _unselected(frozenset({name}), forced, withdrawn | loop, admitted) == {}
+        # The loop covers the module only for the markers its own expression admits; the
+        # toolchain markers it deselects stay reported.
+        portable = nox_configuration.python_quality.PORTABLE_MARKERS
+        assert _unselected(frozenset({name}), forced, withdrawn | loop, admitted) == (
+            {} if name in admitted[portable] else {name: [only_loop]}
+        )
 
 
 def test_a_gate_that_runs_before_the_host_ticket_runs_no_test_case(
