@@ -33,7 +33,7 @@ npm = "npm:npm"
 
 [tools]
 # Language runtimes
-node = "26.14.0"
+node = "26.15.0"
 # The package manager of the Node tools; package.json and package-lock.json own the tools.
 npm = "12.2.3"
 python = "3.14.10"
@@ -58,7 +58,7 @@ cue = "0.18.0"
 
 [vars]
 # The digest-pinned Renovate release that validates and inspects the dependency proposal policy.
-renovate_image = "ghcr.io/renovatebot/renovate:45.20.5@sha256:e9ce973faa800f825bdcca8ec2cf6a1bee304f81548a7e014d54bb7959dd0aee"
+renovate_image = "ghcr.io/renovatebot/renovate:45.20.7@sha256:890afa9d11dd76392a6c145c58ad953b169710b164d3d925c6b74c36ad8aaeae"
 
 [env]
 UV_PROJECT_ENVIRONMENT = "{{config_root}}/.venv"
