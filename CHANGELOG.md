@@ -45,10 +45,15 @@ other's publication authority.
   `jdx/mise-action` to 5.6.0 with the Mise it installs unchanged at 2026.12.5,
   the local dependency-policy tasks to Renovate 45.20.3, and the uv lock moves
   `pyinstaller-hooks-contrib`, whose build hooks PyInstaller runs, from 2026.10
-  to 2026.11 for packages this product does not bundle. Every Renovate release
-  after 45.20.3, through 45.23.2, is younger than the age, as is Python 3.14.11;
-  the npm lock did not change (supply readings of 2026-12-09T00:19:29Z and
-  2026-12-09T01:22:07Z, kept under `build/runtime/work/supply-reading/`).
+  to 2026.11 for packages this product does not bundle. At those readings
+  (2026-12-09T00:19:29Z and 2026-12-09T01:22:07Z, kept under
+  `build/runtime/work/supply-reading/`), every Renovate release after 45.20.3,
+  through 45.23.2, was younger than the age, as was Python 3.14.11; the npm
+  lock did not change.
+- Move the local dependency-policy tasks to Renovate 45.20.4, whose index
+  digest the pin carries. The uv and npm locks did not change. Every Renovate
+  release after 45.20.4, through 45.24.1, is younger than the age, as is
+  Python 3.14.11 (supply reading of 2026-12-09T05:46:27Z).
 
 ## [8.0.5] - 2026-12-08
 
