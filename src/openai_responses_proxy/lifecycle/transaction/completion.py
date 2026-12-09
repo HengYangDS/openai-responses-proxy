@@ -199,7 +199,7 @@ def complete_transaction(
     terminal["state"] = outcome
     if outcome != "rolled_back":
         terminal.pop("files", None)
-    owned_files.write_bytes(records.journal_path(ctx), digest.canonical_json(terminal), mode=0o600)
+    records.store_journal(ctx, terminal)
     return finish_cleanup(ctx, terminal)
 
 
@@ -261,7 +261,7 @@ def purge(ctx: runtime_context.InstallationContext) -> dict[str, object]:
         "files": files,
     }
     records.removal_files(journal)
-    owned_files.write_bytes(records.journal_path(ctx), digest.canonical_json(journal), mode=0o600)
+    records.store_journal(ctx, journal)
     return finish_cleanup(ctx, journal)
 
 
@@ -288,9 +288,7 @@ def finish_cleanup(
                 raise errors.RecoveryStateError("finalized transaction selection changed")
             if "files" not in journal:
                 journal = {**journal, "files": generation.disposal_files(ctx, selection)}
-                owned_files.write_bytes(
-                    records.journal_path(ctx), digest.canonical_json(journal), mode=0o600
-                )
+                records.store_journal(ctx, journal)
             generation.prune(ctx, selection, records.removal_files(journal))
         case "rolled_back":
             if not reuses_retained_generation(journal):
