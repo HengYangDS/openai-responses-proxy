@@ -2,7 +2,7 @@
 
 ## 1. Take the move the reading admits
 
-- [ ] 1.1 Move `vars.renovate_image` to Renovate 45.20.5 with its index
+- [x] 1.1 Move `vars.renovate_image` to Renovate 45.20.5 with its index
       digest, pull that image, re-run `mise run dependencies:check` and
       `dependencies:inspect` offline, and run `uv lock --upgrade` and
       `npm update --package-lock-only`. Done when both tasks exit zero against
@@ -10,7 +10,7 @@
       `pull-45.20.5.log`, `dependencies-check-45.20.5.log`,
       `dependencies-inspect-45.20.5.log`, `lock-uv-upgrade-<time>.log`,
       `lock-npm-update-<time>.log`).
-- [ ] 1.2 Record the move at the end of `## [Unreleased]`'s `### Changed`.
+- [x] 1.2 Record the move at the end of `## [Unreleased]`'s `### Changed`.
       Done when the entry names the tag, the locks' inactivity and, in the
       past tense with its time, what the reading of 2026-12-09T08:34:27Z held
       back.
