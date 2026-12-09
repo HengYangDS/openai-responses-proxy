@@ -71,5 +71,10 @@
 - [ ] 4.1 Run `mise run quick`, the governance session, Vale, codespell, the
       quality session and `openspec validate --all --strict`. Done when each
       exits zero on the lane's last head that changes more than `tasks.md`.
-- [ ] 4.2 Answer one fresh independent review of the whole Change in code or
-      design. Done when every finding has an answer.
+- [x] 4.2 Answer one fresh independent review of the whole Change in code or
+      design. Done when every finding has an answer. The review of
+      `7849929d..ba2cef66` reports one Important and seven Minor findings. The
+      Important one (a killed selector write left a temporary file that
+      refused the next fresh install) and the journal temporary are fixed in
+      `766d3028`, with tests that fail before and pass after; the rest are
+      answered in `design.md`'s Review answers and the Changelog.
