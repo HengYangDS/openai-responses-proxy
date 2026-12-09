@@ -35,6 +35,17 @@ order is chronological append by commit, which a reader can check against
 `git log`; introducing a second order for one bullet makes the section
 unreadable as a record.
 
+### D3. Take the close reading's move in this Change
+
+The release policy makes every Change take the moves its close reading admits,
+so the reading at 2026-12-09T05:46:27Z moves `vars.renovate_image` to Renovate
+45.20.4, whose index digest `ad8bb420…` was read from `ghcr.io` and whose image
+was pulled locally before the two dependency-policy tasks re-ran offline.
+`uv lock --upgrade` and `npm update --package-lock-only` moved nothing, read
+from their own diffs. This is also what keeps the new entry from repeating the
+defect being fixed: the entry that describes the latest state belongs to the
+latest Change.
+
 ## Risks / Trade-offs
 
 - [a reader wants the current held list] → the newest entry carries it, in the

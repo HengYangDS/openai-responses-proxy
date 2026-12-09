@@ -26,6 +26,10 @@ to misread.
   reported, with the reading's time, instead of as present fact. No name, time
   or release is dropped or added; the capture mechanism of each entry is
   unchanged.
+- `.config/mise/config.toml`: the close refresh moves `vars.renovate_image` to
+  `ghcr.io/renovatebot/renovate:45.20.4@sha256:ad8bb420…`, the newest release
+  past the age at this Change's reading; `CHANGELOG.md` records it, and uv's and
+  npm's locks did not move.
 
 No product, command, gate, workflow or release asset changes; the changelog is
 reader-facing text.
