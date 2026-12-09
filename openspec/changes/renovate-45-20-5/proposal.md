@@ -39,8 +39,8 @@ None. No requirement changes, so `.openspec.yaml` sets `skip_specs`.
 
 The image that the local `mise run dependencies:check` and
 `dependencies:inspect` tasks run, and the text of `CHANGELOG.md` under
-`## [Unreleased]`. A local proof covers them; hosted CI, publication,
-installation and runtime acceptance are untouched, and this Change claims no
-result on any of them. Out of scope: the release age, the refresh rule, the
+`## [Unreleased]`. The ETHOS full proof of the archived head is this Change's
+check; hosted CI, publication, installation and runtime acceptance are
+untouched, and this Change claims no result on any of them. Out of scope: the release age, the refresh rule, the
 lock files other than proving they did not move, and every pin other than
 `vars.renovate_image`.
