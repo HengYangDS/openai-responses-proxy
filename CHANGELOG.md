@@ -11,6 +11,15 @@ other's publication authority.
 ### Changed
 
 - Move the supply chain to the newest releases that the 24-hour release age
+  plus Renovate's 30-minute buffer admits at the close of this change: the
+  Python quality session's type checker moves to ty 1.3.0, GitHub's
+  `jdx/mise-action` to 5.6.0 with the Mise it installs unchanged at 2026.12.5,
+  the local dependency-policy tasks to Renovate 45.20.2, and the uv lock moves
+  `pyinstaller-hooks-contrib`, which builds the release executable, from
+  2026.10 to 2026.11. Every Renovate release after 45.20.2, through 45.23.2, is
+  younger than the age, as is Python 3.14.11; the npm lock did not change
+  (supply reading of 2026-12-09T00:19:29Z, read again before the archive).
+- Move the supply chain to the newest releases that the 24-hour release age
   plus Renovate's 30-minute buffer admits: the GitLab Mise image and
   `min_version` move to 2026.12.5, which GitHub's `jdx/mise-action` installs
   too, so every job that runs Mise runs it. The GitLab macOS runner, which runs
