@@ -11,26 +11,16 @@ other's publication authority.
 ### Changed
 
 - Move the supply chain to the newest releases that the 24-hour release age
-  plus Renovate's 30-minute buffer admits at the close of this change: the
-  Python quality session's type checker moves to ty 1.3.0, GitHub's
-  `jdx/mise-action` to 5.6.0 with the Mise it installs unchanged at 2026.12.5,
-  the local dependency-policy tasks to Renovate 45.20.3, and the uv lock moves
-  `pyinstaller-hooks-contrib`, whose build hooks PyInstaller runs, from 2026.10
-  to 2026.11 for packages this product does not bundle. Every Renovate release
-  after 45.20.3, through 45.23.2, is younger than the age, as is Python 3.14.11;
-  the npm lock did not change (supply readings of 2026-12-09T00:19:29Z and
-  2026-12-09T01:22:07Z, kept under `build/runtime/work/supply-reading/`).
-- Move the supply chain to the newest releases that the 24-hour release age
   plus Renovate's 30-minute buffer admits: the GitLab Mise image and
   `min_version` move to 2026.12.5, which GitHub's `jdx/mise-action` installs
   too, so every job that runs Mise runs it. The GitLab macOS runner, which runs
   its job outside that image with its own Homebrew Mise, reads
   `2026.12.5 macos-arm64 (2026-12-07)` (read 2026-12-08). The local
   dependency-policy tasks use Renovate 45.19.0, and the npm lock moves
-  `brace-expansion` from 5.1.2 to 5.1.4. Every Renovate release after 45.19.0,
-  through 45.20.7, is younger than the age, as are ty 1.3.0 and
-  `jdx/mise-action` 5.6.0 (supply reading of 2026-12-08T12:11:06Z, read again
-  before the archive).
+  `brace-expansion` from 5.1.2 to 5.1.4. At that reading (2026-12-08T12:11:06Z,
+  read again before the archive), every Renovate release after 45.19.0, through
+  45.20.7, was younger than the age, as were ty 1.3.0 and `jdx/mise-action`
+  5.6.0.
 - Move repository governance to ETHOS 0.2.0-beta.14, written by its own
   `ethos lane repair-paradigm --pin` and locked with the release's platform
   checksums. `AGENTS.md` carries the paradigm's agent-entry paragraph in its
@@ -40,15 +30,25 @@ other's publication authority.
   tags already take the `v<VERSION>` form that `ethos land --release` now
   derives. The close refresh moves the local
   dependency-policy tasks to Renovate 45.20.1; uv's and npm's locks did not
-  change. ty 1.3.0, `jdx/mise-action` 5.6.0, Python 3.14.11 and every Renovate
-  release after 45.20.1, through 45.22.0, are younger than the age (supply
-  reading of 2026-12-08T17:45:47Z, read again before the archive).
+  change. At that reading (2026-12-08T17:45:47Z, read again before the
+  archive), ty 1.3.0, `jdx/mise-action` 5.6.0, Python 3.14.11 and every
+  Renovate release after 45.20.1, through 45.22.0, were younger than the age.
 - Document in the Forge operations guide how GitHub reports a hosted job that
   no runner acquires — no step, cancelled about 15 minutes after creation, the
   annotation "The job was not acquired by Runner of type hosted even after
   multiple attempts" — and that, when every other failed job of the attempt is
   such a job, the response is `gh run rerun <run> --failed`, never a bypass of
   `Admission`; a job that a runner took is a verdict.
+- Move the supply chain to the newest releases that the 24-hour release age
+  plus Renovate's 30-minute buffer admits at the close of this change: the
+  Python quality session's type checker moves to ty 1.3.0, GitHub's
+  `jdx/mise-action` to 5.6.0 with the Mise it installs unchanged at 2026.12.5,
+  the local dependency-policy tasks to Renovate 45.20.3, and the uv lock moves
+  `pyinstaller-hooks-contrib`, whose build hooks PyInstaller runs, from 2026.10
+  to 2026.11 for packages this product does not bundle. Every Renovate release
+  after 45.20.3, through 45.23.2, is younger than the age, as is Python 3.14.11;
+  the npm lock did not change (supply readings of 2026-12-09T00:19:29Z and
+  2026-12-09T01:22:07Z, kept under `build/runtime/work/supply-reading/`).
 
 ## [8.0.5] - 2026-12-08
 
