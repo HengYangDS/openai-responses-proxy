@@ -7,7 +7,6 @@ full disk.
 
 from __future__ import annotations
 
-from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
@@ -25,6 +24,8 @@ from tests.lifecycle.fixtures import listing_with_digests
 from tests.lifecycle.fixtures import released_artifact
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
     from pytest_mock import MockerFixture
 
 
