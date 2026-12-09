@@ -180,13 +180,14 @@ def stale_temporary_target(entry: Path) -> str | None:
     That is a regular file named for an atomic write whose writing process no longer exists.
     """
     written = _TEMPORARY.fullmatch(entry.name)
-    if (
-        written is None
-        or not stat.S_ISREG(entry.lstat().st_mode)
-        or psutil.pid_exists(int(written["pid"]))
-    ):
+    if written is None:
         return None
-    return written["target"]
+    target = written["target"]
+    if not isinstance(target, str) or stat.S_ISREG(entry.lstat().st_mode) is False:
+        return None
+    if psutil.pid_exists(int(written["pid"])):
+        return None
+    return target
 
 
 def read_json_object(target: Path, label: str) -> JsonObject:
