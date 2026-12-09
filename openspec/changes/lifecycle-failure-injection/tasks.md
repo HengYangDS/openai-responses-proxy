@@ -2,35 +2,39 @@
 
 ## 1. Unit injection
 
-- [ ] 1.1 Prove in `tests/lifecycle/supervision/process/test_termination.py`
+- [x] 1.1 Prove in `tests/lifecycle/supervision/process/test_termination.py`
       that `owned_process_alive` reports a live process with another creation
       time as not alive, on the test's own running process. Done when the test
-      passes and fails while the creation-time comparison is removed.
-- [ ] 1.2 Inject a canonical current-schema journal with an unknown state and
+      passes and fails while the creation-time comparison is removed. It does on
+      `f6ac0c0a`.
+- [x] 1.2 Inject a canonical current-schema journal with an unknown state and
       prove that `status` reports it invalid and that `recover`, `install`,
       `rollback` and `reload` refuse before any change, with every file under
-      the isolated root byte for byte unchanged. Done when the test passes.
-- [ ] 1.3 Inject `ENOSPC` and `EIO` at the temporary file's creation, its
+      the isolated root byte for byte unchanged. Done when the test passes. It does
+      on `f6ac0c0a`; it fails once the unknown state is admitted.
+- [x] 1.3 Inject `ENOSPC` and `EIO` at the temporary file's creation, its
       write, `fsync` and the replacement in `owned_files.write_bytes`, and make
       the primitive name the failure (D3). Done when each case keeps the
       target's bytes or absence, leaves no temporary file and raises the named
-      `InstallError`, and the test failed before the change.
-- [ ] 1.4 Make `owned_files` remove stale temporary files of a target when it
+      `InstallError`, and the test failed before the change. Sixteen cases pass on
+      `435c4606`, each red before it.
+- [x] 1.4 Make `owned_files` remove stale temporary files of a target when it
       writes it, when `purge_owned_files` disposes of it and when terminal
       cleanup removes the journal, keeping one whose process runs (D6). Done
       when tests of all three removals and of the kept file pass, and failed
-      before the change.
-- [ ] 1.5 Route every journal write through one `records` function (D7). Done
+      before the change. They pass on `d12e639b`.
+- [x] 1.5 Route every journal write through one `records` function (D7). Done
       when `write_bytes` is called on the journal path only inside `records`
-      and the lifecycle tests pass.
-- [ ] 1.6 Enumerate every durable write of a fresh installation, an upgrade and
+      and the lifecycle tests pass. Done on `53b6bfe4`.
+- [x] 1.6 Enumerate every durable write of a fresh installation, an upgrade and
       a reverse rollback, failing it once and as a full disk, and recover with
       the health the listener would show (D2); write the journal before the
       transaction root (D4) and close a prepared transaction's own content
       (D5). Done when every write point recovers to the state before the
       transaction or to the finalized candidate with no transaction or
       temporary file left, and the test failed before the change at the
-      points the exploratory run refused.
+      points the exploratory run refused. All 81 write points of the three
+      transitions pass on `336213ee`.
 
 ## 2. Native kill
 
