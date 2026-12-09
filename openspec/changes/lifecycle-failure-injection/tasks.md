@@ -50,9 +50,9 @@
 
 ## 3. Records
 
-- [ ] 3.1 Record the fixes in `## [Unreleased]` of `CHANGELOG.md`. Done when
+- [x] 3.1 Record the fixes in `## [Unreleased]` of `CHANGELOG.md`. Done when
       the entry names the refused first-write and full-disk states and the
-      named write failure.
+      named write failure. It does on `72fc164f`.
 - [ ] 3.2 Re-read the supply immediately before the archive and apply any move
       it admits first, with its lock and Changelog line, rerunning 4.1. Done
       when the reading reports no admissible move.
