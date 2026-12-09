@@ -62,6 +62,7 @@ release; this entry stays true as a record.
 Two risks bound the window between the entry and the archive. A Renovate
 release may come due; the pre-archive reading (task 1.3) bounds it, and one it
 admits is taken before the archive. A pin outside `vars.renovate_image` may
-come due in the same window — Python 3.14.11's age line falls at
-2026-12-09T16:11:14Z — and is not taken here: the pre-archive reading names
-it, and the next Change moves it.
+come due in the same window and is not taken here. The pre-archive reading of
+2026-12-09T09:32:06Z did admit node 26.15.0; it stays at 26.14.0, and the next
+Change moves it. Python 3.14.11 is still younger than the age at that reading
+(age line 2026-12-09T16:11:14Z).
