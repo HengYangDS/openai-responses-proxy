@@ -60,6 +60,24 @@ other's publication authority.
   2026-12-09T08:34:27Z, every Renovate release after 45.20.5, through 45.24.4,
   was younger than the age, as were filelock 4.4.1 and Python 3.14.11.
 
+### Fixed
+
+- Keep every failed or interrupted lifecycle write bounded and recoverable.
+  An atomic owned-file write that fails now raises `InstallError` naming the
+  file and its OS error instead of an internal error, keeps the file's
+  previous bytes and leaves no temporary file; a temporary file that a killed
+  write left beside a target is removed when that target is next written or
+  disposed of. A fresh installation, an upgrade and a reverse rollback recover
+  exactly when a durable write fails once or because the disk is full: the
+  payload transaction is left at the state before it, or at the finalized
+  candidate, with no transaction root, journal or temporary file remaining.
+  The journal is written before the transaction root and its snapshot, so a
+  command killed between them no longer leaves a prepared transaction that
+  recovery refuses as unowned content, and recovery closes exactly what a
+  prepared transaction can own. `status` reports a journal state that no
+  release writes as invalid, and `recover`, `install`, `rollback` and `reload`
+  refuse it while preserving every byte.
+
 ## [8.0.5] - 2026-12-08
 
 ### Changed
