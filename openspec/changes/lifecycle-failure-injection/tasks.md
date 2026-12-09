@@ -57,9 +57,14 @@
 - [x] 3.1 Record the fixes in `## [Unreleased]` of `CHANGELOG.md`. Done when
       the entry names the refused first-write and full-disk states and the
       named write failure. It does on `72fc164f`.
-- [ ] 3.2 Re-read the supply immediately before the archive and apply any move
+- [x] 3.2 Re-read the supply immediately before the archive and apply any move
       it admits first, with its lock and Changelog line, rerunning 4.1. Done
-      when the reading reports no admissible move.
+      when the reading reports no admissible move. The reading of
+      2026-12-09T15:30:16Z admits Node 26.15.0 and Renovate 45.20.7, and the
+      owner's 「PBS 一起并入，按 3.2 走」 adds python-build-standalone 20261201
+      for the locked 3.14.10; the reading of 2026-12-09T15:48:32Z admits no
+      move. Both readings are kept under
+      `build/runtime/work/supply-reading/`.
 
 ## 4. Verification
 
