@@ -68,9 +68,13 @@
 
 ## 4. Verification
 
-- [ ] 4.1 Run `mise run quick`, the governance session, Vale, codespell, the
+- [x] 4.1 Run `mise run quick`, the governance session, Vale, codespell, the
       quality session and `openspec validate --all --strict`. Done when each
       exits zero on the lane's last head that changes more than `tasks.md`.
+      All six exit zero on `fc273861`: quick 167 passed with 7 subtests,
+      governance, prose, spelling and quality rc=0, and ten of ten
+      specifications validate; the lifecycle and command-line suites pass too
+      (1058 passed, 5 skipped).
 - [x] 4.2 Answer one fresh independent review of the whole Change in code or
       design. Done when every finding has an answer. The review of
       `7849929d..ba2cef66` reports one Important and seven Minor findings. The
