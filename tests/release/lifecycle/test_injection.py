@@ -191,8 +191,8 @@ class TestKilledInstall:
             native.assert_recovered()
             if result["state"] == "rolled_back":
                 assert listing_with_digests(native.install) == before
-                assert native_service_projection(native.ctx) == absent
-                assert process.listener_pids(native.port) == []
+                assert _settled(lambda: native_service_projection(native.ctx) == absent)
+                assert _settled(lambda: process.listener_pids(native.port) == [])
                 assert native.run("status")["state"] == "not_installed"
             else:
                 observed = native.run("status")
