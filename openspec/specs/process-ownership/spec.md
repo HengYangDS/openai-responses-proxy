@@ -23,7 +23,9 @@ treated as exited, while PID-reuse protection remains unchanged.
 #### Scenario: The PID belongs to a different generation
 
 - **WHEN** the current process creation time differs from the captured value
-- **THEN** termination does not signal the current process
+- **THEN** liveness observation reports the captured generation as not alive,
+  even while the current process runs
+- **AND** termination does not signal the current process
 - **AND** the captured generation is not claimed as successfully terminated
 
 ### Requirement: Successor capture follows the protocol-proven PID
