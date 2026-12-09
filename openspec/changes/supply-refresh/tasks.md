@@ -10,10 +10,11 @@
       its diff is read and recorded, empty or not.
 - [x] 1.3 Move `githubActions.mise` in `.config/ci/graph/toolchains.cue` to
       `jdx/mise-action@138657d3…` (v5.6.0) and re-render the projections. Done
-      when `python -m tools.ci.project` reports no drift and both workflows name
-      the new commit and still pass `version: 2026.12.5`.
+      when `python -m tools.ci.project` reports no drift and `verify.yml`'s four
+      steps name the new commit and still pass `version: 2026.12.5`;
+      `admission.yml` carries no `mise-action` step.
 - [x] 1.4 Move `vars.renovate_image` to
-      `ghcr.io/renovatebot/renovate:45.20.2@sha256:b4ee41f3…`. Done when the
+      `ghcr.io/renovatebot/renovate:45.20.3@sha256:731131c2…`. Done when the
       line carries that tag and digest.
 - [x] 1.5 Record the moves in `## [Unreleased]` of `CHANGELOG.md`. Done when it
       names the four moves and the releases still younger than the age.
