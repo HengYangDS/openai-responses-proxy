@@ -28,8 +28,9 @@
 - [x] 2.2 Record the move in `## [Unreleased]`. Done when the new entry names
       the tag, the locks' inactivity and, in the past tense with its time, what
       the close supply reading held back.
-- [ ] 2.3 Take a supply reading immediately before the archive. Done when it
-      admits no move, or the move is taken and recorded as in 2.1 and 2.2.
+- [x] 2.3 Take a supply reading immediately before the archive. Done when it
+      admits no move, or the move is taken and recorded as in 2.1 and 2.2
+      (reading of 2026-12-09T06:24:31Z: no move).
 
 ## 3. Verify
 
