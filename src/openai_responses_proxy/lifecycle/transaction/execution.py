@@ -17,13 +17,11 @@ from openai_responses_proxy.lifecycle import candidate as payload_candidate
 from openai_responses_proxy.lifecycle import command
 from openai_responses_proxy.lifecycle import context as runtime_context
 from openai_responses_proxy.lifecycle import generation
-from openai_responses_proxy.lifecycle import owned_files
 from openai_responses_proxy.lifecycle import projection
 from openai_responses_proxy.lifecycle import records
 from openai_responses_proxy.lifecycle import rollback as payload_rollback
 from openai_responses_proxy.lifecycle import runtime_spec
 from openai_responses_proxy.lifecycle.transaction import completion
-from openai_responses_proxy.serving import digest
 from openai_responses_proxy.serving import identity
 from openai_responses_proxy.serving import inventory
 
@@ -159,9 +157,7 @@ class PayloadTransaction:
                     command.snapshot_bytes(command_snapshot)
                 ).hexdigest(),
             }
-            owned_files.write_bytes(
-                records.journal_path(self._ctx), digest.canonical_json(journal), mode=0o600
-            )
+            records.store_journal(self._ctx, journal)
             command.write_snapshot(rollback, command_snapshot)
             if self._reuse_generation:
                 payload_candidate.prewarm(self._candidate_ctx)

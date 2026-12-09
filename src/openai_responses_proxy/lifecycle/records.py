@@ -232,6 +232,11 @@ def write_journal(
     if files is not None:
         journal["files"] = files
         removal_files(journal)
+    store_journal(ctx, journal)
+
+
+def store_journal(ctx: runtime_context.InstallationContext, journal: ReadOnlyJsonObject) -> None:
+    """Atomically replace the transaction journal; every journal write passes through here."""
     owned_files.write_bytes(journal_path(ctx), digest.canonical_json(journal), mode=0o600)
 
 
