@@ -52,6 +52,7 @@ def purge_owned_files(root: Path, files: Mapping[str, str]) -> tuple[str, ...]:
         raise errors.InstallError("installed payload root is not a real directory")
     remaining_files: dict[str, tuple[tuple[int, int], ...]] = {}
     for relative, expected in files.items():
+        owned_files.remove_stale_temporaries(root, relative)
         target = owned_files.path(root, owned_files.canonical_relative(relative, "payload purge"))
         if not target.exists() and not target.is_symlink():
             continue

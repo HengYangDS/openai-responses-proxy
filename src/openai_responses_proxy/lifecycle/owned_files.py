@@ -5,11 +5,14 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import stat
 import uuid
 from pathlib import Path
 from pathlib import PurePosixPath
 from pathlib import PureWindowsPath
+
+import psutil
 
 from openai_responses_proxy import errors
 from openai_responses_proxy.json_value import JsonObject
@@ -22,6 +25,8 @@ OWNED_PAYLOAD_METADATA = (
     inventory.RELEASE_RECEIPT_FILENAME,
     inventory.RUNTIME_CONFIG_FILENAME,
 )
+# What follows ".<target name>" in the name of one atomic write's temporary file.
+_TEMPORARY_SUFFIX = re.compile(r"\.tmp-(?P<pid>[1-9][0-9]*)-[0-9a-f]{32}")
 
 
 def declared_files(manifest: JsonObject) -> frozenset[str]:
@@ -122,6 +127,7 @@ def write_bytes(
     _real_parent(target, root)
     if target.is_symlink() or (target.exists() and not target.is_file()):
         raise errors.InstallError(f"owned path is not a regular file: {target.relative_to(root)}")
+    remove_stale_temporaries(root, target.relative_to(root).as_posix())
     temporary = target.with_name(f".{target.name}.tmp-{os.getpid()}-{uuid.uuid4().hex}")
     try:
         descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, mode)
@@ -140,6 +146,42 @@ def write_bytes(
         ) from exc
     finally:
         temporary.unlink(missing_ok=True)
+
+
+def remove_stale_temporaries(root: Path, relative: str) -> None:
+    """Remove the temporary files that killed atomic writes of one owned file left.
+
+    Only regular files named for this file's atomic write are removed, and only those whose
+    writing process no longer exists. Nothing is removed below a linked or missing ancestor.
+    """
+    relative = canonical_relative(relative, "owned file")
+    parts = PurePosixPath(relative).parts
+    directory = root
+    try:
+        for part in ("", *parts[:-1]):
+            directory /= part
+            metadata = directory.lstat()
+            if stat.S_ISLNK(metadata.st_mode) or not stat.S_ISDIR(metadata.st_mode):
+                return
+        prefix = f".{parts[-1]}"
+        for entry in directory.iterdir():
+            written = (
+                _TEMPORARY_SUFFIX.fullmatch(entry.name.removeprefix(prefix))
+                if entry.name.startswith(prefix)
+                else None
+            )
+            if (
+                written is not None
+                and stat.S_ISREG(entry.lstat().st_mode)
+                and not psutil.pid_exists(int(written["pid"]))
+            ):
+                entry.unlink(missing_ok=True)
+    except FileNotFoundError:
+        return
+    except OSError as exc:
+        raise errors.InstallError(
+            f"stale temporary file could not be removed: {relative}{errors.os_error_detail(exc)}"
+        ) from exc
 
 
 def read_json_object(target: Path, label: str) -> JsonObject:
