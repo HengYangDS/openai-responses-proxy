@@ -59,6 +59,19 @@ other's publication authority.
   carries; the uv and npm locks did not change. At the supply reading of
   2026-12-09T08:34:27Z, every Renovate release after 45.20.5, through 45.24.4,
   was younger than the age, as were filelock 4.4.1 and Python 3.14.11.
+- Move the close refresh's three due pins. The local Node moves from 26.14.0 to
+  26.15.0, and `mise lock` resolves the lock's five platform checksums for it.
+  The local dependency-policy tasks move to Renovate 45.20.7: the
+  registry's manifest of that tag answers HTTP 200 with
+  `Docker-Content-Digest: sha256:890afa9d…`, the pin carries that digest, and
+  `dependencies:check` and `dependencies:inspect` pass offline against the
+  pulled image. The Python that `mise.lock` pins, on all five platforms, moves
+  from python-build-standalone 20261026 to 20261201 at the declared 3.14.10:
+  `mise lock python` writes the section, its five digests equal the release's
+  `SHA256SUMS`, and the release was published 2026-12-01T17:37:37Z, past the
+  release age. The close reading of 2026-12-09T15:48:32Z admits no move and
+  holds filelock 4.4.1, Python 3.14.11 (the release image included),
+  Renovate 45.25.0 and Mise 2026.12.6 as younger than the age.
 
 ### Fixed
 
