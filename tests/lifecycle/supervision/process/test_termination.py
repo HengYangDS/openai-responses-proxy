@@ -221,6 +221,20 @@ class TestTermination:
             process.OwnedProcess(123, "/installed/openai-responses-proxy", 42.0)
         )
 
+    def test_a_live_process_with_another_start_time_is_not_the_captured_generation(
+        self,
+    ) -> None:
+        # The test's own process runs throughout: only the captured creation time differs.
+        running = capture_generation(os.getpid(), "/installed/openai-responses-proxy")
+        assert running is not None
+        assert process.owned_process_alive(running)
+
+        for offset in (-1.0, 1.0):
+            reused = process.OwnedProcess(
+                running.pid, running.executable, running.created_at + offset
+            )
+            assert not process.owned_process_alive(reused)
+
     def test_captured_native_identity_treats_a_zombie_as_exited(
         self, *, mocker: MockerFixture
     ) -> None:
