@@ -140,7 +140,9 @@ class PayloadTransaction:
         if self._state != "prepared":
             raise errors.InstallError("payload transaction is not prepared")
         self._owned_journal()
-        rollback = records.transaction_root(self._ctx) / "rollback"
+        root = records.transaction_root(self._ctx)
+        root.mkdir(mode=0o700)
+        rollback = root / "rollback"
         rollback.mkdir(mode=0o700)
         mutated = False
         try:
@@ -359,7 +361,7 @@ def begin_rollback_transaction(
     predecessor_ctx = generation.context(ctx, selection.predecessor)
     if Path(predecessor_ctx.payload_dir) != retained.root:
         raise errors.InstallError("retained rollback predecessor changed before transition")
-    _claim_transaction_root(ctx)
+    _require_no_transaction(ctx)
     records.write_journal(
         ctx,
         transaction_id=selection.predecessor,
@@ -436,7 +438,7 @@ def _begin_transaction(
             runtime_spec.FILENAME: hashlib.sha256(runtime_spec.content(candidate_ctx)).hexdigest(),
         }
     )
-    _claim_transaction_root(ctx)
+    _require_no_transaction(ctx)
     records.write_journal(
         ctx,
         transaction_id=transaction_id,
@@ -478,8 +480,12 @@ def _empty_or_absent_control_root(root: Path) -> bool:
         raise errors.InstallError("installed payload root is unreadable") from exc
 
 
-def _claim_transaction_root(ctx: runtime_context.InstallationContext) -> Path:
-    root = records.transaction_root(ctx)
+def _require_no_transaction(ctx: runtime_context.InstallationContext) -> None:
+    """Refuse a new transaction while another one's journal or root remains.
+
+    The prepared journal that follows is the new transaction's claim: a begin that fails or
+    is interrupted leaves nothing, or that journal alone.
+    """
     transaction_state = records.status(ctx)
     if transaction_state is not None:
         if transaction_state.get("state") != "invalid":
@@ -487,6 +493,3 @@ def _claim_transaction_root(ctx: runtime_context.InstallationContext) -> Path:
         raise errors.RecoveryStateError(
             "payload transaction evidence is invalid; preserve it for diagnosis"
         )
-    root.parent.mkdir(parents=True, exist_ok=True)
-    root.mkdir(mode=0o700)
-    return root

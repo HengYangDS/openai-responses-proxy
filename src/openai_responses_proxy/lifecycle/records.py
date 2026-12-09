@@ -161,7 +161,8 @@ def read_journal(ctx: runtime_context.InstallationContext) -> JsonObject:
             raise errors.InstallError("payload transaction disposal generation is invalid")
     elif journal["state"] not in {"closed", "finalized"}:
         raise errors.InstallError("payload transaction disposal inventory is missing")
-    if not root.exists() and journal["state"] not in TERMINAL_STATES:
+    # A transaction's journal is its claim: its root is created when its commit begins.
+    if not root.exists() and journal["state"] not in TERMINAL_STATES | {"prepared"}:
         raise errors.InstallError("payload transaction root is not a directory")
     return journal
 

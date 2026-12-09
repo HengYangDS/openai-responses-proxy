@@ -338,6 +338,8 @@ def test_recovery_refuses_a_prepared_transaction_with_unowned_content(
     ctx = install_context(tmp_path)
     install_payload(ctx, "1.2.2", mocker=mocker)
     begin_transaction(ctx, released_artifact("1.2.3"), mocker=mocker)
+    # The commit created the root, and the content beside its rollback directory is unknown.
+    Path(records.transaction_root(ctx)).mkdir(mode=0o700)
     residue = Path(records.transaction_root(ctx), "unexpected")
     residue.write_text("unknown\n", encoding="utf-8")
 
