@@ -17,8 +17,8 @@ for. No other declared pin moved in that reading.
   `mise run dependencies:check` and `dependencies:inspect` re-ran offline
   against it.
 - `CHANGELOG.md`, `## [Unreleased]`: one new entry at the end of `### Changed`
-  records the move, that `uv lock --upgrade` and `npm update
-  --package-lock-only` changed neither lock, and the held list of the reading
+  records the move, that `uv lock --upgrade` and `npm update --package-lock-only`
+  changed neither lock, and the held list of the reading
   of 2026-12-09T08:34:27Z, in the past form that
   `changelog-unreleased-form` declared: every Renovate release after 45.20.5,
   through 45.24.4, filelock 4.4.1 and Python 3.14.11.
