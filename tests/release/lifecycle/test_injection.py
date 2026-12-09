@@ -133,6 +133,7 @@ class _Isolated:
             stdout=subprocess.DEVNULL,
             stderr=subprocess.PIPE,
             text=True,
+            encoding="utf-8",
         )
         stderr = ""
         try:
