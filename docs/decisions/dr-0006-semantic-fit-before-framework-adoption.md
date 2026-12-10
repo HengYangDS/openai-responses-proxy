@@ -249,3 +249,34 @@ name is task 4.7 of `terminal-product-convergence`. That Change closes without
 it, and the final performance acceptance moves with the task to the new Change
 `performance-budgets`, opened after the planned redesign that makes the request
 path name the upstream. The decision is otherwise unchanged.
+
+**Amendment, 2026-12-10: the final performance acceptance.**
+
+The acceptance that this decision and its 2026-11-26 amendment left to the
+Change `performance-budgets` has run. The frozen candidate is built from the
+product source of `4e69e4bf`, which is unchanged at the accepting head (an empty
+`git diff 4e69e4bf -- src tools noxfile.py`). `nox -s performance` passed every
+budget of `.config/checks/performance/policy.toml`, at that policy's six
+processes, eight values, three warmups and 95th percentile, with these means:
+
+| Metric                         | Measured              | Budget |
+| ------------------------------ | --------------------- | ------ |
+| upstream-route-resolution      | 1.61 us +- 0.03 us    | 50 us  |
+| responses-projection-4kib      | 13.8 us +- 0.4 us     | 1 ms   |
+| startup-to-ready               | 177 ms +- 38 ms       | 750 ms |
+| handoff-control-round-trip     | 3.12 us +- 0.30 us    | 100 us |
+| health-status                  | 483 us +- 50 us       | 50 ms  |
+| non-streaming-request          | 3.56 ms +- 1.40 ms    | 50 ms  |
+| streaming-first-event          | 2.05 ms +- 0.51 ms    | 50 ms  |
+| forwarding-1mib                | 4.41 ms +- 1.13 ms    | 100 ms |
+| large-request-projection-1mib  | 35.2 MiB +- 530.9 KiB | 64 MiB |
+| large-response-forwarding-1mib | 40.5 MiB +- 608.0 KiB | 64 MiB |
+
+The local run is the session's own `tools.performance.verify` against the
+policy, under one host ticket (queued 2026-12-10T00:47:09Z, released
+00:49:34Z). The hosted leg is the same session on the same product source: the
+pull request's `Verify branch source / Performance` job succeeded on
+`4e69e4bf` (GitHub run 48434424160), and GitLab's `verify-performance-accepted`
+succeeded in pipeline 22637 at the same commit. Task 12.2, hot-path profiling,
+did not reopen, because no metric exceeded its reviewed budget. The decision is
+otherwise unchanged.
