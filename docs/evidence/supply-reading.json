@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "read_at": "2026-12-10T13:35:33.987487+00:00",
+  "read_at": "2026-12-10T19:26:44.800072+00:00",
   "age": "1 day, 0:30:00",
-  "root": "/Users/yheng/projects/openai-responses-proxy-worktrees/20261210-supply-holds",
+  "root": "/Users/yheng/projects/openai-responses-proxy-worktrees/20261210-python-3-14-11",
   "rows": [
     {
       "pin": "certifi",
@@ -21,10 +21,10 @@
       "source": "pyproject.toml [project]",
       "admitted": "5.7.3",
       "admitted_at": "2026-12-05T01:24:07.769294+00:00",
-      "newest": "5.7.3",
-      "newest_at": "2026-12-05T01:24:07.769294+00:00",
+      "newest": "5.7.4",
+      "newest_at": "2026-12-10T18:38:43.574569+00:00",
       "move": false,
-      "held": false
+      "held": true
     },
     {
       "pin": "filelock",
@@ -186,10 +186,10 @@
       "source": "pyproject.toml [quality]",
       "admitted": "0.17.6",
       "admitted_at": "2026-11-19T15:55:52.414980+00:00",
-      "newest": "0.17.6",
-      "newest_at": "2026-11-19T15:55:52.414980+00:00",
+      "newest": "0.17.7",
+      "newest_at": "2026-12-10T16:21:38.636058+00:00",
       "move": false,
-      "held": false
+      "held": true
     },
     {
       "pin": "ty",
@@ -278,7 +278,7 @@
       "newest_at": "2026-12-08T15:41:14+00:00",
       "move": false,
       "held": true,
-      "hold": "the release jobs run the uv image's own 3.14.10, and uv cannot install 3.14.11 for linux-aarch64"
+      "hold": "the release jobs run the uv image's own interpreter, and the pinned image ships 3.14.10"
     },
     {
       "pin": "uv",
@@ -286,10 +286,10 @@
       "source": "mise uv",
       "admitted": "0.13.13",
       "admitted_at": "2026-12-04T15:13:15.003140+00:00",
-      "newest": "0.13.13",
-      "newest_at": "2026-12-04T15:13:15.003140+00:00",
+      "newest": "0.13.14",
+      "newest_at": "2026-12-10T14:47:38.142725+00:00",
       "move": false,
-      "held": false
+      "held": true
     },
     {
       "pin": "cue-lang/cue",
@@ -369,12 +369,12 @@
     },
     {
       "pin": "renovatebot/renovate",
-      "current": "45.24.7",
+      "current": "45.25.2",
       "source": "mise vars.renovate_image",
-      "admitted": "45.24.7",
-      "admitted_at": "2026-12-09T12:42:39+00:00",
-      "newest": "45.27.0",
-      "newest_at": "2026-12-10T13:11:30+00:00",
+      "admitted": "45.25.2",
+      "admitted_at": "2026-12-09T17:20:45+00:00",
+      "newest": "45.28.2",
+      "newest_at": "2026-12-10T18:47:03+00:00",
       "move": false,
       "held": true
     },
@@ -497,10 +497,10 @@
       "error": ""
     },
     {
-      "pin": "renovatebot/renovate:45.24.7 (digest)",
+      "pin": "renovatebot/renovate:45.25.2 (digest)",
       "source": "image digest",
-      "digest_pinned": "a92525384f713ad78ba6b09243d10363aa6e496e9a0bb597512f7eaf5f75382f",
-      "digest_current": "a92525384f713ad78ba6b09243d10363aa6e496e9a0bb597512f7eaf5f75382f",
+      "digest_pinned": "e2aadc3ae020a057e6c8bffc3a3d464c83275fe0e6382e6ac540e6af91e42fdd",
+      "digest_current": "e2aadc3ae020a057e6c8bffc3a3d464c83275fe0e6382e6ac540e6af91e42fdd",
       "move": false,
       "held": false,
       "error": ""
@@ -523,5 +523,5 @@
     }
   ],
   "moves": 0,
-  "held": 6
+  "held": 9
 }
