@@ -708,6 +708,8 @@ under the rules above, and refresh uv's and npm's locks at that age.
   younger than the age, such as a security fix
 - **AND** a lock-only pre-1.0 or major move SHALL be admitted by the change's
   own evidence
+- **AND** it SHALL record the reading it acted on in `docs/evidence/supply-reading.json`, which names every
+  declared pin, its version and its release time, and the age it applied
 - **AND** the archived head carries those moves, so its proof covers them
 - **AND** a newer release still inside the age stays where it is and the next
   Change's refresh reads it again, and an input that moves by its own rule
@@ -721,6 +723,13 @@ under the rules above, and refresh uv's and npm's locks at that age.
   publication time
 - **AND** a repository check SHALL fail while a pinned input's datasource dates a release by a day and the policy
   holds no rule that reads it from the publisher.
+
+#### Scenario: A Change closes without a current reading
+
+- **WHEN** a Change's creation is later than the recorded supply reading, or the reading names another version of a
+  declared pin, records a move it did not apply, or holds another age than the declaration gives
+- **THEN** a repository check SHALL fail, naming the reading's path and `mise run supply`
+- **AND** the Change SHALL NOT archive until the reading is rewritten and every move it reports is applied.
 
 ### Requirement: Publication starts from the tag's verified hosted evidence
 
