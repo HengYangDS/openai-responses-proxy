@@ -20,7 +20,7 @@
       (`ghcr.io/astral-sh/uv:0.13.14-python3.14-trixie-slim@sha256:edc1cbef5044ece3f59957f8d62341d41057aee9841199f13fc812fcdd1d5bd9`),
       then regenerate the projections. Done when `mise exec -- uv --version` reads 0.13.14 and
       `tests/quality/test_verification.py` passes.
-- [ ] 2.3 Build and verify a native asset on the moved runtime: `mise run release`. Done when it exits 0 with
+- [x] 2.3 Build and verify a native asset on the moved runtime: `mise run release`. Done when it exits 0 with
       `_assert_release_runtime` accepting 3.14.11 and the asset's own verification passing.
 
 ## 3. The close refresh
@@ -41,5 +41,5 @@
       that local day at UTC+14), and reads an offsetless `read_at` as UTC. Done when
       `tests/quality/test_supply.py` passes 36 tests, and the same file without the fix fails
       `test_a_reading_taken_after_the_change_day_began_holds` and `test_the_repository_reading_holds`.
-- [ ] 3.5 `mise run check` on the head. Done when it exits 0,
+- [x] 3.5 `mise run check` on the head. Done when it exits 0,
       `tests/quality/test_supply.py::test_the_repository_reading_holds` included.
