@@ -33,9 +33,10 @@
       move and the lock's diff names only the entries it moved.
 - [x] 3.3 Rewrite the reading: `mise run supply:write`, then one Prettier pass over
       `docs/evidence/supply-reading.json`, because the writer emits one-space JSON and the formatter owns the
-      layout. Done when no row carries `move: true`, every `held` row is one this Change names and explains (the
-      `uv` row, whose pin is ahead of its age by the owner's decision), `read_at` falls on the head's own date,
-      and `mise run supply` exits 0.
+      layout. Done when no row carries `move: true`, every `held` row reads as `supply.py:_row` defines it
+      (`admitted` absent or below `newest`, the reader's own waiting state rather than a `[hold]` entry), the
+      `uv` row is the one this Change explains (its pin leads `admitted` because the owner moved it ahead of
+      the release age), `read_at` falls on the head's own date, and `mise run supply` exits 0.
 - [x] 3.4 Make the reading's age check compare instants: `tools/quality/supply.py` reports
       `supply_reading_predates` only when the reading is earlier than the creation's earliest instant (start of
       that local day at UTC+14), and reads an offsetless `read_at` as UTC. Done when
