@@ -76,7 +76,7 @@ gitlab: {
 	// One digest-pinned uv image for each supported Python minor, keyed by minor. The floor and latest images
 	// are read from it, so a floor or latest minor without an image fails to compile.
 	_uvPythonImages: {
-		"3.14": "ghcr.io/astral-sh/uv:0.13.13-python3.14-trixie-slim@sha256:5a81133c178ad30d16e45cf046d3ae4f28ca050d2858cdee8dd2a7b4cc83024e"
+		"3.14": "ghcr.io/astral-sh/uv:0.13.14-python3.14-trixie-slim@sha256:edc1cbef5044ece3f59957f8d62341d41057aee9841199f13fc812fcdd1d5bd9"
 	}
 	// Every job's uv cache lies in the project directory, which the job cache keeps.
 	_uvCache: {

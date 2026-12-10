@@ -36,10 +36,10 @@ npm = "npm:npm"
 node = "26.15.0"
 # The package manager of the Node tools; package.json and package-lock.json own the tools.
 npm = "12.2.3"
-python = "3.14.10"
+python = "3.14.11"
 
 # Dependency management
-uv = "0.13.13"
+uv = "0.13.14"
 
 # Specification and CI modeling
 cue = "0.18.0"
