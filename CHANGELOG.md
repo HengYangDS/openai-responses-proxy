@@ -10,6 +10,12 @@ other's publication authority.
 
 ### Changed
 
+- Move the release runtime to Python 3.14.11 and uv to 0.13.14, and remove both supply holds. The uv 0.13.14
+  `python3.14-trixie-slim` image carries 3.14.11 as its own interpreter, with the same `PYTHON_SHA256` as
+  `python:3.14.11-bookworm`, so the GitLab release jobs run the admitted interpreter without a download, and
+  python-build-standalone's 20261210 release publishes the `linux-aarch64` build the other hold reason named.
+  `.config/checks/supply/policy.toml` now holds nothing. The owner waived uv 0.13.14's release age for this
+  Change, so the reading records it as an admitted release older than its pin.
 - Return the runtime to Python 3.14.10 and declare it held. The close refresh had
   moved the runtime to 3.14.11, which the GitLab release jobs cannot run: they take
   their interpreter from the pinned uv image, which ships 3.14.10, and uv 0.13.13

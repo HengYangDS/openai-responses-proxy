@@ -116,10 +116,13 @@ close.
 
 ## Risks / Trade-offs
 
-**R1 — The age is a declaration, not a gate.** `tools/quality/release_age.py` checks each resolver's own setting,
-not a pin's version, so no local gate refuses a pin moved before its release age; doing it would violate
-`release-governance` with every check green. This is why the tasks name 2026-12-11T15:17:38Z rather than "when the
-reading looks right".
+**R1 — The age is a declaration, not a gate, and this Change crossed it on the owner's word.**
+`tools/quality/release_age.py` checks each resolver's own setting, not a pin's version, so no local gate refuses a
+pin moved before its release age. uv 0.13.14's line is 2026-12-11T15:17:38Z; told that line and what crossing it
+costs, the owner answered 「不等 age」 at 2026-12-11T05:11 CST (2026-12-10T21:11Z), so the pin moved about 18 hours
+early. The record keeps it: `docs/evidence/supply-reading.json` writes the `uv` row with `current` 0.13.14 and
+`admitted` 0.13.13, which is what a pin ahead of its age looks like, and `supply.gaps()` reads it as held rather
+than as a move it did not apply. Nothing in this Change claims the release had aged.
 
 **R2 — The interpreter changes for every release job, and the asset's bytes change.** A native asset built on
 3.14.11 is not byte-comparable with 8.0.5's. Acceptance is the local release build and the hosted `dev` pipeline,
