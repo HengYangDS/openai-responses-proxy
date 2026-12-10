@@ -77,6 +77,13 @@ other's publication authority.
 
 ### Fixed
 
+- Date a Node release from its publisher's publication time. Renovate's
+  `node-version` datasource reads a day in nodejs.org's index, so the 24-hour
+  release age ran from the start of that day, and the misreading admitted Node
+  26.15.0 about 17.5 hours before its line at the supply reading of
+  2026-12-09T15:30:16Z. The policy now reads `nodejs/node`'s releases for that
+  lookup. The pin stays: the publisher's record puts its line at
+  2026-12-10T09:26:45Z.
 - Keep every failed or interrupted lifecycle write bounded and recoverable.
   An atomic owned-file write that fails now raises `InstallError` naming the
   file and its OS error instead of an internal error, keeps the file's

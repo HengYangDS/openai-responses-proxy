@@ -66,6 +66,12 @@
       "enabled": false
     },
     {
+      "description": "A Node release's age runs from its publisher's publication time: node-version dates a release by a day in nodejs.org's index.json, so the lookup reads nodejs/node's releases instead, under the versioning the Mise manager selects.",
+      "matchDatasources": ["node-version"],
+      "overrideDatasource": "github-releases",
+      "overridePackageName": "nodejs/node"
+    },
+    {
       "description": "uv, its required version and the GitLab images that carry it move together.",
       "matchDepNames": ["uv", "ghcr.io/astral-sh/uv"],
       "groupName": "uv"

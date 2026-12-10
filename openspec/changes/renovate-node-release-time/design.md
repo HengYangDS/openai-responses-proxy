@@ -78,10 +78,13 @@ is what the regression cites, so neither the document nor the test states a rule
 
 ## Risks / Trade-offs
 
-- **A second source of failures in the proposal run.** `github-releases` reads the GitHub API where `node-version`
-  read a static file on nodejs.org, so a GitHub outage or a rate limit now holds a Node proposal. The datasource
-  reads anonymously at a low volume, and a held proposal is the policy's own behavior for a release whose time it
-  cannot read, so the cost falls on timeliness and not on correctness.
+- **A second source of failures in the proposal run.** `github-releases` reads through GitHub's GraphQL API where
+  `node-version` read a static file on nodejs.org, so a GitHub outage, a rate limit or a run without a GitHub
+  credential now holds a Node proposal. That API serves no anonymous quota (a local dry run read `0 / 0`), and the
+  policy already reads `github-releases` for uv, gitleaks, lychee and actionlint, so the requirement is not new: the
+  maintenance run that holds the credential reads Node as it reads those, and a run without one holds them all. A
+  held proposal is the policy's own behavior for a release whose time it cannot read, so the cost falls on timeliness
+  and not on correctness.
 - **The two sources can disagree.** If the publisher's release record and its index file disagree about a release,
   the policy now follows the release record. That is the repair's intent: the release record is where the publisher
   states the publication time.
