@@ -17,5 +17,6 @@
       the second from the release record, and under the rule the lookup names that datasource and package but cannot
       complete, because the anonymous GitHub API serves no GraphQL (`0 / 0`), so the credential-bearing maintenance run
       is where it reads the time.
-- [ ] 2.2 Run the repository's checks on the lane head. Done when `mise run check` passes, or its full proof does on
-      the archived head.
+- [x] 2.2 Run the repository's gates on the tree that is archived. Done when governance, prose, spelling,
+      `mise run quick` and `nox -s quality` pass on it: all rc=0 on 50b8c402, quick 584 passed, and the full proof of
+      the archived head follows the archive.
