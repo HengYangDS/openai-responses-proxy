@@ -328,9 +328,16 @@ def gaps(root: Path = ROOT, recorded: dict[str, object] | None = None) -> tuple[
             errors.append(f"supply_reading_error:{row.get('pin')}:{row.get('error')}")
     read_at = document.get("read_at")
     if isinstance(read_at, str):
-        read_date = when(read_at).date()
+        read_time = when(read_at)
+        if read_time.tzinfo is None:
+            read_time = read_time.replace(tzinfo=dt.UTC)
         for change, created in active_changes(root).items():
-            if read_date < created:
+            start = dt.datetime.combine(created, dt.time.min, tzinfo=dt.UTC)
+            # A creation is a bare local date, so the earliest instant it can name is the start of
+            # that day in the furthest-ahead zone. Comparing UTC dates instead demands a reading
+            # from the future wherever the local day has begun and the UTC day has not, such as
+            # before 08:00 at UTC+08.
+            if read_time < start - dt.timedelta(hours=14):
                 errors.append(f"supply_reading_predates:{change}:{read_at}")
     else:
         errors.append(f"supply_reading_read_at:{READING}")

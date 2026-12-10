@@ -128,6 +128,12 @@ other's publication authority.
   directory under the marker expression that `tools/quality/python.py` owns,
   and the full inventory and the loop read that one constant. The loop runs 584
   tests instead of 167 and takes 78-108 s instead of about 40 s on this host.
+- Compare a supply reading's time with a Change's creation instead of comparing dates. The creation is a
+  bare local day and the reading carries an instant, so their UTC dates disagree whenever the local day has
+  begun and the UTC day has not: a Change opened before 08:00 at UTC+08 demanded a reading from the future,
+  and one taken at 03:26 CST failed as predating its own Change. The check now reports
+  `supply_reading_predates` only when the reading is provably earlier than the creation's earliest instant,
+  the start of that day at UTC+14, and reads a reading with no offset as UTC.
 
 ## [8.0.5] - 2026-12-08
 

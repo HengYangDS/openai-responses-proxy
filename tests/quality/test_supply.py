@@ -112,6 +112,23 @@ def test_a_reading_older_than_an_active_change_fails(tmp_path: Path) -> None:
     )
 
 
+def test_a_reading_taken_after_the_change_day_began_holds(tmp_path: Path) -> None:
+    """A Change dates itself by a bare local day, so a reading later that day is not older than it."""
+    root = _root(tmp_path)
+    change = root / "openspec/changes/one"
+    change.mkdir()
+    (change / ".openspec.yaml").write_text(
+        "schema: spec-driven\ncreated: 2026-12-11\n", encoding="utf-8"
+    )
+    assert supply.gaps(root, _reading(root, read_at="2026-12-10T19:26:44+00:00")) == ()
+
+
+def test_a_reading_without_a_zone_is_read_as_utc(tmp_path: Path) -> None:
+    """A hand-written reading without an offset is compared, not crashed on."""
+    root = _root(tmp_path)
+    assert supply.gaps(root, _reading(root, read_at="2026-12-10T19:26:44")) == ()
+
+
 def test_the_repository_reading_holds() -> None:
     """The gate: this repository's reading agrees with its declarations and every active Change."""
     assert supply.gaps(ROOT) == ()
