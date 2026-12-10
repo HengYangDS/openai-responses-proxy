@@ -113,7 +113,7 @@ def test_a_reading_older_than_an_active_change_fails(tmp_path: Path) -> None:
 
 
 def test_a_reading_taken_after_the_change_day_began_holds(tmp_path: Path) -> None:
-    """A Change dates itself by a bare local day, so a reading later that day is not older than it."""
+    """A Change dates itself by a bare local day, so a reading later that day is not older."""
     root = _root(tmp_path)
     change = root / "openspec/changes/one"
     change.mkdir()
