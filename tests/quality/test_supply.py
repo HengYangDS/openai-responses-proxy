@@ -222,6 +222,59 @@ def test_reading_holds_the_image_when_no_runner_can_be_read(
     assert held["runner_error"] == "guest absent"
 
 
+def _with_hold(root: Path, body: str) -> Path:
+    """A root whose supply policy holds the pins the body names."""
+    path = root / supply.HOLD_POLICY
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(body, encoding="utf-8")
+    return root
+
+
+def test_a_held_pin_records_its_release_and_reason(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = _with_hold(_root(tmp_path), '[hold]\nalpha = "the platform cannot run it"\n')
+    published = dt.datetime(2026, 12, 1, tzinfo=dt.UTC)
+    monkeypatch.setattr(
+        supply.sources,
+        "releases",
+        _by_pin({"alpha": {"1.0.0": published, "1.1.0": published}, "*": {"1.0.0": published}}),
+    )
+    monkeypatch.setattr(supply.sources, "digest_rows", _answer([]))
+    monkeypatch.setattr(supply.sources, "lock_rows", _answer([]))
+    monkeypatch.setattr(supply.sources, "guest_mise", _answer(("", "")))
+    recorded = supply.reading(root)
+    rows = recorded["rows"]
+    assert isinstance(rows, list)
+    held = next(row for row in rows if row["pin"] == "alpha")
+    assert held["move"] is False
+    assert held["held"] is True
+    assert held["admitted"] == "1.1.0"
+    assert held["hold"] == "the platform cannot run it"
+    assert recorded["moves"] == 0
+
+
+def test_a_hold_that_names_no_declared_pin_is_a_gap(tmp_path: Path) -> None:
+    root = _with_hold(_root(tmp_path), '[hold]\nmissing = "why"\n')
+    assert supply.gaps(root, _reading(root)) == ("supply_hold_unknown:missing",)
+
+
+def test_a_hold_without_a_reason_is_a_gap(tmp_path: Path) -> None:
+    root = _with_hold(_root(tmp_path), '[hold]\nalpha = ""\n')
+    assert supply.gaps(root, _reading(root)) == ("supply_hold_reason_missing:alpha",)
+
+
+def test_a_reading_that_does_not_record_a_hold_is_a_gap(tmp_path: Path) -> None:
+    root = _with_hold(_root(tmp_path), '[hold]\nalpha = "why"\n')
+    assert supply.gaps(root, _reading(root)) == ("supply_reading_hold:alpha",)
+
+
+def test_a_hold_policy_of_another_shape_is_refused(tmp_path: Path) -> None:
+    root = _with_hold(_root(tmp_path), 'hold = "alpha"\n')
+    with pytest.raises(supply.SupplyError, match="supply_hold_policy"):
+        supply.holds(root)
+
+
 def test_an_unreadable_reading_is_named(tmp_path: Path) -> None:
     root = _root(tmp_path)
     target = root / supply.READING
@@ -294,6 +347,23 @@ def test_the_report_names_each_move_and_error(capsys: pytest.CaptureFixture[str]
     assert "MOVE  alpha  1.0 -> 1.1  (pyproject)" in printed
     assert "MOVE  uv.lock  2 lock entr(y/ies)  (lock)" in printed
     assert "ERROR ethos  no stable release read" in printed
+
+
+def test_the_report_names_each_held_row(capsys: pytest.CaptureFixture[str]) -> None:
+    supply._report(
+        [
+            {
+                "pin": "python",
+                "current": "3.14.10",
+                "admitted": "3.14.11",
+                "move": False,
+                "held": True,
+                "hold": "the image ships 3.14.10",
+            }
+        ]
+    )
+    printed = capsys.readouterr().out
+    assert "HOLD  python  3.14.10 (admitted 3.14.11)  the image ships 3.14.10" in printed
 
 
 def test_the_report_counts_what_it_found(

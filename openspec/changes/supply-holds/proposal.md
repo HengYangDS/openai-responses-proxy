@@ -42,6 +42,6 @@ patch it ran before.
 
 - **Authority boundary:** the hold is declaration, not evidence: it names a pin and a reason, and the reader still
   reads the registry. Removing a hold is what lets the pin move again; the reader cannot remove it.
-- **Non-goals:** holding a pin whose platform *can* run the release (the hold is refused when the pin is unknown, and
+- **Non-goals:** holding a pin whose platform _can_ run the release (the hold is refused when the pin is unknown, and
   the reading still shows a held row, so a stale hold is visible), and any change to the release age or to the
   proposal policy.

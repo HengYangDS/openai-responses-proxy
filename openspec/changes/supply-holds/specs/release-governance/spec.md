@@ -94,4 +94,5 @@ under the rules above, and refresh uv's and npm's locks at that age.
   the platform that would run it is stated in the repository's one hold declaration for that pin
 - **THEN** the reading SHALL record the pin as held, with the admitted release and the reason, and report no due
   move for it
-- **AND** a repository check SHALL fail while a hold names no declared pin, or carries no reason.
+- **AND** a repository check SHALL fail while a hold names no declared pin, or carries no reason, or the
+  recorded reading does not name it.

@@ -142,6 +142,7 @@ files = [
   ".config/checks/hard-coding/policy.toml",
   ".config/checks/performance/policy.toml",
   ".config/checks/responsibilities/policy.toml",
+  ".config/checks/supply/policy.toml",
   ".config/checks/text-layout/policy.toml",
 ]
 

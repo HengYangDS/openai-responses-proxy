@@ -10,6 +10,15 @@ other's publication authority.
 
 ### Changed
 
+- Return the runtime to Python 3.14.10 and declare it held. The close refresh had
+  moved the runtime to 3.14.11, which the GitLab release jobs cannot run: they take
+  their interpreter from the pinned uv image, which ships 3.14.10, and uv 0.13.13
+  has no `cpython-3.14.11` build for `linux-aarch64`. `.config/checks/supply/policy.toml`
+  now declares the pins whose admitted release cannot run where the repository's jobs
+  run, with the reason; the reading records a held pin and its reason instead of a move,
+  and a repository check fails while a hold names no declared pin, gives no reason, or
+  is missing from the reading. Remove the entry when a pinned image ships the release.
+  Renovate moves 45.24.5 to 45.24.7 at digest `sha256:a9252538…382f`.
 - Move the supply to the newest releases past the age: Python 3.14.10 to 3.14.11 at the development runtime
   and the release image (`python:3.14.11-bookworm`, at the index digest the tag resolves to), filelock 4.3.3
   to 4.4.1 with uv's lock moving platformdirs 4.14.10, python-discovery 1.9.11 and virtualenv 21.17.0
