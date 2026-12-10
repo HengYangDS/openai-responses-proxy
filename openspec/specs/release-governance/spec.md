@@ -731,6 +731,15 @@ under the rules above, and refresh uv's and npm's locks at that age.
 - **THEN** a repository check SHALL fail, naming the reading's path and `mise run supply`
 - **AND** the Change SHALL NOT archive until the reading is rewritten and every move it reports is applied.
 
+#### Scenario: A pin's admitted release cannot run
+
+- **WHEN** a declared pin's newest release past the release age cannot run where the repository's own jobs run, and
+  the platform that would run it is stated in the repository's one hold declaration for that pin
+- **THEN** the reading SHALL record the pin as held, with the admitted release and the reason, and report no due
+  move for it
+- **AND** a repository check SHALL fail while a hold names no declared pin, or carries no reason, or the
+  recorded reading does not name it.
+
 ### Requirement: Publication starts from the tag's verified hosted evidence
 
 A Forge publication SHALL write nothing to its Forge until that Forge's own tag CI for the exact release commit has
