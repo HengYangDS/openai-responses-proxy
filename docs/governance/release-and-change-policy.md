@@ -167,7 +167,10 @@ Forge-discovered Renovate configuration.
 - Above zero, Renovate adds its default buffer of 30 minutes, and a registry
   that publishes no release time, such as GitHub's container registry, leaves
   its releases held: a refresh takes one after reading its age from the
-  publisher's release record.
+  publisher's release record. A datasource that dates a release by a day, as
+  `node-version` reads nodejs.org's index, would hold it from the start of that
+  day instead, so a package rule sends that lookup to the publisher's releases
+  and the age runs from the publication.
 - Packages that only a lock pins, as dependencies of declared ones, get no
   proposal. A lock refresh moves them under the age that `mise run fix` fills
   for uv and npm.

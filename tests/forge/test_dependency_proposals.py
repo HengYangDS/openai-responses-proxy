@@ -226,6 +226,26 @@ def test_release_age_vulnerability_and_automerge_admission() -> None:
     assert [rule["allowedVersions"] for rule in python if "allowedVersions" in rule] == ["<3.15"]
 
 
+# A datasource that dates a release by a day rather than a time cannot hold it for an age in
+# hours: the lookup reads the publisher's release record instead, under the versioning that
+# the manager selects for the pin it read.
+DAY_DATED = {"node": ("node-version", "github-releases", "nodejs/node")}
+
+
+def test_day_dated_toolchain_lookups_read_the_publisher() -> None:
+    pinned = tomllib.loads((ROOT / ".config/mise/config.toml").read_text(encoding="utf-8"))["tools"]
+    rules = _rules(_policy(), "packageRules")
+    for tool, (datasource, override, package) in DAY_DATED.items():
+        if tool not in pinned:
+            continue
+        readers = [
+            rule for rule in rules if datasource in _strings(rule.get("matchDatasources", []))
+        ]
+        assert [
+            (rule.get("overrideDatasource"), rule.get("overridePackageName")) for rule in readers
+        ] == [(override, package)], tool
+
+
 def test_the_ethos_pin_moves_only_through_ethos() -> None:
     """ETHOS writes its own pin and selects its runtime from it, so no proposal edits the pin."""
     pinned = tomllib.loads((ROOT / ".config/mise/config.toml").read_text(encoding="utf-8"))
