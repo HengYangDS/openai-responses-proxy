@@ -1,7 +1,9 @@
 """Read every declared pin, resolve its releases, and name the ones past the release age.
 
 The declarations are the only authority for what is pinned: `pyproject.toml`, `package.json`,
-`.config/mise/config.toml` and `.config/ci/graph/toolchains.cue`. The age is the one Mise declares,
+`.config/mise/config.toml` and `.config/ci/graph/toolchains.cue`, and
+`.config/checks/supply/policy.toml` holds a pin whose admitted release cannot run where the
+repository's own jobs run. The age is the one Mise declares,
 plus the buffer Renovate adds to a proposal. `report` answers what is due now, `write` records the
 reading that a Change's close refresh acts on, and `check` answers offline whether the recorded
 reading still matches the declarations.
@@ -31,6 +33,7 @@ if TYPE_CHECKING:
 ROOT = Path(__file__).resolve().parents[2]
 READING = "docs/evidence/supply-reading.json"
 DECLARATION = ".config/mise/config.toml"
+HOLD_POLICY = ".config/checks/supply/policy.toml"
 CHANGES = "openspec/changes"
 # The files whose image pins carry a digest that a same-tag rebuild can move.
 IMAGE_SOURCES = (
@@ -139,6 +142,18 @@ def _cue_pins(root: Path) -> list[Declared]:
     return found
 
 
+def holds(root: Path = ROOT) -> dict[str, str]:
+    """Every declared hold: one pin, and the reason its admitted release cannot run."""
+    path = root / HOLD_POLICY
+    if not path.is_file():
+        return {}
+    data = tomllib.loads(path.read_text(encoding="utf-8"))
+    declared = data.get("hold", {})
+    if not isinstance(declared, dict):
+        raise SupplyError(f"supply_hold_policy:{HOLD_POLICY}")
+    return {str(pin): str(reason) for pin, reason in declared.items()}
+
+
 def active_changes(root: Path = ROOT) -> dict[str, dt.date]:
     """Each active Change's creation date, from the YAML metadata OpenSpec writes."""
     found = {}
@@ -189,6 +204,15 @@ def _row(
     }
 
 
+def _apply_holds(rows: Iterable[dict[str, object]], held: dict[str, str]) -> None:
+    """Record each held pin's admitted release and reason instead of a move."""
+    for row in rows:
+        reason = held.get(str(row.get("pin")))
+        if reason is None:
+            continue
+        row.update({"move": False, "held": True, "hold": reason})
+
+
 def reading(root: Path = ROOT) -> dict[str, object]:
     """Read every declared input and return the reading, without writing it."""
     age, now = declared_age(root), dt.datetime.now(dt.UTC)
@@ -233,6 +257,7 @@ def reading(root: Path = ROOT) -> dict[str, object]:
                     "runner_error": f"runner runs {guest}, image wants {row.get('admitted')}",
                 }
             )
+    _apply_holds(rows, holds(root))
     return {
         "schema_version": SCHEMA_VERSION,
         "read_at": now.isoformat(),
@@ -272,6 +297,23 @@ def gaps(root: Path = ROOT, recorded: dict[str, object] | None = None) -> tuple[
     present = {
         (str(row.get("pin")), str(row.get("current"))) for row in rows if isinstance(row, dict)
     }
+    declared_pins = {declared.pin for declared in declarations(root)}
+    held = holds(root)
+    for pin, reason in held.items():
+        if pin not in declared_pins:
+            errors.append(f"supply_hold_unknown:{pin}")
+        if not reason.strip():
+            errors.append(f"supply_hold_reason_missing:{pin}")
+    recorded_holds = {
+        str(row.get("pin")): str(row.get("hold"))
+        for row in rows
+        if isinstance(row, dict) and row.get("hold")
+    }
+    errors.extend(
+        f"supply_reading_hold:{pin}"
+        for pin, reason in held.items()
+        if pin in declared_pins and reason.strip() and recorded_holds.get(pin) != reason
+    )
     errors.extend(
         f"supply_reading_stale:{declared.pin}:{declared.current}:{declared.source}"
         for declared in declarations(root)
@@ -307,6 +349,11 @@ def _report(rows: Iterable[dict[str, object]]) -> None:
             count = len(moves) if isinstance(moves, list) else 0
             sys.stdout.write(
                 f"MOVE  {row.get('pin')}  {count} lock entr(y/ies)  ({row.get('source')})\n"
+            )
+        elif row.get("hold"):
+            sys.stdout.write(
+                f"HOLD  {row.get('pin')}  {row.get('current')}"
+                f" (admitted {row.get('admitted')})  {row.get('hold')}\n"
             )
         elif row.get("error"):
             sys.stdout.write(f"ERROR {row.get('pin')}  {row.get('error')}\n")

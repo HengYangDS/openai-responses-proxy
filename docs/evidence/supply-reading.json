@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "read_at": "2026-12-10T09:51:29.077322+00:00",
+  "read_at": "2026-12-10T13:35:33.987487+00:00",
   "age": "1 day, 0:30:00",
-  "root": "/Users/yheng/projects/openai-responses-proxy-worktrees/20261210-supply-refresh-dec10",
+  "root": "/Users/yheng/projects/openai-responses-proxy-worktrees/20261210-supply-holds",
   "rows": [
     {
       "pin": "certifi",
@@ -270,14 +270,15 @@
     },
     {
       "pin": "python",
-      "current": "3.14.11",
+      "current": "3.14.10",
       "source": "mise python",
       "admitted": "3.14.11",
       "admitted_at": "2026-12-08T15:41:14+00:00",
       "newest": "3.14.11",
       "newest_at": "2026-12-08T15:41:14+00:00",
       "move": false,
-      "held": false
+      "held": true,
+      "hold": "the release jobs run the uv image's own 3.14.10, and uv cannot install 3.14.11 for linux-aarch64"
     },
     {
       "pin": "uv",
@@ -368,12 +369,12 @@
     },
     {
       "pin": "renovatebot/renovate",
-      "current": "45.24.5",
+      "current": "45.24.7",
       "source": "mise vars.renovate_image",
-      "admitted": "45.24.5",
-      "admitted_at": "2026-12-09T08:55:18+00:00",
-      "newest": "45.25.3",
-      "newest_at": "2026-12-09T21:57:02+00:00",
+      "admitted": "45.24.7",
+      "admitted_at": "2026-12-09T12:42:39+00:00",
+      "newest": "45.27.0",
+      "newest_at": "2026-12-10T13:11:30+00:00",
       "move": false,
       "held": true
     },
@@ -447,30 +448,32 @@
       "pin": "jdx/mise",
       "current": "2026.12.5",
       "source": "toolchains.cue gitlabMiseImage",
-      "admitted": "2026.12.5",
-      "admitted_at": "2026-12-07T11:23:31+00:00",
+      "admitted": "2026.12.6",
+      "admitted_at": "2026-12-09T11:49:48+00:00",
       "newest": "2026.12.6",
       "newest_at": "2026-12-09T11:49:48+00:00",
       "move": false,
       "held": true,
-      "runner": "2026.12.5"
+      "runner": "2026.12.5",
+      "runner_error": "runner runs 2026.12.5, image wants 2026.12.6"
     },
     {
       "pin": "python-release-image",
-      "current": "3.14.11",
+      "current": "3.14.10",
       "source": "toolchains.cue linuxImage",
       "admitted": "3.14.11",
       "admitted_at": "2026-12-08T15:41:14+00:00",
       "newest": "3.14.11",
       "newest_at": "2026-12-08T15:41:14+00:00",
       "move": false,
-      "held": false
+      "held": true,
+      "hold": "the release session refuses an interpreter other than this image's, so it returns with `python`"
     },
     {
-      "pin": "library/python:3.14.11-bookworm (digest)",
+      "pin": "library/python:3.14.10-bookworm (digest)",
       "source": "image digest",
-      "digest_pinned": "79db614891363dab29381bf6fd091cad93450a35e6dc2305465e327d7796bb0d",
-      "digest_current": "79db614891363dab29381bf6fd091cad93450a35e6dc2305465e327d7796bb0d",
+      "digest_pinned": "13a57226943464d23f343a209504f1c2771d497f23b3306c3eda85ec214ac9ca",
+      "digest_current": "13a57226943464d23f343a209504f1c2771d497f23b3306c3eda85ec214ac9ca",
       "move": false,
       "held": false,
       "error": ""
@@ -494,10 +497,10 @@
       "error": ""
     },
     {
-      "pin": "renovatebot/renovate:45.24.5 (digest)",
+      "pin": "renovatebot/renovate:45.24.7 (digest)",
       "source": "image digest",
-      "digest_pinned": "7b3a6f51331bbb24196f26effbf7b046ae2ac8672394b16209dc6b0eca153527",
-      "digest_current": "7b3a6f51331bbb24196f26effbf7b046ae2ac8672394b16209dc6b0eca153527",
+      "digest_pinned": "a92525384f713ad78ba6b09243d10363aa6e496e9a0bb597512f7eaf5f75382f",
+      "digest_current": "a92525384f713ad78ba6b09243d10363aa6e496e9a0bb597512f7eaf5f75382f",
       "move": false,
       "held": false,
       "error": ""
@@ -520,5 +523,5 @@
     }
   ],
   "moves": 0,
-  "held": 4
+  "held": 6
 }

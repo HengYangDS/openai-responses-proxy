@@ -1,0 +1,12 @@
+# The pins this repository keeps where they are, each with the reason its admitted release cannot
+# run. `tools/quality/supply.py` reads this file at every read: a held pin records its admitted
+# release and this reason instead of a move, and a hold that names no declared pin, or gives no
+# reason, fails the offline check. Removing an entry is what lets its pin move at the next refresh.
+
+[hold]
+# The GitLab release jobs inherit their interpreter from the uv image, which ships 3.14.10, and uv
+# 0.13.13 has no cpython-3.14.11 build for linux-aarch64. Remove this entry when a pinned image
+# ships the admitted release.
+python = "the release jobs run the uv image's own 3.14.10, and uv cannot install 3.14.11 for linux-aarch64"
+# The release image must name the interpreter that the release jobs run, so it holds with `python`.
+python-release-image = "the release session refuses an interpreter other than this image's, so it returns with `python`"
