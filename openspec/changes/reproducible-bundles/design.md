@@ -72,6 +72,38 @@ the repository mounted at two distinct container paths. The image digest is the 
 - **Modes differ across platforms.** The reading compares modes within a platform, not between them, because the two
   platforms' file modes are not expected to match each other.
 
+### Readings
+
+All four builds ran at commit `3394b013` of this lane, each under a host-admission ticket, with the raw logs and the
+comparison files kept in the ignored `build/` directory.
+
+| Platform     | Session                | File                                                | Bytes    | SHA-256 of both builds |
+| ------------ | ---------------------- | --------------------------------------------------- | -------- | ---------------------- |
+| macos-arm64  | `nox -s release`       | `openai-responses-proxy-8.0.5-macos-arm64.tar.gz`   | 16722940 | `984fa473…bcb0e9`      |
+| macos-arm64  | `nox -s release`       | `openai-responses-proxy-macos-arm64.manifest.json`  | 2249     | `4a4ecd04…852e05`      |
+| macos-arm64  | `nox -s release`       | `SHA256SUMS`                                        | 229      | `1d937bb9…cbf5fa`      |
+| linux-x86_64 | `nox -s release_asset` | `openai-responses-proxy-8.0.5-linux-x86_64.tar.gz`  | 32644319 | `23fd6225…23787e`      |
+| linux-x86_64 | `nox -s release_asset` | `openai-responses-proxy-linux-x86_64.manifest.json` | 10804    | `f262bce0…513059`      |
+| linux-x86_64 | `nox -s release_asset` | `SHA256SUMS`                                        | 231      | `bf2930b0…ccf49a`      |
+
+- **macOS.** The two roots were this lane's worktree and a separate clone of the same commit under `/private/tmp`.
+  Each run accepted 78 tests with one skip, the Linux user-service boundary, and packed three files; every file of
+  the two outputs is byte-identical. The archive holds 19 entries, 18 at mode 0644 and the executable at 0755, in
+  both.
+- **Linux.** The two roots were `/workspace-a` and `/workspace-b`, two clones of the same commit inside one container
+  of the pinned index's `linux/amd64` manifest (`sha256:55597a36…`), with uv 0.13.13 and the repository's
+  `UV_CONFIG_FILE`, as the CI job sets it. Every file of the two outputs is byte-identical; the archive holds 81
+  entries, 80 at mode 0644 and the executable at 0755, in both.
+- **Signature.** Neither platform asset carries a signature: `pack` writes the archive, its manifest and
+  `SHA256SUMS`, and the assembled release is the object that publication signs. The readings say nothing about that
+  signature, which task 10.5 verified against its trust anchors.
+
+The Linux reading has two limits. The host is arm64, so the container ran x86_64 under emulation; the bytes are
+those the pinned toolchain produces, but the run is not the hosted runner. And the first two Linux attempts failed
+before any comparison: one without `UV_CONFIG_FILE`, where uv refused the lock for a missing release age, and one
+on the index's default arm64 manifest, where `pack` refused `Linux-aarch64` as an unsupported release platform. Both
+were setup errors of the proof, not of the build, and are kept in the logs.
+
 ## Migration Plan
 
 No migration. Nothing deployed, pinned or released changes.
