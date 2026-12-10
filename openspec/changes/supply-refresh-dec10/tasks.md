@@ -20,10 +20,12 @@
 
 ## 2. The moves
 
-- [ ] 2.1 Move Python to 3.14.11 in `[tools]`, `mise.lock`, the release image digest and the Changelog. Done when
+- [x] 2.1 Move Python to 3.14.11 in `[tools]`, `mise.lock`, the release image digest and the Changelog. Done when
       `mise install --locked` provides 3.14.11 and the Nox release session accepts the asset on it. — the pin, the
       lock, the image digest and the Changelog carry 3.14.11; `mise install --locked` provided it
-      (`build/runtime/work/mise-install.log`), and the proof's release path is what accepts the asset.
+      (`build/runtime/work/mise-install.log`), and `nox -s release_asset` accepted the asset on it at
+      `fa115865`: 53 tests in 191.99 s, the macos-arm64 archive `f5d1a99b…` with its manifest and `SHA256SUMS`
+      (ticket `01796899287443204000-…`, admitted 2026-12-10T10:42:07Z).
 - [x] 2.2 Move filelock to 4.4.1 and refresh uv's and npm's locks under the age. Done when `uv lock --check` passes
       and the lock diffs show the move and nothing lower than a previously admitted version. — uv's lock moved
       platformdirs 4.14.10, python-discovery 1.9.11 and virtualenv 21.17.0 alongside, npm's lock did not move, and
