@@ -254,10 +254,11 @@ path name the upstream. The decision is otherwise unchanged.
 
 The acceptance that this decision and its 2026-11-26 amendment left to the
 Change `performance-budgets` has run. The frozen candidate is built from the
-product source of `4e69e4bf`, which is unchanged at the accepting head (an empty
-`git diff 4e69e4bf -- src tools noxfile.py`). `nox -s performance` passed every
-budget of `.config/checks/performance/policy.toml`, at that policy's six
-processes, eight values, three warmups and 95th percentile, with these means:
+product source of `4e69e4bf`, and the accepting head changes no product source
+against it: the source, tool and Nox-session roots carry no changed lines. The
+performance Nox session passed every budget of the performance policy at
+`.config/checks/performance/policy.toml`, at that policy's six processes, eight
+values, three warmups and 95th percentile, with these means:
 
 | Metric                         | Measured              | Budget |
 | ------------------------------ | --------------------- | ------ |
@@ -272,11 +273,10 @@ processes, eight values, three warmups and 95th percentile, with these means:
 | large-request-projection-1mib  | 35.2 MiB +- 530.9 KiB | 64 MiB |
 | large-response-forwarding-1mib | 40.5 MiB +- 608.0 KiB | 64 MiB |
 
-The local run is the session's own `tools.performance.verify` against the
-policy, under one host ticket (queued 2026-12-10T00:47:09Z, released
-00:49:34Z). The hosted leg is the same session on the same product source: the
-pull request's `Verify branch source / Performance` job succeeded on
-`4e69e4bf` (GitHub run 48434424160), and GitLab's `verify-performance-accepted`
-succeeded in pipeline 22637 at the same commit. Task 12.2, hot-path profiling,
-did not reopen, because no metric exceeded its reviewed budget. The decision is
-otherwise unchanged.
+The local run is the session's own verification against the policy, under one
+host ticket (queued 2026-12-10T00:47:09Z, released 00:49:34Z). The hosted leg is
+the same session on the same product source: the pull request's verification job
+named Performance succeeded on `4e69e4bf` (GitHub run 48434424160), and the
+accepted-source performance job on GitLab succeeded in pipeline 22637 at the
+same commit. Hot-path profiling (12.2) did not reopen, because no metric
+exceeded its reviewed budget. The decision is otherwise unchanged.
