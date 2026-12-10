@@ -16,10 +16,10 @@ filelock 4.3.3 → 4.4.1 (line 2026-12-10T04:42:02Z), Python 3.14.10 → 3.14.11
   declaration instead of a hardcoded 24 hours and 30 minutes, and it reports what is due, writes a reading, or checks
   one offline.
 - `mise run supply` reports every declared pin and exits nonzero while a move is due; `mise run supply:write`
-  records `.config/checks/supply/reading.json`.
+  records `docs/evidence/supply-reading.json`.
 - A repository check fails while the reading disagrees with the declarations, records an unapplied move, or is older
   than an active Change's creation.
-- The four overdue moves land here, with uv's and npm's locks refreshed under the age, and the reading is written
+- The overdue moves land here, with uv's and npm's locks refreshed under the age, and the reading is written
   once they do.
 - `release-governance`'s close scenario states the recorded reading; a new scenario states the check.
 

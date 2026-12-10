@@ -33,11 +33,14 @@ every gate stayed green.
 
 ## Decisions
 
-**D1: One reading file for the repository, at `.config/checks/supply/reading.json`.**
+**D1: One reading file for the repository, at `docs/evidence/supply-reading.json`.**
 
-It sits beside the repository's other declared check inputs (`performance/policy.toml`, `pytest/pytest.toml`,
-`renovate/renovate.json5`), is tracked, is rewritten only by `mise run supply:write`, and carries the time it was
-read, the age it applied, and one row per declared pin.
+`.config/checks/supply/reading.json` was the first choice and ETHOS refuses it: the lane's prewrite reports
+`repository_paradigm_configuration_carrier:.config/checks/supply/reading.json` and asks for only native supply
+configuration or `policy.toml` in that directory (read in this lane on 2026-12-10). The reading records a read at
+a time rather than configuring anything, so it sits with the repository's other evidence records, is named in
+`docs/evidence/evidence-policy.md`, is tracked, is rewritten only by `mise run supply:write`, and carries the time
+it was read, the age it applied, and one row per declared pin.
 
 **D2: The gate is offline and reads the recorded reading.**
 
@@ -65,12 +68,22 @@ buffer that Renovate applies to a proposal, naming it as Renovate's default rath
 them; image digests are resolved from the registry by tag on every run, because a same-tag rebuild changes the digest
 without a version bump. A pin whose ecosystem the reader cannot resolve is a row with an error, not a silent skip.
 
-**D5: The four overdue moves land here, and one Change carries them.**
+`tools/quality/supply.py` owns the declarations, the age, the rows and the offline check;
+`tools/quality/supply_sources.py` owns the reads from PyPI, npm, GitHub, the vendor indexes and the image
+registries, so the module the gate imports holds no network code. The workstation survey of 2026-12-10 listed no
+installed Skill or CLI that reads publication times across those sources. Renovate, which the repository already
+runs, runs here only as `--dry-run=extract` with no network, which reads no release time.
+
+**D5: The overdue moves land here, and one Change carries them.**
 
 The requirement binds the read to the Change that archives, and a reading written without its moves would record
-moves it did not apply — the state D2's check rejects. Python is the widest of the four: `[tools]`, `mise.lock`, the
-release image digest in `toolchains.cue` and the Changelog's supply sentence all name the version, and
-`assert_release_runtime` compares the session's interpreter with the declaration.
+moves it did not apply — the state D2's check rejects. The first read found four: filelock 4.4.1, Python 3.14.11,
+Renovate 45.24.4, and the same Renovate line at the release image. The read before the archive found Renovate
+45.24.5 already past the age, so that pin moved a second time inside the same Change; a dependency that releases
+daily keeps a reading moving, and what the Change owes is that its last reading carries no due move. Python is the
+widest of them: `[tools]`, `mise.lock`, the release image digest in `toolchains.cue` and the Changelog's supply
+sentence all name the version, and `assert_release_runtime` compares the session's interpreter with the
+declaration.
 
 ## Risks / Trade-offs
 
@@ -86,6 +99,19 @@ release image digest in `toolchains.cue` and the Changelog's supply sentence all
 - **The GitLab macOS job's Mise can lag the image.** The reader keeps the earlier probe of the guest that runs that
   job and holds the image row while the guest's Mise is older; a machine without Parallels records the reason as a
   row error, which the check then surfaces rather than hiding.
+
+## Readings
+
+| Read                 | Command                 | Due | What it found                                                                                                                                                                                       |
+| -------------------- | ----------------------- | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-10T07:09:06Z | the ignored reader      | 4   | filelock 4.3.3 → 4.4.1 (line 2026-12-10T04:42:02Z), Python 3.14.10 → 3.14.11 at `[tools]` and the release image (line 2026-12-09T16:11:14Z), Renovate 45.20.7 → 45.24.2 (line 2026-12-09T06:16:55Z) |
+| 2026-12-10T09:49:12Z | `mise run supply:write` | 1   | Renovate 45.24.4 → 45.24.5 (line 2026-12-09T08:55:18Z)                                                                                                                                              |
+| 2026-12-10T09:51:29Z | `mise run supply:write` | 0   | 48 rows, 4 held, age 1 day 0:30:00                                                                                                                                                                  |
+
+The last reading is the one this Change closes on. It holds filelock 4.4.1 while 4.4.2 is younger than the age
+(published 2026-12-10T00:55:43Z); Renovate 45.24.5 while 45.25.3 is younger (2026-12-09T21:57:02Z); the GitLab
+Mise image 2026.12.5 while the image's newest 2026.12.6 is younger (2026-12-09T11:49:48Z); and ETHOS
+0.2.0-beta.14, whose releases are all pre-releases, so the row reads no stable release rather than a move.
 
 ## Migration Plan
 

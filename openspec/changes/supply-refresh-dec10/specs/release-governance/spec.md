@@ -65,7 +65,7 @@ under the rules above, and refresh uv's and npm's locks at that age.
   younger than the age, such as a security fix
 - **AND** a lock-only pre-1.0 or major move SHALL be admitted by the change's
   own evidence
-- **AND** it SHALL record the reading it acted on in `.config/checks/supply/reading.json`, which names every
+- **AND** it SHALL record the reading it acted on in `docs/evidence/supply-reading.json`, which names every
   declared pin, its version and its release time, and the age it applied
 - **AND** the archived head carries those moves, so its proof covers them
 - **AND** a newer release still inside the age stays where it is and the next
