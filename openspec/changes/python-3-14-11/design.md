@@ -19,12 +19,18 @@ Measured in this lane on 2026-12-10 between 18:50Z and 19:00Z (2026-12-11 02:50�
 | Renovate `45.25.2`                  | index `sha256:e2aadc3ae020a057e6c8bffc3a3d464c83275fe0e6382e6ac540e6af91e42fdd` | same method; reproduces the pinned `sha256:a9252538…f75382f` for `45.24.7`                                 |
 | Both images' interpreter            | `PYTHON_VERSION=3.14.11`, `PYTHON_SHA256=700b6544…e6335`                        | image config blob of each arm64 manifest                                                                   |
 | Standalone aarch64 3.14.11          | `cpython-3.14.11+20261210-aarch64-unknown-linux-gnu-install_only.tar.gz`        | python-build-standalone release 20261210, asset list                                                       |
-| Supply reading, live                | 2 moves due, 9 held, 48 rows; `uv` newest `0.13.13`                             | `mise run supply` at 2026-12-10T18:57:52Z                                                                  |
+| Supply reading, live                | 2 moves due, 9 held, 48 rows                                                    | `mise run supply` at 2026-12-10T18:57:52Z; its first `uv` `newest` cell is withdrawn below                 |
 
 The age line is read from the source this repository's own reading uses, not from a more convenient one: `uv`
 resolves through PyPI (`tools/quality/supply_sources.py:334-335`), whose first file for 0.13.14 is stamped
 2026-12-10T14:47:38Z. GitHub's release record for the same tag says 15:16:26Z, which is not the anchor a
 `mise run supply` applies, and the declared age carries Renovate's 30-minute buffer on top of 24 hours.
+
+Corrected at review, 2026-12-11 06:2x CST: the live row first read "2 moves due, 9 held, 48 rows; `uv` newest
+`0.13.13`". That `newest` value cannot be from the 18:57:52Z run — the same table dates 0.13.14's first upload to
+14:47:38Z, four hours earlier — and `supply.py report` prints no `newest` value at all. It was copied from the
+committed reading of 13:35:33Z, which this table cites only for the age line. The clause is withdrawn; the row's
+counts stand as read.
 
 The digest method is stated with its own check because a digest read for a multi-platform tag depends on the
 `Accept` header: a request that accepts only a single-platform manifest answers with that manifest's digest. Both
@@ -138,9 +144,10 @@ for `linux-aarch64`; python-build-standalone has published that build since rele
 can only check that a hold names a declared pin, carries a reason and is recorded — never that the reason is still
 true. A person reads the reason at each close refresh. Recorded as a known limit; not fixed here.
 
-**R5 — The reading's layout still needs one hand-run formatter pass.** `tools/quality/supply.py:376-385` writes
-one-space JSON, the committed file is Prettier's two-space layout, and `tools/quality/governance.py:107-127` binds
-Prettier to `.md`, `.yaml`, `.yml` and taplo to `.toml`, so no declared fix step owns `.json`. The rewrite therefore
+**R5 — The reading's layout still needs one hand-run formatter pass.** `supply.write()` writes one-space JSON
+(`json.dumps(..., indent=1)`), the committed file is Prettier's two-space layout, and
+`tools/quality/governance.py` builds its formatter sets from `.md`, `.yaml`, `.yml` and `.toml`, so no declared
+fix step owns `.json`. The rewrite therefore
 takes one explicit pass, and the formatter ownership stays a separate Change.
 
 **R6 — The relaxed check could hide a genuinely stale reading.** A reading written on the previous local day is
@@ -149,3 +156,21 @@ file says the local day a Change was opened in. The bound is the earliest instan
 is refused only when it is earlier in every zone. The residual case is a hand-written reading with an offset that
 lies about when it was taken; `read_at` is checked against no clock, so the record is as honest as the run that
 wrote it, as R1 already says of the age.
+
+## Review
+
+An independent reviewer read the whole Change at `d516c448` (`7c12e459..d516c448`) with no earlier sight of it, and
+found nothing that blocks. Its four findings, each answered here or in the tree:
+
+1. Task 3.3's done-condition claimed every `held` row was one this Change names. `supply.py:_row` marks a row `held`
+   when `admitted` is absent or below `newest`, which is the reader's own waiting state, not a `[hold]` entry, and
+   seven rows carry it. The task now says what `held` means and names the `uv` row as the one this Change explains.
+2. `test_a_reading_without_a_zone_is_read_as_utc` asserted no gap where there was no active Change, so the zone
+   branch never ran: it passed with the branch deleted. Measured both ways in this lane — the test with no Change
+   passes with `replace(tzinfo=dt.UTC)` deleted, and with a Change created 2026-12-11 and a reading of
+   2026-12-10T19:26:44 it raises `TypeError: can't compare offset-naive and offset-aware datetimes` without it. The
+   test now creates that Change.
+3. The "supply reading, live" row attributed `uv` newest `0.13.13` to the 18:57:52Z run; withdrawn above, because
+   the value came from the 13:35:33Z reading and `report` prints no `newest`.
+4. R5 cited `tools/quality/supply.py:376-385`; this Change's own lines moved the writer, so R5 now names the function
+   rather than a line range.
