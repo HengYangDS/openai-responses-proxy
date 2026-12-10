@@ -13,7 +13,9 @@ Status: canonical.
 A result supports acceptance only when its scope, verifier, exact source
 revision, evidence, and limit are explicit. The repository has no tracked
 `evidence/` taxonomy: source, tests, Git history, OpenSpec archives, release
-artifacts, and ETHOS-selected Attestations already own the required facts.
+artifacts, and ETHOS-selected Attestations already own the required facts. One
+named record stands beside them: `docs/evidence/supply-reading.json`, the supply
+reading that a Change's close refresh acts on.
 
 Claims are propositions inside a bounded result, not a file family. Historical
 explanation belongs in the OpenSpec archive, a decision record, the Changelog,

@@ -10,6 +10,15 @@ other's publication authority.
 
 ### Changed
 
+- Move the supply to the newest releases past the age: Python 3.14.10 to 3.14.11 at the development runtime
+  and the release image (`python:3.14.11-bookworm`, at the index digest the tag resolves to), filelock 4.3.3
+  to 4.4.1 with uv's lock moving platformdirs 4.14.10, python-discovery 1.9.11 and virtualenv 21.17.0
+  alongside, and Renovate 45.20.7 to 45.24.5, which was 45.24.4 at the first read and 45.24.5 by the read
+  before the archive. `mise run supply` now reads every declared pin from the file
+  that owns it and reports what has passed the age; `mise run supply:write` records the reading in
+  `docs/evidence/supply-reading.json` (48 rows, read 2026-12-10T09:51:29Z), and a repository check fails
+  while that reading is missing, names another version of a declared pin, records a move it did not apply,
+  or predates an active Change.
 - Move the supply chain to the newest releases that the 24-hour release age
   plus Renovate's 30-minute buffer admits: the GitLab Mise image and
   `min_version` move to 2026.12.5, which GitHub's `jdx/mise-action` installs

@@ -36,7 +36,7 @@ npm = "npm:npm"
 node = "26.15.0"
 # The package manager of the Node tools; package.json and package-lock.json own the tools.
 npm = "12.2.3"
-python = "3.14.10"
+python = "3.14.11"
 
 # Dependency management
 uv = "0.13.13"
@@ -58,7 +58,7 @@ cue = "0.18.0"
 
 [vars]
 # The digest-pinned Renovate release that validates and inspects the dependency proposal policy.
-renovate_image = "ghcr.io/renovatebot/renovate:45.20.7@sha256:890afa9d11dd76392a6c145c58ad953b169710b164d3d925c6b74c36ad8aaeae"
+renovate_image = "ghcr.io/renovatebot/renovate:45.24.5@sha256:7b3a6f51331bbb24196f26effbf7b046ae2ac8672394b16209dc6b0eca153527"
 
 [env]
 UV_PROJECT_ENVIRONMENT = "{{config_root}}/.venv"
@@ -141,6 +141,18 @@ docker run --pull=never --rm --read-only --network none --tmpfs /tmp:exec,mode=1
   --entrypoint renovate-config-validator {{vars.renovate_image}} \
   --strict --no-global .config/checks/renovate/renovate.json5
 """
+
+[tasks.supply]
+description = "Read every declared supply pin and report what has passed the release age"
+depends = ["environment"]
+timeout = "10m"
+run = 'uv run --locked --no-sync --python "{{tools.python.path}}" python -m tools.quality.supply report'
+
+[tasks."supply:write"]
+description = "Read the supply and record the reading the close refresh acts on"
+depends = ["environment"]
+timeout = "10m"
+run = 'uv run --locked --no-sync --python "{{tools.python.path}}" python -m tools.quality.supply write'
 
 [tasks."dependencies:inspect"]
 description = "Extract the dependency inventory offline with the cached pinned Renovate image"

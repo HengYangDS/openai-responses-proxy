@@ -425,7 +425,14 @@ class TestVerificationContracts:
         # `fix` refreshes the lock itself; governance runs `workflow-check`, through
         # `workflow-supply`, in Forge jobs whose environments sync only the quality group.
         outside = {"fix", "workflow-supply", "workflow-check", "bootstrap"}
-        assert python_tasks - outside == {"quick", "check", "native", "release"}
+        assert python_tasks - outside == {
+            "quick",
+            "check",
+            "native",
+            "release",
+            "supply",
+            "supply:write",
+        }
         for task in python_tasks - outside:
             assert tasks[task]["depends"] == ["environment"], task
         for task in outside:
