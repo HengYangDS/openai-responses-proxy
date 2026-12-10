@@ -713,6 +713,15 @@ under the rules above, and refresh uv's and npm's locks at that age.
   Change's refresh reads it again, and an input that moves by its own rule
   stays outside the refresh.
 
+#### Scenario: A datasource dates a release by a day
+
+- **WHEN** the datasource that the policy selects for a pinned input reports a release's publication as a date
+  without a time, so that its age would run from the start of that day
+- **THEN** the policy SHALL read that release's age from its publisher's release record, which states the
+  publication time
+- **AND** a repository check SHALL fail while a pinned input's datasource dates a release by a day and the policy
+  holds no rule that reads it from the publisher.
+
 ### Requirement: Publication starts from the tag's verified hosted evidence
 
 A Forge publication SHALL write nothing to its Forge until that Forge's own tag CI for the exact release commit has
