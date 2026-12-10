@@ -273,7 +273,8 @@ def _moving_npm(version: str) -> object:
 
     def run(*args: object, **_kwargs: object) -> object:
         command = args[0]
-        prefix = command[command.index("--prefix") + 1]  # type: ignore[index]
+        assert isinstance(command, list)
+        prefix = command[command.index("--prefix") + 1]
         (Path(prefix) / "package-lock.json").write_text(
             json.dumps({"packages": {"node_modules/alpha": {"version": version}}}),
             encoding="utf-8",

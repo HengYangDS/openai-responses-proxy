@@ -202,7 +202,9 @@ def test_reading_holds_the_image_mise_to_the_runner(
     recorded = supply.reading(root)
     assert recorded["schema_version"] == supply.SCHEMA_VERSION
     assert recorded["age"] == str(supply.declared_age(root))
-    held = next(row for row in recorded["rows"] if row["pin"] == "jdx/mise")
+    rows = recorded["rows"]
+    assert isinstance(rows, list)
+    held = next(row for row in rows if row["pin"] == "jdx/mise")
     assert held["move"] is False
     assert held["held"] is True
     assert "runner runs 2026.12.5" in str(held["runner_error"])
@@ -213,7 +215,9 @@ def test_reading_holds_the_image_when_no_runner_can_be_read(
 ) -> None:
     root = _model_root(tmp_path)
     _reading_sources(monkeypatch, ("", "guest absent"))
-    held = next(row for row in supply.reading(root)["rows"] if row["pin"] == "jdx/mise")
+    rows = supply.reading(root)["rows"]
+    assert isinstance(rows, list)
+    held = next(row for row in rows if row["pin"] == "jdx/mise")
     assert held["move"] is False
     assert held["runner_error"] == "guest absent"
 
@@ -259,7 +263,9 @@ def test_a_reading_without_rows_is_named(tmp_path: Path) -> None:
 def test_a_row_error_is_named(tmp_path: Path) -> None:
     root = _root(tmp_path)
     recorded = _reading(root)
-    recorded["rows"][0]["error"] = "no registry rule"
+    rows = recorded["rows"]
+    assert isinstance(rows, list)
+    rows[0]["error"] = "no registry rule"
     assert supply.gaps(root, recorded) == ("supply_reading_error:alpha:no registry rule",)
 
 
@@ -344,13 +350,16 @@ def test_a_pin_without_a_registry_rule_is_a_row_error(
     monkeypatch.setattr(supply.sources, "lock_rows", _answer([]))
     monkeypatch.setattr(supply.sources, "guest_mise", _answer(("", "")))
     rows = supply.reading(root)["rows"]
+    assert isinstance(rows, list)
     assert {row["error"] for row in rows} == {"no registry rule"}
 
 
 def test_a_row_of_another_shape_is_skipped(tmp_path: Path) -> None:
     root = _root(tmp_path)
     recorded = _reading(root)
-    recorded["rows"].append("not a row")
+    rows = recorded["rows"]
+    assert isinstance(rows, list)
+    rows.append("not a row")
     assert supply.gaps(root, recorded) == ()
 
 
