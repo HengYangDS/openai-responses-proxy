@@ -81,8 +81,11 @@ official release plane. Keep the matching platform manifest—such as
 `openai-responses-proxy-macos-arm64.manifest.json`—in the same directory.
 `--asset` names the local archive. `--trust-anchor` names the SSH
 `allowed_signers` file distributed by the organization or release owner through
-a separate trusted channel. The installer requires the complete release set
-and verifies the signed checksum before changing the service.
+a separate trusted channel. It is the release-asset anchor, the value of
+`OPENAI_RESPONSES_PROXY_RELEASE_ASSET_TRUST`; the tag anchor that verifies a
+release tag is a different file and this command does not read it. The installer
+requires the complete release set and verifies the signed checksum before
+changing the service.
 
 Use `--port` only when the default listener port `8792` conflicts with another
 local service:

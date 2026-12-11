@@ -124,6 +124,25 @@ def passed_tag_pipeline(
     return statuses
 
 
+def api_root(api_base: str) -> str:
+    """Return the exact API root every request is built on, from the accepted address forms."""
+    parts = urllib.parse.urlsplit(api_base)
+    if parts.scheme not in {"http", "https"} or not parts.netloc:
+        raise ValueError("GitLab API base must be an HTTP(S) URL")
+    if parts.username is not None or parts.password is not None:
+        raise ValueError("GitLab API base must not carry credentials")
+    if parts.query or parts.fragment:
+        raise ValueError("GitLab API base must not carry a query or fragment")
+    path = parts.path.rstrip("/")
+    if not path:
+        return f"{parts.scheme}://{parts.netloc}/api/v4"
+    if not path.endswith("/api/v4"):
+        raise ValueError(
+            f"GitLab API base must be the instance origin or a path ending in /api/v4, not {path!r}"
+        )
+    return f"{parts.scheme}://{parts.netloc}{path}"
+
+
 def tag_pipeline(
     *,
     api_base: str,
@@ -135,9 +154,10 @@ def tag_pipeline(
     required_jobs: Sequence[str] = DEFAULT_REQUIRED_JOBS,
 ) -> int:
     """Read once, and return, the tag's passed pipeline at the commit through the given readers."""
-    base = api_base.rstrip("/")
-    if not base.startswith(("http://", "https://")):
-        raise GitLabProofError("GitLab API base must be HTTP(S)")
+    try:
+        base = api_root(api_base)
+    except ValueError as error:
+        raise GitLabProofError(str(error)) from error
     encoded_project, encoded_tag = (urllib.parse.quote(value, safe="") for value in (project, tag))
     _require_tag(
         read_object(f"{base}/projects/{encoded_project}/repository/tags/{encoded_tag}"),
@@ -218,9 +238,10 @@ def collect(
     required_jobs: Sequence[str] = DEFAULT_REQUIRED_JOBS,
 ) -> dict[str, object]:
     """Query GitLab through authenticated read-only API calls."""
-    base = api_base.rstrip("/")
-    if not base.startswith(("http://", "https://")):
-        raise GitLabProofError("GitLab API base must be HTTP(S)")
+    try:
+        base = api_root(api_base)
+    except ValueError as error:
+        raise GitLabProofError(str(error)) from error
     project, encoded_tag = (urllib.parse.quote(value, safe="") for value in (repository, tag))
     _require_tag(
         _api(f"{base}/projects/{project}/repository/tags/{encoded_tag}"),

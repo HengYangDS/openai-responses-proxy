@@ -366,3 +366,36 @@ class GitLabTagPipelineContracts:
             )
             == 7
         )
+
+
+def test_observation_completes_an_origin_base_into_the_api_root() -> None:
+    """A base copied from the instance address reaches /api/v4, not /projects (F1)."""
+    requested: list[str] = []
+
+    def read_object(url: str) -> object:
+        requested.append(url)
+        raise gitlab.GitLabProofError("stopped after the address check")
+
+    with pytest.raises(gitlab.GitLabProofError, match="stopped after the address check"):
+        gitlab.tag_pipeline(
+            api_base="https://gitlab.example",
+            project="101",
+            tag="v1.2.3",
+            commit_oid="a" * 40,
+            read_object=read_object,
+            read_items=lambda _: [],
+        )
+
+    assert requested == ["https://gitlab.example/api/v4/projects/101/repository/tags/v1.2.3"]
+
+
+def test_observation_refuses_an_address_it_cannot_serve() -> None:
+    with pytest.raises(gitlab.GitLabProofError, match="/api/v4"):
+        gitlab.tag_pipeline(
+            api_base="https://gitlab.example/v2",
+            project="101",
+            tag="v1.2.3",
+            commit_oid="a" * 40,
+            read_object=lambda _: {},
+            read_items=lambda _: [],
+        )

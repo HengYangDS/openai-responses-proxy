@@ -381,7 +381,7 @@ def test_lightweight_tag_is_not_an_annotated_release(tmp_path: Path, mocker: Moc
 
 def test_invalid_publication_never_creates_a_workspace(tmp_path: Path) -> None:
     workspace = tmp_path / "workspace"
-    with pytest.raises(publish.GitHubPublishError, match="inputs are invalid"):
+    with pytest.raises(publish.GitHubPublishError, match="repository is empty"):
         publish.publish(
             repository="",
             tag="v1.2.3",
@@ -393,3 +393,66 @@ def test_invalid_publication_never_creates_a_workspace(tmp_path: Path) -> None:
             workspace=workspace,
         )
     assert not workspace.exists()
+
+
+def test_a_reused_workspace_is_refused_by_name(tmp_path: Path) -> None:
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+    (workspace / "downloaded-assets").write_bytes(b"asset")
+
+    with pytest.raises(
+        publish.GitHubPublishError, match="workspace must be new or empty"
+    ) as failure:
+        publish.preflight(
+            repository="team/repository",
+            tag="v1.2.3",
+            commit_oid="a" * 40,
+            checkout=tmp_path,
+            tag_trust="trust",
+            asset_trust="trust",
+            source=tmp_path,
+            workspace=workspace,
+        )
+
+    assert str(workspace) in str(failure.value)
+
+
+def _preflight(
+    tmp_path: Path,
+    *,
+    repository: str = "team/repository",
+    tag: str = "v1.2.3",
+    commit_oid: str = "a" * 40,
+    checkout: Path | None = None,
+    tag_trust: str = "trust",
+    asset_trust: str = "trust",
+    source: Path | None = None,
+    workspace: Path | None = None,
+) -> None:
+    """Call the publication preflight with one otherwise usable input set."""
+    publish.preflight(
+        repository=repository,
+        tag=tag,
+        commit_oid=commit_oid,
+        checkout=tmp_path if checkout is None else checkout,
+        tag_trust=tag_trust,
+        asset_trust=asset_trust,
+        source=tmp_path if source is None else source,
+        workspace=tmp_path / "workspace" if workspace is None else workspace,
+    )
+
+
+def test_each_unusable_input_is_named(tmp_path: Path) -> None:
+    absent = tmp_path / "absent"
+    cases = (
+        (lambda: _preflight(tmp_path, repository=""), "repository is empty"),
+        (lambda: _preflight(tmp_path, tag="latest"), "not a release tag"),
+        (lambda: _preflight(tmp_path, commit_oid="abc"), "full object id"),
+        (lambda: _preflight(tmp_path, checkout=absent), "checkout is not a directory"),
+        (lambda: _preflight(tmp_path, tag_trust=" "), "tag trust anchor is empty"),
+        (lambda: _preflight(tmp_path, asset_trust=""), "asset trust anchor is empty"),
+        (lambda: _preflight(tmp_path, source=absent), "asset directory is invalid"),
+    )
+    for call, reason in cases:
+        with pytest.raises(publish.GitHubPublishError, match=reason):
+            call()

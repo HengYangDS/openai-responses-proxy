@@ -78,6 +78,17 @@ def _gitlab_token(*, api_base: str, credential_kind: gitlab.CredentialKind) -> s
     return os.environ.get(_GITLAB_TOKEN_VARIABLES[credential_kind], "")
 
 
+def _gitlab_inputs(*, api_base: str, credential_kind: gitlab.CredentialKind) -> tuple[str, str]:
+    """Return the credential of one declared kind and the release trust, or name what is missing."""
+    token = _gitlab_token(api_base=api_base, credential_kind=credential_kind)
+    trust = os.environ.get("RELEASE_ASSET_TRUST", "")
+    if not token or not trust:
+        raise gitlab.GitLabPublishError(
+            f"GitLab {credential_kind.value} credential or release trust is unavailable"
+        )
+    return token, trust
+
+
 def _gitlab(
     *,
     api_base: str,
@@ -86,20 +97,18 @@ def _gitlab(
     commit_oid: str,
     assets: Path,
     credential_kind: gitlab.CredentialKind,
+    credential: str | None = None,
+    trust: str | None = None,
 ) -> None:
     """Publish or verify one exact GitLab release."""
-    token = _gitlab_token(api_base=api_base, credential_kind=credential_kind)
-    trust = os.environ.get("RELEASE_ASSET_TRUST", "")
-    if not token or not trust:
-        raise gitlab.GitLabPublishError(
-            f"GitLab {credential_kind.value} credential or release trust is unavailable"
-        )
+    if credential is None or trust is None:
+        credential, trust = _gitlab_inputs(api_base=api_base, credential_kind=credential_kind)
     state = gitlab.publish(
         api_base=api_base,
         project_id=project_id,
         tag=tag,
         commit_oid=commit_oid,
-        token=token,
+        token=credential,
         credential_kind=credential_kind,
         source=assets,
         trust=trust,
@@ -122,6 +131,41 @@ def _both(
     """Publish the same immutable bundle through both independent adapters."""
     failures: list[str] = []
     try:
+        github.preflight(
+            repository=github_repository,
+            tag=tag,
+            commit_oid=commit_oid,
+            checkout=checkout or Path.cwd(),
+            tag_trust=os.environ.get(product_identity.environment_name("GITHUB_TAG_TRUST"), ""),
+            asset_trust=os.environ.get("RELEASE_ASSET_TRUST", ""),
+            source=assets,
+            workspace=workspace,
+        )
+    except github.GitHubPublishError as error:
+        failures.append(f"github: {error}")
+    gitlab_inputs: tuple[str, str] | None = None
+    try:
+        gitlab.preflight(
+            api_base=gitlab_api_base,
+            project_id=gitlab_project_id,
+            tag=tag,
+            commit_oid=commit_oid,
+            source=assets,
+        )
+    except gitlab.GitLabPublishError as error:
+        failures.append(f"gitlab: {error}")
+    else:
+        try:
+            gitlab_inputs = _gitlab_inputs(
+                api_base=gitlab_api_base, credential_kind=gitlab_credential_kind
+            )
+        except gitlab.GitLabPublishError as error:
+            failures.append(f"gitlab: {error}")
+    if failures or gitlab_inputs is None:
+        raise PublicationError("; ".join(failures) or "GitLab inputs are unavailable")
+    credential, trust = gitlab_inputs
+    failures = []
+    try:
         _github(
             repository=github_repository,
             tag=tag,
@@ -140,6 +184,8 @@ def _both(
             commit_oid=commit_oid,
             assets=assets,
             credential_kind=gitlab_credential_kind,
+            credential=credential,
+            trust=trust,
         )
     except gitlab.GitLabPublishError as error:
         failures.append(f"gitlab: {error}")
