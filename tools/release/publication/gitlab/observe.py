@@ -131,6 +131,12 @@ def api_root(api_base: str) -> str:
         raise ValueError("GitLab API base must be an HTTP(S) URL")
     if parts.username is not None or parts.password is not None:
         raise ValueError("GitLab API base must not carry credentials")
+    if parts.hostname is None:
+        raise ValueError("GitLab API base names no host")
+    try:
+        _ = parts.port
+    except ValueError as error:
+        raise ValueError("GitLab API base names an invalid port") from error
     if parts.query or parts.fragment:
         raise ValueError("GitLab API base must not carry a query or fragment")
     path = parts.path.rstrip("/")

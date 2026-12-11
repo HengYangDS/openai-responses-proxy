@@ -172,10 +172,7 @@ def test_glab_login_keys_the_login_by_the_bare_host(mocker: MockerFixture) -> No
     )
     mocker.patch.object(publish.hosted, "executable", return_value="/opt/glab")
 
-    assert (
-        publish.glab_login("https://oauth2:glpat-secret@GitLab.Example:8443/api/v4")
-        == "glpat-example"
-    )
+    assert publish.glab_login("https://GitLab.Example:8443/api/v4") == "glpat-example"
     assert run.call_args.args[0][4] == "gitlab.example:8443"
 
 
@@ -188,12 +185,13 @@ def test_glab_login_never_prints_credentials_from_the_api_base(
     api_base: str, mocker: MockerFixture
 ) -> None:
     mocker.patch.object(publish.hosted, "executable", return_value="/opt/glab")
-    mocker.patch.object(publish.subprocess, "run", return_value=_glab_status("", 1))
+    run = mocker.patch.object(publish.subprocess, "run", return_value=_glab_status("", 1))
 
     with pytest.raises(publish.GitLabPublishError) as raised:
         publish.glab_login(api_base)
 
     assert "glpat" not in str(raised.value)
+    run.assert_not_called()
 
 
 def test_glab_login_rejects_an_invalid_port() -> None:
