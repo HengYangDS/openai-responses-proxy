@@ -33,4 +33,4 @@
 - [x] 5.1 Answer each review finding in code or in `design.md` D4, each code answer with a test that failed first.
       Done when an address with no host or an invalid port stops `both` before GitHub publishes, `gitlab` takes no
       `--credential` or `--trust`, and the publication tests pass.
-- [ ] 5.2 Run the full proof on the commit that answers the review. Done when it passes on that commit.
+- [x] 5.2 Run the full proof on the commit that answers the review. Done when it passes on that commit.
