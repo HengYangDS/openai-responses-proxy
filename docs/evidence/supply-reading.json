@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "read_at": "2026-12-10T21:12:20.972389+00:00",
+  "read_at": "2026-12-11T06:15:03.280476+00:00",
   "age": "1 day, 0:30:00",
-  "root": "/Users/yheng/projects/openai-responses-proxy-worktrees/20261210-python-3-14-11",
+  "root": "/Users/yheng/projects/openai-responses-proxy-worktrees/20261211-release-8-0-6",
   "rows": [
     {
       "pin": "certifi",
@@ -28,12 +28,12 @@
     },
     {
       "pin": "filelock",
-      "current": "4.4.1",
+      "current": "4.4.2",
       "source": "pyproject.toml [project]",
-      "admitted": "4.4.1",
-      "admitted_at": "2026-12-09T04:12:02.912774+00:00",
-      "newest": "4.4.2",
-      "newest_at": "2026-12-10T00:55:43.286787+00:00",
+      "admitted": "4.4.2",
+      "admitted_at": "2026-12-10T00:55:43.286787+00:00",
+      "newest": "4.5.0",
+      "newest_at": "2026-12-10T23:09:41.781805+00:00",
       "move": false,
       "held": true
     },
@@ -197,10 +197,10 @@
       "source": "pyproject.toml [quality]",
       "admitted": "1.3.0",
       "admitted_at": "2026-12-07T21:34:53.813620+00:00",
-      "newest": "1.3.0",
-      "newest_at": "2026-12-07T21:34:53.813620+00:00",
+      "newest": "1.4.0",
+      "newest_at": "2026-12-10T21:25:31.604846+00:00",
       "move": false,
-      "held": false
+      "held": true
     },
     {
       "pin": "vulture",
@@ -368,12 +368,12 @@
     },
     {
       "pin": "renovatebot/renovate",
-      "current": "45.25.2",
+      "current": "45.25.3",
       "source": "mise vars.renovate_image",
-      "admitted": "45.25.2",
-      "admitted_at": "2026-12-09T17:20:45+00:00",
-      "newest": "45.28.3",
-      "newest_at": "2026-12-10T20:49:54+00:00",
+      "admitted": "45.25.3",
+      "admitted_at": "2026-12-09T21:57:02+00:00",
+      "newest": "45.28.5",
+      "newest_at": "2026-12-10T23:04:52+00:00",
       "move": false,
       "held": true
     },
@@ -495,10 +495,10 @@
       "error": ""
     },
     {
-      "pin": "renovatebot/renovate:45.25.2 (digest)",
+      "pin": "renovatebot/renovate:45.25.3 (digest)",
       "source": "image digest",
-      "digest_pinned": "e2aadc3ae020a057e6c8bffc3a3d464c83275fe0e6382e6ac540e6af91e42fdd",
-      "digest_current": "e2aadc3ae020a057e6c8bffc3a3d464c83275fe0e6382e6ac540e6af91e42fdd",
+      "digest_pinned": "46f9ee693b7dddb57e3587998ad9897b0101a494787a0a5d5bfc6e305e91bd18",
+      "digest_current": "46f9ee693b7dddb57e3587998ad9897b0101a494787a0a5d5bfc6e305e91bd18",
       "move": false,
       "held": false,
       "error": ""
@@ -521,5 +521,5 @@
     }
   ],
   "moves": 0,
-  "held": 7
+  "held": 8
 }
