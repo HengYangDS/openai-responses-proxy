@@ -10,9 +10,9 @@ The 8.0.6 publication lost three attempts to inputs the commands accept and then
 - `both` passes its one `--workspace` to both providers, and GitHub's publisher refuses a workspace that already
   holds anything. A reused workspace failed after the run had already published the other peer, leaving one
   Release created and the command half done.
-- `install --trust-anchor ~/.ssh/allowed_signers` failed with `release signature has no unique authorized
-  principal`, because `README.md` describes one `--trust-anchor` while the release tag and the release assets carry
-  two anchors with different principals.
+- `install --trust-anchor ~/.ssh/allowed_signers` failed with
+  `release signature has no unique authorized principal`, because `README.md` describes one `--trust-anchor` while
+  the release tag and the release assets carry two anchors with different principals.
 
 Each is one input whose accepted form is not stated where the input is read, so each fails late with a message that
 does not name it.
@@ -20,8 +20,9 @@ does not name it.
 ## What Changes
 
 - GitLab publication and observation accept the instance origin and complete it to `.../api/v4`, accept a base
-  whose path already ends in `/api/v4` for a relative-URL installation, and refuse every other form with the
-  accepted forms named, before any request.
+  whose path already ends in `/api/v4` for a relative-URL installation, and refuse every other form before any
+  request. Publication names the accepted forms in its refusal; `verify` keeps its fixed, secret-free reason for
+  unusable hosted evidence.
 - GitHub and GitLab publication each gain one preflight that names the unusable input. `both` runs both preflights
   and resolves the GitLab credential before it publishes either peer, so a refusal cannot leave one Release
   created.

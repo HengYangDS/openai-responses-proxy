@@ -242,15 +242,18 @@ mise exec --locked -- uv run --locked --no-sync python -m tools.release.publicat
 
 `--gitlab-api-base` names either the instance origin, such as
 `http://192.168.64.101:18086`, or a path that already ends in `/api/v4`. An
-origin is completed to `/api/v4` before any request; any other path is refused,
-naming the value, before a request is sent. `--workspace` must be a new or empty
+origin is completed to `/api/v4` before any request. Any other path is refused,
+naming the value, and so is an address that carries credentials, a query or a
+fragment, names no host, or has an invalid port; none of them reaches the
+network. `--workspace` must be a new or empty
 directory: the publisher downloads the published assets into it to compare their
 bytes, so a reused one is refused rather than merged with earlier files. `both`
 runs both peers' input checks and reads the GitLab credential before it
 publishes to either peer, so one peer's unusable input stops the run before the
 other peer's Release is created.
 
-Two protected execution inputs carry trust. `github` and `both` read`OPENAI_RESPONSES_PROXY_GITHUB_TAG_TRUST`, the product tag trust anchor that
+Two protected execution inputs carry trust. `github` and `both` read
+`OPENAI_RESPONSES_PROXY_GITHUB_TAG_TRUST`, the product tag trust anchor that
 `$PRODUCT_TAG_ALLOWED_SIGNERS` names for `verify`; `github`, `gitlab`, `both`
 and `bundle` read `RELEASE_ASSET_TRUST`, the value of the public variable
 `OPENAI_RESPONSES_PROXY_RELEASE_ASSET_TRUST` described below. Each carries the

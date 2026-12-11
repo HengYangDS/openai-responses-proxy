@@ -456,3 +456,13 @@ def test_each_unusable_input_is_named(tmp_path: Path) -> None:
     for call, reason in cases:
         with pytest.raises(publish.GitHubPublishError, match=reason):
             call()
+
+
+def test_a_symlinked_workspace_is_refused_even_when_its_target_is_empty(tmp_path: Path) -> None:
+    target = tmp_path / "target"
+    target.mkdir()
+    workspace = tmp_path / "workspace"
+    workspace.symlink_to(target, target_is_directory=True)
+
+    with pytest.raises(publish.GitHubPublishError, match="workspace must be new or empty"):
+        _preflight(tmp_path, workspace=workspace)

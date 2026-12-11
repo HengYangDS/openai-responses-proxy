@@ -81,22 +81,18 @@ def _authentication(kind: CredentialKind, token: str) -> tuple[str, str]:
 
 def _api_host(api_base: str) -> str:
     """Return the host under which glab stores a login for one GitLab API base."""
-    parts = urlsplit(api_base)
-    if parts.scheme not in {"http", "https"} or not parts.netloc:
-        raise GitLabPublishError("GitLab API base must be an HTTP(S) URL")
-    if parts.hostname is None:
-        raise GitLabPublishError("GitLab API base names no host")
     try:
-        port = parts.port
+        parts = urlsplit(gitlab_observer.api_root(api_base))
     except ValueError as error:
-        raise GitLabPublishError("GitLab API base names an invalid port") from error
-    path = parts.path.rstrip("/").removesuffix("/api/v4")
+        raise GitLabPublishError(str(error)) from error
+    path = parts.path.removesuffix("/api/v4")
     if path:
         raise GitLabPublishError(
             f"glab logins are keyed by host, and the GitLab API base names the "
             f"path prefix {path}; use the private-token kind for that instance"
         )
-    return f"{parts.hostname}:{port}" if port is not None else parts.hostname
+    host = parts.hostname or ""
+    return f"{host}:{parts.port}" if parts.port is not None else host
 
 
 def _glab_environment_variable(text: str) -> str | None:

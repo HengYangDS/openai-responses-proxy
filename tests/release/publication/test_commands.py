@@ -200,7 +200,7 @@ def test_gitlab_command_stops_when_glab_holds_no_login(
 
 
 def test_command_fails_closed_without_provider_credentials(
-    tmp_path: Path, mocker: MockerFixture
+    tmp_path: Path, mocker: MockerFixture, capsys: pytest.CaptureFixture[str]
 ) -> None:
     mocker.patch.dict(commands.os.environ, {}, clear=True)
 
@@ -224,6 +224,46 @@ def test_command_fails_closed_without_provider_credentials(
         )
 
     assert failure.value.code == 1
+    message = capsys.readouterr().err
+    assert "CI_JOB_TOKEN" in message
+    assert "RELEASE_ASSET_TRUST" in message
+
+
+@pytest.mark.parametrize("option", ["--credential", "--trust"])
+def test_gitlab_command_takes_no_secret_as_an_argument(
+    tmp_path: Path, mocker: MockerFixture, option: str
+) -> None:
+    """The credential and the release trust are read from their own sources, never from argv."""
+    adapter = mocker.patch.object(gitlab, "publish", return_value="matched")
+    mocker.patch.dict(
+        commands.os.environ,
+        {"CI_JOB_TOKEN": "job token", "RELEASE_ASSET_TRUST": "asset trust"},
+        clear=True,
+    )
+
+    with pytest.raises(SystemExit) as failure:
+        commands.main(
+            (
+                "gitlab",
+                "--api-base",
+                "https://gitlab.example/api/v4",
+                "--project-id",
+                "101",
+                "--tag",
+                "v1.2.3",
+                "--commit-oid",
+                "a" * 40,
+                "--assets",
+                str(tmp_path),
+                "--credential-kind",
+                "job-token",
+                option,
+                "from argument",
+            )
+        )
+
+    assert failure.value.code != 0
+    adapter.assert_not_called()
 
 
 def test_publication_commands_share_one_semantic_entrypoint(
@@ -243,7 +283,7 @@ def test_dual_command_projects_the_same_bundle_to_both_peers(
     monkeypatch.setenv("RELEASE_ASSET_TRUST", "trust")
     monkeypatch.setenv("CI_JOB_TOKEN", "token")
     github_dispatch = mocker.patch.object(commands, "_github")
-    gitlab_dispatch = mocker.patch.object(commands, "_gitlab")
+    gitlab_dispatch = mocker.patch.object(commands, "_gitlab_publish")
     assets = tmp_path / "assets"
     assets.mkdir()
     workspace = tmp_path / "workspace"
@@ -293,7 +333,7 @@ def test_dual_command_attempts_both_peers_before_reporting_failure(
         "_github",
         side_effect=github.GitHubPublishError("github unavailable"),
     )
-    gitlab_dispatch = mocker.patch.object(commands, "_gitlab")
+    gitlab_dispatch = mocker.patch.object(commands, "_gitlab_publish")
 
     with pytest.raises(commands.PublicationError, match="github unavailable"):
         commands._both(

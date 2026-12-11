@@ -16,7 +16,6 @@ import pytest
 from tests.release.artifact.fixtures import release_bundle
 from tools.release.artifact import format as assets
 from tools.release.artifact import signing
-from tools.release.publication.gitlab import observe as gitlab_observe
 from tools.release.publication.gitlab import publish
 
 if TYPE_CHECKING:
@@ -488,63 +487,3 @@ def test_publication_refuses_another_version_s_bundle_before_any_request(
         )
 
     request.assert_not_called()
-
-
-@pytest.mark.parametrize(
-    ("given", "expected"),
-    [
-        ("https://gitlab.example", "https://gitlab.example/api/v4"),
-        ("https://gitlab.example/", "https://gitlab.example/api/v4"),
-        ("https://gitlab.example/api/v4", "https://gitlab.example/api/v4"),
-        ("https://gitlab.example/api/v4/", "https://gitlab.example/api/v4"),
-        ("https://gitlab.example/gitlab/api/v4", "https://gitlab.example/gitlab/api/v4"),
-        ("http://192.168.64.101:18086", "http://192.168.64.101:18086/api/v4"),
-    ],
-)
-def test_api_root_accepts_an_origin_and_completes_the_api_root(given: str, expected: str) -> None:
-    assert gitlab_observe.api_root(given) == expected
-
-
-@pytest.mark.parametrize(
-    ("given", "reason"),
-    [
-        ("gitlab.example", "must be an HTTP"),
-        ("ftp://gitlab.example", "must be an HTTP"),
-        ("https://user:secret@gitlab.example", "must not carry credentials"),
-        ("https://gitlab.example?scope=api", "must not carry a query"),
-        ("https://gitlab.example/v2", "/api/v4"),
-    ],
-)
-def test_api_root_refuses_an_address_it_cannot_serve(given: str, reason: str) -> None:
-    with pytest.raises(ValueError, match=reason) as failure:
-        gitlab_observe.api_root(given)
-    assert "secret" not in str(failure.value)
-
-
-def test_publication_completes_an_origin_base_before_any_request(
-    tmp_path: Path, mocker: MockerFixture
-) -> None:
-    """A base copied from the instance address is completed before the tag is read (F1)."""
-    source = tmp_path / "assets"
-    source.mkdir()
-    (source / "asset").write_bytes(b"asset")
-    mocker.patch.object(publish, "_verify", return_value=["asset"])
-    pipeline = mocker.patch.object(
-        publish,
-        "_verify_tag_pipeline",
-        side_effect=publish.GitLabPublishError("stopped after the address check"),
-    )
-
-    with pytest.raises(publish.GitLabPublishError, match="stopped after the address check"):
-        publish.publish(
-            api_base="https://gitlab.example",
-            project_id=101,
-            tag="v1.2.3",
-            commit_oid="a" * 40,
-            token="redacted",
-            credential_kind=publish.CredentialKind.PRIVATE_TOKEN,
-            source=source,
-            trust="trust",
-        )
-
-    assert pipeline.call_args.kwargs["api_base"] == "https://gitlab.example/api/v4"

@@ -15,7 +15,7 @@
       the condition it refuses, and have each `publish` call its own. Done when every refused input appears in the
       message, including a reused workspace's path.
 - [x] 2.2 Make `both` run both preflights and resolve the GitLab credential before it publishes either peer. Done
-      when a reused workspace or a foreign GitLab path leaves `_github` and `_gitlab` uncalled.
+      when a reused workspace or a foreign GitLab path leaves `_github` and `_gitlab_publish` uncalled.
 
 ## 3. The documents
 
@@ -27,3 +27,10 @@
 
 - [x] 4.1 Run `mise run quick` and the full check; record the result with the Change's evidence.
 - [x] 4.2 Exercise the two refusals on the real commands once, so the messages are seen rather than assumed.
+
+## 5. The independent review
+
+- [x] 5.1 Answer each review finding in code or in `design.md` D4, each code answer with a test that failed first.
+      Done when an address with no host or an invalid port stops `both` before GitHub publishes, `gitlab` takes no
+      `--credential` or `--trust`, and the publication tests pass.
+- [ ] 5.2 Run the full proof on the commit that answers the review. Done when it passes on that commit.

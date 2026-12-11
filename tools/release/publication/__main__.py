@@ -72,24 +72,35 @@ def _bundle(*, repository: str, tag: str, commit_oid: str, output: Path) -> None
 
 
 def _gitlab_token(*, api_base: str, credential_kind: gitlab.CredentialKind) -> str:
-    """Return the credential of one declared kind from its own source alone."""
+    """Return the credential of one declared kind from its own source alone, or name that source."""
     if credential_kind is gitlab.CredentialKind.GLAB:
         return gitlab.glab_login(api_base)
-    return os.environ.get(_GITLAB_TOKEN_VARIABLES[credential_kind], "")
+    variable = _GITLAB_TOKEN_VARIABLES[credential_kind]
+    token = os.environ.get(variable, "")
+    if not token:
+        raise gitlab.GitLabPublishError(
+            f"GitLab {credential_kind.value} credential is unavailable; set {variable}"
+        )
+    return token
 
 
 def _gitlab_inputs(*, api_base: str, credential_kind: gitlab.CredentialKind) -> tuple[str, str]:
     """Return the credential of one declared kind and the release trust, or name what is missing."""
-    token = _gitlab_token(api_base=api_base, credential_kind=credential_kind)
+    missing: list[str] = []
+    token = ""
+    try:
+        token = _gitlab_token(api_base=api_base, credential_kind=credential_kind)
+    except gitlab.GitLabPublishError as error:
+        missing.append(str(error))
     trust = os.environ.get("RELEASE_ASSET_TRUST", "")
-    if not token or not trust:
-        raise gitlab.GitLabPublishError(
-            f"GitLab {credential_kind.value} credential or release trust is unavailable"
-        )
+    if not trust:
+        missing.append("GitLab release trust is unavailable; set RELEASE_ASSET_TRUST")
+    if missing:
+        raise gitlab.GitLabPublishError("; ".join(missing))
     return token, trust
 
 
-def _gitlab(
+def _gitlab_publish(
     *,
     api_base: str,
     project_id: int,
@@ -97,12 +108,10 @@ def _gitlab(
     commit_oid: str,
     assets: Path,
     credential_kind: gitlab.CredentialKind,
-    credential: str | None = None,
-    trust: str | None = None,
+    credential: str,
+    trust: str,
 ) -> None:
-    """Publish or verify one exact GitLab release."""
-    if credential is None or trust is None:
-        credential, trust = _gitlab_inputs(api_base=api_base, credential_kind=credential_kind)
+    """Publish one exact GitLab release with the inputs its caller has already read."""
     state = gitlab.publish(
         api_base=api_base,
         project_id=project_id,
@@ -114,6 +123,29 @@ def _gitlab(
         trust=trust,
     )
     print(f"GitLab release {state}: {tag}")
+
+
+def _gitlab(
+    *,
+    api_base: str,
+    project_id: int,
+    tag: str,
+    commit_oid: str,
+    assets: Path,
+    credential_kind: gitlab.CredentialKind,
+) -> None:
+    """Publish or verify one exact GitLab release."""
+    credential, trust = _gitlab_inputs(api_base=api_base, credential_kind=credential_kind)
+    _gitlab_publish(
+        api_base=api_base,
+        project_id=project_id,
+        tag=tag,
+        commit_oid=commit_oid,
+        assets=assets,
+        credential_kind=credential_kind,
+        credential=credential,
+        trust=trust,
+    )
 
 
 def _both(
@@ -128,7 +160,11 @@ def _both(
     gitlab_credential_kind: gitlab.CredentialKind,
     checkout: Path | None = None,
 ) -> None:
-    """Publish the same immutable bundle through both independent adapters."""
+    """Publish the same immutable bundle through both independent adapters.
+
+    Both peers' inputs are read and refused first, so that neither peer writes while the
+    other cannot; after that, each peer is attempted and every failure is reported.
+    """
     failures: list[str] = []
     try:
         github.preflight(
@@ -143,7 +179,7 @@ def _both(
         )
     except github.GitHubPublishError as error:
         failures.append(f"github: {error}")
-    gitlab_inputs: tuple[str, str] | None = None
+    credential = trust = ""
     try:
         gitlab.preflight(
             api_base=gitlab_api_base,
@@ -152,19 +188,13 @@ def _both(
             commit_oid=commit_oid,
             source=assets,
         )
+        credential, trust = _gitlab_inputs(
+            api_base=gitlab_api_base, credential_kind=gitlab_credential_kind
+        )
     except gitlab.GitLabPublishError as error:
         failures.append(f"gitlab: {error}")
-    else:
-        try:
-            gitlab_inputs = _gitlab_inputs(
-                api_base=gitlab_api_base, credential_kind=gitlab_credential_kind
-            )
-        except gitlab.GitLabPublishError as error:
-            failures.append(f"gitlab: {error}")
-    if failures or gitlab_inputs is None:
-        raise PublicationError("; ".join(failures) or "GitLab inputs are unavailable")
-    credential, trust = gitlab_inputs
-    failures = []
+    if failures:
+        raise PublicationError("; ".join(failures))
     try:
         _github(
             repository=github_repository,
@@ -177,7 +207,7 @@ def _both(
     except github.GitHubPublishError as error:
         failures.append(f"github: {error}")
     try:
-        _gitlab(
+        _gitlab_publish(
             api_base=gitlab_api_base,
             project_id=gitlab_project_id,
             tag=tag,
