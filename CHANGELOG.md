@@ -8,6 +8,8 @@ other's publication authority.
 
 ## [Unreleased]
 
+## [8.0.6] - 2026-12-11
+
 ### Changed
 
 - Move the release runtime to Python 3.14.11 and uv to 0.13.14, and remove both supply holds. The uv 0.13.14
