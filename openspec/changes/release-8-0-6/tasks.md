@@ -27,8 +27,14 @@
       (`mise run dependencies:check`, `mise run dependencies:inspect`). Done when each exits zero and
       `--prepare-release` accepts 8.0.6. `--prepare-release`: `8.0.6 OK`; `openspec validate --all --strict`: 10
       passed, 0 failed; governance successful in 29 s; `mise run quick` 646 passed; both dependency tasks exit zero
-      offline against the pulled 45.25.3 image.
-- [ ] 2.2 Read one independent review of the Change. Done when every Important finding is answered.
+      offline against the pulled 45.25.3 image. All five ran again at the review head and their output is kept in
+      `build/ethos/proxy-864c4964/release-2-1-20261211.txt`.
+- [x] 2.2 Read one independent review of the Change. Done when every Important finding is answered. A fresh agent
+      that had not seen the Change reviewed `173e0d89..05f2ec79` and the Change directory and returned "changes
+      needed": two Important, one Minor, one Nit. Both Important findings are answered in `proposal.md` and D4 (the
+      payload delta is six files under `lifecycle/` plus `pyproject.toml`, and only GitHub's tag pipeline assembles
+      and signs the bundle); the Minor is closed by re-running 2.1's gates; the Nit is deferred to a successor
+      Change. The answers are listed in `design.md` under "Review".
 
 ## 3. Publish and verify
 

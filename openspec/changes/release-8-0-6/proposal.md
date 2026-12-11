@@ -3,8 +3,9 @@
 ## Why
 
 105 commits wait on `dev` since 8.0.5 (tag `v8.0.5` at `049efd61`) with no release recording them. The ones that
-change the payload are the lifecycle repairs inside `src/openai_responses_proxy/lifecycle/` — seven files, 192 lines
-added and 26 removed, covering the transaction's completion, execution and recovery and the record store. The rest
+change the payload are the lifecycle repairs — six files under `src/openai_responses_proxy/lifecycle/` (+190/−24)
+and `pyproject.toml` (+2/−2), seven files and +192/−26 in all — covering the transaction's completion, execution and
+recovery and the record store, together with the filelock runtime pin that moved from 4.3.3 to 4.4.1 on the way. The rest
 change the repository's own behaviour: the supply reader, its hold table and the reading gate; the reproducible
 bundle work; the accepted performance budgets; the quick-quality editing loop; the Renovate Node-release reading;
 and the move to Python 3.14.11 with uv 0.13.14, which lifted both supply holds. The standing supply policy also asks
@@ -32,5 +33,5 @@ Change that made it, and `.openspec.yaml` sets `skip_specs: true`.
 
 ## Impact
 
-The payload is 8.0.5's plus the lifecycle repairs, so a native asset built here differs from 8.0.5's in more than
-`VERSION`. `requires-python` stays `>=3.14,<3.15` and `.config/ci/python-versions` stays `3.14`.
+The payload is 8.0.5's plus the lifecycle repairs and the filelock runtime pin (4.3.3 at 8.0.5, 4.4.2 here), so a
+native asset built here differs from 8.0.5's in more than `VERSION`. `requires-python` stays `>=3.14,<3.15` and `.config/ci/python-versions` stays `3.14`.
