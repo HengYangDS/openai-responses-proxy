@@ -25,5 +25,5 @@
 
 ## 4. Verification
 
-- [ ] 4.1 Run `mise run quick` and the full check; record the result with the Change's evidence.
+- [x] 4.1 Run `mise run quick` and the full check; record the result with the Change's evidence.
 - [x] 4.2 Exercise the two refusals on the real commands once, so the messages are seen rather than assumed.
