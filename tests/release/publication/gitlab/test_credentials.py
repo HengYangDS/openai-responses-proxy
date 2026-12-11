@@ -125,9 +125,17 @@ def test_glab_login_fails_closed_on_a_stderr_transcript_without_a_login(
         publish.glab_login("https://gitlab.example/api/v4")
 
 
-def test_glab_login_requires_an_api_base_host() -> None:
-    with pytest.raises(publish.GitLabPublishError, match="names no host"):
-        publish.glab_login("not-a-url")
+@pytest.mark.parametrize(
+    ("api_base", "reason"),
+    [
+        ("not-a-url", "must be an HTTP"),
+        ("https://:8080", "names no host"),
+        ("https://gitlab.example/gitlab/api/v4", "private-token"),
+    ],
+)
+def test_glab_login_requires_an_address_it_can_read(api_base: str, reason: str) -> None:
+    with pytest.raises(publish.GitLabPublishError, match=reason):
+        publish.glab_login(api_base)
 
 
 @pytest.mark.parametrize(

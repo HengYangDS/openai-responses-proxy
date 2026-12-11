@@ -237,11 +237,15 @@ def test_publication_commands_share_one_semantic_entrypoint(
 
 
 def test_dual_command_projects_the_same_bundle_to_both_peers(
-    tmp_path: Path, mocker: MockerFixture
+    tmp_path: Path, mocker: MockerFixture, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    monkeypatch.setenv("OPENAI_RESPONSES_PROXY_GITHUB_TAG_TRUST", "trust")
+    monkeypatch.setenv("RELEASE_ASSET_TRUST", "trust")
+    monkeypatch.setenv("CI_JOB_TOKEN", "token")
     github_dispatch = mocker.patch.object(commands, "_github")
     gitlab_dispatch = mocker.patch.object(commands, "_gitlab")
     assets = tmp_path / "assets"
+    assets.mkdir()
     workspace = tmp_path / "workspace"
 
     commands._both(
@@ -271,12 +275,19 @@ def test_dual_command_projects_the_same_bundle_to_both_peers(
         commit_oid="a" * 40,
         assets=assets,
         credential_kind=gitlab.CredentialKind.JOB_TOKEN,
+        credential="token",
+        trust="trust",
     )
 
 
 def test_dual_command_attempts_both_peers_before_reporting_failure(
-    tmp_path: Path, mocker: MockerFixture
+    tmp_path: Path, mocker: MockerFixture, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    monkeypatch.setenv("OPENAI_RESPONSES_PROXY_GITHUB_TAG_TRUST", "trust")
+    monkeypatch.setenv("RELEASE_ASSET_TRUST", "trust")
+    monkeypatch.setenv("CI_JOB_TOKEN", "token")
+    assets = tmp_path / "assets"
+    assets.mkdir()
     mocker.patch.object(
         commands,
         "_github",
@@ -291,7 +302,7 @@ def test_dual_command_attempts_both_peers_before_reporting_failure(
             gitlab_project_id=101,
             tag="v1.2.3",
             commit_oid="a" * 40,
-            assets=tmp_path / "assets",
+            assets=assets,
             workspace=tmp_path / "workspace",
             gitlab_credential_kind=gitlab.CredentialKind.JOB_TOKEN,
         )

@@ -82,6 +82,8 @@ def _authentication(kind: CredentialKind, token: str) -> tuple[str, str]:
 def _api_host(api_base: str) -> str:
     """Return the host under which glab stores a login for one GitLab API base."""
     parts = urlsplit(api_base)
+    if parts.scheme not in {"http", "https"} or not parts.netloc:
+        raise GitLabPublishError("GitLab API base must be an HTTP(S) URL")
     if parts.hostname is None:
         raise GitLabPublishError("GitLab API base names no host")
     try:
@@ -222,6 +224,30 @@ def _verify(assets: Path, trust: str, version: str) -> list[str]:
         raise GitLabPublishError(f"release asset verification failed: {error}") from error
 
 
+def preflight(
+    *,
+    api_base: str,
+    project_id: int,
+    tag: str,
+    commit_oid: str,
+    source: Path,
+) -> str:
+    """Refuse each unusable publication input by name and return the exact API root."""
+    try:
+        root = gitlab_observer.api_root(api_base)
+    except ValueError as error:
+        raise GitLabPublishError(str(error)) from error
+    if not identity.is_tag(tag):
+        raise GitLabPublishError(f"GitLab release tag is not a release tag: {tag!r}")
+    if len(commit_oid) not in {40, 64}:
+        raise GitLabPublishError("GitLab release commit must be a full object id")
+    if project_id < 1:
+        raise GitLabPublishError("GitLab project id must be positive")
+    if not source.is_dir() or source.is_symlink():
+        raise GitLabPublishError(f"GitLab release asset directory is invalid: {source}")
+    return root
+
+
 def publish(
     *,
     api_base: str,
@@ -234,14 +260,9 @@ def publish(
     trust: str,
 ) -> str:
     """Upload, re-download, verify, then create or validate one GitLab Release."""
-    if (
-        not api_base.startswith(("http://", "https://"))
-        or not identity.is_tag(tag)
-        or len(commit_oid) not in {40, 64}
-    ):
-        raise GitLabPublishError("GitLab API base, release tag or commit is invalid")
-    if project_id < 1 or not source.is_dir() or source.is_symlink():
-        raise GitLabPublishError("GitLab project or release asset directory is invalid")
+    api_base = preflight(
+        api_base=api_base, project_id=project_id, tag=tag, commit_oid=commit_oid, source=source
+    )
     with tempfile.TemporaryDirectory(
         prefix=f"{product_identity.PRODUCT_SLUG}-gitlab-release-"
     ) as name:

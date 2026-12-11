@@ -240,8 +240,17 @@ mise exec --locked -- uv run --locked --no-sync python -m tools.release.publicat
   --gitlab-credential-kind glab
 ```
 
-Two protected execution inputs carry trust. `github` and `both` read
-`OPENAI_RESPONSES_PROXY_GITHUB_TAG_TRUST`, the product tag trust anchor that
+`--gitlab-api-base` names either the instance origin, such as
+`http://192.168.64.101:18086`, or a path that already ends in `/api/v4`. An
+origin is completed to `/api/v4` before any request; any other path is refused,
+naming the value, before a request is sent. `--workspace` must be a new or empty
+directory: the publisher downloads the published assets into it to compare their
+bytes, so a reused one is refused rather than merged with earlier files. `both`
+runs both peers' input checks and reads the GitLab credential before it
+publishes to either peer, so one peer's unusable input stops the run before the
+other peer's Release is created.
+
+Two protected execution inputs carry trust. `github` and `both` read`OPENAI_RESPONSES_PROXY_GITHUB_TAG_TRUST`, the product tag trust anchor that
 `$PRODUCT_TAG_ALLOWED_SIGNERS` names for `verify`; `github`, `gitlab`, `both`
 and `bundle` read `RELEASE_ASSET_TRUST`, the value of the public variable
 `OPENAI_RESPONSES_PROXY_RELEASE_ASSET_TRUST` described below. Each carries the
@@ -250,7 +259,9 @@ writes the value to an allowed-signers file of its own, so a path is refused as
 `GitHub release tag signature is invalid` or as
 `release asset signature is invalid`. `verify` takes its anchors the other way:
 `--gitlab-anchor` and `--github-anchor` each name a regular allowed-signers
-file, not a symlink. `--gitlab-credential-kind glab` reads the login `glab` holds
+file, not a symlink. The tag anchor and the release-asset anchor are different
+files, and a command that reads one refuses the other's text; the installer's
+`--trust-anchor` takes the release-asset anchor. `--gitlab-credential-kind glab` reads the login `glab` holds
 for the host of `--gitlab-api-base`, in its configuration or the operating
 system keyring, and sends it as `Authorization: Bearer`;
 `--gitlab-credential-kind job-token` reads `CI_JOB_TOKEN` and sends `JOB-TOKEN`;

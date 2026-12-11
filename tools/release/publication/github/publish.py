@@ -67,6 +67,36 @@ def verify_remote_tag(
         raise GitHubPublishError("GitHub release tag does not match local immutable objects")
 
 
+def preflight(
+    *,
+    repository: str,
+    tag: str,
+    commit_oid: str,
+    checkout: Path,
+    tag_trust: str,
+    asset_trust: str,
+    source: Path,
+    workspace: Path,
+) -> None:
+    """Refuse each unusable publication input by name, before any network or disk effect."""
+    if not repository:
+        raise GitHubPublishError("GitHub publication repository is empty")
+    if not identity.is_tag(tag):
+        raise GitHubPublishError(f"GitHub release tag is not a release tag: {tag!r}")
+    if len(commit_oid) not in {40, 64}:
+        raise GitHubPublishError("GitHub release commit must be a full object id")
+    if not checkout.is_dir():
+        raise GitHubPublishError(f"GitHub release checkout is not a directory: {checkout}")
+    if not tag_trust.strip():
+        raise GitHubPublishError("GitHub tag trust anchor is empty")
+    if not asset_trust.strip():
+        raise GitHubPublishError("GitHub release asset trust anchor is empty")
+    if not source.is_dir() or source.is_symlink():
+        raise GitHubPublishError(f"GitHub release asset directory is invalid: {source}")
+    if workspace.exists() and (workspace.is_symlink() or any(workspace.iterdir())):
+        raise GitHubPublishError(f"GitHub publication workspace must be new or empty: {workspace}")
+
+
 def publish(
     *,
     repository: str,
@@ -79,18 +109,16 @@ def publish(
     workspace: Path,
 ) -> str:
     """Verify source, publish one exact release, and prove downloaded byte parity."""
-    if (
-        not repository
-        or not identity.is_tag(tag)
-        or len(commit_oid) not in {40, 64}
-        or not checkout.is_dir()
-        or not tag_trust.strip()
-        or not asset_trust.strip()
-        or not source.is_dir()
-        or source.is_symlink()
-        or (workspace.exists() and (workspace.is_symlink() or any(workspace.iterdir())))
-    ):
-        raise GitHubPublishError("GitHub publication inputs are invalid")
+    preflight(
+        repository=repository,
+        tag=tag,
+        commit_oid=commit_oid,
+        checkout=checkout,
+        tag_trust=tag_trust,
+        asset_trust=asset_trust,
+        source=source,
+        workspace=workspace,
+    )
     workspace.mkdir(parents=True, exist_ok=True)
     tag_oid, checked_commit = _local_tag_identity(checkout, tag, commit_oid)
     _verify_source(checkout, tag, tag_trust)
