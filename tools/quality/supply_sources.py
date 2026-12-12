@@ -103,7 +103,7 @@ def _github(repository: str) -> dict[str, dt.datetime]:
         timeout=30,
         env={**os.environ, "GH_PROMPT_DISABLED": "1"},
     )
-    found = {}
+    found: dict[str, dt.datetime] = {}
     for item in json.loads(completed.stdout or "[]"):
         if item["draft"] or item["prerelease"] or not item["published_at"]:
             continue
