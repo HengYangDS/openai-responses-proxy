@@ -8,19 +8,21 @@
       the current UTC day, so the 2026-12-12 heading was read after midnight UTC.
 - [x] 1.2 Record 8.0.7 in `CHANGELOG.md` under `## [8.0.7] - 2026-12-12`. Done when `## [Unreleased]` holds no entry
       and the released section states what the publication-input Change fixed and what the supply refresh moved.
-      `## [Unreleased]` is empty; the section carries two `Fixed` entries and one `Changed` entry with the recorded
-      reading's time.
+      `## [Unreleased]` is empty; the section carries one `Fixed` entry and one `Changed` entry whose times match the
+      recorded reading.
 - [x] 1.3 Read the declared supply at the release head and take its admissible moves. Done when the reading kept in
-      `docs/evidence/supply-reading.json` reports no move due and `mise run supply` exits 0. The release took
-      cyclopts 5.7.3 to 5.7.4, filelock 4.4.2 to 4.5.0, ruff 0.17.6 to 0.17.7, ty 1.3.0 to 1.4.0, Renovate 45.25.3
-      to 45.28.5 at `sha256:17338ec3…`, and argcomplete 3.8.0 to 3.9.1, distlib 0.4.4 to 0.4.5, virtualenv 21.17.2 to
-      21.17.3 in `uv.lock`; the recorded reading (2026-12-11T23:50:28Z) reports 48 rows, 0 moves and 6 held, and
-      `mise run supply` exits 0.
+      `docs/evidence/supply-reading.json` reports no move due and `mise run supply` exits 0. Three reads named the
+      moves: five at 2026-12-11T23:34:06Z (cyclopts 5.7.3→5.7.4, ruff 0.17.6→0.17.7, ty 1.3.0→1.4.0, Renovate
+      45.25.3→45.28.4, three `uv.lock` entries), filelock 4.4.2→4.5.0 at 23:48:31Z, and none at 23:49:40Z. Six moves
+      are applied: those five plus filelock, with the image pin at 45.28.5, which crossed the age 46 s after the
+      first read; the three `uv.lock` entries are argcomplete 3.8.0→3.9.1, distlib 0.4.4→0.4.5 and virtualenv
+      21.17.2→21.17.3. The recorded reading reports 48 rows, 0 moves and 6 held.
 - [x] 1.4 Run the predecessor fixture's admission locally against the published 8.0.6 asset, as a change that sets a
-      new `VERSION` requires. Done when `admitted_predecessor` from `tests.release.compatibility.fixtures` exits
-      without assertion error and the reading is kept in the lane's evidence. It printed
-      `admitted 8.0.6 < 8.0.7: executable present True`; the trust anchor (sha256 `b30c0749…`) verified 8.0.6's
-      `SHA256SUMS.sig` (`build/ethos/proxy-358ac825/predecessor-admission.txt`).
+      new `VERSION` requires. Done when `admitted_predecessor`
+      (`tests/release/compatibility/fixtures.py:81`) runs under pytest without assertion error and its reading is
+      kept. The run admitted 8.0.6 < 8.0.7 with the executable present, and the trust anchor (sha256 `b30c0749…`)
+      verified 8.0.6's `SHA256SUMS.sig`; the reading is in the root repository's
+      `build/ethos/proxy-358ac825/predecessor-admission.txt`.
 
 ## 2. Verify the release record
 
