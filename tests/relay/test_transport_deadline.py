@@ -407,7 +407,8 @@ class TestTransportDeadline(InputTransportFixture):
             assert accepted.is_set()
             assert handler.statuses == [504]
             assert json.loads(handler.output())["error"]["code"] == "upstream_deadline_exceeded"
-            assert len(tls_budgets) == 1 and tls_budgets[0] == pytest.approx(0.15, abs=0.01), (
+            assert len(tls_budgets) == 1, f"handshake armed {len(tls_budgets)} times"
+            assert tls_budgets[0] == pytest.approx(0.15, abs=0.01), (
                 f"handshake armed with {tls_budgets} of a 0.4s exchange"
             )
             assert elapsed < 2.0, f"a 0.4s exchange returned after {elapsed:.3f}s"

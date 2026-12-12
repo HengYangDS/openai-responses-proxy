@@ -20,7 +20,7 @@ handshake was armed with the remaining 0.15 s, and that the call returns within 
 | Designed wall clock                    | 0.25 s of accounted connect plus at most 0.15 s of handshake   | the stepped connect and the arming at `upstream.py:172` |
 | Hosted measurement                     | 0.672 s against a 0.55 s bound                                 | GitHub run 48918968835, job 150453139809                |
 | Armed handshake budget by construction | exactly 0.15 s of the 0.4 s timeout                            | `min(0.4, 0.4 − 0.25)` after the stepped connect        |
-| Local call duration                    | 0.16–0.17 s in ten consecutive runs                            | `--durations` in the kept repeat logs                   |
+| Local call duration                    | 0.16 s in ten consecutive runs                                 | `--durations` in the kept repeat logs                   |
 | Sibling deterministic proof            | 26.8 s recorded at `wrap_socket` of a 30 s timeout after 3.2 s | `test_verified_tls_cannot_refund_time_spent_connecting` |
 
 The sibling test records `sock.gettimeout()` inside a patched `wrap_socket` and asserts the armed value, so the
@@ -48,8 +48,8 @@ failure for that sibling and keeps this test's short wall-clock expiry.
 `_upstream_tls_context()` builds for production, and its `wrap_socket` records `sock.gettimeout()` before delegating,
 as the sibling test does. The patch sits inside the real connect path, so the recorded number is the timeout the
 handshake runs under. The connect phase advances the patched `time.monotonic` by exactly 0.25 s and spends no real
-time, so the re-arming computes `min(0.4, 0.4 − 0.25) = 0.15` exactly, and the assertion is
-`len(tls_budgets) == 1 and tls_budgets[0] == pytest.approx(0.15, abs=0.01)`. The tolerance is float slack, not a
+time, so the re-arming computes `min(0.4, 0.4 − 0.25) = 0.15` exactly, and the test asserts
+`len(tls_budgets) == 1` and `tls_budgets[0] == pytest.approx(0.15, abs=0.01)`. The tolerance is float slack, not a
 range: an assertion such as `0 < budget <= 0.2` would accept a budget of 0.001 s, which a correct arming cannot
 produce.
 
@@ -60,8 +60,8 @@ clock; a frozen clock would leave that path untested. So the clock stays live an
 Every real wait left in the test is the 0.15 s socket timeout of the silent handshake, which is the thing the test
 intends to measure.
 
-**D2 — The wall-clock assertion bounds liveness only, at `elapsed < 2.0`.** Measured here, the call takes 0.17 s
-(`--durations=1`, ten repeats 0.16–0.17 s). The 2.0 bound is about 12× that call, about 5× the 0.40 s the design
+**D2 — The wall-clock assertion bounds liveness only, at `elapsed < 2.0`.** Measured here, the call takes 0.16 s
+(`--durations=1`, ten repeats, each 0.16 s). The 2.0 bound is about 12× that call, about 5× the 0.40 s the design
 allows (0.25 + 0.15), and about 3× the 0.672 s the hosted runner measured. It does not detect a bounded extra cost:
 an exchange that spends, say, 1.0 s more than designed still passes. That split is intended: D1 decides whether the
 budget is right, and D2 decides only whether the exchange returned at all — the peer holds the connection for up to
@@ -94,8 +94,8 @@ returning, but they do not separate class 1, which is why the budget assertion e
 
 ## Risks / Trade-offs
 
-**R1 — A heavily loaded runner can still exceed 2.0 s.** That is about 12× the 0.17 s local call and about 5× the
-0.40 s design, so the margin is bounded but finite; ten consecutive runs at nice 15 took 0.16–0.17 s each. A failure
+**R1 — A heavily loaded runner can still exceed 2.0 s.** That is about 12× the 0.16 s local call and about 5× the
+0.40 s design, so the margin is bounded but finite; ten consecutive runs at nice 15 took 0.16 s each. A failure
 there is an environment limit rather than a product defect, and its message records the measured `elapsed`.
 
 **R2 — The test still runs a real 0.15 s socket timeout against a silent peer.** That is intended: the real wait is
