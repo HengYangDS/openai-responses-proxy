@@ -52,9 +52,9 @@ UNBOUNDED_ACCEPT = math.inf
 # asserts a product budget where the product arms it" and "A test's elapsed bound states liveness"
 # in the quality-boundaries specification own the rule. The budget is asserted by status, error
 # code, an armed timeout or a clock the test steps, and the path the test refuses either fails those
-# assertions or takes longer than this bound. Budgets here run from 0.04 s to 1.0 s, so headroom runs
-# from 1.96 s to 1.0 s; the largest delay recorded from a hosted runner was above 1.4 s on a 0.4 s
-# budget (2026-12-11), so a test whose budget approaches this bound declares its own.
+# assertions or takes longer than this bound. Budgets here run from 0.04 s to 1.0 s, so headroom
+# runs from 1.96 s to 1.0 s; the largest delay recorded from a hosted runner was above 1.4 s on a
+# 0.4 s budget (2026-12-11), so a test whose budget approaches this bound declares its own.
 LIVENESS_SECONDS = 2.0
 
 
