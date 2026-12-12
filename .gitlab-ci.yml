@@ -320,8 +320,18 @@ commit-admission:
   before_script:
     - test "${ETHOS_COMMIT_ALLOWED_SIGNERS:-}" != "${ETHOS_COMMIT_ALLOWED_SIGNERS+${ETHOS_COMMIT_ALLOWED_SIGNERS%%[![:space:]]*}}"
     - mise install --locked
-    - apt-get update -qq
-    - apt-get install -qq -y --no-install-recommends git libatomic1 openssh-client
+    - |-
+      set --
+      for package in git libatomic1 openssh-client; do
+        [ "$(dpkg-query -W -f "\${db:Status-Status}" "$package" 2>/dev/null)" = installed ] || set -- "$@" "$package"
+      done
+      if [ "$#" -eq 0 ]; then
+        echo "present: git libatomic1 openssh-client"
+      else
+        echo "installing: $*"
+        apt-get update -qq
+        apt-get install -qq -y --no-install-recommends "$@"
+      fi
     - mise exec --locked -- ethos hook bind-trust --apply --root . --json
   script:
     - mise exec --locked -- ethos hook commit-range --target-ref "$OPENAI_RESPONSES_PROXY_COMMIT_TARGET" --proposed-head "$OPENAI_RESPONSES_PROXY_COMMIT_HEAD" --remote-head "$OPENAI_RESPONSES_PROXY_COMMIT_BASE" --remote "$OPENAI_RESPONSES_PROXY_COMMIT_PEER" --trusted-baseline refs/remotes/origin/dev --root . --json
@@ -357,8 +367,18 @@ commit-admission-accepted:
   before_script:
     - test "${ETHOS_COMMIT_ALLOWED_SIGNERS:-}" != "${ETHOS_COMMIT_ALLOWED_SIGNERS+${ETHOS_COMMIT_ALLOWED_SIGNERS%%[![:space:]]*}}"
     - mise install --locked
-    - apt-get update -qq
-    - apt-get install -qq -y --no-install-recommends git libatomic1 openssh-client
+    - |-
+      set --
+      for package in git libatomic1 openssh-client; do
+        [ "$(dpkg-query -W -f "\${db:Status-Status}" "$package" 2>/dev/null)" = installed ] || set -- "$@" "$package"
+      done
+      if [ "$#" -eq 0 ]; then
+        echo "present: git libatomic1 openssh-client"
+      else
+        echo "installing: $*"
+        apt-get update -qq
+        apt-get install -qq -y --no-install-recommends "$@"
+      fi
     - mise exec --locked -- ethos hook bind-trust --apply --root . --json
   script:
     - mise exec --locked -- ethos hook commit-range --target-ref "$OPENAI_RESPONSES_PROXY_COMMIT_TARGET" --proposed-head "$OPENAI_RESPONSES_PROXY_COMMIT_HEAD" --remote-head "$OPENAI_RESPONSES_PROXY_COMMIT_BASE" --remote "$OPENAI_RESPONSES_PROXY_COMMIT_PEER" --trusted-baseline refs/remotes/origin/dev --root . --json

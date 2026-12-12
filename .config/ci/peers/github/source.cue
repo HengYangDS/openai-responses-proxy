@@ -31,11 +31,8 @@ _sourceJobs: {
 				install_args: #Toolchains.ethos
 			}
 		}, {
-			name: "Refresh native ETHOS Linux prerequisite metadata"
-			run:  "sudo apt-get update -qq"
-		}, {
-			name: "Install native ETHOS Linux prerequisites"
-			run:  "sudo \(#EthosRelease.linuxInstall)"
+			name: "Provide native ETHOS Linux prerequisites"
+			run:  (#EthosRelease.#linuxProvide & {privilege: "sudo "}).run
 		}, {
 			name: "Bind the external public commit trust"
 			run:  #EthosRelease.bindTrust
