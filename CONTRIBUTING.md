@@ -174,6 +174,14 @@ flowchart LR
 
 - Add a failing regression before changing behavior.
 - Keep expected failures free of traceback and warning noise.
+- Assert a product budget where the product arms it, and let a timing assertion
+  state liveness only: the budget through the status, the error code, the timeout
+  the connection or stream carries, or a clock the test steps; the elapsed time
+  through the constant `tests/serving/handoff/fixtures.py` declares. The two
+  requirements are "A test asserts a product budget where the product arms it"
+  and "A test's elapsed bound states liveness" in
+  [quality boundaries](openspec/specs/quality-boundaries/spec.md), and the
+  constant's comment says what it covers.
 - Keep statement and measured branch coverage strictly above 95% independently
   for the product package, repository tools, and Nox orchestration. Native
   coverage configuration owns those roots, including unexecuted namespace modules;
