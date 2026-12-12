@@ -29,13 +29,20 @@
 - [x] 2.1 Run `tools.release.metadata --prepare-release`, governance, the Nox quality session,
       `openspec validate --all --strict`, and the dependency-policy gates the pin moves trigger
       (`mise run dependencies:check`, `mise run dependencies:inspect`). Done when each exits zero and
-      `--prepare-release` accepts 8.0.7. `--prepare-release`: `release and governance metadata: 8.0.7 OK` at
-      2026-12-12T00:00:00Z; `openspec validate --all --strict`: 10 passed, 0 failed; `nox -s governance`:
-      successful in 26 s; `mise run quick`: `646 passed, 26 deselected, 7 subtests` in 35 s at `c5ad841`; both
-      dependency tasks exit 0 offline against the pulled 45.28.5 image. The first quick run failed on ty 1.4.0's
-      `unsound-return` at `tools/quality/supply_sources.py:113`; the repair at `c5ad841` passed every gate.
-- [ ] 2.2 Read one independent review of the Change. Done when every Important finding is answered in `design.md`
-      under "Review" and, where it changes the record, in the documents it names.
+      `--prepare-release` accepts 8.0.7. Re-run at the answered head `28738933`, each reading kept in
+      `build/ethos/proxy-358ac825/`: `--prepare-release` printed `release and governance metadata: 8.0.7 OK`
+      (00:52:21Z, `prepare-release-28738933.log`); `openspec validate --all --strict` reported 10 passed, 0 failed
+      (00:52:22Z, `openspec-validate-28738933.log`); `nox -s governance` was successful in 27 s (00:52:50Z,
+      `governance-28738933.log`); both dependency tasks exit 0 offline against the pulled 45.28.5 image (00:52:51Z
+      `dependencies-check-28738933.log`, 00:52:54Z `dependencies-inspect-28738933.log`); `mise run quick` reported
+      646 passed, 26 deselected, 7 subtests in 38 s (released 00:55:10Z, `quick-28738933.log`). The first quick run
+      failed on ty 1.4.0's `unsound-return` at `tools/quality/supply_sources.py:113`; the repair at `c5ad841`
+      passed every gate.
+- [x] 2.2 Read one independent review of the Change. Done when every Important finding is answered in `design.md`
+      under "Review" and, where it changes the record, in the documents it names. A fresh agent session that had not
+      seen the Change read it at `ae504be1` and returned 4 Important, 5 Minor and 3 Nit. The answers are in
+      `design.md` "Review" and in `CHANGELOG.md`, `proposal.md` and tasks 1.2–1.4, committed at `28738933`; one Nit
+      (the supplied reading's absolute `root` field) is deferred deliberately and recorded there as open.
 
 ## 3. Publish and verify
 
