@@ -65,6 +65,18 @@ class TestCatalogDeadline(InputTransportFixture):
         mocker.patch.object(
             responses, "_SETTINGS", config.load({"OPENAI_RESPONSES_PROXY_CATALOG_TIMEOUT": "0.04"})
         )
+        # The exchange's clock moves only when the upstream read spends 0.01 s of the 0.04 s
+        # budget, so the remaining budget at the first write is exactly 0.03 s whatever the
+        # runner's speed. The armed write timeout itself still blocks in real time.
+        now = [100.0]
+        mocker.patch.object(time, "monotonic", side_effect=lambda: now[0])
+        scripted_read = upstream.read1
+
+        def read_spending_budget(amount: int = -1) -> bytes:
+            now[0] += 0.01
+            return scripted_read(amount)
+
+        mocker.patch.object(upstream, "read1", side_effect=read_spending_budget)
         connection, peer = socket.socketpair()
         write_timeouts: list[float | None] = []
 
@@ -94,20 +106,19 @@ class TestCatalogDeadline(InputTransportFixture):
             connection.setsockopt(socket.SOL_SOCKET, socket.SO_SNDBUF, 4096)
             peer.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 4096)
             with socketserver.TCPServer(("127.0.0.1", 0), StalledWriter) as native_server:
-                started = time.monotonic()
+                started = time.perf_counter()
 
                 StalledWriter(connection, ("127.0.0.1", 0), native_server)
 
-                assert time.monotonic() - started < LIVENESS_SECONDS
+                assert time.perf_counter() - started < LIVENESS_SECONDS
                 assert handler.statuses == [200]
                 assert handler.close_connection
-                # Every write before the stall is armed with what is left of the 0.04 s
-                # catalog budget, never with the connection's own 0.3 s, and the exchange
-                # restores that timeout when it ends.
-                assert write_timeouts, "the native writer recorded no write"
-                for armed in write_timeouts:
-                    assert armed is not None
-                    assert 0 < armed <= 0.04, f"a write was armed with {armed} of a 0.04s budget"
+                # The peer reads nothing, so the first chunk's write is the one that stalls. It is
+                # armed with what is left of the budget after the read, neither the connection's
+                # own 0.3 s nor a fresh 0.04 s, and the exchange restores 0.3 s when it ends.
+                assert write_timeouts == [pytest.approx(0.03)], (
+                    f"the stalled write was armed with {write_timeouts} of a 0.04s budget"
+                )
                 assert connection.gettimeout() == 0.3
                 closed.assert_called_once_with()
         assert connection.fileno() == peer.fileno() == -1
