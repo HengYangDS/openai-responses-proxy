@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import http.client
-import io
 import json
 import socket
 import socketserver
@@ -34,6 +33,7 @@ from tests.serving.handoff.fixtures import ScriptedUpstream
 from tests.serving.handoff.fixtures import proxy_is_up
 
 if TYPE_CHECKING:
+    import io
     from http.server import BaseHTTPRequestHandler
 
     from pytest_mock import MockerFixture
