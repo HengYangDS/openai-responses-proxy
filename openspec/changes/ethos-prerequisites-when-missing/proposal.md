@@ -11,15 +11,18 @@ the job installs nothing from it. A job a runner took is a verdict
 could not be published on either Forge.
 
 The step refreshes every package source on the image before it installs three packages that the
-image already lists among its software (Git and OpenSSH client), so commit admission depends on
-the availability of sources it never uses.
+image already carries — the last passing admission on the same image found `git`, `libatomic1` and
+`openssh-client` installed — so commit admission depends on the availability of sources it never
+uses.
 
 ## What Changes
 
 - Commit admission provides ETHOS's Linux prerequisites (`git`, `libatomic1`, `openssh-client`)
   with one command, owned once in the CUE model and projected to both peers: it asks dpkg which of
   them are installed, and only when some are missing does it refresh the package lists and install
-  exactly those. An image that carries all three contacts no package source.
+  exactly those. An image that carries all three contacts no package source and keeps the versions
+  it ships; on GitHub this stops the upgrade of `libatomic1` and the GCC 14 runtime family that the
+  install performed as a side effect.
 - GitHub's two steps "Refresh native ETHOS Linux prerequisite metadata" and "Install native ETHOS
   Linux prerequisites" become one step, "Provide native ETHOS Linux prerequisites"; GitLab's two
   `before_script` lines become the same command without `sudo`.
@@ -37,12 +40,14 @@ None.
 ### Modified Capabilities
 
 None. Commit admission keeps the same packages, the same order and the same refusal when a
-package cannot be provided.
+package cannot be provided; where all three are installed, their versions now follow the image
+(design R4).
 
 ## Impact
 
-`.config/ci/graph/proof.cue`, the two peer models, their two projections, and the workflow tests
+`.config/ci/graph/proof.cue`, the two peer models and the new `.config/ci/peers/retention.cue`,
+their three projections, `tools/ci/project.py`, `CONTRIBUTING.md`, and the tests
 (`tests/forge/workflows/`: `test_supply.py`, `fixtures.py` and the new
-`test_ethos_prerequisites.py`). No source, dependency, release asset or published artifact
+`test_ethos_prerequisites.py`; `tests/ci/test_projection.py`). No source, dependency, release asset or published artifact
 changes. Out of scope: GitLab's Python jobs, which refresh only the Debian sources of their own
 images, and the release and Windows jobs, which do not run apt.
