@@ -39,7 +39,8 @@ package cannot be provided.
 
 ## Impact
 
-`.config/ci/graph/proof.cue`, the two peer models, their two projections and
-`tests/forge/workflows/test_supply.py`. No source, dependency, release asset or published artifact
+`.config/ci/graph/proof.cue`, the two peer models, their two projections, and the workflow tests
+(`tests/forge/workflows/`: `test_supply.py`, `fixtures.py` and the new
+`test_ethos_prerequisites.py`). No source, dependency, release asset or published artifact
 changes. Out of scope: GitLab's Python jobs, which refresh only the Debian sources of their own
 images, and the release and Windows jobs, which do not run apt.
