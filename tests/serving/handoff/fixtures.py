@@ -48,10 +48,13 @@ PACKAGED_EXECUTABLE_START_TIMEOUT_SECONDS = 60
 # The stamp of an accept whose bound no reading of the clock passes, for the contracts of a
 # handoff that are not about the bound of its begin.
 UNBOUNDED_ACCEPT = math.inf
-# A test's wall-clock bound says only that a bounded operation returned. The budget itself is
-# asserted by status, error code or armed timeout, and the path the test refuses either fails
-# those assertions or takes longer than this bound. Each budget these tests guard is at most
-# 1.0 s, so a loaded runner has at least 1.0 s before an honest run fails.
+# A test's wall-clock bound says only that a bounded operation returned; the requirements "A test
+# asserts a product budget where the product arms it" and "A test's elapsed bound states liveness"
+# in the quality-boundaries specification own the rule. The budget is asserted by status, error
+# code, an armed timeout or a clock the test steps, and the path the test refuses either fails those
+# assertions or takes longer than this bound. Budgets here run from 0.04 s to 1.0 s, so headroom runs
+# from 1.96 s to 1.0 s; the largest delay recorded from a hosted runner was above 1.4 s on a 0.4 s
+# budget (2026-12-11), so a test whose budget approaches this bound declares its own.
 LIVENESS_SECONDS = 2.0
 
 
