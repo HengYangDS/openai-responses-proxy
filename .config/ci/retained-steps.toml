@@ -1,19 +1,19 @@
 [[step]]
 class = 'operating-system-glue'
-evidence = "GitHub job 150557896799 (ubuntu-24.04 20261129.29.1) failed at a full refresh on packages.microsoft.com, a source the job does not use; GitLab pipeline 23361 installed the packages on the Mise Debian image; tests/forge/workflows/test_ethos_prerequisites.py runs both projections under each peer's shell options."
+evidence = "GitHub job 150557896799 (ubuntu-24.04 20261129.29.1) failed at a full refresh on packages.microsoft.com, a source the job does not use, and job 150505380525 on the same image found all three installed; GitLab job 99203 (Mise Debian 13 image, arm64) installed only openssh-client; tests/forge/workflows/test_ethos_prerequisites.py runs both projections under each peer's shell options."
 file = '.github/workflows/verify.yml'
 jobs = ['commit-admission']
 owner = '#EthosRelease.#linuxProvide in .config/ci/graph/proof.cue'
 platforms = ['linux']
-reason = "ETHOS's Linux release needs git, libatomic1 and openssh-client beside its bundled runtime. apt has no form that installs a package only when it is missing without first refreshing every source, so the step asks dpkg and refreshes and installs only what is missing."
-sha256 = '2a04dd689d17d15ea5235743eadc6fecccc40f168d2e69b323e6aa9077e27875'
+reason = "ETHOS's Linux release needs git, libatomic1, openssh-client beside its bundled runtime. On an image without package lists apt cannot install a missing package without first refreshing every source, so the step asks dpkg and refreshes and installs only what is missing."
+sha256 = 'cb681199784332b3ff14f13acf32c3f173097fb47f132d85328514ce64fd7991'
 
 [[step]]
 class = 'operating-system-glue'
-evidence = "GitHub job 150557896799 (ubuntu-24.04 20261129.29.1) failed at a full refresh on packages.microsoft.com, a source the job does not use; GitLab pipeline 23361 installed the packages on the Mise Debian image; tests/forge/workflows/test_ethos_prerequisites.py runs both projections under each peer's shell options."
+evidence = "GitHub job 150557896799 (ubuntu-24.04 20261129.29.1) failed at a full refresh on packages.microsoft.com, a source the job does not use, and job 150505380525 on the same image found all three installed; GitLab job 99203 (Mise Debian 13 image, arm64) installed only openssh-client; tests/forge/workflows/test_ethos_prerequisites.py runs both projections under each peer's shell options."
 file = '.gitlab-ci.yml'
 jobs = ['commit-admission', 'commit-admission-accepted']
 owner = '#EthosRelease.#linuxProvide in .config/ci/graph/proof.cue'
 platforms = ['linux']
-reason = "ETHOS's Linux release needs git, libatomic1 and openssh-client beside its bundled runtime. apt has no form that installs a package only when it is missing without first refreshing every source, so the step asks dpkg and refreshes and installs only what is missing."
-sha256 = '9a22617f2f82a2c95a086d2f91cd90caf8175c764fcf7f79867096a562321c2a'
+reason = "ETHOS's Linux release needs git, libatomic1, openssh-client beside its bundled runtime. On an image without package lists apt cannot install a missing package without first refreshing every source, so the step asks dpkg and refreshes and installs only what is missing."
+sha256 = '0fa415134ea650d6440f590c418f0f8f06def127f0ddeee6e74fe9b734ffd4e3'
