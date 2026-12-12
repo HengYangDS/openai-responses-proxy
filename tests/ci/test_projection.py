@@ -25,6 +25,7 @@ python: "3.14.7"
 linuxImage: "python:" + python + "-bookworm@sha256:" + strings.Repeat("a", 64)
 }
 #VerificationJobs: quality: session: "quality"
+#RetainedSteps: ""
 """
 
 

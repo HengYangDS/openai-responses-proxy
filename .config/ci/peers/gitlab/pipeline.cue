@@ -30,7 +30,7 @@ gitlab: {
 		before_script: [
 			#CommitTrustPreflight,
 			"mise install --locked",
-			(#EthosRelease.#linuxProvide & {privilege: ""}).run,
+			_gitlabEthosPrerequisites,
 			#EthosRelease.bindTrust,
 		]
 		script: [#CommitAdmission]
@@ -290,3 +290,6 @@ gitlab: {
 		]
 	}
 }
+
+// The Mise image runs as root, so no package-manager call needs a privilege prefix.
+_gitlabEthosPrerequisites: (#EthosRelease.#linuxProvide & {privilege: ""}).run

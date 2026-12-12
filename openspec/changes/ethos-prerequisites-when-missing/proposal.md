@@ -23,6 +23,8 @@ the availability of sources it never uses.
 - GitHub's two steps "Refresh native ETHOS Linux prerequisite metadata" and "Install native ETHOS
   Linux prerequisites" become one step, "Provide native ETHOS Linux prerequisites"; GitLab's two
   `before_script` lines become the same command without `sudo`.
+- ETHOS admits the step as operating-system glue through `.config/ci/retained-steps.toml`, a new
+  projection of the same model whose digests are computed from the projected commands.
 - No product behavior changes; the regenerated `.github/workflows/verify.yml` and `.gitlab-ci.yml`
   are projections of the changed model.
 

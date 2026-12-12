@@ -33,6 +33,7 @@ PROJECTIONS = (
     Projection(ROOT / ".config/ci/python-versions", "#PythonVersions", "text"),
     Projection(ROOT / ".config/mise/python-release", "#ReleaseRuntime.python", "text"),
     Projection(ROOT / ".config/ci/linux-release-image", "#ReleaseRuntime.linuxImage", "text"),
+    Projection(ROOT / ".config/ci/retained-steps.toml", "#RetainedSteps", "text"),
 )
 
 
