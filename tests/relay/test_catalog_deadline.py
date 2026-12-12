@@ -10,8 +10,10 @@ import threading
 import time
 import urllib.error
 from typing import TYPE_CHECKING
+from typing import BinaryIO
 from typing import Literal
 from typing import Never
+from typing import cast
 from typing import override
 
 import pytest
@@ -27,6 +29,7 @@ from tests.relay.fixtures import TimedResponse
 from tests.relay.fixtures import http_error
 from tests.relay.fixtures import proxy_path
 from tests.relay.fixtures import upstream_path
+from tests.serving.handoff.fixtures import LIVENESS_SECONDS
 from tests.serving.handoff.fixtures import ScriptedUpstream
 from tests.serving.handoff.fixtures import proxy_is_up
 
@@ -63,12 +66,27 @@ class TestCatalogDeadline(InputTransportFixture):
             responses, "_SETTINGS", config.load({"OPENAI_RESPONSES_PROXY_CATALOG_TIMEOUT": "0.04"})
         )
         connection, peer = socket.socketpair()
+        write_timeouts: list[float | None] = []
+
+        class RecordedWrites:
+            """Record the timeout the connection carries at each write, then delegate."""
+
+            def __init__(self, stream: BinaryIO) -> None:
+                self._stream = stream
+
+            def write(self, data: bytes) -> int:
+                write_timeouts.append(connection.gettimeout())
+                size: int = self._stream.write(data)
+                return size
+
+            def __getattr__(self, name: str) -> object:
+                return getattr(self._stream, name)
 
         class StalledWriter(socketserver.StreamRequestHandler):
             @override
             def handle(self) -> None:
                 handler.connection = self.connection
-                handler.wfile = self.wfile
+                handler.wfile = cast("BinaryIO", RecordedWrites(self.wfile))
                 responses.relay(handler, "GET")
 
         with connection, peer:
@@ -80,9 +98,16 @@ class TestCatalogDeadline(InputTransportFixture):
 
                 StalledWriter(connection, ("127.0.0.1", 0), native_server)
 
-                assert time.monotonic() - started < 0.2
+                assert time.monotonic() - started < LIVENESS_SECONDS
                 assert handler.statuses == [200]
                 assert handler.close_connection
+                # Every write before the stall is armed with what is left of the 0.04 s
+                # catalog budget, never with the connection's own 0.3 s, and the exchange
+                # restores that timeout when it ends.
+                assert write_timeouts, "the native writer recorded no write"
+                for armed in write_timeouts:
+                    assert armed is not None
+                    assert 0 < armed <= 0.04, f"a write was armed with {armed} of a 0.04s budget"
                 assert connection.gettimeout() == 0.3
                 closed.assert_called_once_with()
         assert connection.fileno() == peer.fileno() == -1
@@ -185,7 +210,7 @@ class TestCatalogDeadline(InputTransportFixture):
 
             responses.relay(handler, "GET")
 
-            assert time.monotonic() - started < 0.65
+            assert time.monotonic() - started < LIVENESS_SECONDS
             if phase == "headers":
                 assert handler.statuses == [504]
                 assert json.loads(handler.output())["error"]["code"] == "catalog_deadline_exceeded"
