@@ -86,6 +86,7 @@ def test_apt_is_reached_only_for_missing_packages(
         stdin=subprocess.DEVNULL,
         capture_output=True,
         text=True,
+        encoding="utf-8",
         check=False,
         timeout=30,
     )
