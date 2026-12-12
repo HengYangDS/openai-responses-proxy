@@ -23,8 +23,8 @@ import pytest
 
 from openai_responses_proxy.relay import connections
 from openai_responses_proxy.relay import exchange as upstream_exchange
-from tests.serving.handoff.fixtures import LIVENESS_SECONDS
 from openai_responses_proxy.relay import upstream as upstream_transport
+from tests.serving.handoff.fixtures import LIVENESS_SECONDS
 
 if TYPE_CHECKING:
     from collections.abc import Generator
