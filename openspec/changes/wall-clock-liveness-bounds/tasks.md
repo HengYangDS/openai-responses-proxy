@@ -48,9 +48,12 @@ Evidence paths below are relative to the root checkout's ignored
 
 ## 3. Verify the change
 
-- [ ] 3.1 Run `mise run quick` and the repository's governance and specification gates on the final head. Done when
-      each exits 0. An earlier run on `cd25d199` passed (`quick-cd25d199-20261212T161803Z.log`); the review's fixes
-      changed the tests after it.
+- [x] 3.1 Run `mise run quick` and the repository's governance and specification gates on the final head. Done when
+      each exits 0. On `f31544b7` the gates exited 0 in the prequeue (governance, prose, spelling, quality, the
+      `tests/quality` rules and the changed tests), OpenSpec `validate --all --strict` reported 10 passed and 0
+      failed, and `mise run quick` exited 0 with 646 passed, 26 deselected and 7 subtests in 36.79 s
+      (`quick-f31544b7-20261212T164116Z.log`). An earlier run on `cd25d199` also passed
+      (`quick-cd25d199-20261212T161803Z.log`), before the review's fixes.
 - [x] 3.2 Read one independent review of the change by a fresh session that has not seen it, and answer it. Done
       when every finding is answered in code or in `design.md` under "Review". The review of `8a79adf0` is answered
       there and in `b64a4854`.
