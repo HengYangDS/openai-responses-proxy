@@ -15,6 +15,7 @@ from typing import Never
 from typing import cast
 from typing import override
 
+import certifi
 import pytest
 
 from openai_responses_proxy.relay import exchange as upstream_exchange
@@ -339,7 +340,7 @@ class TestTransportDeadline(InputTransportFixture):
             upstream.close()
             assert not upstream.thread.is_alive()
 
-    def test_stalled_tls_handshake_closes_within_the_remaining_wall_clock_budget(
+    def test_stalled_tls_handshake_arms_only_the_remaining_budget(
         self, *, mocker: MockerFixture
     ) -> None:
         listener = socket.socket()
@@ -348,9 +349,10 @@ class TestTransportDeadline(InputTransportFixture):
         listener.settimeout(2)
         release = threading.Event()
         accepted = threading.Event()
-        client_context = ssl.create_default_context()
+        client_context = ssl.create_default_context(cafile=certifi.where())
         original_wrap = client_context.wrap_socket
         tls_budgets: list[float | None] = []
+        now = [time.monotonic()]
 
         def hold_handshake() -> None:
             peer, _ = listener.accept()
@@ -364,7 +366,11 @@ class TestTransportDeadline(InputTransportFixture):
 
         def connect(sock: socket.socket, address: tuple[str, int]) -> None:
             original_connect(sock, address)
-            time.sleep(0.25)
+            # Spend the connect phase on a stepped clock, not a real sleep: the
+            # handshake must be armed with the remaining budget whatever the
+            # runner's timer latency is, and a real sleep would spend real time
+            # before that arming (review, 2026-12-12).
+            now[0] += 0.25
 
         def wrap(
             sock: socket.socket,
@@ -386,6 +392,7 @@ class TestTransportDeadline(InputTransportFixture):
             )
 
         mocker.patch.object(socket.socket, "connect", new=connect)
+        mocker.patch.object(time, "monotonic", side_effect=lambda: now[0])
         mocker.patch.object(client_context, "wrap_socket", side_effect=wrap)
         mocker.patch.object(upstream_exchange, "_TLS_CONTEXT", client_context)
         mocker.patch.object(upstream_exchange, "UPSTREAM_TIMEOUT", 0.4)
@@ -400,8 +407,7 @@ class TestTransportDeadline(InputTransportFixture):
             assert accepted.is_set()
             assert handler.statuses == [504]
             assert json.loads(handler.output())["error"]["code"] == "upstream_deadline_exceeded"
-            assert tls_budgets, "the stalled handshake was never armed"
-            assert all(budget is not None and 0 < budget <= 0.2 for budget in tls_budgets), (
+            assert len(tls_budgets) == 1 and tls_budgets[0] == pytest.approx(0.15, abs=0.01), (
                 f"handshake armed with {tls_budgets} of a 0.4s exchange"
             )
             assert elapsed < 2.0, f"a 0.4s exchange returned after {elapsed:.3f}s"

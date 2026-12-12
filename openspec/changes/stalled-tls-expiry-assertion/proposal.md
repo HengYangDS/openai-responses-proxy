@@ -3,9 +3,10 @@
 ## Why
 
 The GitHub dev push of the archived close head `761354e7` (run 48918968835)
-failed one test. `test_stalled_tls_handshake_closes_within_the_remaining_wall_clock_budget`
-asserted `elapsed < 0.55` and measured 0.672 s on a loaded hosted macOS runner
-(`tests/relay/test_transport_deadline.py:379`); the 504 status and
+failed one test.
+`test_stalled_tls_handshake_closes_within_the_remaining_wall_clock_budget`
+(at `761354e7`) asserted `elapsed < 0.55` and measured 0.672 s on a loaded
+hosted macOS runner; the 504 status and
 `upstream_deadline_exceeded` code assertions before it passed, and the exchange
 released its connection. A job a runner took is a verdict
 (`docs/operations/forge-operations.md`), so the failure stopped the dev push's
@@ -20,12 +21,17 @@ the sibling verified-TLS case.
 
 ## What Changes
 
-- `tests/relay/test_transport_deadline.py`: the stalled-TLS test records the
-  timeout armed on the handshake socket and asserts it is the remaining budget
-  (`0 < budget <= 0.2` for a 0.4 s budget after 0.25 s of connect), which
-  catches a renewed budget deterministically; the wall-clock assertion keeps
-  only the liveness claim, that the exchange returns before the server's 3 s
-  hold, at `elapsed < 2.0` instead of `elapsed < 0.55`.
+- `tests/relay/test_transport_deadline.py`:
+  `test_stalled_tls_handshake_closes_within_the_remaining_wall_clock_budget`
+  becomes `test_stalled_tls_handshake_arms_only_the_remaining_budget`. It
+  advances the patched clock 0.25 s inside the connect phase instead of
+  sleeping, records the timeout armed on the handshake socket, and asserts it
+  is exactly the remaining budget — `len(tls_budgets) == 1` and
+  `tls_budgets[0] == pytest.approx(0.15, abs=0.01)` for a 0.4 s budget after a
+  0.25 s connect — which catches a renewed budget deterministically and spends
+  no real time before the arming; the wall-clock assertion keeps only the
+  liveness claim, that the exchange returns before the server's 3 s hold, at
+  `elapsed < 2.0` instead of `elapsed < 0.55`.
 - No product behavior changes.
 
 ## Capabilities
