@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import http.client
+import io
 import json
 import socket
 import socketserver
@@ -10,7 +11,6 @@ import threading
 import time
 import urllib.error
 from typing import TYPE_CHECKING
-from typing import BinaryIO
 from typing import Literal
 from typing import Never
 from typing import cast
@@ -71,7 +71,7 @@ class TestCatalogDeadline(InputTransportFixture):
         class RecordedWrites:
             """Record the timeout the connection carries at each write, then delegate."""
 
-            def __init__(self, stream: BinaryIO) -> None:
+            def __init__(self, stream: io.BufferedIOBase) -> None:
                 self._stream = stream
 
             def write(self, data: bytes) -> int:
@@ -86,7 +86,7 @@ class TestCatalogDeadline(InputTransportFixture):
             @override
             def handle(self) -> None:
                 handler.connection = self.connection
-                handler.wfile = cast("BinaryIO", RecordedWrites(self.wfile))
+                handler.wfile = cast("io.BufferedIOBase", RecordedWrites(self.wfile))
                 responses.relay(handler, "GET")
 
         with connection, peer:
