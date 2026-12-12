@@ -12,9 +12,9 @@
       recorded reading.
 - [x] 1.3 Read the declared supply at the release head and take its admissible moves. Done when the reading kept in
       `docs/evidence/supply-reading.json` reports no move due and `mise run supply` exits 0. Three reads named the
-      moves: five at 2026-12-11T23:34:06Z (cyclopts 5.7.3→5.7.4, ruff 0.17.6→0.17.7, ty 1.3.0→1.4.0, Renovate
-      45.25.3→45.28.4, three `uv.lock` entries), filelock 4.4.2→4.5.0 at 23:48:31Z, and none at 23:49:40Z. Six moves
-      are applied: those five plus filelock, with the image pin at 45.28.5, which crossed the age 46 s after the
+      moves: five at 2026-12-11T23:34:06Z (`cyclopts` 5.7.3→5.7.4, ruff 0.17.6→0.17.7, ty 1.3.0→1.4.0, Renovate
+      45.25.3→45.28.4, three `uv.lock` entries), `filelock` 4.4.2→4.5.0 at 23:48:31Z, and none at 23:49:40Z. Six moves
+      are applied: those five plus `filelock`, with the image pin at 45.28.5, which crossed the age 46 s after the
       first read; the three `uv.lock` entries are argcomplete 3.8.0→3.9.1, distlib 0.4.4→0.4.5 and virtualenv
       21.17.2→21.17.3. The recorded reading reports 48 rows, 0 moves and 6 held.
 - [x] 1.4 Run the predecessor fixture's admission locally against the published 8.0.6 asset, as a change that sets a

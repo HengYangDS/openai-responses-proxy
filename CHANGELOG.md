@@ -21,11 +21,11 @@ other's publication authority.
 
 ### Changed
 
-- Refresh the declared supply. The installed proxy's runtime moves to cyclopts 5.7.4 and filelock 4.5.0, with no
+- Refresh the declared supply. The installed proxy's runtime moves to `cyclopts` 5.7.4 and `filelock` 4.5.0, with no
   interface change; its quality tooling moves to ruff 0.17.7 and ty 1.4.0, whose newer `unsound-return` check
   required one annotation in `tools/quality/supply_sources.py`. The Renovate image moves to 45.28.5, and `uv.lock`
   gains argcomplete 3.9.1, distlib 0.4.5 and virtualenv 21.17.3. The reading recorded at 2026-12-11T23:50:28Z held
-  cyclopts 5.7.5, filelock 4.5.1, OpenSpec 2.4.0, Renovate 45.30.2 and mise 2026.12.6 back; ETHOS's own pin moves
+  `cyclopts` 5.7.5, `filelock` 4.5.1, OpenSpec 2.4.0, Renovate 45.30.2 and mise 2026.12.6 back; ETHOS's own pin moves
   by its own rule and stays outside the refresh.
 
 ## [8.0.6] - 2026-12-11
@@ -48,7 +48,7 @@ other's publication authority.
   is missing from the reading. Remove the entry when a pinned image ships the release.
   Renovate moves 45.24.5 to 45.24.7 at digest `sha256:a9252538…382f`.
 - Move the supply to the newest releases past the age: Python 3.14.10 to 3.14.11 at the development runtime
-  and the release image (`python:3.14.11-bookworm`, at the index digest the tag resolves to), filelock 4.3.3
+  and the release image (`python:3.14.11-bookworm`, at the index digest the tag resolves to), `filelock` 4.3.3
   to 4.4.1 with uv's lock moving platformdirs 4.14.10, python-discovery 1.9.11 and virtualenv 21.17.0
   alongside, and Renovate 45.20.7 to 45.24.5, which was 45.24.4 at the first read and 45.24.5 by the read
   before the archive. `mise run supply` now reads every declared pin from the file
@@ -99,12 +99,12 @@ other's publication authority.
   `dependencies:inspect`, to Renovate 45.20.4, whose index digest the pin
   carries; the uv and npm locks did not change. At the supply reading of
   2026-12-09T06:17:20Z, every Renovate release after 45.20.4, through 45.24.2,
-  was younger than the age, as were filelock 4.4.1 and Python 3.14.11.
+  was younger than the age, as were `filelock` 4.4.1 and Python 3.14.11.
 - Move the local dependency-policy tasks, `mise run dependencies:check` and
   `dependencies:inspect`, to Renovate 45.20.5, whose index digest the pin
   carries; the uv and npm locks did not change. At the supply reading of
   2026-12-09T08:34:27Z, every Renovate release after 45.20.5, through 45.24.4,
-  was younger than the age, as were filelock 4.4.1 and Python 3.14.11.
+  was younger than the age, as were `filelock` 4.4.1 and Python 3.14.11.
 - Move the close refresh's three due pins. The local Node moves from 26.14.0 to
   26.15.0, and `mise lock` resolves the lock's five platform checksums for it;
   on Linux arm64 musl the artifact moves from a source build to the
@@ -118,7 +118,7 @@ other's publication authority.
   `mise lock python` writes the section, its five digests equal the release's
   `SHA256SUMS`, and the release was published 2026-12-01T17:37:37Z, past the
   release age. The close reading of 2026-12-09T15:48:32Z admits no move and
-  holds filelock 4.4.1, Python 3.14.11 (the release image included),
+  holds `filelock` 4.4.1, Python 3.14.11 (the release image included),
   Renovate 45.25.0 and Mise 2026.12.6 as younger than the age.
 
 ### Fixed
