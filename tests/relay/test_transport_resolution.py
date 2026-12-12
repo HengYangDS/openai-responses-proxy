@@ -11,10 +11,10 @@ from typing import Never
 
 from openai_responses_proxy.relay import exchange as upstream_exchange
 from openai_responses_proxy.relay import responses
-from tests.serving.handoff.fixtures import LIVENESS_SECONDS
 from tests.relay.fixtures import InputTransportFixture
 from tests.relay.fixtures import MemoryHandler
 from tests.relay.fixtures import proxy_path
+from tests.serving.handoff.fixtures import LIVENESS_SECONDS
 
 if TYPE_CHECKING:
     from pytest_mock import MockerFixture
