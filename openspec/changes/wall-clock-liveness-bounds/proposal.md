@@ -29,11 +29,18 @@ writer: a 0.04 s budget bounded at 0.2 s, 0.16 s of headroom.
   `tests/relay/test_transport_resolution.py`,
   `tests/relay/test_connection_reuse.py`,
   `tests/serving/handoff/test_control.py` and
-  `tests/relay/native/test_recovery.py` (the frozen-exchange cases).
+  `tests/relay/native/test_recovery.py` (the frozen-exchange cases). All nine
+  rows of the design's Context table assert the constant; the stalled reader
+  and the stalled TLS rows already read `2.0` and change name only, and the
+  stalled TLS row now reads its elapsed time from an unpatched clock. The native
+  file's `test_frozen_reconnect_header_acquisition_obeys_stream_deadline` keeps
+  `elapsed < 3`: its budget is 2.0 s, so its bound is not the kind this Change
+  removes.
 - The stalled catalog writer, whose only discriminating assertion was its
-  wall-clock bound, records every timeout the product arms on the downstream
-  connection and asserts that each write is armed with at most the 0.04 s
-  budget and that the original timeout is restored last.
+  wall-clock bound, runs on a stepped clock, records the timeout the connection
+  carries when the product writes, and asserts that the stalled write is armed
+  with exactly the budget left after the upstream read, 0.03 s of 0.04 s, and
+  that the connection's own timeout is back when the exchange ends.
 - The native frozen-exchange cases raise their per-read timeout from 2.0 s to
   twice `LIVENESS_SECONDS`, so an exchange that a read timeout rather than the
   exchange budget ends cannot return inside the bound.
