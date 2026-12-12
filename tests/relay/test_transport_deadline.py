@@ -400,11 +400,13 @@ class TestTransportDeadline(InputTransportFixture):
         upstream_base = f"https://127.0.0.1:{listener.getsockname()[1]}/v1"
         handler = MemoryHandler(b'{"input":"current"}', path=proxy_path(upstream_base))
         try:
-            begin = time.monotonic()
+            # The patched monotonic clock moves only inside connect, so liveness is read from an
+            # unpatched one.
+            begin = time.perf_counter()
 
             responses.relay(handler, "POST")
 
-            elapsed = time.monotonic() - begin
+            elapsed = time.perf_counter() - begin
             assert accepted.is_set()
             assert handler.statuses == [504]
             assert json.loads(handler.output())["error"]["code"] == "upstream_deadline_exceeded"
