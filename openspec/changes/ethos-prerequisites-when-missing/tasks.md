@@ -30,8 +30,10 @@ Evidence paths below are relative to the root checkout's ignored
 
 ## 2. Verify the change
 
-- [ ] 2.1 Run `mise run quick` and the repository's governance and specification gates. Done when
-      each exits 0.
+- [x] 2.1 Run `mise run quick` and the repository's governance and specification gates. Done when
+      each exits 0. On `b895bfdc`: `mise run quick` 646 passed under ticket
+      `01797067396050842000-49240-38581bf01640dfca.json` (`quick-b895bfdc.log`); governance,
+      prose, spelling, quality and readiness exit 0 (`prequeue-review-*.log`).
 - [x] 2.2 Read one independent review of the change by a fresh session that has not seen it, and
       answer it. Done when every finding is answered in code or in `design.md` under "Review". The
       review of 2026-12-12 (1 Important, 8 Minor, 4 Nit) is answered there and in `35bf2567`.
