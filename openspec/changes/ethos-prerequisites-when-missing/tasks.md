@@ -19,6 +19,9 @@ Evidence paths below are relative to the root checkout's ignored
       the test fail, and the restored model passes. 7 failed, the all-present case at
       `['sudo apt-get update -qq'] == []` (`prereq-red-mutation-084159Z.log`); restored, 7 passed
       (`prereq-green-restored-084159Z.log`).
+- [ ] 1.4 Record the retained shell step for ETHOS's paradigm. Done when `#RetainedSteps` projects
+      `.config/ci/retained-steps.toml` with each peer's digest computed from its projected command,
+      and `ethos ready` reports no `repository_paradigm_inline_shell` gap.
 
 ## 2. Verify the change
 
