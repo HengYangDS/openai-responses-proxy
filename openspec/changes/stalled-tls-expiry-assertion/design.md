@@ -14,12 +14,12 @@ is therefore the remaining budget, not the exchange's original timeout.
 spends 0.25 s inside `socket.socket.connect` after the real connect, sets `UPSTREAM_TIMEOUT` to 0.4, and asserts that
 the exchange returns 504 with `upstream_deadline_exceeded` within a wall-clock bound.
 
-| Fact                                   | Value                                                                   | How it was read                                                         |
-| -------------------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Designed wall clock                    | 0.25 s of connect plus at most 0.15 s of handshake                      | the patched connect and the arming at `upstream.py:172`                 |
-| Hosted measurement                     | 0.672 s against a 0.55 s bound                                          | GitHub run 48918968835, job 150453139809, the test's line 379           |
-| Armed handshake budget by construction | at most 0.15 s of the 0.4 s timeout                                     | `min(timeout, _remaining(deadline))` after the 0.25 s connect           |
-| Sibling deterministic proof            | 26.8 s recorded at `wrap_socket` of a 30 s timeout after 3.2 s of connect | `test_verified_tls_cannot_refund_time_spent_connecting`                |
+| Fact                                   | Value                                                                     | How it was read                                               |
+| -------------------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Designed wall clock                    | 0.25 s of connect plus at most 0.15 s of handshake                        | the patched connect and the arming at `upstream.py:172`       |
+| Hosted measurement                     | 0.672 s against a 0.55 s bound                                            | GitHub run 48918968835, job 150453139809, the test's line 379 |
+| Armed handshake budget by construction | at most 0.15 s of the 0.4 s timeout                                       | `min(timeout, _remaining(deadline))` after the 0.25 s connect |
+| Sibling deterministic proof            | 26.8 s recorded at `wrap_socket` of a 30 s timeout after 3.2 s of connect | `test_verified_tls_cannot_refund_time_spent_connecting`       |
 
 The sibling test records `sock.gettimeout()` inside a patched `wrap_socket` and asserts the armed value, so the
 product's budget arithmetic is already proven without wall clock. `7fcde334` records the same hosted-runner class of
