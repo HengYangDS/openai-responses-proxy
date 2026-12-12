@@ -8,6 +8,28 @@ other's publication authority.
 
 ## [Unreleased]
 
+## [8.0.7] - 2026-12-12
+
+### Fixed
+
+- Refuse a malformed GitLab API base before either Forge receives a release. `--gitlab-api-base` now refuses an
+  address that names no host, carries credentials, a query or a fragment, or names an invalid port; the publisher
+  previously reached the network and failed with an unrelated URL error or, under `both`, after GitHub had already
+  published. `both` now reads every input of both Forges — GitHub's trust anchors and GitLab's credential kind,
+  token variable and trust anchor — before it writes to either, and names each missing one, so one absent input no
+  longer half-publishes a release.
+- Take the GitLab publisher's credential and trust anchor from their own sources rather than from arguments. The
+  `gitlab` subcommand no longer accepts `--credential` or `--trust`; a secret passed on a command line reaches the
+  process list and the shell history, so the release reads each from the environment or the native store after
+  checking it is present.
+
+### Changed
+
+- Refresh the declared supply: cyclopts 5.7.3 to 5.7.4, filelock 4.4.2 to 4.5.0, ruff 0.17.6 to 0.17.7, ty 1.3.0 to
+  1.4.0, the Renovate image 45.25.3 to 45.28.5, and three `uv.lock` entries (argcomplete, distlib, virtualenv). The
+  reading recorded at 2026-12-11T23:50:28Z held cyclopts 5.7.5, filelock 4.5.1, OpenSpec 2.4.0, Renovate 45.30.2
+  and mise 2026.12.6 back; ETHOS's own pin moves by its own rule and stays outside the refresh.
+
 ## [8.0.6] - 2026-12-11
 
 ### Changed
