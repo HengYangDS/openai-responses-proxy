@@ -30,8 +30,7 @@ gitlab: {
 		before_script: [
 			#CommitTrustPreflight,
 			"mise install --locked",
-			"apt-get update -qq",
-			#EthosRelease.linuxInstall,
+			(#EthosRelease.#linuxProvide & {privilege: ""}).run,
 			#EthosRelease.bindTrust,
 		]
 		script: [#CommitAdmission]

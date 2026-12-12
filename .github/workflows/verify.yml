@@ -110,10 +110,19 @@ jobs:
           install: true
           cache: true
           install_args: github:HengYangDS/ethos
-      - name: Refresh native ETHOS Linux prerequisite metadata
-        run: sudo apt-get update -qq
-      - name: Install native ETHOS Linux prerequisites
-        run: sudo apt-get install -qq -y --no-install-recommends git libatomic1 openssh-client
+      - name: Provide native ETHOS Linux prerequisites
+        run: |-
+          set --
+          for package in git libatomic1 openssh-client; do
+            [ "$(dpkg-query -W -f "\${db:Status-Status}" "$package" 2>/dev/null)" = installed ] || set -- "$@" "$package"
+          done
+          if [ "$#" -eq 0 ]; then
+            echo "present: git libatomic1 openssh-client"
+          else
+            echo "installing: $*"
+            sudo apt-get update -qq
+            sudo apt-get install -qq -y --no-install-recommends "$@"
+          fi
       - name: Bind the external public commit trust
         run: mise exec --locked -- ethos hook bind-trust --apply --root . --json
       - name: Admit the exact introduced commit range

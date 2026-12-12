@@ -12,6 +12,7 @@ import yaml
 
 from tests.forge.workflows.fixtures import _load_yaml
 from tests.forge.workflows.fixtures import _mapping
+from tests.forge.workflows.fixtures import _prerequisite_commands
 from tests.forge.workflows.fixtures import _sequence
 from tests.forge.workflows.fixtures import _string
 from tests.forge.workflows.fixtures import _strings
@@ -336,7 +337,6 @@ def test_github_python_quality_installs_its_declared_projection_toolchain() -> N
 
 ETHOS = "github:HengYangDS/ethos"
 ETHOS_RUN = "mise exec --locked -- ethos "
-ETHOS_LINUX_PACKAGES = {"git", "libatomic1", "openssh-client"}
 # The release's archive for each lock platform; a musl row runs the glibc archive.
 ETHOS_ARCHIVES = {
     "linux-arm64": "linux-arm64",
@@ -393,15 +393,13 @@ def test_commit_admission_runs_the_locked_ethos_release_on_both_peers() -> None:
     assert options["install"] == options["cache"] == "true"
     assert options["install_args"] == ETHOS
     commands = [_string(step["run"]) for step in steps if "run" in step]
-    preflight, refresh, install, bind, admit = commands
+    preflight, provide, bind, admit = commands
     assert preflight.startswith("test ")
     assert "ETHOS_COMMIT_ALLOWED_SIGNERS" in preflight
-    assert refresh == "sudo apt-get update -qq"
-    assert install.startswith("sudo apt-get install -qq -y --no-install-recommends ")
-    assert set(install.split()) >= ETHOS_LINUX_PACKAGES
+    assert provide == _prerequisite_commands()["github"]
     order = [step.get("run", step.get("uses")) for step in steps]
     assert order.index(preflight) < uses.index("actions/checkout") < steps.index(mise)
-    assert steps.index(mise) < order.index(refresh)
+    assert steps.index(mise) < order.index(provide)
     assert bind == f"{ETHOS_RUN}hook bind-trust --apply --root . --json"
     assert admit.startswith(f"{ETHOS_RUN}hook commit-range ")
     assert "ethos-source" not in yaml.safe_dump(job)
@@ -417,8 +415,7 @@ def test_commit_admission_runs_the_locked_ethos_release_on_both_peers() -> None:
         assert _strings(admission["before_script"]) == [
             preflight,
             "mise install --locked",
-            refresh.removeprefix("sudo "),
-            install.removeprefix("sudo "),
+            _prerequisite_commands()["gitlab"],
             bind,
         ]
         assert _strings(admission["script"]) == [admit]

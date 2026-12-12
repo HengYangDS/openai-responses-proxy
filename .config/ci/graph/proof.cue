@@ -36,7 +36,29 @@ import "strings"
 #EthosRelease: {
 	// The packages that ETHOS's Linux distribution expects beside its own bundled runtime.
 	linuxPackages: ["git", "libatomic1", "openssh-client"]
-	linuxInstall:  "apt-get install -qq -y --no-install-recommends " + strings.Join(linuxPackages, " ")
+	// Provide them only where the image lacks them: a missing package refreshes the package lists and
+	// installs exactly what is missing, and an image that carries all of them contacts no package
+	// source, including the third-party sources a hosted image preinstalls. `privilege` prefixes each
+	// package-manager call: GitHub's runner user needs sudo, GitLab's image runs as root. The refresh
+	// and the install are separate commands so that both peers' errexit stops at a failed refresh.
+	#linuxProvide: {
+		privilege: string
+		_packages: strings.Join(linuxPackages, " ")
+		run: #"""
+			set --
+			for package in \#(_packages); do
+			  [ "$(dpkg-query -W -f "\${db:Status-Status}" "$package" 2>/dev/null)" = installed ] || set -- "$@" "$package"
+			done
+			if [ "$#" -eq 0 ]; then
+			  echo "present: \#(_packages)"
+			else
+			  echo "installing: $*"
+			  \#(privilege)apt-get update -qq
+			  \#(privilege)apt-get install -qq -y --no-install-recommends "$@"
+			fi
+			"""#
+	}
+
 	// ETHOS binds the operator's public commit trust before it admits a range.
 	bindTrust: "mise exec --locked -- ethos hook bind-trust --apply --root . --json"
 }
