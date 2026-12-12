@@ -1,17 +1,24 @@
 # Tasks
 
+Evidence paths below are relative to the root checkout's ignored
+`build/ethos/proxy-358ac825/` (`/Users/yheng/projects/openai-responses-proxy`).
+
 ## 1. Provide the ETHOS Linux prerequisites only when missing
 
-- [ ] 1.1 Define `#EthosRelease.#linuxProvide` in `.config/ci/graph/proof.cue` and use it in both
+- [x] 1.1 Define `#EthosRelease.#linuxProvide` in `.config/ci/graph/proof.cue` and use it in both
       peer models in place of the refresh and install commands. Done when
       `python -m tools.ci.project --write` regenerates `.github/workflows/verify.yml` and
-      `.gitlab-ci.yml` and `python -m tools.ci.project` then reports no drift.
-- [ ] 1.2 Test the command's control flow. Done when a test runs both peers' projected commands
+      `.gitlab-ci.yml` and `python -m tools.ci.project` then reports no drift. Done in `fb01fe68`.
+- [x] 1.2 Test the command's control flow. Done when a test runs both peers' projected commands
       with stand-ins for `dpkg-query`, `apt-get` and `sudo`, under each peer's shell options, and
       asserts no apt call when all packages are present, a refresh and an install of exactly the
       missing packages otherwise, and a non-zero exit without an install when the refresh fails.
-- [ ] 1.3 Prove the test can fail. Done when a temporary model that refreshes unconditionally makes
-      the test fail, and the restored model passes.
+      `tests/forge/workflows/test_ethos_prerequisites.py`; 63 workflow tests pass
+      (`prereq-green-084109Z.log`).
+- [x] 1.3 Prove the test can fail. Done when a temporary model that refreshes unconditionally makes
+      the test fail, and the restored model passes. 7 failed, the all-present case at
+      `['sudo apt-get update -qq'] == []` (`prereq-red-mutation-084159Z.log`); restored, 7 passed
+      (`prereq-green-restored-084159Z.log`).
 
 ## 2. Verify the change
 
