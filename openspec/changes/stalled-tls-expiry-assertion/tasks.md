@@ -23,7 +23,10 @@ Evidence paths below are relative to the root checkout's ignored
 
 ## 2. Verify the change
 
-- [ ] 2.1 Run `mise run quick` and the repository's governance and specification gates. Done when each exits 0.
+- [x] 2.1 Run `mise run quick` and the repository's governance and specification gates. Done when each exits 0. On
+      `dab9e129` all exited 0: `mise run quick` 646 passed in 44.07 s under ticket
+      `01797050540516988000-70667-e59d82a1d1adbfeb.json` (`quick-dab9e129-20261212T044219Z.log`), governance and
+      strict validation (`governance-044021Z.log`, `openspec-validate-044021Z.log`).
 - [x] 2.2 Read one independent review of the change by a fresh session that has not seen it, and answer it. Done when
       every finding is answered in code or in `design.md` under "Review". The review of 2026-12-12 is answered
       there.
