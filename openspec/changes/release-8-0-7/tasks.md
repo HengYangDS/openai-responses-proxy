@@ -46,7 +46,14 @@
 
 ## 3. Publish and verify
 
-- [ ] 3.1 Bind `v8.0.7` to the accepted head and publish the tag to both Forges. Done when each Forge holds the tag
-      and its tag run passes.
-- [ ] 3.2 Build the bundle from the release head, create both Releases with `both --gitlab-credential-kind glab`,
-      and read them back with `verify --json`. Done when `verify` prints `"verified":true` with `"tree_equal":true`.
+- [x] 3.1 Bind `v8.0.7` to the accepted head and publish the tag to both Forges. Done when each Forge holds the tag
+      and its tag run passes. `ethos land --release --apply --authorize` released the signed annotated tag object
+      `d3d4f48b` on `04985d3d`, and `ethos publish --ref refs/tags/v8.0.7` published it to both Forges; both read
+      back `d3d4f48b`. GitHub tag `Verify` run 48914915396 passed, and GitLab tag pipeline 23306 passed with its two
+      jobs success.
+- [x] 3.2 Build the bundle from the release head, create both Releases with `both --gitlab-credential-kind glab`,
+      and read them back with `verify --json`. Done when `verify` prints `"verified":true` with
+      `"tree_equal":true`. `bundle` verified 6 files into `build/artifacts/8.0.7-04985d3d`; `both` created GitHub's
+      Release and then GitLab's from that one bundle; `verify --json` printed `"verified":true`, `"tree_equal":true`
+      and `"assets_equal":true` for tag `v8.0.7` (`build/ethos/proxy-358ac825/verify-v8.0.7.json`). `--gitlab-api-base`
+      carried `/api/v4`, and GitHub's publish took a fresh `--workspace`, the two traps 8.0.6 recorded.
