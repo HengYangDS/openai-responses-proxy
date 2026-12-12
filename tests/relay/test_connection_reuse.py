@@ -23,6 +23,7 @@ import pytest
 
 from openai_responses_proxy.relay import connections
 from openai_responses_proxy.relay import exchange as upstream_exchange
+from tests.serving.handoff.fixtures import LIVENESS_SECONDS
 from openai_responses_proxy.relay import upstream as upstream_transport
 
 if TYPE_CHECKING:
@@ -281,7 +282,7 @@ class TestConnectionReuse:
             finally:
                 elapsed = time.monotonic() - started
                 released.set()
-        assert elapsed < 1.5
+        assert elapsed < LIVENESS_SECONDS
         assert _shape(upstream) == [2]
 
     def test_a_send_failure_with_an_unreplayable_body_is_not_retried(

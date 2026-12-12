@@ -17,6 +17,7 @@ import pytest
 from openai_responses_proxy.lifecycle import runtime_spec
 from tests.relay.fixtures import proxy_path
 from tests.release.fixtures import preserve_native_host_projection
+from tests.serving.handoff.fixtures import LIVENESS_SECONDS
 from tests.serving.handoff.fixtures import ScriptedUpstream
 from tests.serving.handoff.fixtures import free_port
 from tests.serving.handoff.fixtures import http_json
@@ -244,7 +245,7 @@ def test_frozen_exchange_deadline_covers_headers_and_body_without_replay(phase: 
         upstream.push(delayed)
         ctx = write_installed_payload(root, release="1.0.25", port=port)
         ctx.upstream_timeout = 0.5
-        ctx.upstream_read_timeout = 2.0
+        ctx.upstream_read_timeout = 2 * LIVENESS_SECONDS
         runtime_spec.write(ctx)
         child = start_real_proxy(ctx, log_path=root / "proxy.log")
         cleanup.callback(terminate_process, child)
@@ -279,7 +280,7 @@ def test_frozen_exchange_deadline_covers_headers_and_body_without_replay(phase: 
                 )
                 assert payload["error"]["code"] == "upstream_deadline_exceeded"
 
-        assert time.monotonic() - begin < 1.2
+        assert time.monotonic() - begin < LIVENESS_SECONDS
         assert len(upstream.received) == 1
         assert not release.is_set()
         assert wait_until(

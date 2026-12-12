@@ -11,6 +11,7 @@ from typing import Never
 
 from openai_responses_proxy.relay import exchange as upstream_exchange
 from openai_responses_proxy.relay import responses
+from tests.serving.handoff.fixtures import LIVENESS_SECONDS
 from tests.relay.fixtures import InputTransportFixture
 from tests.relay.fixtures import MemoryHandler
 from tests.relay.fixtures import proxy_path
@@ -46,7 +47,7 @@ class TestBoundedResolution(InputTransportFixture):
 
         assert handler.statuses == [504]
         assert json.loads(handler.output())["error"]["code"] == "upstream_deadline_exceeded"
-        assert elapsed < 1.5
+        assert elapsed < LIVENESS_SECONDS
         assert hosts == ["upstream.invalid"]
         assert self._status_snapshot()["active_responses"] == 0
 

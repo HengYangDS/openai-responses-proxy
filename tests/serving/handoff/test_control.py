@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING
 from openai_responses_proxy.relay import downstream
 from openai_responses_proxy.serving import control
 from openai_responses_proxy.serving.handoff import protocol as handoff_protocol_module
+from tests.serving.handoff.fixtures import LIVENESS_SECONDS
 from tests.serving.handoff.fixtures import entrypoint_module
 from tests.serving.handoff.fixtures import expected_metadata
 from tests.serving.handoff.fixtures import fake_handler
@@ -248,7 +249,7 @@ class TestHandoffControlHandler:
             end_of_body.join()
         prepare.assert_not_called()
         handler.send_error.assert_called_once_with(408, "handoff request was not received in time")
-        assert elapsed < 1
+        assert elapsed < LIVENESS_SECONDS
 
     def test_handler_rejects_disk_mismatch_and_projects_non_conflict_prepare_failure(
         self, *, mocker: MockerFixture

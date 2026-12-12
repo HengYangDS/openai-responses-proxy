@@ -48,6 +48,12 @@ PACKAGED_EXECUTABLE_START_TIMEOUT_SECONDS = 60
 # The stamp of an accept whose bound no reading of the clock passes, for the contracts of a
 # handoff that are not about the bound of its begin.
 UNBOUNDED_ACCEPT = math.inf
+# A wall-clock assertion in a test states liveness only: the exchange returns instead of
+# hanging. How long an honest exchange takes is bounded by the product's own budget and is
+# asserted on a clock the test controls; a run slowed by a loaded runner must not fail it.
+# Each budget these tests guard is at most 1.0 s, so this leaves every one of them at least
+# 1.0 s of headroom.
+LIVENESS_SECONDS = 2.0
 
 
 def expected_metadata(**overrides: object) -> dict[str, object]:

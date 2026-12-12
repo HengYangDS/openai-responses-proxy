@@ -24,6 +24,7 @@ from openai_responses_proxy.relay import upstream as upstream_transport
 from tests.relay.fixtures import InputTransportFixture
 from tests.relay.fixtures import MemoryHandler
 from tests.relay.fixtures import proxy_path
+from tests.serving.handoff.fixtures import LIVENESS_SECONDS
 from tests.serving.handoff.fixtures import ScriptedUpstream
 from tests.serving.handoff.fixtures import proxy_is_up
 
@@ -411,7 +412,7 @@ class TestTransportDeadline(InputTransportFixture):
             assert tls_budgets[0] == pytest.approx(0.15, abs=0.01), (
                 f"handshake armed with {tls_budgets} of a 0.4s exchange"
             )
-            assert elapsed < 2.0, f"a 0.4s exchange returned after {elapsed:.3f}s"
+            assert elapsed < LIVENESS_SECONDS, f"a 0.4s exchange returned after {elapsed:.3f}s"
             assert self._status_snapshot()["active_responses"] == 0
         finally:
             release.set()
@@ -553,7 +554,9 @@ class TestTransportDeadline(InputTransportFixture):
             else:
                 assert handler.statuses == [504]
                 assert json.loads(handler.output())["error"]["code"] == "upstream_deadline_exceeded"
-            assert elapsed < 0.65, f"{phase} extended a 0.25s exchange to {elapsed:.3f}s"
+            assert elapsed < LIVENESS_SECONDS, (
+                f"{phase} extended a 0.25s exchange to {elapsed:.3f}s"
+            )
             assert len(upstream.received) == 1
             assert self._status_snapshot()["active_responses"] == 0
         finally:

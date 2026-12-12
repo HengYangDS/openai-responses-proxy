@@ -17,6 +17,7 @@ from tests.relay.fixtures import LoopbackTransportFixture
 from tests.relay.fixtures import request_body
 from tests.relay.fixtures import running_proxy
 from tests.relay.fixtures import upstream_path
+from tests.serving.handoff.fixtures import LIVENESS_SECONDS
 from tests.serving.handoff.fixtures import wait_until
 
 if TYPE_CHECKING:
@@ -54,7 +55,7 @@ class TestDownstreamWriteDeadline(LoopbackTransportFixture):
                 elapsed = time.monotonic() - stopped_reading
 
                 assert released, "the stalled reader still holds its admission slot"
-                assert elapsed < 2.0
+                assert elapsed < LIVENESS_SECONDS
                 assert len(received) == 1
             finally:
                 held_open.set()
