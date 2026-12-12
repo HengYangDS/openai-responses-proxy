@@ -348,6 +348,9 @@ class TestTransportDeadline(InputTransportFixture):
         listener.settimeout(2)
         release = threading.Event()
         accepted = threading.Event()
+        client_context = ssl.create_default_context()
+        original_wrap = client_context.wrap_socket
+        tls_budgets: list[float | None] = []
 
         def hold_handshake() -> None:
             peer, _ = listener.accept()
@@ -363,7 +366,28 @@ class TestTransportDeadline(InputTransportFixture):
             original_connect(sock, address)
             time.sleep(0.25)
 
+        def wrap(
+            sock: socket.socket,
+            *,
+            server_side: bool = False,
+            do_handshake_on_connect: bool = True,
+            suppress_ragged_eofs: bool = True,
+            server_hostname: str | bytes | None = None,
+            session: ssl.SSLSession | None = None,
+        ) -> ssl.SSLSocket:
+            tls_budgets.append(sock.gettimeout())
+            return original_wrap(
+                sock,
+                server_side=server_side,
+                do_handshake_on_connect=do_handshake_on_connect,
+                suppress_ragged_eofs=suppress_ragged_eofs,
+                server_hostname=server_hostname,
+                session=session,
+            )
+
         mocker.patch.object(socket.socket, "connect", new=connect)
+        mocker.patch.object(client_context, "wrap_socket", side_effect=wrap)
+        mocker.patch.object(upstream_exchange, "_TLS_CONTEXT", client_context)
         mocker.patch.object(upstream_exchange, "UPSTREAM_TIMEOUT", 0.4)
         upstream_base = f"https://127.0.0.1:{listener.getsockname()[1]}/v1"
         handler = MemoryHandler(b'{"input":"current"}', path=proxy_path(upstream_base))
@@ -376,7 +400,11 @@ class TestTransportDeadline(InputTransportFixture):
             assert accepted.is_set()
             assert handler.statuses == [504]
             assert json.loads(handler.output())["error"]["code"] == "upstream_deadline_exceeded"
-            assert elapsed < 0.55, f"TLS renewed a 0.4s exchange to {elapsed:.3f}s"
+            assert tls_budgets, "the stalled handshake was never armed"
+            assert all(budget is not None and 0 < budget <= 0.2 for budget in tls_budgets), (
+                f"handshake armed with {tls_budgets} of a 0.4s exchange"
+            )
+            assert elapsed < 2.0, f"a 0.4s exchange returned after {elapsed:.3f}s"
             assert self._status_snapshot()["active_responses"] == 0
         finally:
             release.set()
