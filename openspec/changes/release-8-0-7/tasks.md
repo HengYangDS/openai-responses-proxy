@@ -24,10 +24,14 @@
 
 ## 2. Verify the release record
 
-- [ ] 2.1 Run `tools.release.metadata --prepare-release`, governance, the Nox quality session,
+- [x] 2.1 Run `tools.release.metadata --prepare-release`, governance, the Nox quality session,
       `openspec validate --all --strict`, and the dependency-policy gates the pin moves trigger
       (`mise run dependencies:check`, `mise run dependencies:inspect`). Done when each exits zero and
-      `--prepare-release` accepts 8.0.7.
+      `--prepare-release` accepts 8.0.7. `--prepare-release`: `release and governance metadata: 8.0.7 OK` at
+      2026-12-12T00:00:00Z; `openspec validate --all --strict`: 10 passed, 0 failed; `nox -s governance`:
+      successful in 26 s; `mise run quick`: `646 passed, 26 deselected, 7 subtests` in 35 s at `c5ad841`; both
+      dependency tasks exit 0 offline against the pulled 45.28.5 image. The first quick run failed on ty 1.4.0's
+      `unsound-return` at `tools/quality/supply_sources.py:113`; the repair at `c5ad841` passed every gate.
 - [ ] 2.2 Read one independent review of the Change. Done when every Important finding is answered in `design.md`
       under "Review" and, where it changes the record, in the documents it names.
 
