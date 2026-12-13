@@ -356,7 +356,8 @@ def check_governance_contract() -> None:
             raise ValueError(f"forge operations couple shared history to one actor: {token}")
     if _release_command_passes_tag(operations):
         raise ValueError(
-            "forge operations pass a tag beside `ethos land --release`, which derives it from VERSION"
+            "forge operations pass a tag beside `ethos land --release`, "
+            "which derives it from VERSION"
         )
 
 
