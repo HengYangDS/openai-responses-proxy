@@ -8,6 +8,17 @@ other's publication authority.
 
 ## [Unreleased]
 
+### Changed
+
+- Move ETHOS to 0.2.0-beta.15, which `ethos land --release` no longer accepts `--tag` from: the release name always
+  derives from the committed `VERSION`. The operations document states the release command without the option, and
+  the operations reader now refuses that form in the command's own continuation lines, so the drift cannot return.
+  The agent guidance drops `sources[].sections`, and the docs registry drops `unindexed_plans` with the gate's
+  `plan-discoverability` dimension; this repository reads none of them. ETHOS's own pin moves by its own rule and
+  stays outside the refresh, and the owner waived the release age for this pin, so the reading records
+  `0.2.0-beta.15` younger than 24 hours. The quality tooling moves to OpenSpec 2.4.0. Still younger than the age at
+  this reading: filelock 4.5.3, OpenSpec 2.4.1, uv 0.13.15, Renovate 45.31.0 and mise 2026.12.7.
+
 ## [8.0.7] - 2026-12-12
 
 ### Fixed
