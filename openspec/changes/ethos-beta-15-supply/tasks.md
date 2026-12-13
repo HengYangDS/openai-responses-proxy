@@ -58,9 +58,14 @@
       answered in code with tests that fail without the fix (`design.md` D6).
       The points it could not settle — the lock's digests, the document's other
       `--tag` uses, the CHANGELOG's held releases — were closed there too.
-- [ ] 3.3 Run `mise run check` on the head this record closes, and the ETHOS
+- [x] 3.3 Run `mise run check` on the head this record closes, and the ETHOS
       full proof of the archived head, each under its own host ticket. Done
       when the check exits 0 and this task names its head and counts. The
       archived head's proof is the land gate; its attestation goes to the pull
       request and the ledger rather than to a task here, because a task ticked
-      after the proof would itself be a head the proof does not cover.
+      after the proof would itself be a head the proof does not cover. On
+      `b940bb69` it exited 0 under one host ticket: governance and quality ran
+      outside it on the same head before the queue line (25 s and 3 s), then
+      3169 passed, 5 skipped, 112 deselected in 185 s and the coverage session
+      in 189 s, with `dependencies:check` rc=0 (queued 07:07:47Z, admitted
+      15:07:47, released 15:14:09 CST; `check-b940bb69.log`).
