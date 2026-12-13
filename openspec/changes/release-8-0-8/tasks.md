@@ -17,7 +17,8 @@
       (`0.13.15-python3.14-trixie-slim`, digest `7e6ab7c5…`), which the quality tests require to agree with the pin;
       Renovate 45.30.4 by digest `c0de10c7…`. The reading written at 13:31:56Z reports 0 moves due and 5 held
       (filelock 4.5.3, OpenSpec 2.4.1, Renovate 45.32.2, mise 2026.12.7, ETHOS by its own rule), and
-      `mise run supply` exited 0 at 13:32:30Z.
+      `mise run supply` exited 0 at 13:32:30Z. The two reads are kept in the root repository's
+      `build/ethos/proxy-358ac825/` as `supply-read-13-00-45.log` and `supply-read-13-32-30.log`.
 - [x] 1.4 Run the predecessor fixture's admission locally against the published 8.0.7 asset, as a change that sets a
       new `VERSION` requires. Done when `admitted_predecessor` runs under pytest without assertion error and its
       reading is kept. It admitted 8.0.7 < 8.0.8 with the executable present, after `ssh-keygen -Y verify` accepted
@@ -33,9 +34,16 @@
       "All checks passed!" for check and format; `openspec validate --all --strict` 10 passed, 0 failed;
       `dependencies:check` and `dependencies:inspect` rc 0 offline against the pulled 45.30.4 image; `mise run quick`
       successful (651 passed, 7 subtests, 50 s); the check under one host ticket (70472): tests 3169 passed, 5
-      skipped, 112 deselected in 207.71 s, coverage session successful, `dependencies:check` rc 0.
-- [ ] 2.2 Read one independent review of the Change. Done when every Important finding is answered in `design.md`
-      under "Review" and, where it changes the record, in the documents it names.
+      skipped, 112 deselected in 207.71 s, coverage session successful, `dependencies:check` rc 0. Re-run on
+      `d6773dcf`, the head that answers the review: governance rc 0, ruff check and format clean,
+      `openspec validate --all --strict` 10 passed, `mise run quick` rc 0 in 68.62 s.
+- [x] 2.2 Read one independent review of the Change. Done when every Important finding is answered in `design.md`
+      under "Review" and, where it changes the record, in the documents it names. A fresh agent that had not seen
+      the Change read it at `ea1b5989` and returned two Important, three Minor and two Nit. Both Important findings
+      changed the record: the changelog now names the payload's runtime move and splits the holds by cause (the age
+      holds filelock, OpenSpec and Renovate; mise waits on the GitLab runner at 2026.12.5). The Minor findings fixed
+      the `required-version` file, the declared-age source and the two-step Renovate move; the Nits kept the two
+      supply logs as evidence and re-ran the gates on `d6773dcf`.
 
 ## 3. Publish and verify
 
