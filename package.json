@@ -2,7 +2,7 @@
   "name": "openai-responses-proxy-repository-tools",
   "private": true,
   "devDependencies": {
-    "@fission-ai/openspec": "2.4.0",
+    "@fission-ai/openspec": "2.4.1",
     "prettier": "3.10.2"
   }
 }

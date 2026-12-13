@@ -8,6 +8,16 @@ other's publication authority.
 
 ## [Unreleased]
 
+### Changed
+
+- Move the runtime's `filelock` to 4.5.2, which is frozen into the native asset, and refresh uv's lock under its
+  age (`python-discovery` 1.9.12, `virtualenv` 21.17.5).
+- Refresh the declared supply. OpenSpec moves to 2.4.1, which also moves the npm lock's `skills` to 1.9.1, and the
+  Renovate image to 45.30.9 by digest. Mise moves to 2026.12.7 at the GitLab image, which GitHub installs too, and
+  at `min_version`: the GitLab macOS runner's own Mise was upgraded to 2026.12.7, which lifts the hold that kept
+  the image at 2026.12.5. None of these tools ships. Still younger than the age at this reading: `cyclopts` 5.7.6,
+  `filelock` 4.5.3 and Renovate 45.32.3.
+
 ## [8.0.8] - 2026-12-13
 
 ### Changed
