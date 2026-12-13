@@ -2,33 +2,42 @@
 
 ## 1. Move ETHOS
 
-- [ ] 1.1 Install and select 0.2.0-beta.15, write the pin and lock it (D1, D2).
+- [x] 1.1 Install and select 0.2.0-beta.15, write the pin and lock it (D1, D2).
       Done when `.config/mise/config.toml`'s pin line names 0.2.0-beta.15 and
       nothing else changed in it, `mise.lock` changed only in ETHOS's entries
       with checksums equal to the GitHub asset digests, and `ethos status` in
-      the lane reports runtime 0.2.0-beta.15.
-- [ ] 1.2 Carry the paradigm's opening paragraph in `AGENTS.md`, if beta.15's
+      the lane reports runtime 0.2.0-beta.15. In `9ddab2f6` the pin line moved
+      alone and the lock moved only in ETHOS's five platform entries;
+      `ethos status` and the hook runtime read 0.2.0-beta.15.
+- [x] 1.2 Carry the paradigm's opening paragraph in `AGENTS.md`, if beta.15's
       `repair-paradigm --pin` reports that obligation. Done when a second run
       reports no `report_only` entry; the report under beta.14 already read
-      `conforming`, so the tick may say "none reported".
-- [ ] 1.3 State the release command without `--tag` in
+      `conforming`, so the tick may say "none reported". None reported: the
+      applied repair listed `report_only` empty and edited only the pin.
+- [x] 1.3 State the release command without `--tag` in
       `docs/operations/forge-operations.md`, and refuse a `--tag` mention beside
       `ethos land --release` in `tools/release/metadata.py` (D3). Done when the
       document's release step passes no `--tag`, the reader's refusal is covered
       by `tests/quality/repository/test_publication.py`, and that file passes.
-- [ ] 1.4 Confirm that no tracked reader of the three removed fields exists
+      `d3d1e8e9`; the file reports 18 passed, the new case among them.
+- [x] 1.4 Confirm that no tracked reader of the three removed fields exists
       (D4). Done when `git grep` over the tracked tree returns no reader, and
-      the result is stated in this task.
+      the result is stated in this task. `git grep` finds only the prose at
+      `AGENTS.md:9` naming the field path, which beta.15 keeps.
 
 ## 2. Supply and record
 
-- [ ] 2.1 Re-record the supply reading and apply every move it names, as the
+- [x] 2.1 Re-record the supply reading and apply every move it names, as the
       release age admits them. Done when `mise run supply:write` reports no
       unapplied move, `mise run check`'s supply gate passes on the formatted
-      reading, and each move is named in this task.
-- [ ] 2.2 Record the Change in `## [Unreleased]` of `CHANGELOG.md`. Done when it
+      reading, and each move is named in this task. One move was due and is
+      applied: `@fission-ai/openspec` 2.3.0 -> 2.4.0; its published advisory
+      ranges cover 2.3.0 too. The second write reports no move, and
+      `mise run dependencies:check` exits 0 (`30cb6881`).
+- [x] 2.2 Record the Change in `## [Unreleased]` of `CHANGELOG.md`. Done when it
       names the pin move, the operations document and the check, and every
-      release still younger than the age.
+      release still younger than the age. `30cb6881` names filelock 4.5.3,
+      OpenSpec 2.4.1, uv 0.13.15, Renovate 45.31.0 and mise 2026.12.7.
 
 ## 3. Verify
 
