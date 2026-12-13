@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "read_at": "2026-12-13T13:31:56.450990+00:00",
+  "read_at": "2026-12-13T22:20:09.653705+00:00",
   "age": "1 day, 0:30:00",
-  "root": "/Users/yheng/projects/openai-responses-proxy-worktrees/20261213-release-8-0-8",
+  "root": "/Users/yheng/projects/openai-responses-proxy-worktrees/20261213-supply-refresh-dec14",
   "rows": [
     {
       "pin": "certifi",
@@ -21,17 +21,17 @@
       "source": "pyproject.toml [project]",
       "admitted": "5.7.5",
       "admitted_at": "2026-12-11T17:53:19.878150+00:00",
-      "newest": "5.7.5",
-      "newest_at": "2026-12-11T17:53:19.878150+00:00",
+      "newest": "5.7.6",
+      "newest_at": "2026-12-13T16:41:40.645565+00:00",
       "move": false,
-      "held": false
+      "held": true
     },
     {
       "pin": "filelock",
-      "current": "4.5.1",
+      "current": "4.5.2",
       "source": "pyproject.toml [project]",
-      "admitted": "4.5.1",
-      "admitted_at": "2026-12-11T17:50:54.995995+00:00",
+      "admitted": "4.5.2",
+      "admitted_at": "2026-12-12T17:44:35.160248+00:00",
       "newest": "4.5.3",
       "newest_at": "2026-12-13T04:21:29.914068+00:00",
       "move": false,
@@ -226,14 +226,14 @@
     },
     {
       "pin": "@fission-ai/openspec",
-      "current": "2.4.0",
+      "current": "2.4.1",
       "source": "package.json",
-      "admitted": "2.4.0",
-      "admitted_at": "2026-12-11T22:54:32.850000+00:00",
+      "admitted": "2.4.1",
+      "admitted_at": "2026-12-12T21:06:54.590000+00:00",
       "newest": "2.4.1",
       "newest_at": "2026-12-12T21:06:54.590000+00:00",
       "move": false,
-      "held": true
+      "held": false
     },
     {
       "pin": "prettier",
@@ -368,12 +368,12 @@
     },
     {
       "pin": "renovatebot/renovate",
-      "current": "45.30.4",
+      "current": "45.30.9",
       "source": "mise vars.renovate_image",
-      "admitted": "45.30.4",
-      "admitted_at": "2026-12-12T12:45:29+00:00",
-      "newest": "45.32.2",
-      "newest_at": "2026-12-13T09:48:44+00:00",
+      "admitted": "45.30.9",
+      "admitted_at": "2026-12-12T19:10:56+00:00",
+      "newest": "45.32.3",
+      "newest_at": "2026-12-13T20:45:01+00:00",
       "move": false,
       "held": true
     },
@@ -445,16 +445,15 @@
     },
     {
       "pin": "jdx/mise",
-      "current": "2026.12.5",
+      "current": "2026.12.7",
       "source": "toolchains.cue gitlabMiseImage",
       "admitted": "2026.12.7",
       "admitted_at": "2026-12-12T11:45:03+00:00",
       "newest": "2026.12.7",
       "newest_at": "2026-12-12T11:45:03+00:00",
       "move": false,
-      "held": true,
-      "runner": "2026.12.5",
-      "runner_error": "runner runs 2026.12.5, image wants 2026.12.7"
+      "held": false,
+      "runner": "2026.12.7"
     },
     {
       "pin": "python-release-image",
@@ -477,10 +476,10 @@
       "error": ""
     },
     {
-      "pin": "jdx/mise:2026.12.5-debian (digest)",
+      "pin": "jdx/mise:2026.12.7-debian (digest)",
       "source": "image digest",
-      "digest_pinned": "4f57f4d41135e71b3e42c2301ef58b0639319d17c1b93cdd9d2252791453df93",
-      "digest_current": "4f57f4d41135e71b3e42c2301ef58b0639319d17c1b93cdd9d2252791453df93",
+      "digest_pinned": "84fba5201a45a7ec3bde239717cc14b6b6e24239d33d6c98320f5d3d72ca18f5",
+      "digest_current": "84fba5201a45a7ec3bde239717cc14b6b6e24239d33d6c98320f5d3d72ca18f5",
       "move": false,
       "held": false,
       "error": ""
@@ -495,10 +494,10 @@
       "error": ""
     },
     {
-      "pin": "renovatebot/renovate:45.30.4 (digest)",
+      "pin": "renovatebot/renovate:45.30.9 (digest)",
       "source": "image digest",
-      "digest_pinned": "c0de10c72ec1dd1cabbda2ffaae125e4ac8e64ea907e004360fe81f6a8293039",
-      "digest_current": "c0de10c72ec1dd1cabbda2ffaae125e4ac8e64ea907e004360fe81f6a8293039",
+      "digest_pinned": "c629fe4df855f503a728a2c7ff8c23e4587212fb1b59707d38683aa89cc9dcf7",
+      "digest_current": "c629fe4df855f503a728a2c7ff8c23e4587212fb1b59707d38683aa89cc9dcf7",
       "move": false,
       "held": false,
       "error": ""
@@ -521,5 +520,5 @@
     }
   ],
   "moves": 0,
-  "held": 5
+  "held": 4
 }

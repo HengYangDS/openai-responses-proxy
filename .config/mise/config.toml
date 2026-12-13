@@ -1,8 +1,8 @@
 # The oldest Mise that this configuration accepts, never above the Mise that a runner runs: the
 # release of the GitLab image in graph/toolchains.cue, which GitHub installs too, and the
 # macOS runner's own, which runs its job outside that image. The GitLab macOS runner's own
-# Homebrew Mise reads 2026.12.5 macos-arm64 (2026-12-07), read 2026-12-08, the release below.
-min_version = "2026.12.5"
+# Homebrew Mise reads 2026.12.7 macos-arm64 (2026-12-12), read 2026-12-14, the release below.
+min_version = "2026.12.7"
 
 [settings]
 idiomatic_version_file_enable_tools = []
@@ -58,7 +58,7 @@ cue = "0.18.0"
 
 [vars]
 # The digest-pinned Renovate release that validates and inspects the dependency proposal policy.
-renovate_image = "ghcr.io/renovatebot/renovate:45.30.4@sha256:c0de10c72ec1dd1cabbda2ffaae125e4ac8e64ea907e004360fe81f6a8293039"
+renovate_image = "ghcr.io/renovatebot/renovate:45.30.9@sha256:c629fe4df855f503a728a2c7ff8c23e4587212fb1b59707d38683aa89cc9dcf7"
 
 [env]
 UV_PROJECT_ENVIRONMENT = "{{config_root}}/.venv"
