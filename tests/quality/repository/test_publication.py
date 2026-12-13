@@ -77,6 +77,12 @@ if TYPE_CHECKING:
             "ETHOS tag publication",
         ),
         (
+            "docs/operations/forge-operations.md",
+            "ethos land --release",
+            "ethos land --release --tag v<VERSION>",
+            "derives it from VERSION",
+        ),
+        (
             ".ethos/release.toml",
             'tags = ["v*"]',
             'tags = ["release-*"]',
@@ -121,6 +127,7 @@ def test_governance_reader_detects_contradicted_public_contract(
         "`Other`",
         "python -m tools.release.metadata",
         "ethos land",
+        "ethos land --release --tag v<VERSION>",
         'tags = ["release-*"]',
         "\ncommit-author-name\n",
     ],
@@ -133,6 +140,7 @@ def test_governance_reader_detects_contradicted_public_contract(
         "exact object publication",
         "ETHOS branch publication",
         "ETHOS tag publication",
+        "derives it from VERSION",
         "couple shared history",
     ],
     mocker: MockerFixture,
