@@ -10,8 +10,7 @@ overrun a budget by a large fraction without the product doing anything wrong, a
 a hosted failure is a verdict that is never rerun
 (`docs/operations/forge-operations.md`).
 
-That is on the record twice. On 2026-12-12 the GitHub dev push of `761354e7` (run
-48918968835) failed at `elapsed < 0.55` with 0.672 s measured on a 0.4 s exchange,
+That is on the record twice. On 2026-12-12 the GitHub dev push of `761354e7` (run 48918968835) failed at `elapsed < 0.55` with 0.672 s measured on a 0.4 s exchange,
 while the 504 and `upstream_deadline_exceeded` assertions before it passed. On
 2026-11-07 the hosted Windows Python 3.13 job of PR 196 failed
 `test_verified_tls_cannot_refund_time_spent_connecting` with 504 against 200: the

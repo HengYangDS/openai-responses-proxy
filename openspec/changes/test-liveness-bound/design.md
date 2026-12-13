@@ -15,10 +15,10 @@ a carrier a reviewer cites when a new test arrives.
 Two hosted failures are the record the rule rests on, and they are different
 events:
 
-| Date       | Where                                   | Budget | What happened                                                                 |
-| ---------- | --------------------------------------- | ------ | ----------------------------------------------------------------------------- |
-| 2026-12-12 | GitHub run 48918968835, dev push        | 0.4 s  | `elapsed < 0.55` measured 0.672 s while the 504 and `upstream_deadline_exceeded` assertions passed |
-| 2026-11-07 | PR 196, hosted Windows Python 3.13 job  | 5.0 s  | `test_verified_tls_cannot_refund_time_spent_connecting` charged 3.2 s to connecting, leaving 1.8 s as a real socket timeout, and the loaded runner's handshake took longer |
+| Date       | Where                                  | Budget | What happened                                                                                                                                                              |
+| ---------- | -------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-12 | GitHub run 48918968835, dev push       | 0.4 s  | `elapsed < 0.55` measured 0.672 s while the 504 and `upstream_deadline_exceeded` assertions passed                                                                         |
+| 2026-11-07 | PR 196, hosted Windows Python 3.13 job | 5.0 s  | `test_verified_tls_cannot_refund_time_spent_connecting` charged 3.2 s to connecting, leaving 1.8 s as a real socket timeout, and the loaded runner's handshake took longer |
 
 The second is recorded in `7fcde334`, whose own message says the test proves
 budget arithmetic, not runner speed. It is the reason a wall-clock number cannot
