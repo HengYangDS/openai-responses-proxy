@@ -5,11 +5,11 @@
 `VERSION` owns the release identity and `CHANGELOG.md` carries one released section per tag. The release commit is
 the first commit that names its own version, and the tag binds it.
 
-| Fact | Value | How it was read |
-| --- | --- | --- |
+| Fact              | Value                                                                                                                      | How it was read                                                                 |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
 | Delta since 8.0.7 | 53 commits, 64 files, +2239/−117; no `src/` file; `pyproject.toml` moves `cyclopts` 5.7.4→5.7.5 and `filelock` 4.5.0→4.5.1 | `git rev-list --count`, `git diff --stat`, `git diff --name-only` at `ce2d0fac` |
-| Supply read | 2 moves due at 2026-12-13T13:00:45Z: `uv` 0.13.14→0.13.15 and the Renovate image 45.30.2→45.30.3; 5 held | `mise run supply` in the lane |
-| Declared age | `1 day, 0:30:00` | `.config/mise/config.toml` `minimum_release_age` |
+| Supply read       | 2 moves due at 2026-12-13T13:00:45Z (`uv` 0.13.14→0.13.15, Renovate 45.30.2→45.30.3); 45.30.4 crossed the age before the write, which records 0 moves due and 5 held at 13:31:56Z                   | `mise run supply` in the lane                                                   |
+| Declared age      | `1 day, 0:30:00`                                                                                                           | `.config/mise/config.toml` `minimum_release_age`                                |
 
 The recorded reading and the held list are filled from the write at the release head, in task 1.3.
 

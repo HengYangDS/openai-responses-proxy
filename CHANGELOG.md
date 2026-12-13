@@ -19,8 +19,8 @@ other's publication authority.
   `plan-discoverability` dimension; this repository reads none of them. ETHOS's own pin moves by its own rule, and
   the owner waived the release age for this pin. The landed record of the move is corrected where it said the lane
   driver still passes `--tag`: the driver was repaired the same day and its test pins that.
-- Refresh the declared supply. The mise `uv` moves to 0.13.15, with `uv.lock`'s required version, and the Renovate
-  image to 45.30.3 by digest; neither ships in the asset, so the payload gains no dependency. Still younger than
+- Refresh the declared supply. The mise `uv` moves to 0.13.15, with `uv.lock`'s required version and the CI image pinned to it, and the Renovate
+  image to 45.30.4 by digest; neither ships in the asset, so the payload gains no dependency. Still younger than
   the age at this reading: filelock 4.5.3, OpenSpec 2.4.1, Renovate 45.32.2 and mise 2026.12.7.
 - Commit admission provides ETHOS's Linux prerequisites in one step owned by the CUE model and projected to both
   peers: it asks dpkg which are installed and installs only the missing ones, so an image that carries all three

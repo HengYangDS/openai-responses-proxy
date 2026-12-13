@@ -16,7 +16,7 @@ policy's close refresh and the release record are the substance of this Change.
   refuses to run without the prerequisites; timing assertions are bounded by one liveness constant; and the landed
   beta.15 record is corrected where it named the wrong driver.
 - The reading at the release head names two moves, and this release takes both: `uv` 0.13.14 to 0.13.15 and the
-  Renovate image 45.30.2 to 45.30.3. Both are tooling-only. The recorded reading keeps the newer releases that are
+  Renovate image 45.30.2 to 45.30.4. Both are tooling-only. The recorded reading keeps the newer releases that are
   still inside the release age as held.
 - `cyclopts` 5.7.5 and `filelock` 4.5.1, moved by the close supply refreshes inside the range, are what the payload
   carries beyond 8.0.7's.
