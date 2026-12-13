@@ -16,14 +16,22 @@
 
 ## 2. Verify
 
-- [ ] 2.1 Run the repository's governance and specification gates on the final
+- [x] 2.1 Run the repository's governance and specification gates on the final
       head. Done when `.venv/bin/python -m tools.quality.governance`, the
       lane's locked `ruff` and `openspec validate --all --strict` each exit 0
-      and the receipts are named here.
-- [ ] 2.2 Run `mise run check` on the head this record closes, under one host
+      and the receipts are named here. On `2bcad6dc`: governance `ok: true`,
+      ruff "All checks passed!", `openspec validate --all --strict` 10 passed
+      and 0 failed.
+- [x] 2.2 Run `mise run check` on the head this record closes, under one host
       ticket. Done when it exits 0 and this task names its head and counts.
       The archived head's full proof is the land gate; its attestation goes to
-      the pull request and the ledger rather than to a task here.
+      the pull request and the ledger rather than to a task here. Head
+      `2bcad6dc`: the four `nox -s full` sessions — governance and quality
+      outside the ticket, tests and coverage under it — plus
+      `mise run environment` and `dependencies:check` each exited 0; tests
+      3169 passed, 5 skipped, 112 deselected in 204.13s. Ticket
+      `check-correction`, queue 16:55:10 CST, admission 16:56:11, release
+      17:03:06.
 - [x] 2.3 State why no independent code review is required. Done when this
       task records that the Change changes no code: the shared rule asks for
       one independent review of a Change that changes code, and this one
