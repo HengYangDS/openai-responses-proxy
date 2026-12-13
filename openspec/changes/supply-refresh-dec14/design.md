@@ -42,8 +42,9 @@ guest at 2026-12-13T21:44Z, after two reads (21:42:40Z and 21:43:35Z) found no C
 running there, and it reads `2026.12.7 macos-arm64 (2026-12-12)` from
 `/opt/homebrew/bin/mise`. Both of this project's macOS runner registrations, `review`
 and `protected`, put `/opt/homebrew/bin` before `/usr/bin` on the job's `PATH`, so
-both macOS jobs resolve that binary; the next pipeline's two jobs confirm it. The reader then lists the image as a move
-instead of a hold; nothing in `policy.toml` changes.
+both macOS jobs resolve that binary; the next pipeline's two jobs confirm it. The
+reader then lists the image as a move instead of a hold; nothing in `policy.toml`
+changes.
 
 ### D2. Move the image, `miseVersion` and `min_version` together
 
@@ -60,8 +61,8 @@ reading is written. Task 3.4 reads the supply again immediately before the archi
 any move it then names lands here, 3.1 and 3.3 run again on the new head, and a
 runtime dependency's move also goes back through the review (3.2), so no payload
 change reaches the archive unreviewed. The next runtime move, `filelock` 4.5.3, is
-due at 2026-12-14T04:51:29Z; Renovate releases after 45.30.9 become due hourly from
-01:18Z, and those move only a dependency-policy image.
+due at 2026-12-14T04:51:29Z; Renovate releases after 45.30.9 become due from 01:18Z,
+about hourly until 04:22Z, and those move only a dependency-policy image.
 
 ### D4. Pin the registry's index digest
 

@@ -47,10 +47,14 @@
       `71edb481` and listed in `design.md` under Review.
 - [x] 3.3 Run `mise run check` under one host ticket on the head this record
       closes. Done when it exits 0 and this task names its head and counts. On
-      `71edb481` it exited 0: governance and quality outside the ticket (45 s),
-      then 3169 passed, 5 skipped, 112 deselected in 203.66 s and the coverage
-      session, with `dependencies:check` rc=0 (queued 22:50:48Z, admitted
-      22:55:33Z, released 23:02:32Z; `check-71edb481.log`).
+      `71edb481` its parts ran as three commands and each exited 0: the
+      environment check, governance and quality outside the ticket (45 s); then,
+      in one host ticket, `nox -s tests coverage` with 3169 passed, 5 skipped,
+      112 deselected in 203.66 s and the coverage session (queued 22:50:47Z,
+      admitted 22:55:33Z, released 23:02:32Z); then `dependencies:check`. Logs
+      `precheck-`, `check-` and `dependencies-71edb481.log` under the lane's
+      ignored `build/ethos/proxy-358ac825/`, preserved to the root's
+      `build/ethos/` at retirement.
 - [x] 3.4 Read the supply again immediately before the archive (D3). Done when
       `mise run supply` exits 0 on the head that 3.3 covers; a move it names
       lands first, 3.1 and 3.3 run again on the new head, and a runtime
