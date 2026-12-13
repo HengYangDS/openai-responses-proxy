@@ -49,9 +49,18 @@
       prints "All checks passed!" and `format --check` "1357 files already
       formatted"; `node_modules/.bin/openspec` 2.4.0 reports 10 passed, 0
       failed. The same three gates also passed inside that head's check ticket.
-- [ ] 3.2 Read one independent review of the whole Change by a fresh session
+- [x] 3.2 Read one independent review of the whole Change by a fresh session
       that has not seen it, and answer it. Done when every finding is answered
-      in code or in `design.md`.
-- [ ] 3.3 Run `mise run check` and the ETHOS full proof of the archived head,
-      each under its own host ticket. Done when both exit 0 and this task names
-      the heads and the attestation.
+      in code or in `design.md`. The reviewer read `a36cb8dc..a3848302` and
+      found two Minor findings, both in D3's guard: the new case put `--tag` on
+      the command's first line and so never reached the continuation-line
+      branch, and `"--tag" in part` also matched `--tag-anchor`. Both are
+      answered in code with tests that fail without the fix (`design.md` D6).
+      The points it could not settle — the lock's digests, the document's other
+      `--tag` uses, the CHANGELOG's held releases — were closed there too.
+- [ ] 3.3 Run `mise run check` on the head this record closes, and the ETHOS
+      full proof of the archived head, each under its own host ticket. Done
+      when the check exits 0 and this task names its head and counts. The
+      archived head's proof is the land gate; its attestation goes to the pull
+      request and the ledger rather than to a task here, because a task ticked
+      after the proof would itself be a head the proof does not cover.
