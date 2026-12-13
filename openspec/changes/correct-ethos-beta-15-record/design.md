@@ -2,12 +2,12 @@
 
 ## Context
 
-| What | Where | Read how |
-| --- | --- | --- |
-| The claim that the driver passes `--tag` | `openspec/changes/archive/2026-12-13-ethos-beta-15-supply/design.md` D5, and its `proposal.md` out-of-scope paragraph | the landed documents at `e22e9b0a` |
-| The driver as it stands | `ethos-lane/steps/lane-land.zsh` in `~/projects/agentic-workstation-notes` | the file at `77df790`, read 2026-12-13 16:4x CST |
-| The commit that superseded the claim | `77df790 ethos-lane: the release step lets the committed VERSION name the tag` | `git log -1 --format='%h %ad %s' --date=iso` |
-| The test that pins it | `ethos-lane/test_helper_set.py`, `ReleaseStep.test_the_release_step_passes_no_tag` | ran it at 2026-12-13 16:4x CST: 1 passed |
+| What                                     | Where                                                                                                                 | Read how                                         |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| The claim that the driver passes `--tag` | `openspec/changes/archive/2026-12-13-ethos-beta-15-supply/design.md` D5, and its `proposal.md` out-of-scope paragraph | the landed documents at `e22e9b0a`               |
+| The driver as it stands                  | `ethos-lane/steps/lane-land.zsh` in `~/projects/agentic-workstation-notes`                                            | the file at `77df790`, read 2026-12-13 16:4x CST |
+| The commit that superseded the claim     | `77df790 ethos-lane: the release step lets the committed VERSION name the tag`                                        | `git log -1 --format='%h %ad %s' --date=iso`     |
+| The test that pins it                    | `ethos-lane/test_helper_set.py`, `ReleaseStep.test_the_release_step_passes_no_tag`                                    | ran it at 2026-12-13 16:4x CST: 1 passed         |
 
 The driver's release step now builds `land --release --expect-head $head
 --release-head $head --root $G --json` and adds `--apply --authorize` on apply.
