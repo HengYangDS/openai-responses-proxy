@@ -35,8 +35,11 @@
       four Important findings — a requirement stricter than the tree, a
       misattributed hosted record, a task citing the wrong head, and the supply
       writer's layout — and four Minor; `design.md` records each answer.
-- [ ] 2.2 Run `mise run check` on the head this record closes. Done when it exits 0
+- [x] 2.2 Run `mise run check` on the head this record closes. Done when it exits 0
       and the receipt names that head. The ETHOS full proof covers the archived head
       and is the land gate; its attestation goes to the pull request and the ledger
       rather than to a task here, because a task ticked after the proof would itself
-      be a head the proof does not cover.
+      be a head the proof does not cover. On `857b5068` it exited 0 under one host
+      ticket: 3163 passed, 5 skipped, 112 deselected in 178.78 s, coverage session
+      success, `dependencies:check` rc=0 (queued 00:15:34Z, admitted 00:20:59Z,
+      released 00:24:29Z; `check-857b5068.log`).
