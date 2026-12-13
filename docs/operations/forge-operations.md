@@ -111,7 +111,7 @@ tag exists, then create it, then publish it:
 mise exec --locked -- uv run --locked --no-sync \
   python -m tools.release.metadata --prepare-release
 ethos land --release --expect-head <accepted-head> --release-head <main-head> \
-  --tag v<VERSION> --apply --authorize --root <accepted-root> --json
+  --apply --authorize --root <accepted-root> --json
 ethos publish --ref refs/tags/v<VERSION> --probe-remote --expect-head <head> --json
 ethos publish --receipt <path> --receipt-sha256 <digest> --apply --authorize \
   --expect-head <head> --json
@@ -122,8 +122,9 @@ commit while its tag is still absent, so a malformed Changelog, `VERSION`, or
 package identity fails before any tag object exists. `ethos land --release`
 then selects the exact accepted source, creates the signed annotated tag once,
 and checks the accepted and release/tag refs in one native Git transaction. It
-uses the committed `VERSION` as the native release identity; a malformed or
-conflicting value fails closed. `ethos publish --ref` then verifies that exact
+uses the committed `VERSION` as the native release identity, which names the
+tag, and a malformed or conflicting value fails closed; it takes no tag
+argument, so the name is never passed beside the release. `ethos publish --ref` then verifies that exact
 tag object and projects it to each selected peer by explicit compare-and-swap.
 Repeat `--peer <id>` to select only some declared peers; an existing remote tag
 with the same OID is idempotent, and a different OID fails closed.

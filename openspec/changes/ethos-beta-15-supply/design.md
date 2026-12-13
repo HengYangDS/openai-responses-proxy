@@ -2,13 +2,13 @@
 
 ## Context
 
-| Fact | Value | Read |
-| --- | --- | --- |
-| Release | `v0.2.0-beta.15`, signed tag `d0f16e5c9` at `9eab17bf2` | `gh release view`, 2026-12-13T03:58Z |
-| Published | 2026-12-13T02:51:56Z | same read |
-| Age admits at | 2026-12-14T03:21:56Z | 24 h from publication plus 30 min |
-| Pinned now | `0.2.0-beta.14` | `.config/mise/config.toml:57` |
-| Paradigm report | `conforming`, no obligation | `ethos lane repair-paradigm --pin --json` in the lane, under beta.14 |
+| Fact            | Value                                                   | Read                                                                 |
+| --------------- | ------------------------------------------------------- | -------------------------------------------------------------------- |
+| Release         | `v0.2.0-beta.15`, signed tag `d0f16e5c9` at `9eab17bf2` | `gh release view`, 2026-12-13T03:58Z                                 |
+| Published       | 2026-12-13T02:51:56Z                                    | same read                                                            |
+| Age admits at   | 2026-12-14T03:21:56Z                                    | 24 h from publication plus 30 min                                    |
+| Pinned now      | `0.2.0-beta.14`                                         | `.config/mise/config.toml:57`                                        |
+| Paradigm report | `conforming`, no obligation                             | `ethos lane repair-paradigm --pin --json` in the lane, under beta.14 |
 
 ## Goals / Non-Goals
 

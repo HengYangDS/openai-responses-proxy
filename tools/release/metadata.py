@@ -354,6 +354,26 @@ def check_governance_contract() -> None:
     for token in ("commit-author-name", "commit-author-email"):
         if token in operations:
             raise ValueError(f"forge operations couple shared history to one actor: {token}")
+    if _release_command_passes_tag(operations):
+        raise ValueError(
+            "forge operations pass a tag beside `ethos land --release`, which derives it from VERSION"
+        )
+
+
+def _release_command_passes_tag(operations: str) -> bool:
+    """Whether the documented release command still passes a tag the product no longer takes."""
+    lines = operations.splitlines()
+    for index, line in enumerate(lines):
+        if "ethos land --release" not in line:
+            continue
+        command = [line]
+        for following in lines[index + 1 :]:
+            if not command[-1].rstrip().endswith("\\"):
+                break
+            command.append(following)
+        if any("--tag" in part for part in command):
+            return True
+    return False
 
 
 def _command(
