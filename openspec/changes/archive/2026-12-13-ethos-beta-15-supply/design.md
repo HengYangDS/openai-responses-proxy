@@ -63,6 +63,17 @@ workstation-notes repository passes `--tag`, and its owner was told on
 step is unaffected until it is fixed: the record says so rather than leaving
 the next release to discover it.
 
+> Correction (2026-12-13, Change `correct-ethos-beta-15-record`). The paragraph
+> above is superseded, and is kept because it records why the fix went to
+> another repository. That driver was repaired the same day at `77df790`
+> (2026-12-13 12:51:53 +0800, "the release step lets the committed VERSION name
+> the tag"): its release step now builds `land --release --expect-head …
+> --release-head … --root … --json`, with no tag, and
+> `ReleaseStep.test_the_release_step_passes_no_tag` in
+> `ethos-lane/test_helper_set.py` asserts that `--tag` appears nowhere in that
+> call. Read in that repository on 2026-12-13, the step passes no tag and the
+> test passes, so `lane.zsh release` will not fail there.
+
 **D6 — The review's two findings, answered in code.** One independent reviewer
 read `a36cb8dc..a3848302` and found two Minor findings, both in the guard D3
 added. First, the contradicted-carrier case put `--tag` on the command's first
