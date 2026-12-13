@@ -41,10 +41,14 @@
 
 ## 3. Verify
 
-- [ ] 3.1 Run the repository's governance and specification gates on the final
+- [x] 3.1 Run the repository's governance and specification gates on the final
       planning head. Done when `.venv/bin/python -m tools.quality.governance`,
       `ruff` and `openspec validate --all --strict` each exit 0 and the receipts
-      are named here.
+      are named here. On `629b63f7`: governance prints `"ok": true`; the lane's
+      own `.venv/bin/ruff` 0.17.7 with `--config .config/checks/ruff/ruff.toml`
+      prints "All checks passed!" and `format --check` "1357 files already
+      formatted"; `node_modules/.bin/openspec` 2.4.0 reports 10 passed, 0
+      failed. The same three gates also passed inside that head's check ticket.
 - [ ] 3.2 Read one independent review of the whole Change by a fresh session
       that has not seen it, and answer it. Done when every finding is answered
       in code or in `design.md`.
