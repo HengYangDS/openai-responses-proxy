@@ -363,6 +363,7 @@ def check_governance_contract() -> None:
 
 def _release_command_passes_tag(operations: str) -> bool:
     """Whether the documented release command still passes a tag the product no longer takes."""
+    tag_option = re.compile(r"(?<![\w-])--tag(?![\w-])")
     lines = operations.splitlines()
     for index, line in enumerate(lines):
         if "ethos land --release" not in line:
@@ -372,7 +373,7 @@ def _release_command_passes_tag(operations: str) -> bool:
             if not command[-1].rstrip().endswith("\\"):
                 break
             command.append(following)
-        if any("--tag" in part for part in command):
+        if any(tag_option.search(part) for part in command):
             return True
     return False
 

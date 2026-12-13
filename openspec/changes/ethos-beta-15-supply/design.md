@@ -63,6 +63,25 @@ workstation-notes repository passes `--tag`, and its owner was told on
 step is unaffected until it is fixed: the record says so rather than leaving
 the next release to discover it.
 
+**D6 — The review's two findings, answered in code.** One independent reviewer
+read `a36cb8dc..a3848302` and found two Minor findings, both in the guard D3
+added. First, the contradicted-carrier case put `--tag` on the command's first
+line, so it never reached the continuation-line branch the refusal claims; a
+second case now puts the option on the continued line, and a mutation that makes
+the guard read only the first line turns that case red while the first-line case
+stays green. Second, `"--tag" in part` also matched `--tag-anchor`, which the
+document uses legitimately at `docs/operations/forge-operations.md:321` inside
+the parity audit; the match is now a whole option
+(`(?<![\w-])--tag(?![\w-])`), with a four-row unit test over first-line,
+continuation, `--tag-anchor` and no-option forms. Two claims the reviewer could
+not settle were closed here: the lock's five checksums equal the release's own
+asset digests (`gh release view v0.2.0-beta.15 --json assets`), and the
+CHANGELOG's held releases match `docs/evidence/supply-reading.json` — uv
+0.13.15, mise 2026.12.7 and Renovate 45.31.0. The document's other `--tag` uses
+at lines 183, 210 and 237 belong to `tools.release.publication verify`, `bundle`
+and `both`, not to `ethos land --release`, so the scoped refusal stays silent on
+them.
+
 ## Risks / Trade-offs
 
 - **A release younger than the age may regress in a way 24 hours would have

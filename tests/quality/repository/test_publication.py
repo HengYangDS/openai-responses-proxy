@@ -83,6 +83,12 @@ if TYPE_CHECKING:
             "derives it from VERSION",
         ),
         (
+            "docs/operations/forge-operations.md",
+            "--apply --authorize --root",
+            "--tag v<VERSION> --apply --authorize --root",
+            "derives it from VERSION",
+        ),
+        (
             ".ethos/release.toml",
             'tags = ["v*"]',
             'tags = ["release-*"]',
@@ -113,6 +119,7 @@ def test_governance_reader_detects_contradicted_public_contract(
         "`Admission`",
         "python -m tools.release.metadata --prepare-release",
         "ethos land --release",
+        "--apply --authorize --root",
         'tags = ["v*"]',
     ],
     after: Literal[
@@ -128,6 +135,7 @@ def test_governance_reader_detects_contradicted_public_contract(
         "python -m tools.release.metadata",
         "ethos land",
         "ethos land --release --tag v<VERSION>",
+        "--tag v<VERSION> --apply --authorize --root",
         'tags = ["release-*"]',
         "\ncommit-author-name\n",
     ],
@@ -164,6 +172,21 @@ def test_governance_requires_real_repository_carriers(
     mocker.patch.object(metadata, "ROOT", tmp_path)
     with pytest.raises(ValueError, match="missing governance documents"):
         metadata.check_governance_contract()
+
+
+@pytest.mark.parametrize(
+    ("operations", "expected"),
+    [
+        ("ethos land --release --tag v1\n", True),
+        ("ethos land --release --expect-head h \\\n  --tag v1\n", True),
+        ("ethos land --release --expect-head h \\\n  --tag-anchor signer\n", False),
+        ("ethos land --release --expect-head h \\\n  --apply --authorize\n", False),
+    ],
+)
+def test_release_command_tag_is_matched_as_a_whole_option(
+    operations: str, *, expected: bool
+) -> None:
+    assert metadata._release_command_passes_tag(operations) is expected
 
 
 def test_forge_publication_has_no_implicit_actor_or_trust_source() -> None:
