@@ -55,6 +55,9 @@ class TestDownstreamWriteDeadline(LoopbackTransportFixture):
                 elapsed = time.monotonic() - stopped_reading
 
                 assert released, "the stalled reader still holds its admission slot"
+                # The exchange exposes no armed timeout to read here: the refused path either
+                # keeps holding its admission slot past wait_until's 4 s or returns, so this bound
+                # is the separation between them.
                 assert elapsed < LIVENESS_SECONDS
                 assert len(received) == 1
             finally:

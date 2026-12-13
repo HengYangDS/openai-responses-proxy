@@ -328,7 +328,8 @@ def test_frozen_reconnect_header_acquisition_obeys_stream_deadline() -> None:
         upstream.push(first)
         upstream.push(second)
         ctx = write_installed_payload(root, release="1.0.25", port=port)
-        # Leave a full second for real reconnect scheduling after native backoff.
+        # Leave a full second for real reconnect scheduling after native backoff: this test's own
+        # bound below is 3 s, the 2.0 s budget plus the headroom the suite's rule asks for.
         ctx.upstream_timeout = 2.0
         ctx.upstream_read_timeout = 0.1
         runtime_spec.write(ctx)
