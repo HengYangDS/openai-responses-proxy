@@ -19,9 +19,13 @@ other's publication authority.
   `plan-discoverability` dimension; this repository reads none of them. ETHOS's own pin moves by its own rule, and
   the owner waived the release age for this pin. The landed record of the move is corrected where it said the lane
   driver still passes `--tag`: the driver was repaired the same day and its test pins that.
-- Refresh the declared supply. The mise `uv` moves to 0.13.15, with `uv.lock`'s required version and the CI image pinned to it, and the Renovate
-  image to 45.30.4 by digest; neither ships in the asset, so the payload gains no dependency. Still younger than
-  the age at this reading: filelock 4.5.3, OpenSpec 2.4.1, Renovate 45.32.2 and mise 2026.12.7.
+- Move the runtime's `cyclopts` to 5.7.5 and `filelock` to 4.5.1. The close refreshes of the Changes above took
+  both; each is frozen into the native asset, so the payload differs from 8.0.7's in `VERSION` and these two
+  packages.
+- Refresh the declared supply. The mise `uv` moves to 0.13.15, with `required-version` in `.config/mise/uv.toml`
+  and the GitLab uv image pinned to it, and the Renovate image to 45.30.4 by digest; neither tool ships, so the
+  payload gains no dependency from them. Still younger than the age at this reading: filelock 4.5.3, OpenSpec
+  2.4.1 and Renovate 45.32.2; mise 2026.12.7 waits because the GitLab runner runs 2026.12.5.
 - Commit admission provides ETHOS's Linux prerequisites in one step owned by the CUE model and projected to both
   peers: it asks dpkg which are installed and installs only the missing ones, so an image that carries all three
   contacts no package source. GitHub's two steps and GitLab's two `before_script` lines become one command, which
