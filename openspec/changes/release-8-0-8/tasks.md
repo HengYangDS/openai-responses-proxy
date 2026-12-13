@@ -8,7 +8,8 @@
       and the released section states what the six Changes changed and what the supply refresh moved.
 - [ ] 1.3 Read the declared supply at the release head and take its admissible moves. Done when the reading kept in
       `docs/evidence/supply-reading.json` reports no move due and `mise run supply` exits 0. The read at
-      2026-12-13T13:00:45Z named two moves: `uv` 0.13.14→0.13.15 and the Renovate image 45.30.2→45.30.3.
+      2026-12-13T13:00:45Z named two moves — `uv` 0.13.14→0.13.15 and the Renovate image 45.30.2→45.30.3 —
+      and Renovate 45.30.4 crossed the age while 45.30.3 was being applied, so the newest past-age release is taken.
 - [ ] 1.4 Run the predecessor fixture's admission locally against the published 8.0.7 asset, as a change that sets a
       new `VERSION` requires. Done when `admitted_predecessor` runs under pytest without assertion error and its
       reading is kept.

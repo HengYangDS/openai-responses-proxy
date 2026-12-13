@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "read_at": "2026-12-13T13:12:02.659001+00:00",
+  "read_at": "2026-12-13T13:31:56.450990+00:00",
   "age": "1 day, 0:30:00",
   "root": "/Users/yheng/projects/openai-responses-proxy-worktrees/20261213-release-8-0-8",
   "rows": [
@@ -368,10 +368,10 @@
     },
     {
       "pin": "renovatebot/renovate",
-      "current": "45.30.3",
+      "current": "45.30.4",
       "source": "mise vars.renovate_image",
-      "admitted": "45.30.3",
-      "admitted_at": "2026-12-12T06:47:00+00:00",
+      "admitted": "45.30.4",
+      "admitted_at": "2026-12-12T12:45:29+00:00",
       "newest": "45.32.2",
       "newest_at": "2026-12-13T09:48:44+00:00",
       "move": false,
@@ -486,19 +486,19 @@
       "error": ""
     },
     {
-      "pin": "astral-sh/uv:0.13.14-python3.14-trixie-slim (digest)",
+      "pin": "astral-sh/uv:0.13.15-python3.14-trixie-slim (digest)",
       "source": "image digest",
-      "digest_pinned": "edc1cbef5044ece3f59957f8d62341d41057aee9841199f13fc812fcdd1d5bd9",
-      "digest_current": "edc1cbef5044ece3f59957f8d62341d41057aee9841199f13fc812fcdd1d5bd9",
+      "digest_pinned": "7e6ab7c586d3c3f04c87402afbd6ff91173fc7b127f4ee76e89c57e95a7cfca6",
+      "digest_current": "7e6ab7c586d3c3f04c87402afbd6ff91173fc7b127f4ee76e89c57e95a7cfca6",
       "move": false,
       "held": false,
       "error": ""
     },
     {
-      "pin": "renovatebot/renovate:45.30.3 (digest)",
+      "pin": "renovatebot/renovate:45.30.4 (digest)",
       "source": "image digest",
-      "digest_pinned": "5dacf9cbea381b9861468c9f23198b7067ceef6d15e74c1667f7120b7ec5751f",
-      "digest_current": "5dacf9cbea381b9861468c9f23198b7067ceef6d15e74c1667f7120b7ec5751f",
+      "digest_pinned": "c0de10c72ec1dd1cabbda2ffaae125e4ac8e64ea907e004360fe81f6a8293039",
+      "digest_current": "c0de10c72ec1dd1cabbda2ffaae125e4ac8e64ea907e004360fe81f6a8293039",
       "move": false,
       "held": false,
       "error": ""
