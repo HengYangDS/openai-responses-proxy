@@ -58,5 +58,6 @@ lands, and hosted commit admission runs it once that lock is published. A local
 proof is not hosted CI, and neither is a publication or installation of this
 product. Out of scope: the shared lane driver's release step
 (`lane-land.zsh`), which belongs to the workstation-notes repository and was
-routed to its owner on 2026-12-13, and every beta.15 obligation that this
-repository does not report.
+routed to its owner on 2026-12-13 — repaired the same day at `77df790`, so it
+passes no tag now, as `design.md` D5's correction records — and every beta.15
+obligation that this repository does not report.
