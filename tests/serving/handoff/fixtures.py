@@ -49,12 +49,12 @@ PACKAGED_EXECUTABLE_START_TIMEOUT_SECONDS = 60
 # handoff that are not about the bound of its begin.
 UNBOUNDED_ACCEPT = math.inf
 # A test's wall-clock bound says only that a bounded operation returned; the requirements "A test
-# asserts a product budget where the product arms it" and "A test's elapsed bound states liveness"
-# in the quality-boundaries specification own the rule. The budget is asserted by status, error
-# code, an armed timeout or a clock the test steps, and the path the test refuses either fails those
-# assertions or takes longer than this bound. Budgets here run from 0.04 s to 1.0 s, so headroom
-# runs from 1.96 s to 1.0 s; the largest delay recorded from a hosted runner was above 1.4 s on a
-# 0.4 s budget (2026-12-11), so a test whose budget approaches this bound declares its own.
+# asserts a product budget where the product exposes it" and "A test's elapsed bound states
+# liveness" in the quality-boundaries specification own the rule. Budgets here run from 0.04 s to
+# 1.0 s, so headroom runs from 1.96 s to 1.0 s, and a test whose budget leaves less than that
+# declares its own. Two hosted records are why the clock is not the assertion: 0.672 s against a
+# 0.55 s bound on a 0.4 s budget (2026-12-12), and a handshake that overran the 1.8 s left of a 5 s
+# budget (2026-11-07).
 LIVENESS_SECONDS = 2.0
 
 

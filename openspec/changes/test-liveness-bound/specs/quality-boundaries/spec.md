@@ -1,18 +1,22 @@
 ## ADDED Requirements
 
-### Requirement: A test asserts a product budget where the product arms it
+### Requirement: A test asserts a product budget where the product exposes it
 
-Where a test guards a budget the product arms — an exchange, a read, a write, a
-handoff receive — SHALL assert that budget through the status, the error code,
-the timeout the connection or stream carries, or a clock the test steps itself.
-It SHALL NOT rest on an elapsed-time comparison to show the budget was honored.
+Where the product exposes the budget it arms — through the status, the error code,
+the timeout the connection or stream carries, or a clock the test steps — a test
+guarding that budget SHALL assert it through that observation and SHALL NOT rest
+on an elapsed-time comparison alone. Where the product exposes no such
+observation, the elapsed bound MAY be the separation, and the test's comment SHALL
+say that it is.
 
 #### Scenario: A test guards an exchange budget
 
 - **WHEN** a test bounds an exchange, a read or a write whose budget the product
   arms
-- **THEN** the test asserts that budget through one of those four observations
-- **AND** the path the test refuses fails that assertion, not only a timing one.
+- **THEN** it asserts that budget through one of those observations where the
+  product exposes one
+- **AND** where it exposes none, the test's comment states that its elapsed bound
+  is the separation, and why no observation exists.
 
 #### Scenario: The product refunds or extends a budget
 
@@ -24,9 +28,10 @@ It SHALL NOT rest on an elapsed-time comparison to show the budget was honored.
 ### Requirement: A test's elapsed bound states liveness
 
 A test that measures elapsed time to show that a bounded operation returned SHALL
-compare it with a bound declared once for the tests sharing its budget class, read
-from a clock the test does not patch. A test whose own budget is not far below
-that bound SHALL declare its own, stating the hosted-runner delay it covers.
+compare it with one bound declared for the suite it belongs to, and SHALL read
+that time from a clock the test does not patch. A test whose own budget leaves
+less headroom than that bound declares its own bound, and states the headroom it
+covers.
 
 #### Scenario: The elapsed bound is read
 
@@ -35,12 +40,12 @@ that bound SHALL declare its own, stating the hosted-runner delay it covers.
 - **AND** patching the product's clock cannot make that assertion pass whatever
   the code does.
 
-#### Scenario: A test's budget approaches its class's bound
+#### Scenario: A test's budget leaves less headroom than the declared bound
 
-- **WHEN** a test's own budget is not far below the bound its class declares
+- **WHEN** a test's own budget is close enough to the declared bound that the
+  bound would be stricter than the product's behavior
 - **THEN** the test declares its own bound
-- **AND** that declaration states the largest hosted-runner delay recorded for
-  that budget class.
+- **AND** its comment states the headroom that bound covers.
 
 #### Scenario: A reviewer reads a new timing assertion
 

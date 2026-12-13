@@ -421,6 +421,22 @@ def test_the_write_records_the_reading(tmp_path: Path, monkeypatch: pytest.Monke
     assert loaded["rows"] == recorded["rows"]
 
 
+def test_the_write_uses_the_layout_the_formatter_accepts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Compare the written layout with the formatter's.
+
+    The source-format gate lays this file out with Prettier, which for this document is
+    json.dumps(indent=2); four landings wrote indent=1 and reformatted the reading by hand.
+    """
+    root = _root(tmp_path)
+    recorded = _reading(root)
+    monkeypatch.setattr(supply, "reading", _answer(recorded))
+    assert supply.write(root) == 0
+    written = (root / supply.READING).read_text(encoding="utf-8")
+    assert written == json.dumps(recorded, indent=2) + "\n"
+
+
 def test_the_check_prints_each_gap(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     root = _root(tmp_path)
     assert supply.check(root) == 1

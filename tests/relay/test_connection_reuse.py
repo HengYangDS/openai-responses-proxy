@@ -282,6 +282,8 @@ class TestConnectionReuse:
             finally:
                 elapsed = time.monotonic() - started
                 released.set()
+        # Only this bound separates the refused path, which returns by about 3 s: the exchange
+        # arms a 0.3 s budget for the request, and the test cannot read it back.
         assert elapsed < LIVENESS_SECONDS
         assert _shape(upstream) == [2]
 

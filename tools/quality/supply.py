@@ -389,7 +389,10 @@ def write(root: Path = ROOT) -> int:
     _report(rows)
     target = root / READING
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(json.dumps(recorded, indent=1) + "\n", encoding="utf-8")
+    # The source-format gate formats this file with Prettier, whose layout for this document is
+    # json.dumps(indent=2): three landings wrote indent=1 and reformatted it by hand. The output is
+    # compared with the formatter's in tests/quality/test_supply.py.
+    target.write_text(json.dumps(recorded, indent=2) + "\n", encoding="utf-8")
     sys.stdout.write(f"recorded {len(rows)} rows to {READING} at {recorded['read_at']}\n")
     return 1 if recorded["moves"] else 0
 
