@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "read_at": "2026-12-12T22:54:48.678900+00:00",
+  "read_at": "2026-12-13T05:22:21.050907+00:00",
   "age": "1 day, 0:30:00",
-  "root": "/Users/yheng/projects/openai-responses-proxy-worktrees/20261212-test-liveness-bound",
+  "root": "/Users/yheng/projects/openai-responses-proxy-worktrees/20261213-ethos-beta-15-supply",
   "rows": [
     {
       "pin": "certifi",
@@ -32,8 +32,8 @@
       "source": "pyproject.toml [project]",
       "admitted": "4.5.1",
       "admitted_at": "2026-12-11T17:50:54.995995+00:00",
-      "newest": "4.5.2",
-      "newest_at": "2026-12-12T17:44:35.160248+00:00",
+      "newest": "4.5.3",
+      "newest_at": "2026-12-13T04:21:29.914068+00:00",
       "move": false,
       "held": true
     },
@@ -226,10 +226,10 @@
     },
     {
       "pin": "@fission-ai/openspec",
-      "current": "2.3.0",
+      "current": "2.4.0",
       "source": "package.json",
-      "admitted": "2.3.0",
-      "admitted_at": "2026-12-02T23:50:10.174000+00:00",
+      "admitted": "2.4.0",
+      "admitted_at": "2026-12-11T22:54:32.850000+00:00",
       "newest": "2.4.1",
       "newest_at": "2026-12-12T21:06:54.590000+00:00",
       "move": false,
@@ -358,7 +358,7 @@
     },
     {
       "pin": "HengYangDS/ethos",
-      "current": "0.2.0-beta.14",
+      "current": "0.2.0-beta.15",
       "source": "mise github:HengYangDS/ethos",
       "admitted": null,
       "newest": null,
@@ -372,8 +372,8 @@
       "source": "mise vars.renovate_image",
       "admitted": "45.30.2",
       "admitted_at": "2026-12-11T20:45:39+00:00",
-      "newest": "45.30.9",
-      "newest_at": "2026-12-12T19:10:56+00:00",
+      "newest": "45.31.0",
+      "newest_at": "2026-12-13T03:52:42+00:00",
       "move": false,
       "held": true
     },
