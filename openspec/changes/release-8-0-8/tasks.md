@@ -47,8 +47,16 @@
 
 ## 3. Publish and verify
 
-- [ ] 3.1 Bind `v8.0.8` to the accepted head and publish the tag to both Forges. Done when each Forge holds the tag
-      and its tag run passes.
-- [ ] 3.2 Build the bundle from the release head, create both Releases with `both --gitlab-credential-kind glab`,
+- [x] 3.1 Bind `v8.0.8` to the accepted head and publish the tag to both Forges. Done when each Forge holds the tag
+      and its tag run passes. `ethos land --release` created the signed annotated tag object `e061880f` on
+      `120d8f6b`; `ethos publish --ref refs/tags/v8.0.8` published it to both Forges, which each read back
+      `e061880f` peeling to `120d8f6b`. GitHub tag `Verify` run 49130335257 passed and GitLab tag pipeline 23766
+      passed.
+- [x] 3.2 Build the bundle from the release head, create both Releases with `both --gitlab-credential-kind glab`,
       and read them back with `verify --json`. Done when `verify` prints `"verified":true` with
-      `"tree_equal":true`.
+      `"tree_equal":true`. `bundle` verified 6 files into `build/artifacts/8.0.8-120d8f6b`; `both` created
+      GitHub's Release and then GitLab's from that one bundle; `verify --json` printed `"verified":true`,
+      `"tree_equal":true` and `"assets_equal":true` for tag `v8.0.8` (`build/ethos/proxy-358ac825/verify-v8.0.8.json`).
+      The GitLab git evidence reads the tag over the project's SSH URL: the publisher's hardened environment
+      carries no Git credentials, so the HTTP URL cannot fetch without a prompt while the SSH URL authenticates
+      from the agent.
