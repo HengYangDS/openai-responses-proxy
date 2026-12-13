@@ -8,16 +8,28 @@ other's publication authority.
 
 ## [Unreleased]
 
+## [8.0.8] - 2026-12-13
+
 ### Changed
 
 - Move ETHOS to 0.2.0-beta.15, which `ethos land --release` no longer accepts `--tag` from: the release name always
   derives from the committed `VERSION`. The operations document states the release command without the option, and
   the operations reader now refuses that form in the command's own continuation lines, so the drift cannot return.
   The agent guidance drops `sources[].sections`, and the docs registry drops `unindexed_plans` with the gate's
-  `plan-discoverability` dimension; this repository reads none of them. ETHOS's own pin moves by its own rule and
-  stays outside the refresh, and the owner waived the release age for this pin, so the reading records
-  `0.2.0-beta.15` younger than 24 hours. The quality tooling moves to OpenSpec 2.4.0. Still younger than the age at
-  this reading: filelock 4.5.3, OpenSpec 2.4.1, uv 0.13.15, Renovate 45.31.0 and mise 2026.12.7.
+  `plan-discoverability` dimension; this repository reads none of them. ETHOS's own pin moves by its own rule, and
+  the owner waived the release age for this pin. The landed record of the move is corrected where it said the lane
+  driver still passes `--tag`: the driver was repaired the same day and its test pins that.
+- Refresh the declared supply. The mise `uv` moves to 0.13.15, with `uv.lock`'s required version, and the Renovate
+  image to 45.30.3 by digest; neither ships in the asset, so the payload gains no dependency. Still younger than
+  the age at this reading: filelock 4.5.3, OpenSpec 2.4.1, Renovate 45.32.2 and mise 2026.12.7.
+- Commit admission provides ETHOS's Linux prerequisites in one step owned by the CUE model and projected to both
+  peers: it asks dpkg which are installed and installs only the missing ones, so an image that carries all three
+  contacts no package source. GitHub's two steps and GitLab's two `before_script` lines become one command, which
+  ETHOS admits as operating-system glue in `retained-steps.toml`.
+- A test's elapsed bound now states liveness, compared with one bound declared for the suite and read from a clock
+  the test does not patch, while a product budget is asserted through the observation the product exposes. The rule
+  lives in `quality-boundaries` and in `CONTRIBUTING`'s change method, and the stalled-TLS test asserts the
+  remaining budget it arms rather than spending real time.
 
 ## [8.0.7] - 2026-12-12
 
