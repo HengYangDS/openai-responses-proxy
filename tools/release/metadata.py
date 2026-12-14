@@ -300,8 +300,8 @@ def check_governance_contract() -> None:
         "docs/governance/release-and-change-policy.md",
         "docs/decisions/README.md",
         "docs/decisions/dr-0001-control-plane-data-plane-boundary.md",
-        "docs/evidence/evidence-policy.md",
-        "docs/operations/forge-operations.md",
+        "docs/governance/evidence-policy.md",
+        "docs/guides/forge-operations.md",
         "LICENSE",
         ".ethos/release.toml",
         "tools/forge/audit.py",
@@ -325,7 +325,7 @@ def check_governance_contract() -> None:
         raise ValueError("GitLab CI must verify the exact trusted product tag")
     if "publish-gitlab-release:" in ci or "nox -s release" in ci:
         raise ValueError("GitLab CI must not rebuild or republish the signed product bundle")
-    operations = (ROOT / "docs" / "operations" / "forge-operations.md").read_text(encoding="utf-8")
+    operations = (ROOT / "docs" / "guides" / "forge-operations.md").read_text(encoding="utf-8")
     if "tools.forge.audit" not in operations or "--json" not in operations:
         raise ValueError("forge operations must document the read-only parity audit")
     for token in ("signed once locally", "fast-forward or idempotent"):

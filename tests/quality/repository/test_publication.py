@@ -29,19 +29,19 @@ if TYPE_CHECKING:
         (".gitlab-ci.yml", "verify-release-tag:", "other-tag:", "exact trusted product tag"),
         (".gitlab-ci.yml", "", "\npublish-gitlab-release:\n", "must not rebuild"),
         (
-            "docs/operations/forge-operations.md",
+            "docs/guides/forge-operations.md",
             "tools.forge.audit",
             "other",
             "read-only parity audit",
         ),
         (
-            "docs/operations/forge-operations.md",
+            "docs/guides/forge-operations.md",
             "fast-forward or idempotent",
             "other",
             "exact object publication",
         ),
         (
-            "docs/operations/forge-operations.md",
+            "docs/guides/forge-operations.md",
             "ethos publish --ref refs/heads/dev",
             "ethos publish --ref refs/heads/other",
             "ETHOS branch publication",
@@ -53,37 +53,37 @@ if TYPE_CHECKING:
             "ETHOS branch publication",
         ),
         (
-            "docs/operations/forge-operations.md",
+            "docs/guides/forge-operations.md",
             "ethos publish --retire",
             "ethos publish",
             "ETHOS branch publication",
         ),
         (
-            "docs/operations/forge-operations.md",
+            "docs/guides/forge-operations.md",
             "`Admission`",
             "`Other`",
             "ETHOS branch publication",
         ),
         (
-            "docs/operations/forge-operations.md",
+            "docs/guides/forge-operations.md",
             "python -m tools.release.metadata --prepare-release",
             "python -m tools.release.metadata",
             "ETHOS tag publication",
         ),
         (
-            "docs/operations/forge-operations.md",
+            "docs/guides/forge-operations.md",
             "ethos land --release",
             "ethos land",
             "ETHOS tag publication",
         ),
         (
-            "docs/operations/forge-operations.md",
+            "docs/guides/forge-operations.md",
             "ethos land --release",
             "ethos land --release --tag v<VERSION>",
             "derives it from VERSION",
         ),
         (
-            "docs/operations/forge-operations.md",
+            "docs/guides/forge-operations.md",
             "--apply --authorize --root",
             "--tag v<VERSION> --apply --authorize --root",
             "derives it from VERSION",
@@ -95,7 +95,7 @@ if TYPE_CHECKING:
             "ETHOS tag publication",
         ),
         (
-            "docs/operations/forge-operations.md",
+            "docs/guides/forge-operations.md",
             "",
             "\ncommit-author-name\n",
             "couple shared history",
@@ -104,7 +104,7 @@ if TYPE_CHECKING:
 )
 def test_governance_reader_detects_contradicted_public_contract(
     carrier: Literal[
-        "README.md", ".gitlab-ci.yml", "docs/operations/forge-operations.md", ".ethos/release.toml"
+        "README.md", ".gitlab-ci.yml", "docs/guides/forge-operations.md", ".ethos/release.toml"
     ],
     before: Literal[
         "# OpenAI Responses Proxy",

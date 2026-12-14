@@ -61,7 +61,7 @@ or checkout path.
 ## Evidence and Revisit
 
 The [release governance specification](../../openspec/specs/release-governance/spec.md)
-owns object and asset acceptance; [Forge operations](../operations/forge-operations.md)
+owns object and asset acceptance; [Forge operations](../guides/forge-operations.md)
 describes independent publication. Their existence is not proof of any current
 remote state.
 

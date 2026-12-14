@@ -10,6 +10,10 @@ other's publication authority.
 
 ### Changed
 
+- Move four documentation pages to the home their declared role names, and remove `docs/operations/`: the evidence
+  policy to `docs/governance/`, forge operations to `docs/guides/`, and the index with the two dated records to
+  `docs/research/`. The governance reader, its tests and every cross-reference read the new paths.
+  `docs/evidence/supply-reading.json` stays where `release-governance` and `tools/quality/supply.py` name it.
 - Move the runtime's `filelock` to 4.5.2, which is frozen into the native asset. uv's lock refreshes under its age
   and moves `python-discovery` 1.9.12 and `virtualenv` 21.17.5, which come in through Nox and do not ship.
 - Refresh the declared supply. OpenSpec moves to 2.4.1, which also moves the npm lock's `skills` to 1.9.1. The
@@ -2390,7 +2394,7 @@ other's publication authority.
   relaunches from the repeating time trigger, uninstall stops the running
   watchdog, and the task runs windowless. Under a real standard-user interactive
   logon the watchdog auto-starts and runs with a non-elevated least-privilege
-  token. See [docs/evidence/windows-real-machine-validation.md](docs/evidence/windows-real-machine-validation.md).
+  token. See [docs/research/windows-real-machine-validation.md](docs/research/windows-real-machine-validation.md).
 - Add deterministic offline transport coverage for exhausted pre-content SSE,
   bounded/redacted logging, drain admission rejection, in-flight completion,
   timeout rollback, and fail-open drain-lease expiry.

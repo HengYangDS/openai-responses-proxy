@@ -115,7 +115,7 @@ it reads, also run the two tasks under
 [Dependency maintenance](docs/governance/release-and-change-policy.md#dependency-maintenance).
 The proof runs its static gate, the `quality` session, before it is admitted to
 the host, and its test gates afterwards. The landing then follows
-[Forge operations](docs/operations/forge-operations.md#branches).
+[Forge operations](docs/guides/forge-operations.md#branches).
 
 A source-only Change closes in one order: it refreshes its declared supply
 and uv's and npm's locks ([Dependency maintenance](docs/governance/release-and-change-policy.md#dependency-maintenance)),
@@ -158,7 +158,7 @@ Nox installs a non-editable wheel in isolated environments. Do not add
 to make a test pass.
 
 Build output, verification results, temporary files, and their cleanup follow
-the [evidence storage policy](docs/evidence/evidence-policy.md#storage-and-retention).
+the [evidence storage policy](docs/governance/evidence-policy.md#storage-and-retention).
 Mutable output stays local to this worktree; ETHOS selects the shared storage
 for its own evidence and coordination.
 
@@ -289,7 +289,7 @@ flowchart TD
 ```
 
 Neither plane waits for, downloads from, authenticates to, or publishes through
-the other. See [Forge operations](docs/operations/forge-operations.md).
+the other. See [Forge operations](docs/guides/forge-operations.md).
 
 ## Review checklist
 
