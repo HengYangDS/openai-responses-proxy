@@ -21,8 +21,10 @@
 
 ## 2. Verify
 
-- [ ] 2.1 Run governance, `ruff`, `ruff format --check` and
-      `openspec validate --all --strict` on the final planning head.
+- [x] 2.1 Run governance, `ruff`, `ruff format --check` and
+      `openspec validate --all --strict` on the final planning head — on
+      `09047b81`: `mise run quick` passed 653 tests in 42.41 s, governance
+      exited 0 with every file matching Prettier, and OpenSpec passed 10 of 10.
 - [ ] 2.2 Read one independent review of the whole Change by a fresh session
       that has not seen it, and answer it.
 - [ ] 2.3 Run `mise run check` under one host ticket on the head this record
