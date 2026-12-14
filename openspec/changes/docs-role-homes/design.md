@@ -2,7 +2,8 @@
 
 ## Context
 
-The documentation tree holds 18 Markdown pages and one machine-readable file.
+The documentation tree holds 17 Markdown pages and one machine-readable file, 18
+files in all.
 Each page's front matter declares `subject`, `role` and `state`; the role is what
 decides its home.
 
@@ -69,7 +70,7 @@ naming the evidence policy), `AGENTS.md` lines 26–27, `CONTRIBUTING.md` at thr
 places, `docs/decisions/dr-0004-…` at one, `tools/release/metadata.py`'s path
 list and its operations reader,
 `tests/quality/repository/test_publication.py`'s path strings, and one link
-target in a `CHANGELOG.md` 7.x entry. A link target is navigation, not the
+target in the `CHANGELOG.md` 1.0.25 entry. A link target is navigation, not the
 historical record: the entry's text stands and only its destination changes.
 Archived Changes are not edited at all, because their paths are the record of
 what the repository held then. The repository's publication tests already read
@@ -85,3 +86,25 @@ for the old paths (excluding `openspec/changes/archive/`) is the second reading.
 - [ETHOS's table changes before its gate ships] → each page here follows a role
   it already declares, so a changed table would move a page again only if the
   role's home itself changed.
+
+## Review
+
+One independent review of the whole Change, by a fresh session that had not seen
+it, answered `approve-with-minor`: three Minor findings and three Nit findings,
+each taken.
+
+1. The changelog entry said "four documentation pages" while five left their old
+   homes. It says five.
+2. The Context paragraph counted 18 Markdown pages; the tree holds 17 pages and
+   the machine-readable reading, 18 files in all. It says so.
+3. The edited historical link target was named a `7.x` entry; it is in the
+   `## [1.0.25] - 2026-07-23` section. D4 names that entry.
+4. "Five renames" overstated what Git shows: `afb361f1` records four renames and
+   the research index rewritten (16% similar to its old page). Task 1.1 says
+   that.
+5. Task 1.3 said the grep found only this Change's record; it also finds
+   `CHANGELOG.md`'s own line announcing the removal, which describes the removal
+   and is not a stale reference. The task names it.
+6. The research index restated the supply reading's path, which the evidence
+   policy and the release policy already own. It now points at the evidence
+   policy's statement instead of repeating it.
