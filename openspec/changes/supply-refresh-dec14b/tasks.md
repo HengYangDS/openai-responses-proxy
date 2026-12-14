@@ -23,9 +23,17 @@
 
 ## 2. Verify
 
-- [ ] 2.1 Run governance, `ruff`, `ruff format --check` and
-      `openspec validate --all --strict`, then `mise run quick`.
-- [ ] 2.2 Read one independent review of the whole Change by a fresh session
-      that has not seen it, and answer it.
-- [ ] 2.3 Run `mise run check` under one host ticket on the head this record
-      closes, then archive and prove the archive head.
+- [x] 2.1 Run governance, `ruff`, `ruff format --check` and
+      `openspec validate --all --strict`, then `mise run quick` — on `8a664820`
+      governance exited 0, OpenSpec passed 10 of 10, prose passed 34 files and
+      `mise run quick` passed 653 tests; the check's precheck re-ran governance
+      and quality on `c9951b52` at rc=0.
+- [x] 2.2 Read one independent review of the whole Change by a fresh session
+      that has not seen it, and answer it — receipt `review-rev1.txt` covering
+      `094e0b420..c9951b52d`; it answered `changes-required` and its four
+      findings are answered in `c9951b52`.
+- [x] 2.3 Run `mise run check` under one host ticket on the head this record
+      closes, then archive and prove the archive head — the check ran on
+      `c9951b52`: ticket 38116 queued 18:06:26, admitted 18:11:28, released
+      18:18:18, 3169 passed with 5 skipped and 112 deselected in 204.70 s,
+      branch coverage 94.15% under a passing policy, `dependencies:check` rc=0.
