@@ -23,8 +23,8 @@ projection or visible Work Lane does.
 - Change and release policy: [governance](docs/governance/release-and-change-policy.md)
 - Decision records: [Decisions](docs/decisions/README.md)
 - Durable boundary decision: [DR-0001](docs/decisions/dr-0001-control-plane-data-plane-boundary.md)
-- Evidence policy: [evidence](docs/evidence/evidence-policy.md)
-- Independent forge operations: [operations](docs/operations/forge-operations.md)
+- Evidence policy: [evidence](docs/governance/evidence-policy.md)
+- Independent forge operations: [operations](docs/guides/forge-operations.md)
 - Release history: [CHANGELOG](CHANGELOG.md)
 
 ## Authority Order
