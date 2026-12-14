@@ -12,7 +12,7 @@ other's publication authority.
 
 - Move `filelock` to 4.5.3, which is frozen into the native asset and brings uv's lock with it, and the Renovate
   image to 45.32.1 by digest, which only runs configuration checks. Still younger than the age at the reading of
-  2026-12-14T09:14:38Z: `cyclopts` 5.7.6 and Renovate 45.32.3.
+  2026-12-14T09:14:38Z: `cyclopts` 5.7.6, `prettier` 3.10.3, `jdx/mise-action` 5.6.1 and Renovate 45.32.5.
 - Move five documentation pages to the home their declared role names, and remove `docs/operations/`: the evidence
   policy to `docs/governance/`, forge operations to `docs/guides/`, and the index with the two dated records to
   `docs/research/`. The governance reader, its tests and every cross-reference read the new paths.
