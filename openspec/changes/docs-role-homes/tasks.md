@@ -19,10 +19,11 @@
       only this Change's record and `CHANGELOG.md`'s own line announcing the
       removal, and the file's 23 tests passed.
 - [x] 1.4 Record the move in `## [Unreleased]` of `CHANGELOG.md` — `afb361f1`.
-- [ ] 1.5 Give the governance home an index (D5). Done when
+- [x] 1.5 Give the governance home an index (D5). Done when
       `docs/governance/README.md` lists both policies, each policy's `part_of`
       resolves to it, `docs/README.md` links it, and the proof's gate no longer
-      reports `docs_readme_missing`.
+      reports `docs_readme_missing` — `f9c0ef8c`, with `mise run quick` passing
+      653 tests on it.
 
 ## 2. Verify
 
