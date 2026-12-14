@@ -63,6 +63,15 @@ rewritten so it still resolves: `../README.md` for a page that moves into a home
 whose index is `docs/README.md`, `README.md` for a page that moves beside its own
 index.
 
+### D5. Every home carries an index
+
+The archive proof's gate refused the first archive head with
+`docs_readme_missing:docs/governance/README.md`: a role home needs a `README.md`.
+The governance home gains an index that lists its two policies, both policies
+name it as their `part_of`, and `docs/README.md` links it, as it links the other
+homes' indexes. That archive head was compensated and the gap fixed before the
+Change was archived again.
+
 ### D4. Repair every reference in one commit, and let the existing checks prove it
 
 The references are: `docs/README.md` (two table rows, plus the Governance row
