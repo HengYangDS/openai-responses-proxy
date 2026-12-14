@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "read_at": "2026-12-13T22:20:09.653705+00:00",
+  "read_at": "2026-12-14T09:14:38.276687+00:00",
   "age": "1 day, 0:30:00",
-  "root": "/Users/yheng/projects/openai-responses-proxy-worktrees/20261213-supply-refresh-dec14",
+  "root": "/Users/yheng/projects/openai-responses-proxy-worktrees/20261214-supply-refresh",
   "rows": [
     {
       "pin": "certifi",
@@ -28,14 +28,14 @@
     },
     {
       "pin": "filelock",
-      "current": "4.5.2",
+      "current": "4.5.3",
       "source": "pyproject.toml [project]",
-      "admitted": "4.5.2",
-      "admitted_at": "2026-12-12T17:44:35.160248+00:00",
+      "admitted": "4.5.3",
+      "admitted_at": "2026-12-13T04:21:29.914068+00:00",
       "newest": "4.5.3",
       "newest_at": "2026-12-13T04:21:29.914068+00:00",
       "move": false,
-      "held": true
+      "held": false
     },
     {
       "pin": "psutil",
@@ -241,10 +241,10 @@
       "source": "package.json",
       "admitted": "3.10.2",
       "admitted_at": "2026-12-03T08:35:33.572000+00:00",
-      "newest": "3.10.2",
-      "newest_at": "2026-12-03T08:35:33.572000+00:00",
+      "newest": "3.10.3",
+      "newest_at": "2026-12-14T03:00:08.820000+00:00",
       "move": false,
-      "held": false
+      "held": true
     },
     {
       "pin": "node",
@@ -368,12 +368,12 @@
     },
     {
       "pin": "renovatebot/renovate",
-      "current": "45.30.9",
+      "current": "45.32.1",
       "source": "mise vars.renovate_image",
-      "admitted": "45.30.9",
-      "admitted_at": "2026-12-12T19:10:56+00:00",
-      "newest": "45.32.3",
-      "newest_at": "2026-12-13T20:45:01+00:00",
+      "admitted": "45.32.1",
+      "admitted_at": "2026-12-13T07:46:31+00:00",
+      "newest": "45.32.5",
+      "newest_at": "2026-12-14T01:51:41+00:00",
       "move": false,
       "held": true
     },
@@ -416,10 +416,10 @@
       "source": "toolchains.cue githubActions",
       "admitted": "5.6.0",
       "admitted_at": "2026-12-07T23:29:13+00:00",
-      "newest": "5.6.0",
-      "newest_at": "2026-12-07T23:29:13+00:00",
+      "newest": "5.6.1",
+      "newest_at": "2026-12-14T01:29:49+00:00",
       "move": false,
-      "held": false
+      "held": true
     },
     {
       "pin": "actions/upload-artifact",
@@ -494,10 +494,10 @@
       "error": ""
     },
     {
-      "pin": "renovatebot/renovate:45.30.9 (digest)",
+      "pin": "renovatebot/renovate:45.32.1 (digest)",
       "source": "image digest",
-      "digest_pinned": "c629fe4df855f503a728a2c7ff8c23e4587212fb1b59707d38683aa89cc9dcf7",
-      "digest_current": "c629fe4df855f503a728a2c7ff8c23e4587212fb1b59707d38683aa89cc9dcf7",
+      "digest_pinned": "6206ab2067630d1fbdc74234b56835fe22d95b1dd59383eced8bfd4e7b218516",
+      "digest_current": "6206ab2067630d1fbdc74234b56835fe22d95b1dd59383eced8bfd4e7b218516",
       "move": false,
       "held": false,
       "error": ""
@@ -520,5 +520,5 @@
     }
   ],
   "moves": 0,
-  "held": 4
+  "held": 5
 }
