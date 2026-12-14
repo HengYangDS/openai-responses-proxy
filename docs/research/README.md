@@ -18,6 +18,5 @@ ended with 7.0.0. The
 did with a connection that met a full queue, and the scripts that measure it
 again.
 
-The supply reading at `../evidence/supply-reading.json` is not a page: the
-release-governance requirement and `tools/quality/supply.py` name it by that
-path.
+The `../evidence/` directory keeps only the supply reading, whose path the
+[evidence policy](../governance/evidence-policy.md) states.

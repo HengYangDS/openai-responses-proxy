@@ -10,7 +10,7 @@ other's publication authority.
 
 ### Changed
 
-- Move four documentation pages to the home their declared role names, and remove `docs/operations/`: the evidence
+- Move five documentation pages to the home their declared role names, and remove `docs/operations/`: the evidence
   policy to `docs/governance/`, forge operations to `docs/guides/`, and the index with the two dated records to
   `docs/research/`. The governance reader, its tests and every cross-reference read the new paths.
   `docs/evidence/supply-reading.json` stays where `release-governance` and `tools/quality/supply.py` name it.

@@ -7,7 +7,7 @@
       `docs/research/README.md`, `docs/research/listen-queue-measurement.md` and
       `docs/research/windows-real-machine-validation.md` exist as moves, and
       `docs/evidence/` holds only `supply-reading.json` — `afb361f1` records
-      the five renames.
+      four renames and the rewritten research index.
 - [x] 1.2 Rewrite each moved page's `part_of` relation and the research index
       (D3). Done when every moved page's `part_of` resolves and
       `docs/research/README.md` links both observations and the evidence policy
@@ -16,7 +16,8 @@
       over the tracked tree finds no reference to a moved page outside
       `openspec/changes/archive/` and this Change's own documents, and
       `tests/quality/repository/test_publication.py` passes — the grep found
-      only the Change's own record, and the file's 23 tests passed.
+      only this Change's record and `CHANGELOG.md`'s own line announcing the
+      removal, and the file's 23 tests passed.
 - [x] 1.4 Record the move in `## [Unreleased]` of `CHANGELOG.md` — `afb361f1`.
 
 ## 2. Verify
