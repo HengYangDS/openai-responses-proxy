@@ -10,6 +10,9 @@
       `ghcr.io/renovatebot/renovate:45.32.1@sha256:6206ab20…8516` (D2). Done
       when the pin carries that digest and `mise run supply` reports no move
       for it — `251b0335`; the read of 2026-12-14T09:17:53Z reports 0 moves due.
+      The image was pulled by digest, and `dependencies:check` (config
+      validated) and `dependencies:inspect` (extract in 600 ms) both passed on
+      it offline.
 - [x] 1.3 Regenerate the CI projections if any file derives from the pin. Done
       when `python -m tools.ci.project --write` changes nothing — it changed
       nothing.

@@ -8,11 +8,14 @@ release age and holds the rest:
 - `filelock` 4.5.2 → 4.5.3, a `[project]` dependency frozen into the native
   asset; its release is 2026-12-13T04:21:29Z.
 - The Renovate image 45.30.9 → 45.32.1, which only runs configuration checks
-  and ships nothing. 45.32.3 is newer but its release
-  (2026-12-13T20:45:01Z) has not passed the age.
+  and ships nothing. The newest release the registry lists is 45.32.5
+  (2026-12-14T01:51:41Z), with 45.32.3 (2026-12-13T20:45:01Z) between it and
+  45.32.1; both are younger than the age.
 
-Held besides those: `cyclopts` 5.7.6 (released 2026-12-13T16:41:40Z), which the
-next reading admits, and `HengYangDS/ethos` by its own pin rule.
+Held besides those, each still inside the window at the reading: `cyclopts`
+5.7.6 (released 2026-12-13T16:41:40Z, due from 2026-12-14T17:11Z), `prettier`
+3.10.3, `jdx/mise-action` 5.6.1, Renovate 45.32.5, and `HengYangDS/ethos` by its
+own pin rule.
 
 ## What Changes
 
