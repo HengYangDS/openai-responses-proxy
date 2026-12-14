@@ -6,10 +6,10 @@ The release age is 24 hours plus Renovate's 30-minute buffer, and `mise run
 supply` reads every declared pin from the file that owns it. Its reading of
 2026-12-14T09:05:59Z reported two moves due and five held across 48 rows.
 
-| Pin | Now | Admissible | Source | Ships |
-| --- | --- | --- | --- | --- |
-| filelock | 4.5.2 | 4.5.3 (released 12-13T04:21Z) | `pyproject.toml [project]` | yes, frozen into the native asset |
-| renovatebot/renovate | 45.30.9 | 45.32.1 (45.32.3 still young) | `mise vars.renovate_image` | no, config checks only |
+| Pin                  | Now     | Admissible                    | Source                     | Ships                             |
+| -------------------- | ------- | ----------------------------- | -------------------------- | --------------------------------- |
+| filelock             | 4.5.2   | 4.5.3 (released 12-13T04:21Z) | `pyproject.toml [project]` | yes, frozen into the native asset |
+| renovatebot/renovate | 45.30.9 | 45.32.1 (45.32.3 still young) | `mise vars.renovate_image` | no, config checks only            |
 
 ## Goals / Non-Goals
 
