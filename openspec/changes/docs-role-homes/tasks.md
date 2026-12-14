@@ -26,7 +26,12 @@
       `openspec validate --all --strict` on the final planning head — on
       `09047b81`: `mise run quick` passed 653 tests in 42.41 s, governance
       exited 0 with every file matching Prettier, and OpenSpec passed 10 of 10.
-- [ ] 2.2 Read one independent review of the whole Change by a fresh session
-      that has not seen it, and answer it.
-- [ ] 2.3 Run `mise run check` under one host ticket on the head this record
-      closes, then archive and prove the archive head.
+- [x] 2.2 Read one independent review of the whole Change by a fresh session
+      that has not seen it, and answer it — receipt `review-rev1.txt` at
+      `d7502d74`; it answered `approve-with-minor` and its six findings are
+      answered in `d7502d74`.
+- [x] 2.3 Run `mise run check` under one host ticket on the head this record
+      closes, then archive and prove the archive head — the check ran on
+      `d7502d74`: ticket queued 13:39:12, admitted 13:58:24, released 14:04:59,
+      3169 passed with 5 skipped and 112 deselected in 197.81 s, branch coverage
+      94.15% under a passing policy, `dependencies:check` rc=0.
