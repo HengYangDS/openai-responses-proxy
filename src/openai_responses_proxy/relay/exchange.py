@@ -113,7 +113,6 @@ class Exchange:
     used_input_variant_dialogue: bool = False
     input_variant_metrics: input_recovery.RecoveryMetrics | None = None
     used_capacity_recovery: bool = False
-    response: UpstreamResponse | None = None
     input_dependencies: item_policy.InputDependencies = field(
         default_factory=item_policy.InputDependencies
     )
@@ -403,14 +402,15 @@ def _http_error(exchange: Exchange, error: urllib.error.HTTPError, attempt: int)
         _exhaust_response_failed(exchange)
         return "terminal"
     retry_ceiling = 1 if disposition == "once" else _MAX_ATTEMPTS - 1
+    # Recovery stages consume attempts but not transient retries, so count only the latter.
     transient_retries_used = attempt - exchange.response_failed_stages
     retryable = disposition and status_code != HTTPStatus.BAD_REQUEST
     if retryable and transient_retries_used < retry_ceiling:
         delay = 3.0 if disposition == "once" else _BACKOFFS[min(attempt, len(_BACKOFFS) - 1)]
         exchange.log(
             "upstream_retry",
-            f"status={status_code} disposition={disposition} attempt={attempt + 1}/{retry_ceiling} "
-            f"delay_seconds={delay} ",
+            f"status={status_code} disposition={disposition} "
+            f"attempt={transient_retries_used + 1}/{retry_ceiling} delay_seconds={delay} ",
         )
         exchange.pause(delay)
         return "retry"
@@ -438,11 +438,10 @@ def _transport_error(exchange: Exchange, error: Exception, attempt: int) -> str:
         downstream.outcome_unknown(exchange, attempt + 1, "response_not_received", detail)
         return "terminal"
     if exchange.used_capacity_recovery or exchange.used_input_variant_dialogue:
-        kind = "capacity" if exchange.used_capacity_recovery else "input-variant"
-        code = f"{kind.replace('-', '_')}_recovery_transport_error"
-        if exchange.used_capacity_recovery:
-            code = f"input_{code}"
-        if exchange.used_capacity_recovery:
+        capacity = exchange.used_capacity_recovery
+        kind = "capacity" if capacity else "input-variant"
+        code = f"{'input_capacity' if capacity else 'input_variant'}_recovery_transport_error"
+        if capacity:
             telemetry.record_failure(code)
         else:
             exchange.input_variant_exhausted(f"{operational_log.safe_exception_context(error)} ")
@@ -455,7 +454,7 @@ def _transport_error(exchange: Exchange, error: Exception, attempt: int) -> str:
                 code,
             ),
         )
-        if exchange.used_capacity_recovery:
+        if capacity:
             exchange.log(code, f"{operational_log.safe_exception_context(error)} ")
         return "terminal"
     if attempt < _MAX_ATTEMPTS - 1:
@@ -499,7 +498,7 @@ def open_upstream(exchange: Exchange) -> UpstreamResponse | None:
                 outcome = _http_error(exchange, error, attempt)
                 if outcome == "retry":
                     continue
-                return exchange.response if outcome == "accepted" else None
+                return None
             except ExchangeDeadlineError:
                 raise
             except Exception as error:  # noqa: BLE001 upstream-outcome
