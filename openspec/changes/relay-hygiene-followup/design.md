@@ -78,11 +78,12 @@ returns `None` when `_http_error` answers the client; nothing else can follow a 
 ### D5. The retry budget and its log line name their subjects
 
 The subtraction of `response_failed_stages` keeps its arithmetic and gains one sentence that says
-what it excludes and why. The log line reports the transient retries used against the retry
+what it excludes and why: compaction stages are subtracted because they spend attempts that are
+not transient retries, while a dialogue or input-variant recovery still spends retry budget. The log line reports the transient retries used against the retry
 ceiling, `attempt={transient_retries_used + 1}/{retry_ceiling}`, which is the number the decision
 it announces compares. Retry counts do not change.
 
-### D6. Two audit observations are withdrawn
+### D6. Three audit observations are withdrawn
 
 `runtime/config._integer` and `_number` keep their `isinstance(raw, bool)` checks:
 `tests/runtime/test_configuration.py` requires `ConfigurationError` for a boolean
@@ -108,3 +109,33 @@ release, and a release Change records its publication after the publication exis
   set is the evidence.
 - The retry line's denominator changes only when a recovery stage consumed an attempt. No counter,
   error code or refusal changes.
+
+### D8. The independent review's findings
+
+The review reported no Critical, three Important and seven Minor findings. Each one is answered
+here or in the code that changed.
+
+- **The 429 half was unpinned.** The admission test now runs both refusals, and asserts that
+  `admission.read_bounded_body` was never called and that the refusal closes the connection. Both
+  parameters fail against the pre-change sources `3720b7ff`, which is the evidence that the test
+  pins the new order rather than the old one.
+- **A large body and a closing refusal.** Measured on loopback with a 4 MiB body announced and sent
+  in full, and with the body announced and withheld: the client read the 503 refusal in both cases
+  and the upstream received nothing. The refusal is written before the handler returns, and its
+  small payload fits the socket buffer, so no bounded discard and no lingering close is needed.
+  The probe lives outside the repository; the two cases that matter are the two parameters above.
+- **The retry log line was untested.** `TestTransientRetryBudget` pins `attempt=1/3, 2/3, 3/3`
+  across three transient retries, and pins `1/3` as the first retry after a compaction stage. The
+  pre-change arithmetic logged `2/3` there, which is the difference the subtraction makes.
+- **The route wording.** The check sits on the same admission path for every relayed route, the
+  model catalog included; the scenario names a Responses request because only that route carries
+  a body whose reading the change moves.
+- **The counters.** A cooldown refusal now precedes `record_sanitization`, `responses_received`,
+  `large_request` and `request_sanitized`, so those denominators no longer include it. The
+  proposal states this.
+- **The comment above the subtraction** said recovery stages consume attempts but not retries,
+  while only compaction stages are subtracted. It now says what the code does.
+- **The new test module** resets telemetry as well as the cooldown, like `InputTransportFixture`.
+- **`relay/wire_recovery.py` in the architecture document** (`docs/architecture/authority-and-runtime-boundary.md`)
+  names a module that does not exist. That drift predates this change and belongs to a documentation
+  change; it is recorded here and left out of this one.
