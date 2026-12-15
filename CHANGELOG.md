@@ -6,10 +6,14 @@ This file records every notable change to the proxy. The format follows
 signed tags and Releases for the same product versions; neither Forge is the
 other's publication authority.
 
-## [Unreleased]
+## [8.0.9] - 2026-12-15
 
 ### Changed
 
+- Take the supply the age admits at this release's head: `cyclopts` to 5.7.6, the Renovate image to 45.32.4 by
+  digest, and the `cpython-3.14.11` build to 20261211 on every declared platform, which changes only the interpreter
+  the lock installs. Still younger than the age at the reading of 2026-12-15T00:39:41Z: `prettier` 3.10.3,
+  `jdx/mise-action` 5.6.1 and Renovate 45.32.5.
 - Move `filelock` to 4.5.3, which is frozen into the native asset and brings uv's lock with it, and the Renovate
   image to 45.32.1 by digest, which only runs configuration checks. Still younger than the age at the reading of
   2026-12-14T09:14:38Z: `cyclopts` 5.7.6, `prettier` 3.10.3, `jdx/mise-action` 5.6.1 and Renovate 45.32.5.
