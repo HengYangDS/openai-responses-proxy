@@ -43,6 +43,6 @@
 - [x] 6.2 Answer one fresh independent review of the whole Change in code or design. Done when
       every finding has an answer. Reviewed 2026-12-16: no Critical, three Important, seven Minor;
       the answers are in design D8 and in the tests that pin them.
-- [ ] 6.3 Pass the ETHOS full proof under a host ticket, then land on both Forges' `dev`. Done when
-      both `dev` branches hold the head and their pipelines are green. Landing waits on the owner,
-      because a push to a shared branch is outward-facing.
+
+The full proof, the archive and the landing are lifecycle steps this file does not record as
+tasks (CONTRIBUTING, "A source-only Change closes in one order").
