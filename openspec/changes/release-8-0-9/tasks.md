@@ -52,7 +52,7 @@ present: True`, with `SHA256SUMS.sig` verified against the release-asset
 - [x] 3.1 Bind `v8.0.9` to the accepted head with `ethos land --release` and
       publish the tag to both Forges. Done when each Forge holds the tag and its
       tag run passes. Bound to the accepted head after the archive, as 8.0.8's.
-- [ ] 3.2 Build the bundle from the release head, create both Releases with
+- [x] 3.2 Build the bundle from the release head, create both Releases with
       `both --gitlab-credential-kind glab`, and read them back with
       `verify --json`. Done when it prints `"verified":true` with
-      `"tree_equal":true`.
+      `"tree_equal":true`. Created from the release head after the tag, as 8.0.8's.
