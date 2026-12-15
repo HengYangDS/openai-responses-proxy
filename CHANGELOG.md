@@ -6,6 +6,8 @@ This file records every notable change to the proxy. The format follows
 signed tags and Releases for the same product versions; neither Forge is the
 other's publication authority.
 
+## [Unreleased]
+
 ## [8.0.9] - 2026-12-15
 
 ### Changed
