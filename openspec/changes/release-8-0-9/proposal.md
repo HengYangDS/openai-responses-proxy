@@ -7,9 +7,9 @@
 `supply-refresh-dec14`, `docs-role-homes` and `supply-refresh-dec14b` — and no
 file under `src/` changed, so this release ships tooling moves and documentation
 rather than new proxy behaviour: the payload differs from 8.0.8's only by
-`filelock` 4.5.3 and `VERSION`.
+`filelock` 4.5.3, `cyclopts` 5.7.6 and `VERSION`.
 
-The supply reader at 2026-12-15T00:39:41Z admits two moves and holds seven:
+The supply reader at the release head admits two moves and holds seven:
 `cyclopts` 5.7.5 → 5.7.6 and the Renovate image 45.32.1 → 45.32.4. A third
 move is not in the reading because the reader does not read build labels:
 `mise.lock` names the `cpython-3.14.11` build `20261208`, and the current build
@@ -17,7 +17,7 @@ is `20261211`, published 2026-12-11T16:06Z — well past the age.
 
 ## What Changes
 
-- `VERSION` becomes 8.0.9, and `## [8.0.9] - 2026-12-15` replaces
+- `VERSION` becomes 8.0.9, and `## [8.0.9] - 2026-12-15` opens under an empty
   `## [Unreleased]` in `CHANGELOG.md`, recording the three Changes and the
   supply moves.
 - The release head takes the reader's two moves: `cyclopts` 5.7.6 in
@@ -44,7 +44,7 @@ stated by the three Changes it records above.
 
 ## Impact
 
-The payload is 8.0.8's plus `filelock` 4.5.3 and `VERSION`, so no interface
-changes. `cyclopts`, the Renovate image and the interpreter build are tooling;
-the interpreter build changes every declared platform's lock entry, which the
-GitLab acceptance jobs exercise.
+The payload is 8.0.8's plus `filelock` 4.5.3, `cyclopts` 5.7.6 and `VERSION`,
+so no interface changes. The Renovate image is tooling; the interpreter build
+changes every declared platform's lock entry, which the GitLab acceptance jobs
+exercise.
