@@ -30,15 +30,17 @@ LOCAL_CLIENT_REFUSAL_LOG_SECONDS = 60.0
 _LOCAL_CLIENT_REFUSAL_LOG = operational_log.Throttle(LOCAL_CLIENT_REFUSAL_LOG_SECONDS)
 
 
-def _cooldown_active(exchange: upstream_exchange.Exchange) -> bool:
+def _cooldown_active(
+    handler: BaseHTTPRequestHandler, request_id: int, target: addressing.Target
+) -> bool:
     """Reject one Responses request while its upstream origin is cooling down."""
-    remaining = cooldown.remaining(cooldown.unavailable_key(exchange.target.origin))
+    remaining = cooldown.remaining(cooldown.unavailable_key(target.origin))
     if remaining > 0:
         seconds = max(1, int(remaining + 0.999))
         telemetry.record_counter("provider_unavailable_cooldown_hits")
         telemetry.record_failure("provider_unavailable_cooldown")
         downstream.send_payload(
-            exchange.handler,
+            handler,
             503,
             replay_response.error_payload(
                 "provider is temporarily unavailable; retry the turn shortly",
@@ -46,17 +48,21 @@ def _cooldown_active(exchange: upstream_exchange.Exchange) -> bool:
                 "provider_unavailable_cooldown",
             ),
             retry_after=str(seconds),
+            close=True,
         )
-        exchange.log("provider_unavailable_cooldown", f"remaining_seconds={seconds} ")
+        operational_log.log(
+            f"req={request_id} event=provider_unavailable_cooldown upstream={target.origin} "
+            f"remaining_seconds={seconds} path={operational_log.safe_request_path(handler.path)}"
+        )
         return True
-    remaining = cooldown.remaining(cooldown.rate_limit_key(exchange.target.origin))
+    remaining = cooldown.remaining(cooldown.rate_limit_key(target.origin))
     if remaining <= 0:
         return False
     seconds = max(1, int(remaining + 0.999))
     telemetry.record_counter("provider_rate_limit_cooldown_hits")
     telemetry.record_failure("provider_rate_limit_cooldown")
     downstream.send_payload(
-        exchange.handler,
+        handler,
         429,
         replay_response.error_payload(
             "provider rate limit cooldown is active; retry the turn shortly",
@@ -64,8 +70,12 @@ def _cooldown_active(exchange: upstream_exchange.Exchange) -> bool:
             "provider_rate_limit_cooldown",
         ),
         retry_after=str(seconds),
+        close=True,
     )
-    exchange.log("provider_rate_limit_cooldown", f"remaining_seconds={seconds} ")
+    operational_log.log(
+        f"req={request_id} event=provider_rate_limit_cooldown upstream={target.origin} "
+        f"remaining_seconds={seconds} path={operational_log.safe_request_path(handler.path)}"
+    )
     return True
 
 
@@ -223,6 +233,8 @@ def relay(handler: BaseHTTPRequestHandler, method: str) -> None:
             detail=f"method={method} ",
         )
         return
+    if _cooldown_active(handler, request_id, target):
+        return
     headers = _request_headers(handler)
     if is_catalog:
         _relay_catalog(handler, request_id, target, headers)
@@ -302,8 +314,6 @@ def relay(handler: BaseHTTPRequestHandler, method: str) -> None:
         target,
         input_dependencies=projection.input_dependencies,
     )
-    if _cooldown_active(exchange):
-        return
     exchange.log("responses_admitted", f"active={admission.admit_response()} ")
     try:
         with downstream.write_deadline(handler, exchange.deadline):
