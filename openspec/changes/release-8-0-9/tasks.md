@@ -37,10 +37,15 @@ present: True`, with `SHA256SUMS.sig` verified against the release-asset
       OpenSpec 10 passed; `dependencies:check` validated the config and
       `dependencies:inspect` finished in 455 ms against the pulled 45.32.4
       image; `mise run quick` passed in 50 s.
-- [ ] 2.2 Read one independent review of the whole Change by a fresh session
-      that has not seen it, and answer it.
-- [ ] 2.3 Run `mise run check` under one host ticket on the head this record
-      closes, then archive and prove the archive head.
+- [x] 2.2 Read one independent review of the whole Change by a fresh session
+      that has not seen it, and answer it — it returned `changes-required` with
+      two Important, one Minor and one Nit, all answered in `f291efc9` and in
+      `design.md` under "Review".
+- [x] 2.3 Run `mise run check` under one host ticket on the head this record
+      closes, then archive and prove the archive head — check ticket 2312 on
+      `3fdb50e7`: queued 09:56:06, admitted 09:56:07, released 10:02:34, rc=0;
+      3169 passed, 5 skipped, 112 deselected in 186.44 s, branch coverage
+      94.15%. The archive and proof follow on this head's archive commit.
 
 ## 3. Publish and verify
 
