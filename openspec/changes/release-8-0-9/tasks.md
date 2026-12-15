@@ -34,7 +34,7 @@ present: True`, with `SHA256SUMS.sig` verified against the release-asset
       gates the pin moves trigger and `mise run quick`. Done when each exits
       zero — on the answering head: `--prepare-release` OK; governance rc 0;
       `ruff check --config .config/checks/ruff/ruff.toml` and `ruff format
-    --check` clean; OpenSpec 10 passed; `dependencies:check` validated config
+  --check` clean; OpenSpec 10 passed; `dependencies:check` validated config
       and `dependencies:inspect` finished in 455 ms against the pulled 45.32.4
       image; `mise run quick` passed in 50 s.
 - [ ] 2.2 Read one independent review of the whole Change by a fresh session
