@@ -583,7 +583,16 @@ Active-request accounting exists only for lifecycle handoff and observation.
 - **WHEN** a later request arrives after a preceding request recorded a
   rate-limit cooldown for the same upstream origin
 - **THEN** the later request receives the existing local HTTP 429 response
-- **AND** the proxy makes no upstream call for that later request.
+- **AND** the proxy makes no upstream call for that later request
+- **AND** it reads and projects no request body.
+
+#### Scenario: A cooling origin refuses before the body is read
+
+- **WHEN** a Responses request names an origin with an active cooldown and
+  carries a body that the proxy would otherwise read, project or refuse by
+  framing
+- **THEN** the client receives the cooldown refusal
+- **AND** no request body byte is read or projected.
 
 #### Scenario: A lifecycle transition is in progress
 
