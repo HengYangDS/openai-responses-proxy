@@ -3,7 +3,7 @@
 ## 1. Record the release
 
 - [x] 1.1 Set `VERSION` to 8.0.9. Done when `tools.release.metadata
-    --prepare-release` accepts it — `5ec5fb66`; it printed
+--prepare-release` accepts it — `5ec5fb66`; it printed
       `release and governance metadata: 8.0.9 OK`.
 - [x] 1.2 Open `## [8.0.9] - 2026-12-15` under an empty `## [Unreleased]` in
       `CHANGELOG.md`, stating what the three archived Changes changed and what
@@ -23,15 +23,20 @@
 - [x] 1.6 Run the predecessor fixture's admission against the published 8.0.8
       asset (D3). Done when `admitted_predecessor` admits it and its executable
       is present — it printed `admitted predecessor 8.0.8 < 8.0.9; executable
-    present: True`, with `SHA256SUMS.sig` verified against the release-asset
+present: True`, with `SHA256SUMS.sig` verified against the release-asset
       anchor; the reading is in the root's
       `build/ethos/proxy-358ac825/predecessor-admission.txt`.
 
 ## 2. Verify
 
-- [ ] 2.1 Run `tools.release.metadata --prepare-release`, governance, ruff,
+- [x] 2.1 Run `tools.release.metadata --prepare-release`, governance, ruff,
       `ruff format --check`, `openspec validate --all --strict`, the dependency
-      gates the pin moves trigger and `mise run quick`.
+      gates the pin moves trigger and `mise run quick`. Done when each exits
+      zero — on the answering head: `--prepare-release` OK; governance rc 0;
+      `ruff check --config .config/checks/ruff/ruff.toml` and `ruff format
+    --check` clean; OpenSpec 10 passed; `dependencies:check` validated config
+      and `dependencies:inspect` finished in 455 ms against the pulled 45.32.4
+      image; `mise run quick` passed in 50 s.
 - [ ] 2.2 Read one independent review of the whole Change by a fresh session
       that has not seen it, and answer it.
 - [ ] 2.3 Run `mise run check` under one host ticket on the head this record
