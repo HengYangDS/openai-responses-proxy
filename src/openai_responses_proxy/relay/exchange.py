@@ -402,7 +402,7 @@ def _http_error(exchange: Exchange, error: urllib.error.HTTPError, attempt: int)
         _exhaust_response_failed(exchange)
         return "terminal"
     retry_ceiling = 1 if disposition == "once" else _MAX_ATTEMPTS - 1
-    # Recovery stages consume attempts but not transient retries, so count only the latter.
+    # Only compaction stages are subtracted: a dialogue recovery still spends retry budget.
     transient_retries_used = attempt - exchange.response_failed_stages
     retryable = disposition and status_code != HTTPStatus.BAD_REQUEST
     if retryable and transient_retries_used < retry_ceiling:

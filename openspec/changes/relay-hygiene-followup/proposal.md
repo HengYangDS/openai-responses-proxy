@@ -3,9 +3,9 @@
 The whole-repository audit of 2026-12-15 read the relay data plane end to end and found a handful
 of small defects in admission order, dead state and log arithmetic. None of them corrupts a
 response, and each costs work, clarity or a wrong number in the log at the moment an operator is
-reading it. Two observations the audit also raised are withdrawn on evidence: the cooldown cache's
-bounded sort and the setting readers' boolean checks are each a contract that the current code and
-tests pin.
+reading it. Three observations the audit also raised are withdrawn on evidence: the cooldown cache's
+bounded sort, the setting readers' boolean checks and the connection-pool branch shape are each a
+contract that the current code and tests pin.
 
 Three further audit observations are not fixed here because the accepted specification already
 owns the behaviour: the proxy owns no ordinary concurrency ceiling, a non-stream success is
@@ -41,7 +41,9 @@ None.
 
 - Product code under `relay/` and tests under `tests/relay/`. No public grammar, status field,
   error code or counter name changes. One operational log line changes the denominator of its
-  attempt field, and two refusals now close the connection.
+  attempt field, and two refusals now close the connection. A cooldown refusal also precedes the
+  `responses_received`, `request_sanitized`, `large_request` and sanitization records, so those
+  denominators no longer include it.
 - A request that is both malformed and aimed at a cooling origin now receives the cooldown
   refusal instead of the framing refusal. That order is stated in the capability spec.
 - A release Change ships this as 8.0.10 after this Change lands.

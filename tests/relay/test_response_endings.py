@@ -16,6 +16,10 @@ from tests.relay.endings.fixtures import CURRENT
 from tests.relay.endings.fixtures import ENDINGS
 from tests.relay.endings.fixtures import PATH
 from tests.relay.endings.fixtures import UNREAD
+from tests.relay.endings.fixtures import _HISTORY
+from tests.relay.endings.fixtures import _REFUSED
+from tests.relay.endings.fixtures import _RESPONSE_FAILED
+from tests.relay.endings.fixtures import _rejected
 from tests.relay.fixtures import DirectResponse
 from tests.relay.fixtures import InputTransportFixture
 from tests.relay.fixtures import MemoryHandler
@@ -116,3 +120,37 @@ class TestAdmittedResponseEndings(InputTransportFixture):
             "path": PATH,
             "status": status,
         }
+
+
+class TestTransientRetryBudget(InputTransportFixture):
+    """A retry line counts transient retries; a compaction stage is not one."""
+
+    @staticmethod
+    def _retry_attempts() -> list[str]:
+        return [
+            fields["attempt"]
+            for line in _lines()
+            if (fields := _fields(line))["event"] == "upstream_retry"
+        ]
+
+    def test_each_transient_retry_names_itself_against_the_ceiling(
+        self, *, mocker: MockerFixture
+    ) -> None:
+        mocker.patch.object(upstream_exchange.time, "sleep", return_value=None)
+        attempts = [_rejected(500, _REFUSED) for _ in range(4)]
+        mocker.patch.object(upstream_exchange, "urlopen_direct", side_effect=attempts)
+
+        responses.relay(MemoryHandler(CURRENT, path=PATH), "POST")
+
+        assert self._retry_attempts() == ["1/3", "2/3", "3/3"]
+
+    def test_a_compaction_stage_does_not_consume_a_transient_retry(
+        self, *, mocker: MockerFixture
+    ) -> None:
+        mocker.patch.object(upstream_exchange.time, "sleep", return_value=None)
+        attempts = [_rejected(400, _RESPONSE_FAILED), *[_rejected(500, _REFUSED) for _ in range(3)]]
+        mocker.patch.object(upstream_exchange, "urlopen_direct", side_effect=attempts)
+
+        responses.relay(MemoryHandler(_HISTORY, path=PATH), "POST")
+
+        assert self._retry_attempts() == ["1/3", "2/3", "3/3"]
