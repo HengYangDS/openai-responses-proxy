@@ -15,6 +15,8 @@ from tests.relay.fixtures import upstream_origin
 from tests.relay.fixtures import upstream_path
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from pytest_mock import MockerFixture
 
 _COOLING_REFUSALS = {
@@ -34,7 +36,7 @@ class CooldownAdmissionTests:
         ids=_COOLING_REFUSALS,
     )
     def test_a_cooling_origin_refuses_before_the_body_is_read(
-        self, key: str, status: int, *, mocker: MockerFixture
+        self, key: Callable[[str], str], status: int, *, mocker: MockerFixture
     ) -> None:
         read_body = mocker.patch.object(admission, "read_bounded_body")
         with running_proxy([]) as (port, received):
