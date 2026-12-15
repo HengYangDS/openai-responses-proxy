@@ -3,7 +3,7 @@
 ## 1. Record the release
 
 - [ ] 1.1 Set `VERSION` to 8.0.9. Done when `tools.release.metadata
-      --prepare-release` accepts it.
+    --prepare-release` accepts it.
 - [ ] 1.2 Replace `## [Unreleased]` with `## [8.0.9] - 2026-12-15` in
       `CHANGELOG.md`, stating what the three archived Changes changed and what
       the supply refresh moved.

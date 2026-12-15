@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "read_at": "2026-12-14T09:14:38.276687+00:00",
+  "read_at": "2026-12-15T01:03:02.199416+00:00",
   "age": "1 day, 0:30:00",
-  "root": "/Users/yheng/projects/openai-responses-proxy-worktrees/20261214-supply-refresh",
+  "root": "/Users/yheng/projects/openai-responses-proxy-worktrees/20261215-release-8-0-9",
   "rows": [
     {
       "pin": "certifi",
@@ -17,14 +17,14 @@
     },
     {
       "pin": "cyclopts",
-      "current": "5.7.5",
+      "current": "5.7.6",
       "source": "pyproject.toml [project]",
-      "admitted": "5.7.5",
-      "admitted_at": "2026-12-11T17:53:19.878150+00:00",
+      "admitted": "5.7.6",
+      "admitted_at": "2026-12-13T16:41:40.645565+00:00",
       "newest": "5.7.6",
       "newest_at": "2026-12-13T16:41:40.645565+00:00",
       "move": false,
-      "held": true
+      "held": false
     },
     {
       "pin": "filelock",
@@ -32,10 +32,10 @@
       "source": "pyproject.toml [project]",
       "admitted": "4.5.3",
       "admitted_at": "2026-12-13T04:21:29.914068+00:00",
-      "newest": "4.5.3",
-      "newest_at": "2026-12-13T04:21:29.914068+00:00",
+      "newest": "4.6.1",
+      "newest_at": "2026-12-15T00:35:51.727164+00:00",
       "move": false,
-      "held": false
+      "held": true
     },
     {
       "pin": "psutil",
@@ -175,10 +175,10 @@
       "source": "pyproject.toml [quality]",
       "admitted": "6.0.4",
       "admitted_at": "2026-11-20T23:34:39.807190+00:00",
-      "newest": "6.0.4",
-      "newest_at": "2026-11-20T23:34:39.807190+00:00",
+      "newest": "6.0.5",
+      "newest_at": "2026-12-15T00:31:17.357270+00:00",
       "move": false,
-      "held": false
+      "held": true
     },
     {
       "pin": "ruff",
@@ -368,12 +368,12 @@
     },
     {
       "pin": "renovatebot/renovate",
-      "current": "45.32.1",
+      "current": "45.32.4",
       "source": "mise vars.renovate_image",
-      "admitted": "45.32.1",
-      "admitted_at": "2026-12-13T07:46:31+00:00",
-      "newest": "45.32.5",
-      "newest_at": "2026-12-14T01:51:41+00:00",
+      "admitted": "45.32.4",
+      "admitted_at": "2026-12-13T22:55:18+00:00",
+      "newest": "45.35.2",
+      "newest_at": "2026-12-14T19:59:34+00:00",
       "move": false,
       "held": true
     },
@@ -449,10 +449,10 @@
       "source": "toolchains.cue gitlabMiseImage",
       "admitted": "2026.12.7",
       "admitted_at": "2026-12-12T11:45:03+00:00",
-      "newest": "2026.12.7",
-      "newest_at": "2026-12-12T11:45:03+00:00",
+      "newest": "2026.12.8",
+      "newest_at": "2026-12-14T11:49:23+00:00",
       "move": false,
-      "held": false,
+      "held": true,
       "runner": "2026.12.7"
     },
     {
@@ -494,10 +494,10 @@
       "error": ""
     },
     {
-      "pin": "renovatebot/renovate:45.32.1 (digest)",
+      "pin": "renovatebot/renovate:45.32.4 (digest)",
       "source": "image digest",
-      "digest_pinned": "6206ab2067630d1fbdc74234b56835fe22d95b1dd59383eced8bfd4e7b218516",
-      "digest_current": "6206ab2067630d1fbdc74234b56835fe22d95b1dd59383eced8bfd4e7b218516",
+      "digest_pinned": "0b350dc8bb728f27359c99cc414e8b44e3b99283afbd707596a3c4b011fd6722",
+      "digest_current": "0b350dc8bb728f27359c99cc414e8b44e3b99283afbd707596a3c4b011fd6722",
       "move": false,
       "held": false,
       "error": ""
@@ -520,5 +520,5 @@
     }
   ],
   "moves": 0,
-  "held": 5
+  "held": 7
 }
