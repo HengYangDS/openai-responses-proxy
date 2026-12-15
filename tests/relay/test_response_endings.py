@@ -12,13 +12,13 @@ import pytest
 from openai_responses_proxy.relay import exchange as upstream_exchange
 from openai_responses_proxy.relay import operational_log
 from openai_responses_proxy.relay import responses
+from tests.relay.endings.fixtures import _HISTORY
+from tests.relay.endings.fixtures import _REFUSED
+from tests.relay.endings.fixtures import _RESPONSE_FAILED
 from tests.relay.endings.fixtures import CURRENT
 from tests.relay.endings.fixtures import ENDINGS
 from tests.relay.endings.fixtures import PATH
 from tests.relay.endings.fixtures import UNREAD
-from tests.relay.endings.fixtures import _HISTORY
-from tests.relay.endings.fixtures import _REFUSED
-from tests.relay.endings.fixtures import _RESPONSE_FAILED
 from tests.relay.endings.fixtures import _rejected
 from tests.relay.fixtures import DirectResponse
 from tests.relay.fixtures import InputTransportFixture
