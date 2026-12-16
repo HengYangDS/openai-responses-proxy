@@ -1,8 +1,7 @@
 {
   "schema_version": 1,
-  "read_at": "2026-12-15T01:03:02.199416+00:00",
+  "read_at": "2026-12-16T03:35:07.009697+00:00",
   "age": "1 day, 0:30:00",
-  "root": "/Users/yheng/projects/openai-responses-proxy-worktrees/20261215-release-8-0-9",
   "rows": [
     {
       "pin": "certifi",
@@ -28,14 +27,14 @@
     },
     {
       "pin": "filelock",
-      "current": "4.5.3",
+      "current": "4.6.1",
       "source": "pyproject.toml [project]",
-      "admitted": "4.5.3",
-      "admitted_at": "2026-12-13T04:21:29.914068+00:00",
+      "admitted": "4.6.1",
+      "admitted_at": "2026-12-15T00:35:51.727164+00:00",
       "newest": "4.6.1",
       "newest_at": "2026-12-15T00:35:51.727164+00:00",
       "move": false,
-      "held": true
+      "held": false
     },
     {
       "pin": "psutil",
@@ -171,14 +170,14 @@
     },
     {
       "pin": "pyyaml",
-      "current": "6.0.4",
+      "current": "6.0.5",
       "source": "pyproject.toml [quality]",
-      "admitted": "6.0.4",
-      "admitted_at": "2026-11-20T23:34:39.807190+00:00",
+      "admitted": "6.0.5",
+      "admitted_at": "2026-12-15T00:31:17.357270+00:00",
       "newest": "6.0.5",
       "newest_at": "2026-12-15T00:31:17.357270+00:00",
       "move": false,
-      "held": true
+      "held": false
     },
     {
       "pin": "ruff",
@@ -237,14 +236,14 @@
     },
     {
       "pin": "prettier",
-      "current": "3.10.2",
+      "current": "3.10.3",
       "source": "package.json",
-      "admitted": "3.10.2",
-      "admitted_at": "2026-12-03T08:35:33.572000+00:00",
+      "admitted": "3.10.3",
+      "admitted_at": "2026-12-14T03:00:08.820000+00:00",
       "newest": "3.10.3",
       "newest_at": "2026-12-14T03:00:08.820000+00:00",
       "move": false,
-      "held": true
+      "held": false
     },
     {
       "pin": "node",
@@ -285,10 +284,10 @@
       "source": "mise uv",
       "admitted": "0.13.15",
       "admitted_at": "2026-12-12T10:33:29.926339+00:00",
-      "newest": "0.13.15",
-      "newest_at": "2026-12-12T10:33:29.926339+00:00",
+      "newest": "0.13.16",
+      "newest_at": "2026-12-16T03:33:12.452373+00:00",
       "move": false,
-      "held": false
+      "held": true
     },
     {
       "pin": "cue-lang/cue",
@@ -368,12 +367,12 @@
     },
     {
       "pin": "renovatebot/renovate",
-      "current": "45.32.4",
+      "current": "45.35.2",
       "source": "mise vars.renovate_image",
-      "admitted": "45.32.4",
-      "admitted_at": "2026-12-13T22:55:18+00:00",
-      "newest": "45.35.2",
-      "newest_at": "2026-12-14T19:59:34+00:00",
+      "admitted": "45.35.2",
+      "admitted_at": "2026-12-14T19:59:34+00:00",
+      "newest": "45.38.0",
+      "newest_at": "2026-12-15T13:44:58+00:00",
       "move": false,
       "held": true
     },
@@ -412,14 +411,14 @@
     },
     {
       "pin": "jdx/mise-action",
-      "current": "5.6.0",
+      "current": "5.6.1",
       "source": "toolchains.cue githubActions",
-      "admitted": "5.6.0",
-      "admitted_at": "2026-12-07T23:29:13+00:00",
+      "admitted": "5.6.1",
+      "admitted_at": "2026-12-14T01:29:49+00:00",
       "newest": "5.6.1",
       "newest_at": "2026-12-14T01:29:49+00:00",
       "move": false,
-      "held": true
+      "held": false
     },
     {
       "pin": "actions/upload-artifact",
@@ -447,13 +446,14 @@
       "pin": "jdx/mise",
       "current": "2026.12.7",
       "source": "toolchains.cue gitlabMiseImage",
-      "admitted": "2026.12.7",
-      "admitted_at": "2026-12-12T11:45:03+00:00",
-      "newest": "2026.12.8",
-      "newest_at": "2026-12-14T11:49:23+00:00",
+      "admitted": "2026.12.8",
+      "admitted_at": "2026-12-14T11:49:23+00:00",
+      "newest": "2026.12.9",
+      "newest_at": "2026-12-15T11:30:45+00:00",
       "move": false,
       "held": true,
-      "runner": "2026.12.7"
+      "runner": "2026.12.7",
+      "runner_error": "runner runs 2026.12.7, image wants 2026.12.8"
     },
     {
       "pin": "python-release-image",
@@ -494,10 +494,10 @@
       "error": ""
     },
     {
-      "pin": "renovatebot/renovate:45.32.4 (digest)",
+      "pin": "renovatebot/renovate:45.35.2 (digest)",
       "source": "image digest",
-      "digest_pinned": "0b350dc8bb728f27359c99cc414e8b44e3b99283afbd707596a3c4b011fd6722",
-      "digest_current": "0b350dc8bb728f27359c99cc414e8b44e3b99283afbd707596a3c4b011fd6722",
+      "digest_pinned": "180e4b004327273361388434e62b916fc8555e8041ff5ec1a997df9b2a9cccdb",
+      "digest_current": "180e4b004327273361388434e62b916fc8555e8041ff5ec1a997df9b2a9cccdb",
       "move": false,
       "held": false,
       "error": ""
@@ -520,5 +520,5 @@
     }
   ],
   "moves": 0,
-  "held": 7
+  "held": 4
 }
