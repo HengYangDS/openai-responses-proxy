@@ -45,9 +45,13 @@
 
 ## 3. Publish and verify
 
-- [ ] 3.1 Bind `v8.0.11` to the accepted head with `ethos land --release` and
+- [x] 3.1 Bind `v8.0.11` to the accepted head with `ethos land --release` and
       publish the tag to GitHub (D5, D6). Done when GitHub holds the tag and its
-      tag run passes.
-- [ ] 3.2 Build the bundle from the tag run, create the GitHub Release with the
+      tag run passes. `v8.0.11` is the signed annotated tag object `5b2e4cdc` on
+      `82c6bf72`; GitHub reads back the same object, and tag run 49842454876
+      passed on its second attempt after the first found no macOS runner.
+- [x] 3.2 Build the bundle from the tag run, create the GitHub Release with the
       `github` command, and read it back with `verify --json`. Done when it
-      prints `"verified":true`.
+      prints `"verified":true`. `bundle` verified 6 files, `github` created
+      Release 485133738, and `verify --json` printed `"verified":true` with
+      `"signature_verified":true`.
