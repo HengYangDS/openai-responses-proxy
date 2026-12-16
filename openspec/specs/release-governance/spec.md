@@ -8,77 +8,12 @@ authority.
 
 ## Requirements
 
-### Requirement: Dual-Forge releases project one complete signed bundle
-
-The admitted native builder for each supported platform SHALL produce that
-platform's asset pair.
-
-#### Scenario: Complete requirement obligations are evaluated
-
-- **WHEN** this requirement is evaluated for implementation or acceptance
-- **THEN** The release owner SHALL admit those assets into exactly
-  one complete release-bundle identity and sign it once. Each selected Forge
-  SHALL publish and re-download the exact same files, and dual-Forge parity SHALL
-  require equal complete inventories, bytes, checksum manifest, signature, and
-  trust-anchor digest. Provider adapters SHALL only transport and verify the
-  bundle. Release-source verification SHALL inspect the annotated tag and its
-  target without changing the caller's symbolic ref, `HEAD`, index, or worktree.
-
-#### Scenario: Physical build execution
-
-- **WHEN** native assets are built on different platform executors or one
-  executor is hosted by a selected Forge
-- **THEN** runner placement SHALL NOT make that Forge a product authority
-- **AND** no Forge publication adapter SHALL build, repackage, or sign assets.
-
-#### Scenario: Complete parity
-
-- **WHEN** GitLab and GitHub both publish a release tag
-- **THEN** each release SHALL contain every archive and manifest named by the
-  supported platform SSOT plus `SHA256SUMS` and `SHA256SUMS.sig`
-- **AND** every corresponding byte digest SHALL be identical
-- **AND** both releases SHALL report the same product trust-anchor digest.
-
-#### Scenario: Provider publishes the canonical bundle
-
-- **WHEN** a provider adapter publishes a release
-- **THEN** it SHALL consume the canonical pre-signed bundle without rebuilding
-  or re-signing any file
-- **AND** the re-downloaded result SHALL match that bundle byte for byte.
-
-#### Scenario: Release source is verified
-
-- **WHEN** publication verifies an annotated release tag against an expected
-  commit in an attached branch checkout
-- **THEN** the tag object and dereferenced commit SHALL be validated exactly
-- **AND** the symbolic ref, `HEAD`, index, and worktree SHALL remain unchanged.
-
-#### Scenario: Release source identity differs
-
-- **WHEN** the tag is absent, is not annotated, or resolves to a commit other
-  than the expected commit
-- **THEN** publication SHALL fail closed before provider I/O
-- **AND** the caller checkout SHALL remain unchanged.
-
-#### Scenario: Incomplete or independently signed projection
-
-- **WHEN** either Forge omits a platform, changes any file, regenerates a
-  different checksum inventory, re-signs with a different identity, or reports
-  a different trust anchor
-- **THEN** publication parity SHALL fail closed
-- **AND** the incomplete release SHALL NOT be installation authority.
-
-#### Scenario: Optional peer unavailable
-
-- **WHEN** one Forge is unavailable
-- **THEN** the other Forge MAY publish the unchanged complete bundle
-- **AND** the result SHALL be reported as one-sided publication rather than
-  dual-Forge parity.
-
 ### Requirement: Validation follows authorization and lifecycle state
 
 The repository SHALL expose one provider-neutral CI graph for the checks that
-GitLab and GitHub actually schedule.
+each declared peer actually schedules. The repository declares one publication
+peer; an obligation stated for several peers binds the declared set, and a
+second peer joins it only when declared.
 
 #### Scenario: Complete requirement obligations are evaluated
 
@@ -86,7 +21,7 @@ GitLab and GitHub actually schedule.
 - **THEN** Developer and Maintainer authorization,
   guarded ref admission, publication, and parity SHALL remain in their existing
   repository-lifecycle owners rather than being redeclared as unconsumed CI
-  fields. GitLab and GitHub SHALL project the same required proof nodes from the
+  fields. Every declared peer SHALL project the same required proof nodes from the
   CI graph. A provider projection MAY omit only a native platform whose runner
   capability is explicitly unavailable; that omission SHALL remain visible and
   SHALL NOT be interpreted as product-level platform evidence.
@@ -123,7 +58,7 @@ verification node.
 
 #### Scenario: Developer admission to dev
 
-- **WHEN** an exact proposal head has complete review proof on a selected Forge
+- **WHEN** an exact proposal head has complete review proof on a declared peer
 - **THEN** the repository lifecycle owner SHALL require the reviewed head to
   descend from the current exact `dev` head
 - **AND** that owner SHALL advance `dev` only by guarded fast-forward
@@ -200,7 +135,7 @@ verification node.
 
 #### Scenario: Dual-Forge admission race
 
-- **WHEN** both selected Forges are prepared to advance an accepted ref
+- **WHEN** more than one declared peer is prepared to advance an accepted ref
 - **THEN** each update SHALL compare the observed target head and fast-forward
   the same product commit
 - **AND** a transport failure MAY retry the unchanged object
@@ -209,11 +144,11 @@ verification node.
 
 #### Scenario: Reduced authority topology
 
-- **WHEN** the repository operates with one selected Forge or with no remote
+- **WHEN** the repository declares one peer or has no remote
 - **THEN** the same lifecycle invariants SHALL apply to the available authority
   planes
 - **AND** the result SHALL state its exact local or one-Forge scope
-- **AND** it SHALL NOT claim absent dual-Forge evidence.
+- **AND** it SHALL NOT claim evidence from a peer that published nothing.
 
 #### Scenario: Forge verifies the product tag
 
@@ -228,7 +163,8 @@ verification node.
   platform
 - **THEN** its projection SHALL expose that capability gap in the declarative
   topology
-- **AND** another Forge's native-platform proof MAY establish product support
+- **AND** another declared peer's native-platform proof MAY establish product
+  support
 - **AND** the selected provider adapter SHALL still verify the complete
   immutable bundle before claiming provider-local publication.
 
@@ -241,16 +177,16 @@ sessions.
 #### Scenario: Complete requirement obligations are evaluated
 
 - **WHEN** this requirement is evaluated for implementation or acceptance
-- **THEN** Local development, repository hooks, GitHub, and GitLab SHALL invoke
-  those sessions as projections rather than duplicate their command bodies. CUE
-  SHALL validate the semantic equivalence of both Forge projections while allowing
-  only runner-native setup and capability-specific platform differences. A green
+- **THEN** Local development, repository hooks, and every declared peer SHALL
+  invoke those sessions as projections rather than duplicate their command
+  bodies. CUE SHALL own each declared peer's projection, allowing only
+  runner-native setup and capability-specific platform differences. A green
   subset, repeated equivalent jobs, or success on one Forge SHALL NOT be
   represented as complete repository quality.
 
 #### Scenario: A proposal revision is pushed
 
-- **WHEN** either Forge receives a new proposal commit
+- **WHEN** the declared peer receives a new proposal commit
 - **THEN** source governance, Python quality, each supported Python runtime, and applicable platform/release checks execute for that exact commit
 - **AND** a previous green commit cannot satisfy the revised proposal.
 
@@ -262,15 +198,15 @@ sessions.
 
 #### Scenario: Forge projections are compared
 
-- **WHEN** repository governance renders or validates GitHub and GitLab CI
-- **THEN** both projections contain the same named semantic gates and consume the same Nox owners
+- **WHEN** repository governance renders or validates the CI projection of every declared peer
+- **THEN** every projection contains the same named semantic gates and consumes the same Nox owners
 - **AND** provider YAML contains no independent quality-policy implementation.
 
 #### Scenario: A tag is evaluated
 
 - **WHEN** an annotated release tag is proposed
 - **THEN** the tag pipeline proves source identity, the complete quality graph, supported runtimes, native assets, and release metadata for the tagged commit
-- **AND** no branch result or other Forge result substitutes for the tag's own evidence.
+- **AND** no branch result or another peer's result substitutes for the tag's own evidence.
 
 #### Scenario: Python quality is evaluated
 
@@ -365,75 +301,10 @@ shapes.
 
 #### Scenario: Adapter-shaped evidence reaches the evaluator
 
-- **WHEN** GitHub and GitLab adapters have validated their complete required-job sets
+- **WHEN** the declared peer's adapter has validated its complete required-job set
 - **THEN** the orchestrator passes only the canonical CI identity fields to the evaluator
-- **AND** the resulting evidence preserves the provider adapters' successful verdict
+- **AND** the resulting evidence preserves the provider adapter's successful verdict
 - **AND** unknown evaluator fields still fail closed.
-
-### Requirement: GitLab publication preserves credential semantics
-
-The publication composition root SHALL require one declared GitLab credential
-kind, read only that kind's own source, and send only its header:
-`CI_JOB_TOKEN` with `JOB-TOKEN` for `job-token`, the product-scoped
-private-token variable with `PRIVATE-TOKEN` for `private-token`, and the login
-`glab` stores for the host of the declared API base, in its configuration or
-the operating system keyring, with `Authorization: Bearer` for `glab`. It
-SHALL NOT guess or fall through to another kind's source.
-
-#### Scenario: A maintainer publishes outside GitLab CI
-
-- **WHEN** the maintainer selects `private-token`
-- **THEN** publication reads the product-scoped private-token variable
-- **AND** every GitLab request uses `PRIVATE-TOKEN`
-- **AND** an available `CI_JOB_TOKEN` cannot silently replace the selected credential.
-
-#### Scenario: A maintainer publishes with the host's glab login
-
-- **WHEN** the maintainer selects `glab` and the host holds a login for the host
-  of the declared API base
-- **THEN** every GitLab request carries `Authorization: Bearer` of that login
-- **AND** neither `CI_JOB_TOKEN` nor the private-token variable can silently
-  replace it.
-
-#### Scenario: The host holds no login for that host
-
-- **WHEN** the maintainer selects `glab` and the host holds no login for the host
-  of the declared API base
-- **THEN** publication stops before it sends any GitLab request
-- **AND** its message names the `glab auth login` command.
-
-### Requirement: Forge publication is restartable without duplicate remote state
-
-Each Forge publication adapter SHALL treat an existing immutable Release and
-its exact asset bytes as reusable state. A retry SHALL upload only missing
-assets, SHALL reject differing existing bytes or Release identity, and SHALL
-preserve bounded provider diagnostics when transport or API validation fails.
-
-#### Scenario: Retry after complete GitLab publication
-
-- **WHEN** the exact tag, Release identity, and complete signed asset bundle
-  already exist on GitLab
-- **THEN** publication SHALL verify the existing records without uploading a
-  second package-file record
-- **AND** it SHALL report the publication as matched.
-
-#### Scenario: Retry after partial GitLab asset upload
-
-- **WHEN** some exact assets exist but no Release record has been created
-- **THEN** publication SHALL reuse byte-identical assets
-- **AND** it SHALL upload only missing assets before creating the Release.
-
-#### Scenario: Existing remote state differs
-
-- **WHEN** an existing asset byte sequence or Release identity differs from the
-  requested immutable publication
-- **THEN** publication SHALL fail closed without replacing that state.
-
-#### Scenario: GitLab rejects a request
-
-- **WHEN** GitLab returns an unsuccessful HTTP response
-- **THEN** the failure SHALL identify the HTTP status and bounded provider
-  response detail without exposing credentials.
 
 ### Requirement: Accepted corrections advance through immutable SemVer releases
 
@@ -570,11 +441,11 @@ current prepared release. Publication SHALL bind the exact tag, `VERSION`, first
 
 ### Requirement: One CI model covers every integration path
 
-CUE SHALL own both Forge CI definitions: one shared contract for the Python
-matrix, the verification sessions and the tool supply, and each Forge's jobs,
-dependencies and triggers. GitHub Actions and GitLab CI files SHALL be checked
-projections of it. Proposal review, proposal update, `dev`, `main`, and tag
-events SHALL each run their required graph for the exact revision.
+CUE SHALL own the CI definition of every declared peer: one shared contract for
+the Python matrix, the verification sessions and the tool supply, and each peer's
+jobs, dependencies and triggers. Every declared peer's CI file SHALL be a
+checked projection of it. Proposal review, proposal update, `dev`, `main`, and
+tag events SHALL each run their required graph for the exact revision.
 
 #### Scenario: A developer updates a proposal
 
@@ -610,16 +481,16 @@ events SHALL each run their required graph for the exact revision.
 ### Requirement: Publication closes source, Forge, and branch state
 
 A release SHALL create one signed local commit and annotated tag object, project
-those exact objects independently to the selected Forges, and publish complete
-matching asset inventories. GitHub and
-GitLab MAY supply different native runner sets, but each projection SHALL state
-the facts it proves and SHALL NOT relabel another platform's evidence.
+those exact objects independently to every declared peer, and publish complete
+matching asset inventories. Declared peers MAY supply different native runner
+sets, but each projection SHALL state the facts it proves and SHALL NOT relabel
+another platform's evidence.
 
 #### Scenario: A release is complete
 
-- **WHEN** both selected Forge publications and installed-product acceptance pass
+- **WHEN** every declared peer's publication and installed-product acceptance pass
 - **THEN** local and remote `main` and `dev` identify the accepted object
-- **AND** each selected Forge's Release is published, not a draft, with the
+- **AND** each declared peer's release is published, not a draft, with the
   complete asset inventory.
 
 ### Requirement: One dependency proposal policy
@@ -740,42 +611,6 @@ under the rules above, and refresh uv's and npm's locks at that age.
 - **AND** a repository check SHALL fail while a hold names no declared pin, or carries no reason, or the
   recorded reading does not name it.
 
-### Requirement: Publication starts from the tag's verified hosted evidence
-
-A Forge publication SHALL write nothing to its Forge until that Forge's own tag CI for the exact release commit has
-completed every declared required job successfully, and SHALL publish only a bundle of the tag's version that
-verifies against the release asset trust. Bundle acquisition SHALL expose a bundle only from the one successful
-GitHub tag run of the commit, after it verifies. These checks SHALL read each Forge's CI records once and SHALL NOT
-wait for a running CI.
-
-#### Scenario: The GitHub tag run has not passed
-
-- **WHEN** the GitHub Verify run for the tag and commit is missing, ambiguous or still running, or a declared
-  required job did not succeed
-- **THEN** GitHub publication SHALL fail before it creates a Release or uploads an asset
-- **AND** bundle acquisition SHALL fail without creating its output directory
-- **AND** each SHALL have read the tag's runs once.
-
-#### Scenario: The GitLab tag pipeline has not passed
-
-- **WHEN** the GitLab push pipeline for the tag and commit is missing, ambiguous or unsuccessful, a declared required
-  job did not succeed, or the GitLab tag names another commit
-- **THEN** GitLab publication SHALL fail before it uploads a package file or creates a Release
-- **AND** it SHALL have read the tag, the pipeline list, the pipeline and its jobs once each.
-
-#### Scenario: The bundle is of another version
-
-- **WHEN** a publication or bundle acquisition for tag `v<VERSION>` meets a signed bundle of another version
-- **THEN** it SHALL fail before it writes anything to a Forge or exposes an output directory.
-
-#### Scenario: The signed bundle is acquired
-
-- **WHEN** the GitHub tag run passed and the output path does not exist
-- **THEN** bundle acquisition SHALL download that run's release bundle, verify its signed checksum set with the
-  release asset trust, and only then expose it at the output path
-- **AND** a bundle that fails download or verification SHALL leave no output directory
-- **AND** an existing output path, including one that appears during acquisition, SHALL fail without being changed.
-
 ### Requirement: The changelog preamble names no format version
 
 `CHANGELOG.md`'s preamble SHALL carry the sentence shared by every governed repository, with any line wrapping:
@@ -830,3 +665,137 @@ published have passed.
 
 - **WHEN** a Forge's CI runs for every ref the landing published have passed
 - **THEN** the landing SHALL be counted complete on that Forge, whatever the other Forge's state.
+
+### Requirement: Every declared peer carries one complete signed bundle
+
+Each declared publication peer SHALL publish and re-download the one complete
+signed release bundle of a tag, verify it against the release asset trust, and
+report the same trust-anchor digest. Provider adapters SHALL only transport and
+verify that bundle; none SHALL build, repackage, or sign an asset.
+
+#### Scenario: The declared peer publishes the complete inventory
+
+- **WHEN** the declared peer publishes a release tag
+- **THEN** its release SHALL contain every archive and manifest named by the
+  supported platform SSOT plus `SHA256SUMS` and `SHA256SUMS.sig`
+- **AND** every digest SHALL verify against the release asset trust
+- **AND** its release SHALL report the product trust-anchor digest.
+
+#### Scenario: Several peers are declared
+
+- **WHEN** the repository declares more than one publication peer
+- **THEN** parity SHALL require equal complete inventories, bytes, checksum
+  manifest, signature, and trust-anchor digest across them
+- **AND** the result SHALL NOT claim parity with a peer that published nothing.
+
+#### Scenario: A peer omits, changes, or re-signs a file
+
+- **WHEN** a declared peer omits a platform, changes any file, regenerates a
+  different checksum inventory, re-signs with a different identity, or reports
+  a different trust anchor
+- **THEN** publication SHALL fail closed
+- **AND** the incomplete release SHALL NOT be installation authority.
+
+#### Scenario: Provider publishes the canonical bundle
+
+- **WHEN** a provider adapter publishes a release
+- **THEN** it SHALL consume the canonical pre-signed bundle without rebuilding
+  or re-signing any file
+- **AND** the re-downloaded result SHALL match that bundle byte for byte.
+
+#### Scenario: Physical build execution
+
+- **WHEN** native assets are built on different platform executors or one
+  executor is hosted by a declared peer
+- **THEN** runner placement SHALL NOT make that peer a product authority
+- **AND** no Forge publication adapter SHALL build, repackage, or sign assets.
+
+#### Scenario: Release source is verified
+
+- **WHEN** publication verifies an annotated release tag against an expected
+  commit in an attached branch checkout
+- **THEN** the tag object and dereferenced commit SHALL be validated exactly
+- **AND** the symbolic ref, `HEAD`, index, and worktree SHALL remain unchanged.
+
+#### Scenario: Release source identity differs
+
+- **WHEN** the tag is absent, is not annotated, or resolves to a commit other
+  than the expected commit
+- **THEN** publication SHALL fail closed before provider I/O
+- **AND** the caller checkout SHALL remain unchanged.
+
+#### Scenario: The only declared peer is unavailable
+
+- **WHEN** the repository declares one peer and that peer cannot be reached
+- **THEN** publication SHALL stop and state that no peer published
+- **AND** the result SHALL NOT present the attempt as a complete publication.
+
+### Requirement: Publication retries reuse one immutable remote release
+
+A publication adapter SHALL treat an existing immutable release and its exact
+asset bytes on the declared peer as reusable state. A retry SHALL upload only
+missing assets, SHALL reject differing existing bytes or release identity, and
+SHALL preserve bounded provider diagnostics when transport or API validation
+fails.
+
+#### Scenario: Retry after complete publication
+
+- **WHEN** the exact tag, release identity, and complete signed asset bundle
+  already exist on the declared peer
+- **THEN** publication SHALL verify the existing records without uploading a
+  second asset record
+- **AND** it SHALL report the publication as matched.
+
+#### Scenario: Retry after partial asset upload
+
+- **WHEN** some exact assets exist but no release record has been created
+- **THEN** publication SHALL reuse byte-identical assets
+- **AND** it SHALL upload only missing assets before creating the release.
+
+#### Scenario: Existing remote state differs
+
+- **WHEN** an existing asset byte sequence or release identity differs from the
+  requested immutable publication
+- **THEN** publication SHALL fail closed without replacing that state.
+
+#### Scenario: The peer rejects a request
+
+- **WHEN** the declared peer returns an unsuccessful HTTP response
+- **THEN** the failure SHALL identify the HTTP status and bounded provider
+  response detail without exposing credentials.
+
+### Requirement: Publication starts from the declared peer's verified tag evidence
+
+A publication SHALL write nothing to the declared peer until that peer's own tag
+CI for the exact release commit has completed every declared required job
+successfully, and SHALL publish only a bundle of the tag's version that verifies
+against the release asset trust. Bundle acquisition SHALL expose a bundle only
+from the one successful tag run of the commit, after it verifies. These checks
+SHALL read the tag's CI records once and SHALL NOT wait for a running CI.
+
+#### Scenario: The GitHub tag run has not passed
+
+- **WHEN** the GitHub Verify run for the tag and commit is missing, ambiguous or
+  still running, or a declared required job did not succeed
+- **THEN** GitHub publication SHALL fail before it creates a release or uploads
+  an asset
+- **AND** bundle acquisition SHALL fail without creating its output directory
+- **AND** each SHALL have read the tag's runs once.
+
+#### Scenario: The bundle is of another version
+
+- **WHEN** a publication or bundle acquisition for tag `v<VERSION>` meets a
+  signed bundle of another version
+- **THEN** it SHALL fail before it writes anything to a Forge or exposes an
+  output directory.
+
+#### Scenario: The signed bundle is acquired
+
+- **WHEN** the tag run passed and the output path does not exist
+- **THEN** bundle acquisition SHALL download that run's release bundle, verify
+  its signed checksum set with the release asset trust, and only then expose it
+  at the output path
+- **AND** a bundle that fails download or verification SHALL leave no output
+  directory
+- **AND** an existing output path, including one that appears during
+  acquisition, SHALL fail without being changed.
