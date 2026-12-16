@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "read_at": "2026-12-16T03:35:07.009697+00:00",
+  "read_at": "2026-12-16T05:58:22.479434+00:00",
   "age": "1 day, 0:30:00",
   "rows": [
     {
@@ -415,10 +415,10 @@
       "source": "toolchains.cue githubActions",
       "admitted": "5.6.1",
       "admitted_at": "2026-12-14T01:29:49+00:00",
-      "newest": "5.6.1",
-      "newest_at": "2026-12-14T01:29:49+00:00",
+      "newest": "5.6.2",
+      "newest_at": "2026-12-16T04:37:46+00:00",
       "move": false,
-      "held": false
+      "held": true
     },
     {
       "pin": "actions/upload-artifact",
@@ -520,5 +520,5 @@
     }
   ],
   "moves": 0,
-  "held": 4
+  "held": 5
 }
