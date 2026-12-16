@@ -108,4 +108,5 @@ class CooldownAdmissionTests(InputTransportFixture):
         assert response.status != status
         assert response.status == 200
         assert body == b'{"data":[]}'
+        assert code.encode() not in body
         assert received != []
