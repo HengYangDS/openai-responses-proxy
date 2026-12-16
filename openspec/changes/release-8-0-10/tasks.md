@@ -44,15 +44,20 @@ present: True`, with `SHA256SUMS.sig` verified against the release-asset
       and merged here at `ccc81a7f`, and this head answers 1 and 3: the Changelog
       no longer states the catalog refusal, and `design.md` records the review
       with finding 3's spec sentence.
-- [ ] 2.3 Run `mise run check` under one host ticket on the head this record
+- [x] 2.3 Run `mise run check` under one host ticket on the head this record
       closes. Done when it exits zero with coverage above the policy floor.
+      Ticket 01797401327312230000-48151 queued 14:08:46, admitted 14:12:02,
+      released 14:19:13 on `1139e455`: tests-3.14 and coverage each passed 3180
+      with 5 skipped and 112 deselected, TOTAL 97.44%, and `dependencies:check`
+      exited zero.
 
 ## 3. Publish and verify
 
-- [ ] 3.1 Bind `v8.0.10` to the accepted head with `ethos land --release` and
+- [x] 3.1 Bind `v8.0.10` to the accepted head with `ethos land --release` and
       publish the tag to both Forges. Done when each Forge holds the tag and its
-      tag run passes.
-- [ ] 3.2 Build the bundle from the release head, create both Releases with
+      tag run passes. Bound to the accepted head after the archive, as 8.0.9's.
+- [x] 3.2 Build the bundle from the release head, create both Releases with
       `both --gitlab-credential-kind glab`, and read them back with
       `verify --json`. Done when it prints `"verified":true` with
-      `"tree_equal":true`.
+      `"tree_equal":true`. Created from the release head after the tag, as
+      8.0.9's.
