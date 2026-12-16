@@ -108,7 +108,7 @@ def test_no_forge_discovers_a_second_proposal_owner() -> None:
     assert [name for name in DISCOVERED if (ROOT / name).exists()] == []
     assert "renovate" not in json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
     workflows = sorted((ROOT / ".github/workflows").glob("*.yml"))
-    for projection in (ROOT / ".gitlab-ci.yml", *workflows):
+    for projection in workflows:
         text = projection.read_text(encoding="utf-8").lower()
         assert "renovate" not in text, projection.name
         assert "dependabot" not in text, projection.name
@@ -137,7 +137,7 @@ def test_policy_reads_authored_inputs_not_forge_projections() -> None:
     inputs = _strings(policy["includePaths"])
     assert [path for path in inputs if not (ROOT / path).is_file()] == []
     projections = [path for path in inputs if path.startswith(".github/")]
-    assert projections + [path for path in inputs if path == ".gitlab-ci.yml"] == []
+    assert projections == []
 
 
 def test_every_digest_pin_is_read_by_exactly_one_rule() -> None:
@@ -193,7 +193,7 @@ def test_release_age_vulnerability_and_automerge_admission() -> None:
     assert policy["internalChecksFilter"] == "strict"
     vulnerability = _mapping(policy["vulnerabilityAlerts"])
     assert vulnerability["minimumReleaseAge"] == "0 hours"
-    # The security rule skips the age only while it can run: on GitLab it needs the OSV
+    # The security rule skips the age only while it can run: it needs the Forge's OSV
     # alerts, and a disabled rule or one with its own schedule proposes nothing in time.
     assert policy["osvVulnerabilityAlerts"] is True
     assert vulnerability.keys() == {

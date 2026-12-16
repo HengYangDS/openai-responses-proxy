@@ -64,25 +64,21 @@ class PublicationProofCliContracts:
             "verify",
             side_effect=publication.PublicationError(
                 "live publication evidence is unavailable or invalid",
-                reasons=("gitlab.hosted_evidence_invalid",),
+                reasons=("github.hosted_evidence_invalid",),
             ),
         )
 
         with pytest.raises(SystemExit) as failure:
             publication_cli._verify(
                 tag="v1.2.3",
-                gitlab_git_url="https://gitlab.example/team/repository.git",
-                gitlab_api_base="https://gitlab.example/api/v4",
-                gitlab_repo="team/repository",
-                github_git_url="https://github.example/team/repository.git",
-                github_repo="team/repository",
-                gitlab_anchor=Path("gitlab-anchor"),
-                github_anchor=Path("github-anchor"),
+                git_url="https://github.example/team/repository.git",
+                repository="team/repository",
+                anchor=Path("github-anchor"),
                 as_json=True,
             )
 
         assert failure.value.code == 1
-        assert '"reasons":["gitlab.hosted_evidence_invalid"]' in capsys.readouterr().out
+        assert '"reasons":["github.hosted_evidence_invalid"]' in capsys.readouterr().out
 
     def test_cli_invalid_tag_fails_without_echoing_secret_environment(self) -> None:
         completed = subprocess.run(

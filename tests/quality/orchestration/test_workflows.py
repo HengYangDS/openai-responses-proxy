@@ -72,7 +72,6 @@ def test_native_developer_uv_uses_only_the_repository_configuration(
 @pytest.mark.repository_toolchain
 def test_peer_uv_consumers_keep_project_and_external_configuration_separate() -> None:
     github = yaml.safe_load(render("githubVerify"))
-    gitlab = yaml.safe_load(render("gitlab"))
     expected = {"UV_CONFIG_FILE": ".config/mise/uv.toml", "UV_NO_CONFIG": "false"}
     for name, job in github["jobs"].items():
         environment = job.get("env", {})
@@ -83,14 +82,6 @@ def test_peer_uv_consumers_keep_project_and_external_configuration_separate() ->
         for step in job.get("steps", []):
             if str(step.get("uses", "")).startswith("astral-sh/setup-uv@"):
                 assert step["with"]["version-file"] == expected["UV_CONFIG_FILE"]
-    for name, job in gitlab.items():
-        if not isinstance(job, dict) or "script" not in job:
-            continue
-        environment = job.get("variables", {})
-        if name.startswith("commit-admission"):
-            assert expected.keys().isdisjoint(environment)
-        else:
-            assert environment.items() >= expected.items()
 
 
 def test_workflow_tasks_require_every_locked_native_integration() -> None:

@@ -31,16 +31,6 @@ def _returning(value: object) -> object:
     return answer
 
 
-def _answering(answers: list[object]) -> object:
-    """A stub that answers each call with the next value it was given."""
-    remaining = iter(answers)
-
-    def answer(*_args: object, **_kwargs: object) -> object:
-        return next(remaining)
-
-    return answer
-
-
 def _refusing(message: str) -> object:
     """A stub that fails every call with one reason."""
 
@@ -304,35 +294,6 @@ def test_npm_lock_keeps_a_failed_refresh_as_a_row(
     row = sources._npm_lock_row(root)
     assert row["move"] is False
     assert "bad" in str(row["error"])
-
-
-def test_the_guest_mise_is_read_from_its_host(monkeypatch: pytest.MonkeyPatch) -> None:
-    listing = _completed(f"UUID NAME\nabc123 {sources.GUEST}\n")
-    version = _completed("2026.12.5 macos-arm64\n")
-    monkeypatch.setattr(sources.subprocess, "run", _answering([listing, version]))
-    assert sources.guest_mise() == ("2026.12.5", "")
-
-
-def test_a_missing_guest_is_named(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(sources.subprocess, "run", _returning(_completed("UUID NAME\n")))
-    assert sources.guest_mise() == ("", f"guest {sources.GUEST!r} not found")
-
-
-def test_an_unreadable_guest_mise_keeps_its_reason(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    listing = _completed(f"abc {sources.GUEST}\n")
-    monkeypatch.setattr(
-        sources.subprocess, "run", _answering([listing, _completed("", stderr="no mise\n")])
-    )
-    assert sources.guest_mise() == ("", "no mise")
-
-
-def test_a_guest_probe_that_cannot_run_keeps_its_reason(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    monkeypatch.setattr(sources.subprocess, "run", _refusing("prlctl absent"))
-    assert sources.guest_mise() == ("", "prlctl absent")
 
 
 def test_releases_names_one_reader_per_declared_kind(

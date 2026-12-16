@@ -82,4 +82,3 @@ They stay low until that assumption changes.
 | The lifecycle lock and state directory use the default `umask`; macOS `watchdog.stderr.log` is unbounded.          | A shared host or a long-running watchdog failure appears. |
 | Request headers have no read timeout.                                                                              | The listener is exposed beyond the loopback interface.    |
 | A local process can reach any HTTPS host through the listener with a credential that it holds, as it can directly. | The listener is exposed beyond the loopback interface.    |
-| The GitLab release publisher accepts an `http://` API base for its token.                                          | The internal GitLab Forge offers HTTPS.                   |

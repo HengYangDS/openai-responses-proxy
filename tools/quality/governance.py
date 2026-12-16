@@ -178,7 +178,7 @@ def _commands() -> tuple[tuple[str, ...], ...]:
             "--config",
             ".config/checks/gitleaks/gitleaks.toml",
             "--platform",
-            "gitlab",
+            "github",
             "--redact",
             "--no-banner",
             # ETHOS keeps local evidence under refs/ethos; it is not history any Forge clone holds.

@@ -72,7 +72,7 @@ run it too. Move it with `ethos lane repair-paradigm --pin`, run from the new
 release, and then `mise lock`; Renovate proposes no change to it.
 `package.json` and `package-lock.json` own OpenSpec, Prettier, and their complete
 npm graph. Governance invokes Node tools through `npm exec --offline`, so local,
-GitHub and GitLab use the same repository installation. Mise's
+GitHub uses the same repository installation as this host. Mise's
 `lockfile_platforms` setting and uv's `environments` setting keep both locks to
 the [supported platforms](docs/governance/release-and-change-policy.md#supported-platforms);
 uv reads `environments` only from `pyproject.toml`, never from a `uv.toml` file.
@@ -276,20 +276,19 @@ proxy, following the format that `CHANGELOG.md` names in its preamble:
   reported, in the past tense and with the reading's time. A later entry may
   move such a release, and the earlier entry stays true as a record.
 
-GitLab and GitHub are independent publication planes:
+GitHub is the repository's one publication peer:
 
 ```mermaid
 flowchart TD
     S["Accepted source tree"] --> B["Native platform builders"]
     B --> R["One assembled and signed bundle"]
-    R --> G["GitLab publication"]
     R --> H["GitHub publication"]
-    G --> A["Read-only parity audit"]
-    H --> A
 ```
 
-Neither plane waits for, downloads from, authenticates to, or publishes through
-the other. See [Forge operations](docs/guides/forge-operations.md).
+Publication consumes the bundle that local Git produced and never rebuilds it.
+A second peer would join as another projection of the same bundle, verified
+separately and never as another installer dependency. See
+[Forge operations](docs/guides/forge-operations.md).
 
 ## Review checklist
 

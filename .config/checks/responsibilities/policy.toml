@@ -96,7 +96,7 @@ prefixes = [".ethos/"]
 id = "ci-model"
 description = "Provider-neutral continuous-integration model."
 owner = "continuous-integration"
-consumer = "GitHub and GitLab workflows, Nox and native release sessions"
+consumer = "GitHub workflows, Nox and native release sessions"
 source_of_truth = "provider-neutral CUE pipeline and release-runtime model"
 change_condition = "CI semantics, stages, triggers, or evidence requirements change"
 dependency_direction = "Forge-specific workflows derive from the provider-neutral model"
@@ -114,17 +114,6 @@ change_condition = "the CI model or unavoidable GitHub-native syntax changes"
 dependency_direction = "projection depends on the CI model and GitHub runner capabilities"
 retirement_condition = "GitHub ceases to be a supported Forge and its projection has no consumer"
 prefixes = [".github/"]
-
-[[roles]]
-id = "gitlab-ci"
-description = "GitLab CI projection of the provider-neutral CI model."
-owner = "gitlab-projection"
-consumer = "GitLab CI"
-source_of_truth = "generated projection of the provider-neutral CI model"
-change_condition = "the CI model or unavoidable GitLab-native syntax changes"
-dependency_direction = "projection depends on the CI model and GitLab runner capabilities"
-retirement_condition = "GitLab ceases to be a supported Forge and its projection has no consumer"
-files = [".gitlab-ci.yml"]
 
 [[roles]]
 id = "quality-policy"
@@ -237,7 +226,6 @@ roles = [
   "ethos-adoption",
   "ci-model",
   "github-ci",
-  "gitlab-ci",
   "quality-policy",
   "quality-tool-configuration",
   "editor-configuration",
@@ -267,7 +255,6 @@ roles = [
   "release-history",
   "ci-model",
   "github-ci",
-  "gitlab-ci",
 ]
 
 [[scopes]]
@@ -287,7 +274,7 @@ roles = ["ci-model"]
 
 [[scopes]]
 id = "ci"
-roles = ["ci-model", "github-ci", "gitlab-ci"]
+roles = ["ci-model", "github-ci"]
 
 [[scopes]]
 id = "release"
@@ -507,10 +494,10 @@ scope = "ci"
 session = "governance"
 configuration = [".config/ci/graph/proof.cue", "tools/ci/project.py"]
 risk_model = "Independently handwritten Forge workflows drift in triggers, proof strength, and release behavior."
-measurement = "CUE and repository contracts prove GitHub and GitLab are projections of one CI model."
+measurement = "CUE and repository contracts prove every declared peer is a projection of one CI model."
 false_positive_cost = "Runner-native setup may differ while semantic jobs and evidence remain isomorphic."
 remediation = "Change the CUE owner and update both projections in one atom."
-review_condition = "Reassess when either Forge gains a materially different required capability."
+review_condition = "Reassess when a declared peer gains a materially different required capability."
 
 [[concerns]]
 id = "github-workflow-syntax"

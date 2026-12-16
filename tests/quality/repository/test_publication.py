@@ -21,14 +21,6 @@ if TYPE_CHECKING:
     [
         ("README.md", "# OpenAI Responses Proxy", "# Other", "formal Project Name"),
         (
-            ".gitlab-ci.yml",
-            "python -m tools.release.metadata",
-            "unrelated",
-            "release and governance checker",
-        ),
-        (".gitlab-ci.yml", "verify-release-tag:", "other-tag:", "exact trusted product tag"),
-        (".gitlab-ci.yml", "", "\npublish-gitlab-release:\n", "must not rebuild"),
-        (
             "docs/guides/forge-operations.md",
             "tools.forge.audit",
             "other",
@@ -103,14 +95,10 @@ if TYPE_CHECKING:
     ],
 )
 def test_governance_reader_detects_contradicted_public_contract(
-    carrier: Literal[
-        "README.md", ".gitlab-ci.yml", "docs/guides/forge-operations.md", ".ethos/release.toml"
-    ],
+    carrier: Literal["README.md", "docs/guides/forge-operations.md", ".ethos/release.toml"],
     before: Literal[
         "# OpenAI Responses Proxy",
         "python -m tools.release.metadata",
-        "verify-release-tag:",
-        "",
         "tools.forge.audit",
         "fast-forward or idempotent",
         "ethos publish --ref refs/heads/dev",
@@ -124,9 +112,6 @@ def test_governance_reader_detects_contradicted_public_contract(
     ],
     after: Literal[
         "# Other",
-        "unrelated",
-        "other-tag:",
-        "\npublish-gitlab-release:\n",
         "other",
         "ethos publish --ref refs/heads/other",
         'branches = ["main", "dev", "next"]',
@@ -141,9 +126,6 @@ def test_governance_reader_detects_contradicted_public_contract(
     ],
     diagnostic: Literal[
         "formal Project Name",
-        "release and governance checker",
-        "exact trusted product tag",
-        "must not rebuild",
         "read-only parity audit",
         "exact object publication",
         "ETHOS branch publication",
@@ -198,5 +180,5 @@ def test_forge_publication_has_no_implicit_actor_or_trust_source() -> None:
 
 
 def test_publication_has_importable_command_and_peer_owners() -> None:
-    for owner in ("__main__", "verification", "github.publish", "gitlab.publish"):
+    for owner in ("__main__", "verification", "github.publish"):
         assert importlib.util.find_spec(f"tools.release.publication.{owner}") is not None

@@ -67,7 +67,6 @@ class TestVerificationContracts:
         assert pytest_config["testpaths"] == ["tests"]
         direct_test_commands = []
         for relative in (
-            ".gitlab-ci.yml",
             ".github/workflows/admission.yml",
             ".github/workflows/verify.yml",
             "noxfile.py",
@@ -77,20 +76,6 @@ class TestVerificationContracts:
                 if "python tests/" in line or '"-m", "tests.' in line:
                     direct_test_commands.append(f"{relative}:{lineno}:{line.strip()}")
         assert direct_test_commands == []
-        gitlab = (ROOT / ".gitlab-ci.yml").read_text(encoding="utf-8")
-        metadata_job = gitlab.split("verify-accepted-source:", 1)[1].split(
-            "verify-release-tag:", 1
-        )[0]
-        assert "*install-uv" not in metadata_job
-        assert (
-            "uv sync --locked --group quality --python python --no-python-downloads" in metadata_job
-        )
-        assert "uv sync --locked --all-groups" not in metadata_job
-        locked_python = "uv run --locked --no-sync --python python --no-python-downloads"
-        assert "python tools/" not in metadata_job.replace(f"{locked_python} python tools/", "")
-        assert f"{locked_python} python -m tools.release.metadata" in metadata_job
-        assert f"{locked_python} python -m tools.quality.repository" in metadata_job
-        assert "python -m pytest" not in metadata_job
 
     def test_uv_cache_writers_are_scoped_to_job_and_matrix_member(self) -> None:
         jobs = _mapping(_load_yaml(ROOT / ".github/workflows/verify.yml")["jobs"])
@@ -111,69 +96,21 @@ class TestVerificationContracts:
         requirement = uv["required-version"]
         assert requirement.startswith("==")
 
-        for relative in (".github/workflows/verify.yml", ".gitlab-ci.yml"):
-            source = (ROOT / relative).read_text(encoding="utf-8")
-            assert f"uv{requirement}" not in source
-            assert re.search(r"\buv==\d", source) is None
-
         github = (ROOT / ".github/workflows/verify.yml").read_text(encoding="utf-8")
+        assert f"uv{requirement}" not in github
+        assert re.search(r"\buv==\d", github) is None
         assert "astral-sh/setup-uv@" in github
         assert "version:" not in "\n".join(
             line for line in github.splitlines() if "setup-uv" in line or "uv-version" in line
         )
 
-        gitlab = (ROOT / ".gitlab-ci.yml").read_text(encoding="utf-8")
-        uv_version = requirement.removeprefix("==")
-        assert gitlab.count(f"ghcr.io/astral-sh/uv:{uv_version}-python") == 2
-        pipeline = _load_yaml(ROOT / ".gitlab-ci.yml")
-        job_scripts = {
-            job: (tuple(value.get("before_script", ())), value.get("variables", {}))
-            for job, value in pipeline.items()
-            if isinstance(value, dict) and "before_script" in value
-        }
-        assert job_scripts
-        # Commit admission requires its external trust before it installs anything.
-        github = _mapping(_load_yaml(ROOT / ".github/workflows/verify.yml")["jobs"])
-        steps = _mapping(github["commit-admission"])["steps"]
-        assert isinstance(steps, list)
-        preflight = _mapping(steps[0])["run"]
-        for scripts, variables in job_scripts.values():
-            if "mise install --locked" in scripts:
-                # A Mise job installs its locked tools first; where the runner supplies Mise, the
-                # job first records which Mise ran, and commit admission first requires its
-                # external trust. One that enables the Node tools then installs and audits them.
-                installed = scripts[scripts.index("mise install --locked") :]
-                assert scripts[: -len(installed)] in ((), ("mise --version",), (preflight,))
-                if "npm" in variables["MISE_ENABLE_TOOLS"].split(","):
-                    assert installed[:3] == (
-                        "mise install --locked",
-                        "mise exec --locked -- npm ci --ignore-scripts",
-                        "mise exec --locked -- npm audit signatures",
-                    )
-                else:
-                    assert not any(command.startswith("npm ") for command in scripts)
-                continue
-            native_check = "uv tree --frozen --offline --universal --depth 0"
-            assert scripts.count(native_check) == 1
-            assert scripts.index(native_check) < next(
-                index for index, command in enumerate(scripts) if command == "apt-get update -qq"
-            )
-        assert "&install-uv" not in gitlab
-        assert "*install-uv" not in gitlab
-        assert "python -m pip install" not in gitlab
-
     @pytest.mark.parametrize(
         ("required_version", "expected_returncode"), [(_required_uv_version(), 0), ("9.9.9", 2)]
     )
-    def test_gitlab_uv_contract_uses_native_version_admission_without_mutation(
+    def test_uv_contract_uses_native_version_admission_without_mutation(
         self, tmp_path: Path, required_version: str, expected_returncode: int
     ) -> None:
-        pipeline = _load_yaml(ROOT / ".gitlab-ci.yml")
-        verify_python = _mapping(pipeline["verify-python"])
-        before_script = verify_python["before_script"]
-        assert isinstance(before_script, list)
         script = "uv tree --frozen --offline --universal --depth 0"
-        assert script in before_script
         executable = shutil.which("uv")
         assert executable is not None
         source = (ROOT / ".config/mise/uv.toml").read_text(encoding="utf-8")
@@ -440,26 +377,8 @@ class TestVerificationContracts:
 
     def test_repository_declares_the_supported_python_matrix_once(self) -> None:
         github = (ROOT / ".github/workflows/verify.yml").read_text(encoding="utf-8")
-        gitlab = (ROOT / ".gitlab-ci.yml").read_text(encoding="utf-8")
         supported = (ROOT / ".config/ci/python-versions").read_text(encoding="utf-8").splitlines()
-        uv_version = _required_uv_version()
-        image_pattern = re.compile(
-            r"^ghcr\.io/astral-sh/uv:(?P<uv>\d+\.\d+\.\d+)-python"
-            r"(?P<minor>\d+\.\d+)-trixie-slim"
-            r"@sha256:(?P<digest>[0-9a-f]{64})$"
-        )
-        image_values = dict(
-            re.findall(r"^  (UV_PYTHON_(?:FLOOR|LATEST)_IMAGE): (\S+)$", gitlab, re.MULTILINE)
-        )
-        assert set(image_values) == {"UV_PYTHON_FLOOR_IMAGE", "UV_PYTHON_LATEST_IMAGE"}
-        floor_image = image_pattern.fullmatch(image_values["UV_PYTHON_FLOOR_IMAGE"])
-        latest_image = image_pattern.fullmatch(image_values["UV_PYTHON_LATEST_IMAGE"])
-        assert floor_image is not None
-        assert latest_image is not None
-        assert floor_image.group("uv") == uv_version
-        assert latest_image.group("uv") == uv_version
-        assert floor_image.group("minor") == supported[0]
-        assert latest_image.group("minor") == supported[-1]
+        assert len(supported) == 1
         assert "python -m tools.quality.python_matrix" in github
         assert 'print(f"floor={versions[0]}"' not in github
         assert 'print(f"latest={versions[-1]}"' not in github
@@ -467,12 +386,6 @@ class TestVerificationContracts:
         assert "needs.python-matrix.outputs.latest" in github
         assert "needs.python-matrix.outputs.release" in github
         assert "python-version: ${{ needs.python-matrix.outputs.release }}" in github
-        pipeline = _load_yaml(ROOT / ".gitlab-ci.yml")
-        assert _mapping(pipeline["default"])["image"] == {"name": "$UV_PYTHON_LATEST_IMAGE"}
-        assert _mapping(pipeline["verify-python-quality"])["image"] == {
-            "name": "$UV_PYTHON_FLOOR_IMAGE"
-        }
-        assert "LINUX_RELEASE_IMAGE" not in gitlab
 
     def test_release_collects_ctypes_as_source_outside_the_pyz_archive(self) -> None:
         """Avoid marshal identity drift in the Python 3.14 ``ctypes`` code object."""
@@ -492,26 +405,17 @@ class TestVerificationContracts:
 
     def test_forge_quality_jobs_use_the_locked_runner(self) -> None:
         github = (ROOT / ".github" / "workflows" / "verify.yml").read_text(encoding="utf-8")
-        gitlab = (ROOT / ".gitlab-ci.yml").read_text(encoding="utf-8")
         quality_job = github.split("  python-quality:", 1)[1].split("  native-assets:", 1)[0]
         assert "uv run --locked --group quality nox -s quality coverage" in quality_job
         assert "uv sync --locked --only-group quality" not in quality_job
-        assert "uv sync --locked --group quality --python python --no-python-downloads" in gitlab
-        assert (
-            "uv run --locked --no-sync --python python --no-python-downloads"
-            " nox -s quality coverage" in gitlab
-        )
         assert "fetch-depth: 0" in quality_job
         assert "fetch-tags: true" in quality_job
         assert "python -m tools.quality.repository" not in quality_job
         assert "uv run --locked --group quality nox -s quality" in github
-        assert "python -m tools.quality.repository" in gitlab
+        assert "python -m tools.quality.repository" in github
 
     def test_hosted_governance_tools_use_the_complete_locked_environment(self) -> None:
         github = (ROOT / ".github" / "workflows" / "verify.yml").read_text(encoding="utf-8")
-        gitlab = (ROOT / ".gitlab-ci.yml").read_text(encoding="utf-8")
-        source = gitlab.split("source-and-governance:", 1)[1].split("verify-python:", 1)[0]
-        assert "uv sync --locked --group quality --python python --no-python-downloads" in source
         assert "uv sync --locked --all-groups" in github
 
     def test_performance_is_an_independent_locked_proof_surface(self) -> None:
@@ -525,11 +429,8 @@ class TestVerificationContracts:
         assert (ROOT / "tools/performance/memory.py").is_file()
 
         github = _load_yaml(ROOT / ".github/workflows/verify.yml")
-        gitlab = _load_yaml(ROOT / ".gitlab-ci.yml")
         github_jobs = _mapping(github["jobs"])
         assert "performance" in github_jobs
         assert "uv run --locked --group quality nox -s performance" in str(
             github_jobs["performance"]
         )
-        assert "verify-performance" in gitlab
-        assert "nox -s performance" in str(gitlab["verify-performance"])

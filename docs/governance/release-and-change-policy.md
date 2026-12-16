@@ -151,8 +151,7 @@ repository's locked environment.
 [Renovate](../../.config/checks/renovate/renovate.json5) is the one dependency
 proposal policy. It reads the authored manifests, locks and CUE declarations:
 `pyproject.toml` with `uv.lock`, the npm tool manifest with its lock, the Mise
-configuration with its lock, `uv.toml`, and the CUE supply contract with the
-GitLab peer's images. The generated Forge workflows are projections, so neither
+configuration with its lock, `uv.toml`, and the CUE supply contract with the registry images. The generated Forge workflows are projections, so neither
 Forge's native updater owns proposals, and the repository has no Dependabot or
 Forge-discovered Renovate configuration.
 
@@ -184,7 +183,7 @@ Forge-discovered Renovate configuration.
   first refresh after those releases have passed the age. It is the only other
   age setting that `mise run check` admits in uv's or npm's configuration.
 - Python packages and npm tools form separate groups. uv moves with its required
-  version and the GitLab images that carry it. The development runtime moves
+  version and the registry images that carry it. The development runtime moves
   with the release Python image and stays on Python 3.14.
 - Only minor and patch updates of stable Python packages and npm tools, at
   version 1.0 or later, may merge automatically. Toolchains, Actions, images,
@@ -237,40 +236,40 @@ A clean accepted checkout can build, verify, install, exercise, and uninstall
 the current-platform native product without either Forge. Local success does
 not imply hosted publication.
 
-## Independent Forge publication
+## Publication peer
 
 ```mermaid
 flowchart TD
     S["Same signed Git objects"] --> P["Review proof"]
     S --> B["Complete native bundle"]
     B --> G["One checksum and signature"]
-    G --> GL["GitLab projection"]
-    G --> GH["GitHub projection"]
-    GL --> A["Read-only parity audit"]
-    GH --> A
+    G --> GH["GitHub publication"]
+    GH --> A["Read-only verification"]
 ```
 
-GitLab and GitHub are optional, peer-local publication planes. They use separate
-transport credentials, account verification, CI, and Release APIs while
-observing the same commit and annotated tag objects.
+GitHub is the repository's one declared publication peer. It hosts the review
+proof, the tag, the Release, and the published assets, and it observes the same
+commit and annotated tag objects as local Git.
 
 Product construction is independent of Forge publication. The admitted native
 builder for each platform creates that platform's asset pair. One product
 assembler then verifies the complete inventory, creates `SHA256SUMS`, and signs
-the resulting bundle once. GitLab and GitHub consume, verify, upload, and
-re-download those exact bytes; neither Forge may build, subset, repackage, or
+the resulting bundle once. Publication consumes, verifies, uploads, and
+re-downloads those exact bytes; no Forge may build, subset, repackage, or
 re-sign the bundle.
 
-One peer may publish while the other is unavailable. That is one-sided
-publication, not dual-Forge parity. Parity requires exact commit and tag objects,
-equal complete inventories and bytes, and the same product trust-anchor digest.
+A second peer would join as another projection of the same bundle, with its own
+transport credential, account verification, CI, and Release API. It would be
+verified separately and never as another installer dependency. Until then the
+verification commands read one peer, and one peer's success is the complete
+publication result.
 
 ## Supported platforms
 
 The product supports macOS on ARM64 and Linux. Releases publish the
 `macos-arm64` and `linux-x86_64` assets, which `RELEASE_PLATFORMS` in
 `src/openai_responses_proxy/product_identity.py` declares;
-`.config/ci/graph/platforms.cue` names each platform's runner on each Forge.
+`.config/ci/graph/platforms.cue` names each platform's runner.
 Windows and Intel macOS are not supported from 7.0.0 on; 6.0.3 is the last
 release with a Windows asset. `RELEASE_PLATFORMS_SINCE` declares that version:
 publication verification of an earlier release checks the supported platforms'
@@ -298,14 +297,14 @@ JSON output, including installation, upgrade, rollback and handoff; the
 installed payload's format; and the supported platforms. Each such change is
 marked `**Breaking:**` in the Changelog.
 
-Commit and tag identity is one protected product execution input. Each selected
-Forge must accept its public key and verified email. Transport credentials and
+Commit and tag identity is one protected product execution input. The declared peer
+must accept its public key and verified email. Transport credentials and
 Release API credentials remain provider-local and never alter Git objects.
 
 ## Installation
 
 Installation consumes one verified native asset and one external trust anchor.
-It has no GitLab, GitHub, CI, or source-checkout dependency.
+It has no GitHub, CI, or source-checkout dependency.
 
 The installer must:
 

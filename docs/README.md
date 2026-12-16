@@ -25,7 +25,7 @@ journeys.
 | Decisions      | [Decisions](decisions/README.md)                                  | Durable rulings, alternatives and revisit conditions.                 |
 | Research       | [Research](research/README.md)                                    | Dated observations and the acceptance limits they support.            |
 | Governance     | [Governance](governance/README.md)                                | Change, release, contributor, and evidence rules.                     |
-| Publication    | [Forge operations](guides/forge-operations.md)                    | Independent GitLab and GitHub operation.                              |
+| Publication    | [Forge operations](guides/forge-operations.md)                    | GitHub publication and its independent verification.                  |
 | Specifications | [OpenSpec](../openspec/)                                          | Current specifications and active change.                             |
 | History        | [Changelog](../CHANGELOG.md)                                      | Published release history.                                            |
 

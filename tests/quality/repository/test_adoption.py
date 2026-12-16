@@ -22,14 +22,6 @@ def test_publication_topology_has_only_declared_independent_peers() -> None:
     assert set(publication) == {"peers"}
     assert publication["peers"] == [
         {
-            "id": "gitlab",
-            "provider": "gitlab",
-            "role": "organization_collaboration",
-            "git_remote": "gitlab",
-            "capabilities": ["repository", "ci_cd", "publication"],
-            "ci_surface": ".gitlab-ci.yml",
-        },
-        {
             "id": "github",
             "provider": "github",
             "role": "public_distribution",

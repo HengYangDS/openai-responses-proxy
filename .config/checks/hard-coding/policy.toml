@@ -106,12 +106,11 @@ id = "ci-proof-graph"
 kind = "derived-projection"
 owner = ".config/ci/"
 invariant = "Generated Forge CI artifacts implement the same provider-neutral verification semantics and exercise every declared Python series."
-rationale = "GitHub, GitLab and Nox consume one proof graph and ordered Python compatibility matrix."
+rationale = "GitHub and Nox consume one proof graph and ordered Python compatibility matrix."
 projections = [
   ".config/ci/python-versions",
   ".github/workflows/admission.yml",
   ".github/workflows/verify.yml",
-  ".gitlab-ci.yml",
   "CONTRIBUTING.md",
   "docs/",
   "noxfile.py",

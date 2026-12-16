@@ -101,9 +101,9 @@ class GitPublicationContracts:
 
     def test_collects_exact_signed_tag_identity(self) -> None:
         evidence = git.collect(
-            provider="gitlab", remote=str(self.remote), tag="v1.2.3", anchor=self.anchor
+            provider="github", remote=str(self.remote), tag="v1.2.3", anchor=self.anchor
         )
-        assert evidence["provider"] == "gitlab"
+        assert evidence["provider"] == "github"
         assert evidence["signature_verified"]
         assert len(cast("str", evidence["tag_object_oid"])) == 40
         assert len(cast("str", evidence["commit_oid"])) == 40
@@ -117,7 +117,7 @@ class GitPublicationContracts:
         )
         with pytest.raises(git.GitProofError):
             git.collect(
-                provider="gitlab",
+                provider="github",
                 remote=str(self.remote),
                 tag="v1.2.4",
                 anchor=self.anchor,
@@ -128,15 +128,15 @@ class GitPublicationContracts:
             "AAAAC3NzaC1lZDI1NTE5AAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n"
         )
         with pytest.raises(git.GitProofError):
-            git.collect(provider="gitlab", remote=str(self.remote), tag="v1.2.3", anchor=wrong)
+            git.collect(provider="github", remote=str(self.remote), tag="v1.2.3", anchor=wrong)
 
     def test_rejects_invalid_inputs_and_unavailable_tools(
         self, subtests: pytest.Subtests, *, mocker: MockerFixture
     ) -> None:
         for provider, tag, anchor in (
             ("other", "v1.2.3", self.anchor),
-            ("gitlab", "latest", self.anchor),
-            ("gitlab", "v1.2.3", self.root / "missing"),
+            ("github", "latest", self.anchor),
+            ("github", "v1.2.3", self.root / "missing"),
         ):
             with (
                 subtests.test(provider=provider, tag=tag),
@@ -156,7 +156,7 @@ class GitPublicationContracts:
             )
             with pytest.raises(git.GitProofError):
                 git.collect(
-                    provider="gitlab",
+                    provider="github",
                     remote=str(self.remote),
                     tag="v1.2.3",
                     anchor=self.anchor,
@@ -191,7 +191,7 @@ class GitPublicationContracts:
 
         with pytest.raises(git.GitProofError, match="fetch, verification"):
             git.collect(
-                provider="gitlab",
+                provider="github",
                 remote=str(self.remote),
                 tag="v1.2.3",
                 anchor=self.anchor,

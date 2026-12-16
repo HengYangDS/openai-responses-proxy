@@ -1,20 +1,13 @@
 """Shared verification graph, Python compatibility and syntax contracts."""
 
 import re
-from typing import TYPE_CHECKING
 
 from openai_responses_proxy import product_identity
 from tests.forge.workflows.fixtures import _load_yaml
 from tests.forge.workflows.fixtures import _mapping
 from tests.forge.workflows.fixtures import _sequence
 from tests.forge.workflows.fixtures import _string
-from tests.forge.workflows.fixtures import _strings
 from tests.quality.fixtures import ROOT
-
-if TYPE_CHECKING:
-    from collections.abc import Mapping
-
-GITLAB_LOCKED_PYTHON = "uv run --locked --no-sync --python python --no-python-downloads"
 
 
 def _assert_github_required_tokens(text: str) -> None:
@@ -217,14 +210,6 @@ def test_github_verification_workflow_contract() -> None:
         assert duplicate not in source
 
 
-def test_gitlab_pytest_invocations_preserve_repository_module_resolution() -> None:
-    text = (ROOT / ".gitlab-ci.yml").read_text(encoding="utf-8")
-
-    if f"{GITLAB_LOCKED_PYTHON} pytest" in text:
-        raise AssertionError("GitLab must not invoke the pytest console script directly")
-    assert f"{GITLAB_LOCKED_PYTHON} pytest" not in text
-
-
 def _legs(job: object) -> dict[str, str]:
     """Return a platform matrix job's legs as platform to runner."""
     legs = _sequence(_mapping(_mapping(_mapping(job)["strategy"])["matrix"])["include"])
@@ -253,126 +238,3 @@ def test_every_released_platform_has_one_runner_in_every_github_job() -> None:
     }
     assert set(fixed.values()) <= set(runners.values()), fixed
     assert fixed["python"] in set(runners.values()) - {fixed["native-linux"]}
-
-
-# GitLab's macOS Python job, by role: review for merge requests, protected for dev.
-GITLAB_MACOS_JOBS = {"review": "verify-python-macos", "protected": "verify-python-macos-accepted"}
-GITLAB_LINUX_JOBS = {"review": "verify-python", "protected": "verify-python-accepted"}
-
-
-def _gitlab_jobs() -> dict[str, Mapping[str, object]]:
-    """Return GitLab's jobs, the entries that name a stage."""
-    gitlab = _load_yaml(ROOT / ".gitlab-ci.yml")
-    return {
-        name: _mapping(job)
-        for name, job in gitlab.items()
-        if isinstance(job, dict) and "stage" in job
-    }
-
-
-def test_both_forges_run_the_python_compatibility_job_on_macos() -> None:
-    """GitLab renders GitHub's macOS Python job from one declaration and requires it (D1-D4)."""
-    gitlab = _load_yaml(ROOT / ".gitlab-ci.yml")
-    jobs = _gitlab_jobs()
-    github = _mapping(_load_yaml(ROOT / ".github/workflows/verify.yml")["jobs"])
-    github_python = _mapping(github["python"])
-    versions = (ROOT / ".config/ci/python-versions").read_text(encoding="utf-8").split()
-    # GitHub's matrix is the python-matrix job's reading of the same tracked projection.
-    assert github_python["needs"] == "python-matrix"
-    assert "needs.python-matrix.outputs.versions" in _string(
-        _mapping(_mapping(github_python["strategy"])["matrix"])["python-version"]
-    )
-    github_session = _string(_mapping(_sequence(github_python["steps"])[-1]).get("run", ""))
-    tags = {}
-    for role, name in GITLAB_MACOS_JOBS.items():
-        job = jobs[name]
-        inherited = _mapping(job["inherit"])
-        assert {key: str(value).lower() for key, value in inherited.items()} == {
-            "default": "false",
-            "variables": "false",
-        }
-        assert "allow_failure" not in job, "the macOS job is required"
-        assert "image" not in job
-        target = _string(_mapping(job["variables"])["OPENAI_RESPONSES_PROXY_CI_TARGET"])
-        assert target in product_identity.RELEASE_PLATFORMS
-        assert target != _mapping(gitlab["variables"])["OPENAI_RESPONSES_PROXY_CI_TARGET"]
-        matrix = _mapping(_sequence(_mapping(job["parallel"])["matrix"])[0])
-        assert _sequence(matrix["PYTHON_VERSION"]) == versions
-        session = re.search(r'nox -s "(\w+)-', github_session)
-        assert session is not None
-        assert any(
-            command.endswith(f'nox -s "{session[1]}-$PYTHON_VERSION"')
-            for command in _strings(job["script"])
-        )
-        assert job["timeout"] == f"{github_python['timeout-minutes']}m"
-        assert job["rules"] == jobs[GITLAB_LINUX_JOBS[role]]["rules"]
-        tags[role] = set(_strings(job["tags"]))
-    review, protected = tags["review"], tags["protected"]
-    assert len(review) == len(protected)
-    assert len(review ^ protected) == 2, "the roles differ by their trust tag alone"
-
-
-def test_gitlab_macos_steps_are_the_linux_steps_run_through_the_runner_s_mise() -> None:
-    """One step list: the Linux job runs it after its system bootstrap, macOS through Mise.
-
-    The shell runner supplies Mise; the job records which one ran, then installs the locked tools.
-    """
-    jobs = _gitlab_jobs()
-    prefix = "mise exec --locked -- "
-    for role, name in GITLAB_MACOS_JOBS.items():
-        job, linux = jobs[name], jobs[GITLAB_LINUX_JOBS[role]]
-        record, install, *steps = _strings(job["before_script"])
-        assert record == "mise --version"
-        assert install == "mise install --locked"
-        assert all(step.startswith(prefix) for step in (*steps, *_strings(job["script"])))
-        linux_steps = _strings(linux["before_script"])
-        assert [step.removeprefix(prefix) for step in steps] == linux_steps[-len(steps) :]
-        assert not any("apt-get" in step for step in steps)
-        assert [step.removeprefix(prefix) for step in _strings(job["script"])] == _strings(
-            linux["script"]
-        )
-
-
-def test_gitlab_macos_job_keeps_its_tools_inside_the_project_cache() -> None:
-    """Nothing the job runs comes from or goes to the runner account's home (D2)."""
-    gitlab = _load_yaml(ROOT / ".gitlab-ci.yml")
-    default_cache = _mapping(_mapping(gitlab["default"])["cache"])
-    for name in GITLAB_MACOS_JOBS.values():
-        job = _gitlab_jobs()[name]
-        variables = _mapping(job["variables"])
-        cache = _mapping(job["cache"])
-        paths = _strings(cache["paths"])
-        assert set(_strings(default_cache["paths"])) <= set(paths)
-        assert cache["key"] == f"{default_cache['key']}-$PYTHON_VERSION"
-        for variable in (
-            "UV_CACHE_DIR",
-            "UV_PYTHON_INSTALL_DIR",
-            "MISE_DATA_DIR",
-            "MISE_CACHE_DIR",
-            "MISE_STATE_DIR",
-        ):
-            value = _string(variables[variable])
-            assert value.startswith("$CI_PROJECT_DIR/"), variable
-            relative = value.removeprefix("$CI_PROJECT_DIR/") + "/"
-            assert any(relative.startswith(path) for path in paths), variable
-
-
-def test_every_other_gitlab_job_stays_on_its_linux_runners() -> None:
-    gitlab = _load_yaml(ROOT / ".gitlab-ci.yml")
-    default = _mapping(gitlab["default"])
-    linux_roles = {
-        tuple(_strings(default["tags"])),
-        tuple(_strings(_mapping(gitlab["commit-admission"])["tags"])),
-    }
-    others = {
-        name: job for name, job in _gitlab_jobs().items() if name not in GITLAB_MACOS_JOBS.values()
-    }
-    assert others
-    for name, job in others.items():
-        assert "inherit" not in job, name
-        assert "image" in job or "image" in default, name
-        assert tuple(_strings(job.get("tags", default["tags"]))) in linux_roles, name
-    macos_tags = {
-        tag for name in GITLAB_MACOS_JOBS.values() for tag in _strings(_gitlab_jobs()[name]["tags"])
-    }
-    assert not macos_tags & {tag for role in linux_roles for tag in role}

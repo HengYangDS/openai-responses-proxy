@@ -120,14 +120,13 @@ def test_dependency_and_dead_code_policy_has_one_precise_owner() -> None:
 
 
 def test_governance_composition_owns_each_repository_check_once(mocker: MockerFixture) -> None:
-    inputs = (".config/ci/graph/proof.cue", ".config/ci/peers/gitlab/pipeline.cue")
+    inputs = (".config/ci/graph/proof.cue", ".config/ci/peers/github/admission.cue")
     mocker.patch.object(governance, "model_inputs", return_value=inputs)
     completed = mocker.Mock(returncode=0)
     tracked = mocker.Mock(
         returncode=0,
         stdout=(
             b"H 100644 fixture 0\tREADME.md\0"
-            b"H 100644 fixture 0\t.gitlab-ci.yml\0"
             b"H 100644 fixture 0\t.config/mise/config.toml\0"
             b"H 100644 fixture 0\topenspec/changes/archive/old.md\0"
         ),
@@ -156,7 +155,6 @@ def test_governance_composition_owns_each_repository_check_once(mocker: MockerFi
             "--no-editorconfig",
             "--ignore-path",
             os.devnull,
-            ".gitlab-ci.yml",
             "README.md",
         ),
         (
@@ -206,7 +204,7 @@ def test_governance_composition_owns_each_repository_check_once(mocker: MockerFi
             "--config",
             ".config/checks/gitleaks/gitleaks.toml",
             "--platform",
-            "gitlab",
+            "github",
             "--redact",
             "--no-banner",
             "--log-opts=--full-history --exclude=refs/ethos/* --all",

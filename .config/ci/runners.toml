@@ -4,7 +4,3 @@
 [[runner]]
 forge = "github"
 executables = ["apt-get", "install", "npm", "systemctl", "tar"]
-
-[[runner]]
-forge = "gitlab"
-executables = ["apt-get", "npm"]

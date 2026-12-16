@@ -44,7 +44,7 @@ flowchart LR
 | Proxy source and release | Upstream addressing, protocol policy, native bundle, lifecycle contract |
 | Installed proxy          | Manifest-owned payload and native service projection                    |
 | Provider                 | Model execution, quota, and upstream availability                       |
-| GitLab / GitHub          | Independent CI, tag, Release, and asset records                         |
+| GitHub                   | CI, tag, Release, and asset records                                     |
 
 The proxy repairs compatibility only at the network edge. It never rewrites a
 conversation or reads another product's configuration.
