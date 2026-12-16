@@ -1,0 +1,57 @@
+# Design
+
+## Context
+
+`v8.0.9` is `3720b7ff`; `dev` is `acc9444f`, eight commits and one archived
+Change later. `relay-hygiene-followup` changed `relay/responses.py` and
+`relay/exchange.py`, so this release ships proxy behaviour as well as the close
+supply refresh.
+
+| Pin                    | Now     | Take    | Source                                | Ships                      |
+| ---------------------- | ------- | ------- | ------------------------------------- | -------------------------- |
+| `filelock`             | 4.5.3   | 4.6.1   | `pyproject.toml [project]`            | yes, frozen into the asset |
+| `pyyaml`               | 6.0.4   | 6.0.5   | `pyproject.toml [quality]`            | no, quality tooling        |
+| `prettier`             | 3.10.2  | 3.10.3  | `package.json`                        | no, formatting             |
+| renovatebot/renovate   | 45.32.4 | 45.35.2 | `mise vars.renovate_image`            | no, config checks only     |
+| `jdx/mise-action`      | 5.6.0   | 5.6.1   | `.config/ci/graph/toolchains.cue`     | no, GitHub CI              |
+| uv lock, three entries | —       | latest  | `uv lock --upgrade` under its own age | no, through Nox            |
+
+The three uv lock entries are `platformdirs` 4.15.1, `python-discovery` 1.9.14
+and `virtualenv` 21.18.1, as `uv lock --upgrade --dry-run` reported on this head.
+
+## Goals / Non-Goals
+
+**Goals:** a release that ships `relay-hygiene-followup`, takes exactly the moves
+the age admits, records both, and proves the payload like every release before it.
+
+**Non-Goals:** the three rows the reader holds; `HengYangDS/ethos`, which moves by
+its own rule; Python 3.15, outside the declared range; the architecture document
+that names a non-existent `relay/wire_recovery.py`, which predates this release
+and belongs to a documentation Change.
+
+## Decisions
+
+### D1. One Change for the release and its close supply refresh
+
+8.0.7, 8.0.8 and 8.0.9 did the same: the release head reads the supply, takes
+what the age admits, and records the reading, so the tag names a tree whose pins
+are all within the age rule.
+
+### D2. Images and actions are pinned by what the registry resolves
+
+The Renovate image moves by its registry digest,
+`sha256:180e4b004327273361388434e62b916fc8555e8041ff5ec1a997df9b2a9cccdb`, and
+`jdx/mise-action` by the commit its `v5.6.1` tag names,
+`ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd`, each read on 2026-12-16; the tag stays
+in the trailing comment, as the pins already do.
+
+### D3. The predecessor fixture runs before publication
+
+A `VERSION` change requires it: the fixture admits the previously published
+asset as the predecessor of the new one. It runs locally against the downloaded
+8.0.9 bundle and its signature, with the release-asset anchor.
+
+### D4. The reading is rewritten last
+
+`mise run supply:write` writes `docs/evidence/supply-reading.json` after every
+move, so the offline check reads a tree that already holds the versions it names.
