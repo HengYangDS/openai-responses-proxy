@@ -2,18 +2,17 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
 
 from openai_responses_proxy.relay import admission
 from openai_responses_proxy.relay import cooldown
-from openai_responses_proxy.relay import exchange as upstream_exchange
-from openai_responses_proxy.relay import responses
-from tests.relay.fixtures import DirectResponse
+from openai_responses_proxy.relay import operational_log
 from tests.relay.fixtures import InputTransportFixture
-from tests.relay.fixtures import MemoryHandler
 from tests.relay.fixtures import raw_exchange
+from tests.relay.fixtures import request
 from tests.relay.fixtures import running_proxy
 from tests.relay.fixtures import upstream_origin
 from tests.relay.fixtures import upstream_path
@@ -36,6 +35,11 @@ def _responses_request(*, framed: bool) -> bytes:
     if not framed:
         return head + b"Connection: close\r\n\r\n"
     return head + b"Content-Length: 2\r\nConnection: close\r\n\r\n{}"
+
+
+def _log_text() -> str:
+    """The fixture's operational log, which the refusal itself writes."""
+    return Path(operational_log.LOG_PATH).read_text(encoding="utf-8")
 
 
 class CooldownAdmissionTests(InputTransportFixture):
@@ -80,36 +84,28 @@ class CooldownAdmissionTests(InputTransportFixture):
         with running_proxy([]) as (port, received):
             cooldown.remember_failure(key(upstream_origin()))
             raw = raw_exchange(port, _responses_request(framed=True))
+            # The log lives in the proxy fixture's own directory, which its context removes,
+            # and the line is written before the connection closes, so read it here.
+            log = _log_text()
+            counters = self._status_maps()[0]
 
-        counters, classifications = self._status_maps()
         assert counters.get(f"{code}_hits") == 1
         assert counters.get("responses_received", 0) == 0
-        assert classifications == {}
+        assert f"event={code} " in log
+        assert "event=request_sanitized" not in log
         assert f" {status} ".encode() in raw.split(b"\r\n", 1)[0]
         assert received == []
 
     @pytest.mark.parametrize(("code", "key", "status"), _COOLING_REFUSALS, ids=_IDS)
     def test_a_cooling_origin_still_relays_the_model_catalog(
-        self,
-        code: str,
-        key: Callable[[str], str],
-        status: int,
-        *,
-        mocker: MockerFixture,
+        self, code: str, key: Callable[[str], str], status: int
     ) -> None:
-        handler = MemoryHandler(path=upstream_path("models"))
-        handler.close_connection = False
-        opened = mocker.patch.object(
-            upstream_exchange,
-            "open_readonly",
-            return_value=DirectResponse(b'{"data":[]}'),
-        )
-        cooldown.remember_failure(key(upstream_origin()))
+        with running_proxy([(200, b'{"data":[]}')]) as (port, received):
+            cooldown.remember_failure(key(upstream_origin()))
+            response = request(port, path=upstream_path("models"), method="GET")
+            body = response.read()
 
-        responses.relay(handler, "GET")
-
-        opened.assert_called_once()
-        assert handler.statuses == [200]
-        assert status not in handler.statuses
-        assert code.encode() not in handler.output()
-        assert b'{"data":[]}' in handler.output()
+        assert response.status != status
+        assert response.status == 200
+        assert body == b'{"data":[]}'
+        assert received != []
