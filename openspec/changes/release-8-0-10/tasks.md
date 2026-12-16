@@ -37,9 +37,13 @@ present: True`, with `SHA256SUMS.sig` verified against the release-asset
       in `.github/workflows/verify.yml`, which `toolchains.cue` projects;
       `8d428c84` regenerated it with `tools.ci.project --write`, and on that head
       governance and `workflow-check` both exit 0.
-- [ ] 2.2 Read one independent review of the whole Change by a fresh session
+- [x] 2.2 Read one independent review of the whole Change by a fresh session
       that has not seen it, and answer it. Done when every finding has an answer
-      in code or in `design.md`.
+      in code or in `design.md`. The review returned `changes-required` with five
+      findings; `review-forward-fix-8-0-10` answered 2, 4 and 5 in code and tests
+      and merged here at `ccc81a7f`, and this head answers 1 and 3: the Changelog
+      no longer states the catalog refusal, and `design.md` records the review
+      with finding 3's spec sentence.
 - [ ] 2.3 Run `mise run check` under one host ticket on the head this record
       closes. Done when it exits zero with coverage above the policy floor.
 

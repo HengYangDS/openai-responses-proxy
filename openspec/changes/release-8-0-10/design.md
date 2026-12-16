@@ -71,10 +71,31 @@ move, so the offline check reads a tree that already holds the versions it names
   still count every refusal, and the Changelog states the move.
 - [a held version is taken by mistake] → the reader is the only statement of the
   age, and its reading is recorded and re-read before the archive.
-- [the model catalog route now refuses during a cooldown, which
-  `relay-hygiene-followup` did not state as a change and no test pins] → in 8.0.9
-  `_cooldown_active` ran only on the Responses path, after the body was read, so a
-  `GET` on `models` reached a cooling upstream; moving the check ahead of the
-  route split extends it to the catalog. This release states it in the Changelog
-  and the independent review is asked to judge it; a test that pins the catalog
-  refusal belongs with it.
+- [the model catalog was refused during a cooldown in this Change's first cut] →
+  an independent review found it contradicted the accepted requirement that the
+  cooldown not block another resource; the source Change
+  `review-forward-fix-8-0-10` restored 8.0.9's behaviour, which relays the
+  catalog during a cooldown, and `tests/relay/test_cooldown_admission.py` pins it.
+
+## The independent review
+
+One fresh session reviewed the whole Change and returned `changes-required` with
+five findings; each is answered in code, in tests, or here.
+
+1. Moving the cooldown ahead of the route split made the model catalog refuse
+   during a cooldown, against the accepted requirement that it not block another
+   resource. Answered in code by `review-forward-fix-8-0-10`, and this Change's
+   Changelog no longer states the refusal.
+2. The sanitization half of the task record cited a counter that does not witness
+   the sanitizer: the three `*_stripped` counters are declared at zero, so their
+   presence proves nothing. Answered by asserting the refusal's own log line and
+   the absence of the sanitization event.
+3. The specification holds an unqualified "Each request SHALL check its upstream
+   origin's cooldown before remote I/O" beside the Responses-scoped requirement.
+   8.0.9 met the same counterexample; naming the catalog there is a later spec
+   Change, recorded in `review-forward-fix-8-0-10`'s D1.
+4. The catalog test exercised the gate through a memory handler rather than the
+   listener. Answered: it now runs through `running_proxy` and the real request
+   path.
+5. The task record claimed a sanitization witness the code did not provide.
+   Answered: task 2.2 names the log line.
