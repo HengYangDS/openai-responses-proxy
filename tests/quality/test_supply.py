@@ -187,63 +187,6 @@ def test_a_pin_with_no_stable_release_is_held_not_moved() -> None:
     assert row["note"] == "no stable release read"
 
 
-def _model_root(tmp_path: Path) -> Path:
-    """A root whose CI model pins the GitLab Mise image by digest."""
-    root = _root(tmp_path)
-    (root / ".config/ci/graph/toolchains.cue").write_text(
-        f'"actions/checkout@{COMMIT}" // v7.0.1\n'
-        f'gitlabMiseImage: "ghcr.io/jdx/mise:2026.12.5-debian@sha256:{"b" * 64}"\n',
-        encoding="utf-8",
-    )
-    return root
-
-
-def _reading_sources(monkeypatch: pytest.MonkeyPatch, guest: tuple[str, str]) -> None:
-    """Bind the reader's own sources so `reading` runs without a network or a guest."""
-    published = dt.datetime(2026, 12, 1, tzinfo=dt.UTC)
-    monkeypatch.setattr(
-        supply.sources,
-        "releases",
-        _by_pin(
-            {
-                "jdx/mise": {"2026.12.5": published, "2026.12.6": published},
-                "*": {"1.0.0": published},
-            }
-        ),
-    )
-    monkeypatch.setattr(supply.sources, "digest_rows", _answer([]))
-    monkeypatch.setattr(supply.sources, "lock_rows", _answer([]))
-    monkeypatch.setattr(supply.sources, "guest_mise", _answer(guest))
-
-
-def test_reading_holds_the_image_mise_to_the_runner(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    root = _model_root(tmp_path)
-    _reading_sources(monkeypatch, ("2026.12.5", ""))
-    recorded = supply.reading(root)
-    assert recorded["schema_version"] == supply.SCHEMA_VERSION
-    assert recorded["age"] == str(supply.declared_age(root))
-    rows = recorded["rows"]
-    assert isinstance(rows, list)
-    held = next(row for row in rows if row["pin"] == "jdx/mise")
-    assert held["move"] is False
-    assert held["held"] is True
-    assert "runner runs 2026.12.5" in str(held["runner_error"])
-
-
-def test_reading_holds_the_image_when_no_runner_can_be_read(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    root = _model_root(tmp_path)
-    _reading_sources(monkeypatch, ("", "guest absent"))
-    rows = supply.reading(root)["rows"]
-    assert isinstance(rows, list)
-    held = next(row for row in rows if row["pin"] == "jdx/mise")
-    assert held["move"] is False
-    assert held["runner_error"] == "guest absent"
-
-
 def _with_hold(root: Path, body: str) -> Path:
     """A root whose supply policy holds the pins the body names."""
     path = root / supply.HOLD_POLICY
@@ -264,7 +207,6 @@ def test_a_held_pin_records_its_release_and_reason(
     )
     monkeypatch.setattr(supply.sources, "digest_rows", _answer([]))
     monkeypatch.setattr(supply.sources, "lock_rows", _answer([]))
-    monkeypatch.setattr(supply.sources, "guest_mise", _answer(("", "")))
     recorded = supply.reading(root)
     rows = recorded["rows"]
     assert isinstance(rows, list)
@@ -286,7 +228,6 @@ def test_the_reading_names_no_local_path(tmp_path: Path, monkeypatch: pytest.Mon
     )
     monkeypatch.setattr(supply.sources, "digest_rows", _answer([]))
     monkeypatch.setattr(supply.sources, "lock_rows", _answer([]))
-    monkeypatch.setattr(supply.sources, "guest_mise", _answer(("", "")))
 
     recorded = supply.reading(root)
 
@@ -473,7 +414,6 @@ def test_a_pin_without_a_registry_rule_is_a_row_error(
     monkeypatch.setattr(supply.sources, "releases", _answer(None))
     monkeypatch.setattr(supply.sources, "digest_rows", _answer([]))
     monkeypatch.setattr(supply.sources, "lock_rows", _answer([]))
-    monkeypatch.setattr(supply.sources, "guest_mise", _answer(("", "")))
     rows = supply.reading(root)["rows"]
     assert isinstance(rows, list)
     assert {row["error"] for row in rows} == {"no registry rule"}

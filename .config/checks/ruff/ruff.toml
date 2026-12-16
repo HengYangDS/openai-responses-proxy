@@ -37,7 +37,7 @@ ignore = [
   "S106",
   "S107",
   # Ruff reports every non-literal URL. Each URL is admitted with an http or https scheme
-  # at its owner: relay/addressing, loopback_url and the GitLab API base check.
+  # at its owner: relay/addressing and loopback_url.
   "S310",
   # Ruff flags each subprocess call whose argument list is computed; every flagged call passes
   # an argument list, never a shell string, built by its owner from validated values.
@@ -106,6 +106,7 @@ ignore = [
 # OpenSSH, the Mise tools and the other development tools they start from that host's PATH by
 # design.
 "tests/forge/workflows/test_admission.py" = ["S607"]
+"tests/forge/workflows/test_ethos_prerequisites.py" = ["S607"]
 "tests/quality/fixtures.py" = ["S607"]
 "tests/quality/test_catch_all_boundaries.py" = ["S607"]
 "tests/quality/orchestration/test_governance.py" = ["S607"]
@@ -123,7 +124,6 @@ ignore = [
 "tests/release/history/test_provenance.py" = ["S607"]
 "tests/release/lifecycle/test_boundaries.py" = ["S607"]
 "tests/release/publication/github/test_publish.py" = ["S607"]
-"tests/release/publication/gitlab/test_publish.py" = ["S607"]
 "tests/release/publication/test_git.py" = ["S607"]
 "tools/ci/project.py" = ["S607"]
 "tools/governance/observation.py" = ["S607"]

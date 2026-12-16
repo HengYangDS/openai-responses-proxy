@@ -429,7 +429,6 @@ def test_native_bundle_has_one_runtime_and_one_signer() -> None:
     """Build every platform once and sign only the complete assembled bundle."""
     image = (ROOT / ".config/ci/linux-release-image").read_text(encoding="ascii").strip()
     github = (ROOT / ".github" / "workflows" / "verify.yml").read_text(encoding="utf-8")
-    gitlab = (ROOT / ".gitlab-ci.yml").read_text(encoding="utf-8")
     assert "@sha256:" in image, "Linux release runtime must be immutable"
     require_tokens(
         github,
@@ -444,7 +443,6 @@ def test_native_bundle_has_one_runtime_and_one_signer() -> None:
     )
     assert github.count("python -m tools.release.artifact assemble") == 1, "bundle assembled twice"
     assert github.count("--sign") == 1, "bundle signed more than once"
-    assert "nox -s release" not in gitlab, "GitLab independently rebuilds product assets"
 
 
 def test_current_release_metadata_chronology(

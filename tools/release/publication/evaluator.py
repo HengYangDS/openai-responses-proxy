@@ -1,4 +1,4 @@
-"""Pure fail-closed evaluation for independent dual-Forge publications."""
+"""Pure fail-closed evaluation for the declared publication peers."""
 
 from __future__ import annotations
 
@@ -30,84 +30,43 @@ _FORGE_FIELDS: Final = frozenset(
 )
 _CI_FIELDS: Final = frozenset({"id", "revision_oid", "status"})
 _RELEASE_FIELDS: Final = frozenset({"id", "tag", "commit_oid", "name", "draft", "prerelease"})
+_PEER_PAYLOAD_FIELDS: Final = (
+    "tag_object_oid",
+    "commit_oid",
+    "tree_oid",
+    "anchor_sha256",
+    "assets",
+)
 
 
-def evaluate(
-    tag: str,
-    gitlab: Mapping[str, object],
-    github: Mapping[str, object],
-) -> dict[str, object]:
-    """Evaluate complete evidence without minting installation authority."""
+def evaluate(tag: str, forges: Mapping[str, Mapping[str, object]]) -> dict[str, object]:
+    """Evaluate complete evidence of the declared peers without minting installation authority."""
     reasons: list[str] = []
     normalized: dict[str, dict[str, object]] = {}
-    for provider, evidence in (
-        ("gitlab", gitlab),
-        ("github", github),
-    ):
+    for provider, evidence in forges.items():
         forge, forge_reasons = _evaluate_forge(provider, tag, evidence)
         reasons.extend(forge_reasons)
         if forge is not None:
             normalized[provider] = forge
 
-    tag_object_equal = (
-        "gitlab" in normalized
-        and "github" in normalized
-        and normalized["gitlab"]["tag_object_oid"] == normalized["github"]["tag_object_oid"]
-    )
-    commit_equal = (
-        "gitlab" in normalized
-        and "github" in normalized
-        and normalized["gitlab"]["commit_oid"] == normalized["github"]["commit_oid"]
-    )
-    tree_equal = (
-        "gitlab" in normalized
-        and "github" in normalized
-        and normalized["gitlab"]["tree_oid"] == normalized["github"]["tree_oid"]
-    )
-    if "gitlab" in normalized and "github" in normalized and not tag_object_equal:
-        reasons.append("tag_object_mismatch")
-    if "gitlab" in normalized and "github" in normalized and not commit_equal:
-        reasons.append("commit_mismatch")
-    if "gitlab" in normalized and "github" in normalized and not tree_equal:
-        reasons.append("tree_mismatch")
-    assets_equal = _common_payloads_equal(normalized, tag)
-    if "gitlab" in normalized and "github" in normalized and not assets_equal:
-        reasons.append("asset_mismatch")
-    trust_anchor_equal = (
-        "gitlab" in normalized
-        and "github" in normalized
-        and normalized["gitlab"]["anchor_sha256"] == normalized["github"]["anchor_sha256"]
-    )
-    if "gitlab" in normalized and "github" in normalized and not trust_anchor_equal:
-        reasons.append("trust_anchor_mismatch")
-    verified = (
-        not reasons
-        and tag_object_equal
-        and commit_equal
-        and tree_equal
-        and assets_equal
-        and trust_anchor_equal
-    )
+    if not forges:
+        reasons.append("publication_peers_absent")
+    elif len(normalized) > 1 and not _peer_payloads_equal(normalized):
+        reasons.append("peer_payloads_differ")
     return {
-        "schema_version": 1,
+        "schema_version": 2,
         "tag": tag,
-        "verified": verified,
-        "tag_object_equal": tag_object_equal,
-        "commit_equal": commit_equal,
-        "tree_equal": tree_equal,
-        "assets_equal": assets_equal,
-        "trust_anchor_equal": trust_anchor_equal,
+        "verified": not reasons,
         "reasons": reasons,
         "forges": normalized,
     }
 
 
-def _common_payloads_equal(normalized: Mapping[str, Mapping[str, object]], tag: str) -> bool:
-    """Require one complete, byte-identical release inventory on both Forges."""
-    del tag
-    if not {"gitlab", "github"} <= set(normalized):
-        return False
-    return normalized["gitlab"]["assets"] == normalized["github"]["assets"]
+def _peer_payloads_equal(normalized: Mapping[str, Mapping[str, object]]) -> bool:
+    """Require every declared peer to carry one identical signed release inventory."""
+    peers = iter(normalized.values())
+    first = next(peers)
+    return all(all(peer[field] == first[field] for field in _PEER_PAYLOAD_FIELDS) for peer in peers)
 
 
 def _evaluate_forge(

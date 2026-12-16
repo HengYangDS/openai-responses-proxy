@@ -56,14 +56,9 @@ def _string(value: object) -> str:
 PREREQUISITE_STEP = "Provide native ETHOS Linux prerequisites"
 
 
-def _prerequisite_commands() -> dict[str, str]:
-    """Return the ETHOS Linux prerequisite command exactly as each peer projects it."""
+def _prerequisite_command() -> str:
+    """Return the ETHOS Linux prerequisite command exactly as the declared peer projects it."""
     github = _mapping(_load_yaml(ROOT / ".github/workflows/verify.yml")["jobs"])
     steps = [_mapping(step) for step in _sequence(_mapping(github["commit-admission"])["steps"])]
     (step,) = [step for step in steps if step.get("name") == PREREQUISITE_STEP]
-    gitlab = _load_yaml(ROOT / ".gitlab-ci.yml")
-    (command,) = {
-        _strings(_mapping(gitlab[name])["before_script"])[2]
-        for name in ("commit-admission", "commit-admission-accepted")
-    }
-    return {"github": _string(step["run"]), "gitlab": command}
+    return _string(step["run"])

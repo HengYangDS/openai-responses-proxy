@@ -11,8 +11,8 @@ import "strings"
 #VerificationJobs: {
 	quality: session:  "quality"
 	coverage: session: "coverage"
-	// Every Python compatibility job runs this session; the macOS jobs of both Forges also bind
-	// its time bound, and GitLab's Linux job keeps the runner's own.
+	// Every Python compatibility job runs this session; the macOS job also binds its time bound,
+	// and the Linux job keeps the runner's own.
 	compatibility: {
 		session:        "tests"
 		timeoutMinutes: 15
@@ -41,9 +41,9 @@ import "strings"
 	// source, including the third-party sources a hosted image preinstalls, and keeps the image's
 	// versions. Each query names the native architecture, so another architecture's copy neither
 	// stands in for the native one nor doubles the status word; only an exact `installed` counts.
-	// `privilege` prefixes each package-manager call: GitHub's runner user needs sudo, GitLab's image
-	// runs as root. The refresh and the install are separate commands so that both peers' errexit
-	// stops at a failed refresh, and the positional parameters are cleared for the job's next lines.
+	// `privilege` prefixes each package-manager call: the GitHub runner user needs sudo. The refresh
+	// and the install are separate commands so that the job's errexit stops at a failed refresh,
+	// and the positional parameters are cleared for the job's next lines.
 	#linuxProvide: {
 		privilege: string
 		_packages: strings.Join(linuxPackages, " ")

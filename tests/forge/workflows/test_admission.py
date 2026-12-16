@@ -9,10 +9,7 @@ from tests.forge.workflows.fixtures import _load_yaml
 from tests.forge.workflows.fixtures import _mapping
 from tests.forge.workflows.fixtures import _sequence
 from tests.forge.workflows.fixtures import _string
-from tests.forge.workflows.fixtures import _strings
 from tests.quality.fixtures import ROOT
-
-GITLAB_LOCKED_PYTHON = "uv run --locked --no-sync --python python --no-python-downloads"
 
 
 @pytest.mark.repository_toolchain
@@ -135,83 +132,6 @@ def test_forge_workflows_partition_review_accepted_and_release_proof() -> None:
         for step in tag_steps
     )
 
-    gitlab = _load_yaml(ROOT / ".gitlab-ci.yml")
-    rules = _sequence(_mapping(gitlab["workflow"])["rules"])
-    assert any(
-        _mapping(rule).get("if") == '$CI_PIPELINE_SOURCE == "merge_request_event"' for rule in rules
-    )
-    assert {"if": '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'} in rules
-    assert {
-        "if": "$CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS",
-        "when": "never",
-    } in rules
-    for job_id in ("verify-python", "verify-python-quality", "verify-performance"):
-        job = _mapping(gitlab[job_id])
-        assert job["rules"] == [
-            {
-                "if": '$CI_PIPELINE_SOURCE == "merge_request_event" && '
-                '$CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
-            },
-        ]
-        accepted = _mapping(gitlab[job_id + "-accepted"])
-        assert accepted["rules"] == [{"if": '$CI_COMMIT_BRANCH == "dev"'}]
-    python = _mapping(gitlab["verify-python"])
-    matrix_values = _sequence(_mapping(python["parallel"])["matrix"])
-    matrix = _mapping(matrix_values[0])
-    supported = (ROOT / ".config/ci/python-versions").read_text(encoding="utf-8").splitlines()
-    assert matrix["PYTHON_VERSION"] == supported
-    python_script = _strings(python["script"])
-    assert "nox -s full" not in "\n".join(python_script)
-    assert any('nox -s "tests-$PYTHON_VERSION"' in command for command in python_script)
-    assert "verify-accepted-source" in gitlab
-    promotion = _mapping(gitlab["verify-promotion"])
-    assert promotion["rules"] == [
-        {
-            "if": '$CI_PIPELINE_SOURCE == "merge_request_event" && '
-            '$CI_MERGE_REQUEST_SOURCE_BRANCH_NAME == "dev" && '
-            '$CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
-        }
-    ]
-    tag = _mapping(gitlab["verify-release-tag"])
-    assert tag["rules"] == [{"if": "$CI_COMMIT_TAG"}]
-    assert _mapping(tag["variables"])["GIT_DEPTH"] == "0"
-    tag_before_script = _strings(tag["before_script"])
-    tag_script = _strings(tag["script"])
-    assert "git fetch --tags --force --prune --prune-tags origin" in tag_before_script
-    assert 'test -f "${OPENAI_RESPONSES_PROXY_GITLAB_TAG_TRUST:-}"' in tag_before_script
-    assert any("tools.release.metadata --tag" in command for command in tag_script)
-    assert any("tools.release.tag_signature" in command for command in tag_script)
-
-
-@pytest.mark.parametrize("review", [True, False])
-def test_gitlab_workflow_selects_the_runner_for_its_trust_role(*, review: bool) -> None:
-    """Schedule review jobs independently of the protected branch runner choice."""
-    gitlab = _load_yaml(ROOT / ".gitlab-ci.yml")
-    protected = "OPENAI_RESPONSES_PROXY_GITLAB_LINUX_RUNNER_TAG"
-    unprotected = "OPENAI_RESPONSES_PROXY_GITLAB_LINUX_REVIEW_RUNNER_TAG"
-    project_choices = {protected: "protected-linux", unprotected: "review-linux"}
-    variables = {**_mapping(gitlab["variables"]), **project_choices}
-    suffix = "" if review else "-accepted"
-    for name in (
-        "source-and-governance",
-        "verify-python",
-        "verify-python-quality",
-        "verify-performance",
-    ):
-        job = _mapping(gitlab[name + suffix])
-        tags = _strings(job.get("tags", _mapping(gitlab["default"])["tags"]))
-        expanded = [
-            re.sub(r"\$([A-Z_]+)", lambda match: _string(variables[match[1]]), tag) for tag in tags
-        ]
-        assert expanded == ["review-linux" if review else "protected-linux"]
-        expected_rule = (
-            '$CI_PIPELINE_SOURCE == "merge_request_event" && '
-            '$CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
-            if review
-            else '$CI_COMMIT_BRANCH == "dev"'
-        )
-        assert job["rules"] == [{"if": expected_rule}]
-
 
 def test_commit_event_inputs_reach_each_governance_context() -> None:
     github = _load_yaml(ROOT / ".github/workflows/verify.yml")
@@ -241,58 +161,3 @@ def test_commit_event_inputs_reach_each_governance_context() -> None:
     assert environment["OPENAI_RESPONSES_PROXY_COMMIT_PEER"] == "github"
     branch = _mapping(jobs["branch-proof"])
     assert "commit-admission" in _sequence(branch["needs"])
-
-    gitlab = _load_yaml(ROOT / ".gitlab-ci.yml")
-    job = _mapping(gitlab["commit-admission"])
-    (command,) = _strings(job["script"])
-    assert "hook commit-range" in command
-    assert _mapping(job["variables"])["OPENAI_RESPONSES_PROXY_COMMIT_HEAD"] == "$CI_COMMIT_SHA"
-    review_rule = _mapping(_sequence(job["rules"])[0])
-    assert _mapping(review_rule["variables"]) == {
-        "OPENAI_RESPONSES_PROXY_COMMIT_BASE": "$CI_MERGE_REQUEST_DIFF_BASE_SHA",
-        "OPENAI_RESPONSES_PROXY_COMMIT_TARGET": "refs/heads/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME",
-    }
-    assert '--remote "$OPENAI_RESPONSES_PROXY_COMMIT_PEER"' in command
-
-
-@pytest.mark.parametrize("event", ["review", "push", "api", "tag"])
-def test_gitlab_commit_projection_declares_native_event_values(event: str) -> None:
-    gitlab = _load_yaml(ROOT / ".gitlab-ci.yml")
-    head, base, review = "a" * 40, "b" * 40, "c" * 40
-    zero = "0" * 40
-    inputs = {
-        "CI_COMMIT_SHA": head,
-        "CI_COMMIT_BEFORE_SHA": zero if event == "api" else base,
-        "CI_MERGE_REQUEST_DIFF_BASE_SHA": review if event == "review" else "",
-        "CI_MERGE_REQUEST_TARGET_BRANCH_NAME": "main" if event == "review" else "",
-        "CI_COMMIT_REF_NAME": "v4.0.3" if event == "tag" else "dev",
-        "CI_COMMIT_TAG": "v4.0.3" if event == "tag" else "",
-    }
-    job_id = "commit-admission" if event == "review" else "commit-admission-accepted"
-    job = _mapping(gitlab[job_id])
-    rules = tuple(_mapping(rule) for rule in _sequence(job["rules"]))
-    rule = rules[0 if event in {"review", "tag"} else 1]
-    assert rule["if"] == {
-        "review": '$CI_PIPELINE_SOURCE == "merge_request_event"',
-        "tag": "$CI_COMMIT_TAG",
-    }.get(event, '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"')
-    declared = {**_mapping(job["variables"]), **_mapping(rule["variables"])}
-    projected = {
-        key: re.sub(r"\$([A-Z_]+)", lambda match: inputs[match[1]], _string(value))
-        for key, value in declared.items()
-        if key.startswith("OPENAI_RESPONSES_PROXY_COMMIT_")
-    }
-    assert projected == {
-        "OPENAI_RESPONSES_PROXY_COMMIT_BASE": {
-            "review": review,
-            "push": base,
-            "api": zero,
-            "tag": head,
-        }[event],
-        "OPENAI_RESPONSES_PROXY_COMMIT_HEAD": head,
-        "OPENAI_RESPONSES_PROXY_COMMIT_TARGET": {
-            "review": "refs/heads/main",
-            "tag": "refs/tags/v4.0.3",
-        }.get(event, "refs/heads/dev"),
-        "OPENAI_RESPONSES_PROXY_COMMIT_PEER": "gitlab",
-    }

@@ -1,4 +1,4 @@
-"""Live dual-Forge publication verification.
+"""Live publication verification for the declared peer.
 
 The evaluator and provider adapters produce immutable, secret-free evidence for
 release governance.  Installation has a separate signed-source trust boundary
@@ -17,10 +17,11 @@ from tools.release import identity
 from tools.release.publication import evaluator
 from tools.release.publication import git
 from tools.release.publication.github import observe as github
-from tools.release.publication.gitlab import observe as gitlab
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+_PEER = "github"
 
 
 class PublicationError(RuntimeError):
@@ -51,7 +52,7 @@ def _hosted_evidence(
     """Collect one Forge's hosted evidence with a provider-scoped error."""
     try:
         return collect(**arguments)
-    except (gitlab.GitLabProofError, github.GitHubProofError, OSError) as error:
+    except (github.GitHubProofError, OSError) as error:
         raise PublicationError(
             "live hosted publication evidence is unavailable or invalid",
             reasons=(f"{provider}.hosted_evidence_invalid",),
@@ -85,45 +86,27 @@ def _evaluation_evidence(
 def verify(
     *,
     tag: str,
-    gitlab_git_url: str,
-    gitlab_api_base: str,
-    gitlab_repo: str,
-    github_git_url: str,
-    github_repo: str,
-    gitlab_anchor: Path,
-    github_anchor: Path,
+    git_url: str,
+    repository: str,
+    anchor: Path,
 ) -> Mapping[str, object]:
-    """Return immutable evidence for exact signed releases on both Forges."""
+    """Return immutable evidence for one exact signed release on the declared peer."""
     if not identity.is_tag(tag):
         raise PublicationError(
             "publication tag must be exact vMAJOR.MINOR.PATCH",
             reasons=("release_tag_invalid",),
         )
-    gitlab_git = _git_evidence("gitlab", gitlab_git_url, tag, gitlab_anchor)
-    github_git = _git_evidence("github", github_git_url, tag, github_anchor)
+    git_evidence = _git_evidence(_PEER, git_url, tag, anchor)
     try:
-        gitlab_hosted = _hosted_evidence(
-            "gitlab",
-            gitlab.collect,
-            api_base=gitlab_api_base,
-            repository=gitlab_repo,
-            tag=tag,
-            tag_object_oid=str(gitlab_git["tag_object_oid"]),
-            commit_oid=str(gitlab_git["commit_oid"]),
-        )
-        github_hosted = _hosted_evidence(
-            "github",
+        hosted = _hosted_evidence(
+            _PEER,
             github.collect,
-            repository=github_repo,
+            repository=repository,
             tag=tag,
-            tag_object_oid=str(github_git["tag_object_oid"]),
-            commit_oid=str(github_git["commit_oid"]),
+            tag_object_oid=str(git_evidence["tag_object_oid"]),
+            commit_oid=str(git_evidence["commit_oid"]),
         )
-        result = evaluator.evaluate(
-            tag,
-            _evaluation_evidence(gitlab_git, gitlab_hosted),
-            _evaluation_evidence(github_git, github_hosted),
-        )
+        result = evaluator.evaluate(tag, {_PEER: _evaluation_evidence(git_evidence, hosted)})
     except (ValueError, KeyError) as error:
         raise PublicationError(
             "publication evidence is malformed",
@@ -136,10 +119,10 @@ def verify(
             if isinstance(reasons, list)
             and reasons
             and all(isinstance(item, str) for item in reasons)
-            else ("dual_forge_publication_unverified",)
+            else ("publication_unverified",)
         )
         raise PublicationError(
-            "dual-Forge publication proof did not verify",
+            "publication proof did not verify",
             reasons=stable_reasons,
         )
     forges = result.get("forges")
@@ -148,18 +131,11 @@ def verify(
             "verified publication evidence is malformed",
             reasons=("verified_publication_evidence_malformed",),
         )
-    if result.get("assets_equal") is not True:
-        raise PublicationError(
-            "dual-Forge release assets differ",
-            reasons=("release_assets_differ",),
-        )
     return freeze_object(
         {
-            "schema_version": 1,
+            "schema_version": 2,
             "tag": tag,
             "verified": True,
-            "tree_equal": True,
-            "assets_equal": True,
             "forges": dict(forges),
         }
     )

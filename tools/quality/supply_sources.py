@@ -1,7 +1,7 @@
 """Read the publishers and registries that a supply reading names.
 
-Every read here crosses the network or a guest: PyPI, npm, GitHub through `gh`, the Node and Python
-indexes, the Docker Hub and GHCR registries, and the Parallels guest that runs the GitLab macOS job.
+Every read here crosses the network: PyPI, npm, GitHub through `gh`, the Node and Python indexes,
+and the Docker Hub and GHCR registries.
 `tools.quality.supply` owns what is declared and what is due; this module only answers when each
 release was published and what a tag resolves to now.
 """
@@ -32,9 +32,6 @@ GITHUB_TOOLS = {
     "github:lycheeverse/lychee": "lycheeverse/lychee",
     "github:HengYangDS/ethos": "HengYangDS/ethos",
 }
-# The GitLab macOS job runs outside the Mise image, with the guest's own Mise, whose release the
-# image's floor may not exceed.
-GUEST = "CI macOS ARM64"
 IMAGE_PINS = (
     (r"python:([\d.]+-bookworm)@sha256:([0-9a-f]{64})", "hub", "library/python"),
     (r"ghcr\.io/jdx/mise:([\d.]+-debian)@sha256:([0-9a-f]{64})", "ghcr", "jdx/mise"),
@@ -136,42 +133,6 @@ def _python_index(series: str) -> dict[str, dt.datetime]:
         for item in data
         if item["name"].startswith(prefix)
     }
-
-
-def guest_mise() -> tuple[str, str]:
-    """The Mise of the guest that runs the GitLab macOS job, and why it could not be read."""
-    try:
-        listing = subprocess.run(
-            [_tool("prlctl"), "list", "-a"],
-            check=False,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            timeout=60,
-            stdin=subprocess.DEVNULL,
-        )
-        uuid = ""
-        for line in listing.stdout.splitlines():
-            fields = line.split()
-            if fields and GUEST in line:
-                uuid = fields[0]
-        if not uuid:
-            return "", f"guest {GUEST!r} not found"
-        result = subprocess.run(
-            [_tool("prlctl"), "exec", uuid, "/opt/homebrew/bin/mise --version"],
-            check=False,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            timeout=120,
-            stdin=subprocess.DEVNULL,
-        )
-        match = re.search(r"(\d+\.\d+\.\d+) macos", result.stdout or "")
-        if match:
-            return str(match[1]), ""
-        return "", (result.stdout or result.stderr or "unreadable").strip()[:160]
-    except (OSError, subprocess.SubprocessError) as error:
-        return "", str(error)[:160]
 
 
 def _registry_digest(kind: str, repository: str, tag: str) -> str | None:

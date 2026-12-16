@@ -23,8 +23,8 @@ _ethosPrerequisiteRetention: {
 	evidence: "GitHub job 150557896799 (ubuntu-24.04 20261129.29.1) failed at a full refresh on " +
 		"packages.microsoft.com, a source the job does not use, and job 150505380525 on the same " +
 		"image found all three installed; GitLab job 99203 (Mise Debian 13 image, arm64) installed " +
-		"only openssh-client; tests/forge/workflows/test_ethos_prerequisites.py runs both " +
-		"projections under each peer's shell options."
+		"only openssh-client; tests/forge/workflows/test_ethos_prerequisites.py runs the projection " +
+		"under the job's shell options."
 }
 
 _retainedSteps: [
@@ -32,10 +32,5 @@ _retainedSteps: [
 		file:   ".github/workflows/verify.yml"
 		jobs:   ["commit-admission"]
 		sha256: hex.Encode(digest.Sum256(_githubEthosPrerequisites))
-	},
-	_ethosPrerequisiteRetention & {
-		file:   ".gitlab-ci.yml"
-		jobs:   ["commit-admission", "commit-admission-accepted"]
-		sha256: hex.Encode(digest.Sum256(_gitlabEthosPrerequisites))
 	},
 ]

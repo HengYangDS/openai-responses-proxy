@@ -59,15 +59,14 @@ def test_native_cue_projects_one_matrix_and_refuses_drift_without_mutation(
     model = model_root / "graph/proof.cue"
     model.parent.mkdir(parents=True)
     model.write_text(MODEL, encoding="utf-8")
-    for peer, expression in (("gitlab", "gitlab"), ("github", "githubVerify")):
-        path = model_root / "peers" / peer / "verification.cue"
-        path.parent.mkdir(parents=True)
-        path.write_text(
-            "package ci\n"
-            f"{expression}: {{\nversions: #RuntimeMatrix.python\n"
-            'quality: "nox -s " + #VerificationJobs.quality.session\n}\n',
-            encoding="utf-8",
-        )
+    path = model_root / "peers" / "github" / "verification.cue"
+    path.parent.mkdir(parents=True)
+    path.write_text(
+        "package ci\n"
+        "githubVerify: {\nversions: #RuntimeMatrix.python\n"
+        'quality: "nox -s " + #VerificationJobs.quality.session\n}\n',
+        encoding="utf-8",
+    )
     admission = model_root / "peers/github/admission.cue"
     admission.write_text(
         "package ci\ngithubAdmission: versions: #RuntimeMatrix.python\n", encoding="utf-8"
@@ -153,61 +152,14 @@ def test_production_graph_changes_reach_both_peer_commands(
     }
     model = tmp_path / ".config/ci/graph/proof.cue"
     model.write_text(model.read_text().replace('"quality"', '"quick"'), encoding="utf-8")
-    assert project.reconcile(write=False) == (".gitlab-ci.yml", ".github/workflows/verify.yml")
+    assert project.reconcile(write=False) == (".github/workflows/verify.yml",)
     assert {path: path.read_bytes() for path in before} == before
     project.main(("--write",))
     github = yaml.safe_load((tmp_path / ".github/workflows/verify.yml").read_bytes())
-    gitlab = yaml.safe_load((tmp_path / ".gitlab-ci.yml").read_bytes())
     assert any(
         "nox -s quick" in step.get("run", "") for step in github["jobs"]["python-quality"]["steps"]
     )
-    for suffix in ("", "-accepted"):
-        assert any(
-            "nox -s quick" in command
-            for command in gitlab[f"verify-python-quality{suffix}"]["script"]
-        )
     assert project.reconcile(write=False) == ()
-
-
-@pytest.mark.repository_toolchain
-def test_gitlab_macos_runners_come_from_the_platform_declaration(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """A changed declaration moves GitLab's macOS jobs alone: no adapter names their tags."""
-    root = project.ROOT
-    for relative in (
-        ".config/mise/config.toml",
-        ".config/mise/mise.lock",
-        ".config/miserc.toml",
-        *(str(Path(path).relative_to(root)) for path in project.model_inputs()),
-    ):
-        target = tmp_path / relative
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes((root / relative).read_bytes())
-    monkeypatch.setattr(project, "ROOT", tmp_path)
-    monkeypatch.setattr(project, "MODEL", tmp_path / ".config/ci")
-    declared = yaml.safe_load(project.render("#Platforms.macos.gitlab"))
-    before = yaml.safe_load(project.render("gitlab"))
-    moved = {role: [f"{tag}-moved" for tag in tags] for role, tags in declared.items()}
-    declaration = tmp_path / ".config/ci/graph/platforms.cue"
-    text = declaration.read_text(encoding="utf-8")
-    for role, tags in declared.items():
-        value = "[" + ", ".join(f'"{tag}"' for tag in tags) + "]"
-        moved_value = "[" + ", ".join(f'"{tag}"' for tag in moved[role]) + "]"
-        # The formatter may align the value, so the field matches with any space after its colon,
-        # and never as the tail of a longer name.
-        field = re.compile(rf"(?<![\w\"]){re.escape(role)}:\s*{re.escape(value)}")
-        assert len(field.findall(text)) == 1, field.pattern
-        replacement = f"{role}: {moved_value}"
-        text = field.sub(lambda _match, replacement=replacement: replacement, text)
-    declaration.write_text(text, encoding="utf-8")
-
-    after = yaml.safe_load(project.render("gitlab"))
-
-    jobs = {"review": "verify-python-macos", "protected": "verify-python-macos-accepted"}
-    assert {role: after[name]["tags"] for role, name in jobs.items()} == moved
-    for name in set(before) - set(jobs.values()):
-        assert after[name] == before[name], name
 
 
 @pytest.mark.repository_toolchain

@@ -308,7 +308,6 @@ def check_governance_contract() -> None:
         "tools/release/tag_signature.py",
         "tools/release/publication/__main__.py",
         "tools/release/publication/github/publish.py",
-        "tools/release/publication/gitlab/publish.py",
         ".github/workflows/admission.yml",
         ".github/workflows/verify.yml",
     )
@@ -318,13 +317,9 @@ def check_governance_contract() -> None:
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     if not readme.startswith(f"# {product_identity.DISPLAY_NAME}\n"):
         raise ValueError("README.md must use the formal Project Name as its title")
-    ci = (ROOT / ".gitlab-ci.yml").read_text(encoding="utf-8")
-    if "python -m tools.release.metadata" not in ci:
-        raise ValueError("GitLab CI must execute the release and governance checker")
-    if "verify-release-tag:" not in ci or "tools.release.tag_signature" not in ci:
-        raise ValueError("GitLab CI must verify the exact trusted product tag")
-    if "publish-gitlab-release:" in ci or "nox -s release" in ci:
-        raise ValueError("GitLab CI must not rebuild or republish the signed product bundle")
+    publisher = (ROOT / "tools/release/publication/github/publish.py").read_text(encoding="utf-8")
+    if "tag_signature.verify" not in publisher or "asset_trust" not in publisher:
+        raise ValueError("the GitHub publisher must verify the exact trusted tag and bundle")
     operations = (ROOT / "docs" / "guides" / "forge-operations.md").read_text(encoding="utf-8")
     if "tools.forge.audit" not in operations or "--json" not in operations:
         raise ValueError("forge operations must document the read-only parity audit")

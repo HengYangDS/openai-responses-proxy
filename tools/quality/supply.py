@@ -38,7 +38,6 @@ CHANGES = "openspec/changes"
 # The files whose image pins carry a digest that a same-tag rebuild can move.
 IMAGE_SOURCES = (
     ".config/ci/graph/toolchains.cue",
-    ".config/ci/peers/gitlab/pipeline.cue",
     DECLARATION,
 )
 SCHEMA_VERSION = 1
@@ -131,9 +130,9 @@ def _cue_pins(root: Path) -> list[Declared]:
         use = re.search(r'"([\w.-]+/[\w.-]+)@[0-9a-f]{40}"\s*//\s*v?(\d+\.\d+\.\d+)', line)
         if use:
             found.append(Declared(use.group(1), use.group(2), "toolchains.cue githubActions"))
-    mise = re.search(r'gitlabMiseImage:\s*"[^:]+:(\d+\.\d+\.\d+)-debian@sha256:', text)
+    mise = re.search(r'miseVersion:\s*"(\d+\.\d+\.\d+)"', text)
     if mise:
-        found.append(Declared("jdx/mise", mise.group(1), "toolchains.cue gitlabMiseImage"))
+        found.append(Declared("jdx/mise", mise.group(1), "toolchains.cue miseVersion"))
     release = re.search(r'linuxImage:\s*"python:(\d+\.\d+\.\d+)-', text)
     if release:
         found.append(
@@ -242,21 +241,6 @@ def reading(root: Path = ROOT) -> dict[str, object]:
         )
     rows += sources.digest_rows(root, IMAGE_SOURCES)
     rows += sources.lock_rows(root)
-    guest, why = sources.guest_mise()
-    for row in rows:
-        if row.get("pin") != "jdx/mise" or not str(row.get("source", "")).startswith("toolchains"):
-            continue
-        row["runner"] = guest or None
-        if not guest:
-            row.update({"move": False, "held": True, "runner_error": why})
-        elif row.get("move") and key(guest) < key(str(row.get("admitted") or "")):
-            row.update(
-                {
-                    "move": False,
-                    "held": True,
-                    "runner_error": f"runner runs {guest}, image wants {row.get('admitted')}",
-                }
-            )
     _apply_holds(rows, holds(root))
     return {
         "schema_version": SCHEMA_VERSION,

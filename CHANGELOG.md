@@ -2,11 +2,24 @@
 
 This file records every notable change to the proxy. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and versions follow
-[Semantic Versioning](https://semver.org/). GitLab and GitHub keep independent
-signed tags and Releases for the same product versions; neither Forge is the
-other's publication authority.
+[Semantic Versioning](https://semver.org/). GitHub keeps the signed tags and
+Releases that a product version publishes; a second peer would project the same
+bundle and would never become another install source.
 
 ## [Unreleased]
+
+### Changed
+
+- Publish from GitHub alone. The repository declares one publication peer, and everything that existed only to
+  serve the second one leaves: the local `gitlab` remote, `.gitlab-ci.yml`, `.config/ci/peers/gitlab/`,
+  `tools/release/publication/gitlab/`, the `gitlab` and `both` publication commands, and the GitLab entries in the
+  runner, retained-step, digest, Renovate, ruff and responsibility declarations. `python -m tools.release.publication verify`
+  now reads one peer through `--git-url`, `--repository` and `--anchor`, and its JSON report drops the cross-peer
+  equality fields and keeps `peer_payloads_differ` for a set that holds more than one peer.
+- Read the supply without a guest. The reader that reached the Parallels macOS guest through `prlctl` leaves with the
+  job that ran there, so a supply reading now crosses the network only: PyPI, npm, GitHub, the Node and Python
+  indexes, and the Docker Hub and GHCR registries.
+- Take the supply the age admits: Mise to 2026.12.8, the release that GitHub's mise-action now installs.
 
 ## [8.0.10] - 2026-12-16
 

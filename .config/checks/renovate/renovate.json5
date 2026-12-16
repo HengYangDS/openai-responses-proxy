@@ -16,8 +16,7 @@
     ".config/mise/config.toml",
     ".config/mise/mise.lock",
     ".config/mise/uv.toml",
-    ".config/ci/graph/toolchains.cue",
-    ".config/ci/peers/gitlab/pipeline.cue"
+    ".config/ci/graph/toolchains.cue"
   ],
   "baseBranchPatterns": ["dev"],
   "branchPrefix": "proposal/dependencies/",
@@ -72,7 +71,7 @@
       "overridePackageName": "nodejs/node"
     },
     {
-      "description": "uv, its required version and the GitLab images that carry it move together.",
+      "description": "uv, its required version and the registry images that carry it move together.",
       "matchDepNames": ["uv", "ghcr.io/astral-sh/uv"],
       "groupName": "uv"
     },
@@ -107,7 +106,6 @@
       "description": "Pinned registry images in their declared authorities",
       "managerFilePatterns": [
         "/^\\.config/ci/graph/toolchains\\.cue$/",
-        "/^\\.config/ci/peers/gitlab/pipeline\\.cue$/",
         "/^\\.config/mise/config\\.toml$/"
       ],
       "matchStrings": [
