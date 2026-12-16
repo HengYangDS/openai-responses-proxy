@@ -19,7 +19,7 @@ and for one sentence of it to be corrected.
 
 ## Goals / Non-Goals
 
-**Goals:** the code says what the accepted spec says; every behaviour the
+**Goals:** the code says what the cooldown requirement says; every behaviour the
 predecessor's Changelog claims for the cooldown is pinned by a test; a governed
 reading carries no local path.
 
@@ -41,17 +41,29 @@ this Change: no requirement asks for it, and a spec change of that kind is its
 own proposal, scenario and test. If the catalog should be blocked, that is a
 later Change.
 
+One accepted sentence still contradicts this. Under "The proxy owns no ordinary
+concurrency limit" the spec says "Each request SHALL check its upstream origin's
+cooldown before remote I/O", with no exception for the catalog, while the
+cooldown requirement scopes itself to the Responses resource. 8.0.9 met that
+counterexample too, so this Change restores a behaviour the sentence never
+matched. Naming the catalog in it is its own spec Change; until then the goal
+above is stated at the scope that holds, and the conflict is recorded here rather
+than argued away.
+
 ### D2. Each claim the predecessor made gets the test that would fail without it
 
-- A catalog `GET` to a cooling origin opens the upstream once and relays: the
-  test that fails against the landed order.
+- A catalog `GET` to a cooling origin reaches the scripted upstream once, and its
+  `200` and body reach the client through the proxy's listener: the order is
+  what a client meets, so the test does not call `relay` with a memory handler.
 - A Responses request with no `Content-Length`, whose body `_read_responses_body`
   would refuse as framing, receives the cooldown refusal: the order the
   requirement's scenario states with "or refuse by framing".
-- The refusal leaves `responses_received`, `request_sanitized`, `large_request`
-  and the sanitization record at zero, and counts
-  `provider_unavailable_cooldown_hits` or `provider_rate_limit_cooldown_hits`:
-  the sentence the release Changelog will carry.
+- The refusal answers before the body is read, so the operational log carries
+  `event=<the cooldown code>` and no `event=request_sanitized`,
+  `responses_received` stays at zero, and the matching cooldown-hit counter
+  counts one. The sanitizer's three counters cannot witness this: all three are
+  declared at zero, so they look the same whether it ran and stripped nothing or
+  never ran. The first case's mock and this log line are what separate the two.
 
 The retry wording needs no test and no code change: the code is right and the
 release Changelog's sentence is wrong, so it is corrected in the release Change,
@@ -80,10 +92,16 @@ absolute path of one worktree.
 
 ### The review's five findings
 
-1. Catalog blocked by the cooldown — fixed in D1, with the test D2 names.
+1. Catalog blocked by the cooldown — fixed in D1, with the listener test D2
+   names. The release Changelog's catalog bullet, which promises the refusal for
+   the catalog, is deleted by the release Change: nothing in this branch can edit
+   that file.
 2. Framing precedence untested and unstated in the Changelog — test in D2; the
    Changelog sentence is added in the release Change, where the Changelog lives.
 3. Retry wording overstates — the sentence is corrected in the release Change;
-   no code change.
+   no code change. The spec's unqualified cooldown-admission sentence is recorded
+   under D1 for its own later Change.
 4. Local path in governed evidence — fixed in D3.
-5. Counter movement asserted nowhere — test in D2.
+5. Counter movement asserted nowhere — the hit counter and `responses_received`
+   are pinned in D2; the sanitizer's counters are declared at zero and witness
+   nothing, so D2 asserts its log line instead.

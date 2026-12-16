@@ -27,14 +27,14 @@ the transient ceiling.
 
 - The cooldown check moves below the catalog branch. A `GET` on `models` relays
   as in 8.0.9 while its origin cools down; a Responses request is still refused
-  before one byte of its body is read. The helper's docstring says what it now
-  governs.
-- Three tests pin what the predecessor left implicit: a catalog request during a
-  cooldown opens the upstream once and relays; a Responses request whose body
-  would also be refused by framing receives the cooldown refusal and reads no
-  body byte; the cooldown refusal leaves `responses_received`,
-  `request_sanitized`, `large_request` and the sanitization record at zero while
-  the matching cooldown-hit counter counts it.
+  before one byte of its body is read.
+- Three cases pin what the predecessor left implicit: a catalog request during a
+  cooldown reaches the scripted upstream once, and its `200` and body reach the
+  client through the real listener; a Responses request whose body would also be
+  refused by framing receives the cooldown refusal and reads no body byte; the
+  refusal answers before the body is read, so the log carries its own event and
+  no `request_sanitized`, `responses_received` stays at zero, and the matching
+  cooldown-hit counter counts one.
 - `tools/quality/supply.reading` stops writing the worktree's absolute path into
   the governed reading, and the regenerated `docs/evidence/supply-reading.json`
   drops it. Nothing reads the field.
@@ -53,10 +53,11 @@ already puts the refusal ahead of the body. The Change sets `skip_specs`.
 
 ## Impact
 
-- `relay/responses.py`: one call moves, one docstring changes.
-- `tests/relay/test_cooldown_admission.py`: four cases added.
+- `relay/responses.py`: one call moves; the helper's docstring already reads "one Responses request", which is the scope it keeps.
+- `tests/relay/test_cooldown_admission.py`: three cases added and one extended.
 - `tools/quality/supply.py` and `docs/evidence/supply-reading.json`: the `root`
   field leaves the reading.
 - No status, error code, counter name, log field or public grammar changes. The
   catalog's behaviour returns to 8.0.9's. Release 8.0.10 states both fixes in
-  its Changelog after this Change lands.
+  its Changelog after this Change lands; the release Change also deletes the
+  catalog bullet it wrote, which promises the opposite.
