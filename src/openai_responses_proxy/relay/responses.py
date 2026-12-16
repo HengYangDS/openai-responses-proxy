@@ -233,11 +233,11 @@ def relay(handler: BaseHTTPRequestHandler, method: str) -> None:
             detail=f"method={method} ",
         )
         return
-    if _cooldown_active(handler, request_id, target):
-        return
     headers = _request_headers(handler)
     if is_catalog:
         _relay_catalog(handler, request_id, target, headers)
+        return
+    if _cooldown_active(handler, request_id, target):
         return
     body, framing_reason = _read_responses_body(handler)
     if body is None:
