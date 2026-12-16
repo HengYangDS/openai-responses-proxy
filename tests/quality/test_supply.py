@@ -276,6 +276,23 @@ def test_a_held_pin_records_its_release_and_reason(
     assert recorded["moves"] == 0
 
 
+def test_the_reading_names_no_local_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    root = _root(tmp_path)
+    published = dt.datetime(2026, 12, 1, tzinfo=dt.UTC)
+    monkeypatch.setattr(
+        supply.sources,
+        "releases",
+        _by_pin({"alpha": {"1.0.0": published}, "*": {"1.0.0": published}}),
+    )
+    monkeypatch.setattr(supply.sources, "digest_rows", _answer([]))
+    monkeypatch.setattr(supply.sources, "lock_rows", _answer([]))
+    monkeypatch.setattr(supply.sources, "guest_mise", _answer(("", "")))
+
+    recorded = supply.reading(root)
+
+    assert str(root) not in json.dumps(recorded)
+
+
 def test_a_hold_that_names_no_declared_pin_is_a_gap(tmp_path: Path) -> None:
     root = _with_hold(_root(tmp_path), '[hold]\nmissing = "why"\n')
     assert supply.gaps(root, _reading(root)) == ("supply_hold_unknown:missing",)

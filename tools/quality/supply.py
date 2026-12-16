@@ -262,7 +262,6 @@ def reading(root: Path = ROOT) -> dict[str, object]:
         "schema_version": SCHEMA_VERSION,
         "read_at": now.isoformat(),
         "age": str(age),
-        "root": str(root),
         "rows": rows,
         "moves": sum(1 for row in rows if row.get("move")),
         "held": sum(1 for row in rows if row.get("held")),
