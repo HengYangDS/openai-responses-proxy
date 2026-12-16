@@ -8,7 +8,7 @@ import "strings"
 		checkout: "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"          // v7.0.1
 		python:   "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0"      // v7.1.0
 		uv:       "astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951"        // v10.4.2
-		mise:     "jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca"           // v5.6.0
+		mise:     "jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd"           // v5.6.1
 		upload:   "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"   // v7.0.2
 		download: "actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333" // v8.0.2
 	}
