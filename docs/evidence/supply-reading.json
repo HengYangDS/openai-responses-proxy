@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "read_at": "2026-12-16T14:13:08.605814+00:00",
+  "read_at": "2026-12-16T15:17:24.369886+00:00",
   "age": "1 day, 0:30:00",
   "rows": [
     {
@@ -367,12 +367,12 @@
     },
     {
       "pin": "renovatebot/renovate",
-      "current": "45.37.0",
+      "current": "45.38.0",
       "source": "mise vars.renovate_image",
-      "admitted": "45.37.0",
-      "admitted_at": "2026-12-15T12:50:53+00:00",
-      "newest": "45.39.0",
-      "newest_at": "2026-12-16T13:19:41+00:00",
+      "admitted": "45.38.0",
+      "admitted_at": "2026-12-15T13:44:58+00:00",
+      "newest": "45.39.1",
+      "newest_at": "2026-12-16T14:51:23+00:00",
       "move": false,
       "held": true
     },
@@ -474,10 +474,10 @@
       "error": ""
     },
     {
-      "pin": "renovatebot/renovate:45.37.0 (digest)",
+      "pin": "renovatebot/renovate:45.38.0 (digest)",
       "source": "image digest",
-      "digest_pinned": "f9d5b33e15e2fe900d2a1d10bb4d88e969e6c83a00c49157d5795bb2419f32a4",
-      "digest_current": "f9d5b33e15e2fe900d2a1d10bb4d88e969e6c83a00c49157d5795bb2419f32a4",
+      "digest_pinned": "a1ea1f30a26c3d3ae6fdfcaa1698d715a7c6edb11a20da25f72b29ad39475979",
+      "digest_current": "a1ea1f30a26c3d3ae6fdfcaa1698d715a7c6edb11a20da25f72b29ad39475979",
       "move": false,
       "held": false,
       "error": ""

@@ -23,9 +23,9 @@ bundle and would never become another install source.
   indexes, and the Docker Hub and GHCR registries.
 - Take the supply the age admits: Mise to 2026.12.8, the release that GitHub's mise-action now installs.
 - Take the supply the age admits at this release's head: the Mise that GitHub's mise-action installs to 2026.12.9,
-  and the Renovate image to 45.37.0 by digest. Neither ships; no file the native asset freezes changed since 8.0.10.
-  Still held at the reading of 2026-12-16T14:13:08Z: uv 0.13.16, CUE 0.18.1, Renovate 45.39.0, Mise 2026.12.10,
-  `jdx/mise-action` 5.6.2 and `HengYangDS/ethos`, which publishes no stable release.
+  and the Renovate image to 45.38.0 by digest. Neither ships; of the files the native asset freezes, only `VERSION`
+  changed since 8.0.10. Still held at the reading of 2026-12-16T15:17:24Z: uv 0.13.16, CUE 0.18.1, Renovate 45.39.1,
+  Mise 2026.12.10, `jdx/mise-action` 5.6.2 and `HengYangDS/ethos`, which publishes no stable release.
 
 ## [8.0.10] - 2026-12-16
 
