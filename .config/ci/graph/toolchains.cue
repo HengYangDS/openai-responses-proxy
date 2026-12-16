@@ -13,7 +13,7 @@ import "strings"
 		download: "actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333" // v8.0.2
 	}
 	// GitHub's mise-action installs this release.
-	miseVersion: "2026.12.8"
+	miseVersion: "2026.12.9"
 	// Every Mise job enables only the tools it runs. The Python compatibility job needs Python and uv;
 	// quality adds the repository's other tools; commit admission needs only the pinned ETHOS release.
 	compatibility: "python,uv"
