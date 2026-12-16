@@ -291,7 +291,7 @@ def check_pending_release_date(
 
 
 def check_governance_contract() -> None:
-    """Validate the repository's release and dual-forge governance surfaces."""
+    """Validate the repository's release and publication governance surfaces."""
     required = (
         "AGENTS.md",
         "CONTRIBUTING.md",

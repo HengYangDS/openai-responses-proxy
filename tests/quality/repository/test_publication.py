@@ -97,8 +97,8 @@ if TYPE_CHECKING:
 def test_governance_reader_detects_contradicted_public_contract(
     carrier: Literal["README.md", "docs/guides/forge-operations.md", ".ethos/release.toml"],
     before: Literal[
+        "",
         "# OpenAI Responses Proxy",
-        "python -m tools.release.metadata",
         "tools.forge.audit",
         "fast-forward or idempotent",
         "ethos publish --ref refs/heads/dev",

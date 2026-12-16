@@ -78,10 +78,10 @@ explicitly.
 Release preparation requires a clean accepted release checkout. Native builders
 produce each platform asset from that frozen source; tag creation binds the
 release commit and verifies its signature against external trust. One assembled
-bundle is signed and published independently to each selected Forge. Installation
+bundle is signed and published to the declared GitHub peer. Installation
 admits that archive through its signed checksum inventory, exact platform and
-payload manifest. Dual-Forge publication is verified separately and is not an
-installer dependency.
+payload manifest. Publication evidence is verified separately and is never
+installer authority.
 
 Uninstall must prove native-service absence and exact owned-process exit before
 payload mutation. Process ownership requires the exact installed executable and

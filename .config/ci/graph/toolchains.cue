@@ -12,7 +12,7 @@ import "strings"
 		upload:   "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"   // v7.0.2
 		download: "actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333" // v8.0.2
 	}
-	// GitHub's mise-action installs this release. Mise is the oldest tool of the two peers that used it.
+	// GitHub's mise-action installs this release.
 	miseVersion: "2026.12.8"
 	// Every Mise job enables only the tools it runs. The Python compatibility job needs Python and uv;
 	// quality adds the repository's other tools; commit admission needs only the pinned ETHOS release.
