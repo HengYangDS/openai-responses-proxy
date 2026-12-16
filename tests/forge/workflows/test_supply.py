@@ -232,8 +232,8 @@ def test_ethos_release_is_pinned_once_and_locked_with_its_attestations() -> None
         assert platforms[platform]["checksum"] == platforms[archive]["checksum"]
 
 
-def test_commit_admission_runs_the_locked_ethos_release_on_both_peers() -> None:
-    """Both peers install only the pinned ETHOS through Mise, then bind trust and admit with it."""
+def test_commit_admission_runs_the_locked_ethos_release_on_the_github_peer() -> None:
+    """The GitHub peer installs only the pinned ETHOS through Mise, then binds trust and admits with it."""
     github = _mapping(_load_yaml(ROOT / ".github/workflows/verify.yml")["jobs"])
     job = _mapping(github["commit-admission"])
     environment = _mapping(job["env"])

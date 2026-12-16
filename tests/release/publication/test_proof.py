@@ -134,12 +134,23 @@ class PublicationProofContracts:
         assert not result["verified"]
         assert result["reasons"] == ["publication_peers_absent"]
 
-    def test_differing_peers_are_refused(self) -> None:
+    @pytest.mark.parametrize(
+        "changed", ["tag_object_oid", "commit_oid", "tree_oid", "anchor_sha256", "assets"]
+    )
+    def test_differing_peers_are_refused(self, changed: str) -> None:
         other = _github_forge()
         other["provider"] = "mirror"
-        other["commit_oid"] = "e" * 40
-        cast("dict[str, object]", other["ci"])["revision_oid"] = "e" * 40
-        cast("dict[str, object]", other["release"])["commit_oid"] = "e" * 40
+        if changed == "commit_oid":
+            other["commit_oid"] = "e" * 40
+            cast("dict[str, object]", other["ci"])["revision_oid"] = "e" * 40
+            cast("dict[str, object]", other["release"])["commit_oid"] = "e" * 40
+        elif changed == "assets":
+            assets = cast("dict[str, str]", other["assets"])
+            assets[next(iter(assets))] = "e" * 64
+        elif changed == "anchor_sha256":
+            other["anchor_sha256"] = "e" * 64
+        else:
+            other[changed] = "e" * 40
 
         result = evaluator.evaluate("v1.2.3", {"github": _github_forge(), "mirror": other})
 

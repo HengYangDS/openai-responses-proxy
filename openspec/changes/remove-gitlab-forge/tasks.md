@@ -45,6 +45,8 @@
 - [ ] 4.2 A full proof under one host ticket passes on the accepted head, and one
       independent read-only review of the whole Change is answered in code or in
       `design.md`.
-- [ ] 4.3 `python -m tools.release.publication verify --tag v8.0.10` reports
+- [x] 4.3 `python -m tools.release.publication verify --tag v8.0.10` reports
       `verified` true on the already-published GitHub release, proving the
-      read-back this Change owes.
+      read-back this Change owes. Evidence: `verified: true`,
+      `signature_verified: true`, release `484421210`, CI `49743497662`
+      success on `976d479f`.

@@ -60,7 +60,7 @@ def test_governance_fix_writes_the_inputs_that_audit_checks(mocker: MockerFixtur
     mocker.patch.object(
         governance, "_tracked_current", side_effect=[("README.md",), ("pyproject.toml",)]
     )
-    inputs = (".config/ci/graph/proof.cue", ".config/ci/peers/gitlab/pipeline.cue")
+    inputs = (".config/ci/graph/proof.cue", ".config/ci/peers/github/admission.cue")
     mocker.patch.object(governance, "model_inputs", return_value=inputs)
     run = mocker.patch.object(
         governance.subprocess, "run", return_value=subprocess.CompletedProcess([], 0)

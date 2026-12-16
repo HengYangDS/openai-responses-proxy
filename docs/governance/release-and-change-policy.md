@@ -138,7 +138,7 @@ behavior run.
 For a Change, the ETHOS full proof stands in for `full`. Its gates in
 [`.ethos/profile.toml`](../../.ethos/profile.toml) run the `quality` and
 `coverage` sessions on the lowest supported Python; the compatibility `tests`
-session runs only in each Forge's own job. The Change runs `governance` in
+session runs only in the hosted Python matrix job. The Change runs `governance` in
 addition to the proof and does not also run `full`.
 [CONTRIBUTING](../../CONTRIBUTING.md) gives the order.
 
@@ -151,8 +151,8 @@ repository's locked environment.
 [Renovate](../../.config/checks/renovate/renovate.json5) is the one dependency
 proposal policy. It reads the authored manifests, locks and CUE declarations:
 `pyproject.toml` with `uv.lock`, the npm tool manifest with its lock, the Mise
-configuration with its lock, `uv.toml`, and the CUE supply contract with the registry images. The generated Forge workflows are projections, so neither
-Forge's native updater owns proposals, and the repository has no Dependabot or
+configuration with its lock, `uv.toml`, and the CUE supply contract with the registry images. The generated GitHub workflows are projections, so the Forge's
+native updater does not own proposals, and the repository has no Dependabot or
 Forge-discovered Renovate configuration.
 
 - The repository declares its release age once, in whole hours: Mise's own
@@ -220,8 +220,8 @@ ETHOS's pin (`ethos lane repair-paradigm --pin`), stays outside the refresh.
 A maintenance run computes candidates against one selected Forge with
 Renovate's `--dry-run=full` and publishes nothing. The Work Lane owner admits
 the exact paths, regenerates locks and projections, and signs the result.
-Publication then gives both Forges the same signed object, so they cannot hold
-competing updates of one change. Validate the policy and its offline inventory
+Publication gives the GitHub Release the signed object the tag names, so no
+second copy of one change can disagree with it. Validate the policy and its offline inventory
 with the cached pinned image, which needs a local Docker engine and runs
 without network, credentials or writable source:
 

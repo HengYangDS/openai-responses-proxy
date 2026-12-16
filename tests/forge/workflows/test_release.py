@@ -21,8 +21,6 @@ if TYPE_CHECKING:
     from collections.abc import Mapping
     from pathlib import Path
 
-GITLAB_LOCKED_PYTHON = "uv run --locked --no-sync --python python --no-python-downloads"
-
 
 def test_native_asset_jobs_install_the_product_before_loading_noxfile() -> None:
     """Make the source package importable while Nox loads its release sessions."""

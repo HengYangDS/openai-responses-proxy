@@ -125,9 +125,13 @@ Changed:
 - `tools/quality/supply.py`: `IMAGE_SOURCES` loses the GitLab pipeline cue;
   `_cue_pins` reads the literal mise version and the linux python image.
 - `tools/release/metadata.py`: the required-file list and the `.gitlab-ci.yml`
-  assertions go. The GitHub workflow already runs the same release metadata and
-  tag-signature checks (`verify.yml` lines 184, 215, 255), so the requirement they
-  expressed is still enforced, once.
+  assertions go. The tag-signature requirement they expressed is kept where
+  publication happens: `tools/release/publication/github/publish.py` calls
+  `tools.release.tag_signature.verify` before it publishes, and
+  `metadata.check_governance_contract` still asserts that the publisher makes
+  that call. What leaves is the separate GitLab `verify-release-tag` job; no
+  hosted GitHub job re-verifies a tag signature on every push, and this document
+  says so instead of implying one does.
 - Documentation that describes dual-Forge publication or GitLab operations.
 - `VERSION` 8.0.11 and the Changelog entry.
 
@@ -146,8 +150,11 @@ The evidence is the test suite and the read-back command, not this document:
 - `tests/release/publication/test_commands.py` and `test_cli.py` hold the
   command surface: `bundle`, `github`, `verify` and `predecessor`, with no
   `gitlab` or `both`.
-- `tests/quality` holds the projections and check policies, so a GitLab surface
-  that survives a deletion fails there.
+- `tests/quality` holds the projections and check policies. The declared peer
+  list is asserted exactly (`tests/quality/repository/test_adoption.py`), so a
+  GitLab peer that returned to `.ethos/release.toml` fails there. A stray file
+  with no declaration behind it has no reader and no check; nothing refuses
+  one.
 - `python -m tools.release.publication verify --tag v8.0.10` after this Change
   lands is the read-back that proves the 8.0.10 publication.
 
@@ -161,3 +168,35 @@ The evidence is the test suite and the read-back command, not this document:
 - Re-adding a peer later costs one adapter and one branch in `verify`.
 - The 8.0.10 release has no publication proof until this Change lands. It is
   recorded as owed, not as passed.
+
+## Independent review
+
+One read-only review of the whole Change, by a session that had not seen it,
+returned sixteen findings. Answered in code:
+
+- The design said `verify.yml` already ran the release-metadata and tag-signature
+  checks. It does not; "What leaves" now names where the tag signature is
+  actually verified, and says plainly that no hosted job re-checks it per push.
+- `verify`'s described signature did not match the code, and the claim that a
+  second peer would not widen the parameter list did not hold. Both corrected.
+- The claim that `tests/quality` refuses a surviving GitLab surface was too
+  broad; it is narrowed to the declared peer list.
+- `AGENTS.md`, `release-and-change-policy.md`, the responsibilities ledger, the
+  `toolchains.cue` comment and two module docstrings still described two Forges.
+  Corrected.
+- Two `IMAGE_PINS` regexes could only match the deleted `.gitlab-ci.yml`.
+  Removed.
+- `GITLAB_LOCKED_PYTHON` was defined and unused in two test modules. Removed.
+- `tests/quality/repository/test_publication.py` passed `before=""` without
+  declaring it and declared one value no case used. Fixed.
+- `tests/release/publication/test_commands.py` now refuses any command other than
+  the four, so a returning `gitlab` or `both` fails.
+- `tests/release/publication/test_proof.py` now differs the peers in each of the
+  five compared payload fields, not only in `commit_oid`.
+
+Answered without a code change:
+
+- `test_uv_contract_uses_native_version_admission_without_mutation` stands. Its
+  subject is `.config/mise/uv.toml`'s `required-version`, which every `uv`
+  invocation honours, the hosted `uv sync --locked` steps included; `uv tree` is
+  only the harmless command it uses to exercise the refusal.

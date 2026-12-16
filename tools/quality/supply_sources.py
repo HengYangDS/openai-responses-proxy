@@ -34,12 +34,6 @@ GITHUB_TOOLS = {
 }
 IMAGE_PINS = (
     (r"python:([\d.]+-bookworm)@sha256:([0-9a-f]{64})", "hub", "library/python"),
-    (r"ghcr\.io/jdx/mise:([\d.]+-debian)@sha256:([0-9a-f]{64})", "ghcr", "jdx/mise"),
-    (
-        r"ghcr\.io/astral-sh/uv:([\d.]+-python[\d.]+-trixie-slim)@sha256:([0-9a-f]{64})",
-        "ghcr",
-        "astral-sh/uv",
-    ),
     (
         r"ghcr\.io/renovatebot/renovate:([\d.]+)@sha256:([0-9a-f]{64})",
         "ghcr",
