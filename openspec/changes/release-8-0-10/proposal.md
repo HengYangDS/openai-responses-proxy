@@ -41,11 +41,12 @@ stated by `relay-hygiene-followup`, which it records above.
 ## Impact
 
 The payload is 8.0.9's plus the relay change, `filelock` 4.6.1 and `VERSION`.
-The relay change alters what a client receives when its origin is cooling, on
-every relayed route including the model catalog: the refusal arrives before the
-request body is read and now closes the connection, with the same status
-(503 or 429), error code and `Retry-After` as before. A refusal no longer counts
-toward `responses_received`, `request_sanitized`, `large_request` or the
-sanitization record. `pyyaml`, `prettier`, the Renovate image, `jdx/mise-action`
+The relay change alters what a client receives when its origin is cooling. A
+Responses request is refused before its body is read, and the refusal now
+closes the connection, with the same status (503 or 429), error code and
+`Retry-After` as before; it no longer counts toward `responses_received`,
+`request_sanitized`, `large_request` or the sanitization record. A model
+catalog request to a cooling origin is now refused too; in 8.0.9 it reached the
+upstream regardless. `pyyaml`, `prettier`, the Renovate image, `jdx/mise-action`
 and the three uv lock entries (`platformdirs`, `python-discovery`, `virtualenv`,
 which come in through Nox) are tooling and do not ship.

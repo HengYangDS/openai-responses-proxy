@@ -69,3 +69,10 @@ move, so the offline check reads a tree that already holds the versions it names
   still count every refusal, and the Changelog states the move.
 - [a held version is taken by mistake] → the reader is the only statement of the
   age, and its reading is recorded and re-read before the archive.
+- [the model catalog route now refuses during a cooldown, which
+  `relay-hygiene-followup` did not state as a change and no test pins] → in 8.0.9
+  `_cooldown_active` ran only on the Responses path, after the body was read, so a
+  `GET` on `models` reached a cooling upstream; moving the check ahead of the
+  route split extends it to the catalog. This release states it in the Changelog
+  and the independent review is asked to judge it; a test that pins the catalog
+  refusal belongs with it.
