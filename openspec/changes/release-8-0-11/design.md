@@ -7,10 +7,10 @@ Change later. `remove-gitlab-forge` changed the publication tooling, CI and
 documentation and set `VERSION` to 8.0.11; no file under `src/` changed, so this
 release ships the 8.0.10 payload under a new version.
 
-| Pin                  | Now       | Take      | Source                            | Ships                  |
-| -------------------- | --------- | --------- | --------------------------------- | ---------------------- |
-| renovatebot/renovate | 45.35.2   | 45.37.0   | `mise vars.renovate_image`        | no, config checks only |
-| jdx/mise             | 2026.12.8 | 2026.12.9 | `toolchains.cue miseVersion`      | no, GitHub CI          |
+| Pin                  | Now       | Take      | Source                       | Ships                  |
+| -------------------- | --------- | --------- | ---------------------------- | ---------------------- |
+| renovatebot/renovate | 45.35.2   | 45.37.0   | `mise vars.renovate_image`   | no, config checks only |
+| jdx/mise             | 2026.12.8 | 2026.12.9 | `toolchains.cue miseVersion` | no, GitHub CI          |
 
 ## Goals / Non-Goals
 

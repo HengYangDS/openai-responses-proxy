@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "read_at": "2026-12-16T09:17:32.124625+00:00",
+  "read_at": "2026-12-16T14:13:08.605814+00:00",
   "age": "1 day, 0:30:00",
   "rows": [
     {
@@ -295,10 +295,10 @@
       "source": "mise cue",
       "admitted": "0.18.0",
       "admitted_at": "2026-11-24T15:02:36+00:00",
-      "newest": "0.18.0",
-      "newest_at": "2026-11-24T15:02:36+00:00",
+      "newest": "0.18.1",
+      "newest_at": "2026-12-16T14:12:04+00:00",
       "move": false,
-      "held": false
+      "held": true
     },
     {
       "pin": "tamasfe/taplo",
@@ -367,12 +367,12 @@
     },
     {
       "pin": "renovatebot/renovate",
-      "current": "45.35.2",
+      "current": "45.37.0",
       "source": "mise vars.renovate_image",
-      "admitted": "45.35.2",
-      "admitted_at": "2026-12-14T19:59:34+00:00",
-      "newest": "45.38.0",
-      "newest_at": "2026-12-15T13:44:58+00:00",
+      "admitted": "45.37.0",
+      "admitted_at": "2026-12-15T12:50:53+00:00",
+      "newest": "45.39.0",
+      "newest_at": "2026-12-16T13:19:41+00:00",
       "move": false,
       "held": true
     },
@@ -444,12 +444,12 @@
     },
     {
       "pin": "jdx/mise",
-      "current": "2026.12.8",
+      "current": "2026.12.9",
       "source": "toolchains.cue miseVersion",
-      "admitted": "2026.12.8",
-      "admitted_at": "2026-12-14T11:49:23+00:00",
-      "newest": "2026.12.9",
-      "newest_at": "2026-12-15T11:30:45+00:00",
+      "admitted": "2026.12.9",
+      "admitted_at": "2026-12-15T11:30:45+00:00",
+      "newest": "2026.12.10",
+      "newest_at": "2026-12-16T12:24:19+00:00",
       "move": false,
       "held": true
     },
@@ -474,10 +474,10 @@
       "error": ""
     },
     {
-      "pin": "renovatebot/renovate:45.35.2 (digest)",
+      "pin": "renovatebot/renovate:45.37.0 (digest)",
       "source": "image digest",
-      "digest_pinned": "180e4b004327273361388434e62b916fc8555e8041ff5ec1a997df9b2a9cccdb",
-      "digest_current": "180e4b004327273361388434e62b916fc8555e8041ff5ec1a997df9b2a9cccdb",
+      "digest_pinned": "f9d5b33e15e2fe900d2a1d10bb4d88e969e6c83a00c49157d5795bb2419f32a4",
+      "digest_current": "f9d5b33e15e2fe900d2a1d10bb4d88e969e6c83a00c49157d5795bb2419f32a4",
       "move": false,
       "held": false,
       "error": ""
@@ -500,5 +500,5 @@
     }
   ],
   "moves": 0,
-  "held": 5
+  "held": 6
 }
