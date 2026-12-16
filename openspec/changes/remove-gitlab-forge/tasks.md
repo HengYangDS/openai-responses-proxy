@@ -42,9 +42,13 @@
 
 - [x] 4.1 `VERSION` is 8.0.11 and the Changelog records the removal under
       `[Unreleased]`; the version and Changelog tests pass.
-- [ ] 4.2 A full proof under one host ticket passes on the accepted head, and one
-      independent read-only review of the whole Change is answered in code or in
-      `design.md`.
+- [x] 4.2 One independent read-only review of the whole Change is answered in
+      code or in `design.md`. Done: a review that had not seen the Change
+      returned sixteen findings, and commit `544974f2` plus `design.md`'s
+      "Independent review" answer every one. The full proof of the archived
+      head is the land gate; its Attestation goes to the pull request and the
+      ledger rather than to a task here, because a task ticked after the proof
+      would itself be a head the proof does not cover.
 - [x] 4.3 `python -m tools.release.publication verify --tag v8.0.10` reports
       `verified` true on the already-published GitHub release, proving the
       read-back this Change owes. Evidence: `verified: true`,
