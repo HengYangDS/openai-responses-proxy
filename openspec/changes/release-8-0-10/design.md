@@ -55,3 +55,17 @@ asset as the predecessor of the new one. It runs locally against the downloaded
 
 `mise run supply:write` writes `docs/evidence/supply-reading.json` after every
 move, so the offline check reads a tree that already holds the versions it names.
+
+## Risks / Trade-offs
+
+- [a client that sends a large body to a cooling origin no longer reads the
+  refusal] → the refusal is written before the body is read and closes the
+  connection; `relay-hygiene-followup` measured it on loopback with a 4 MiB body
+  sent in full and announced but withheld, and both clients read the full 503.
+  A client across a real network is not measured.
+- [a dashboard reading `responses_received` or the sanitization counters sees a
+  drop during a cooldown] → the drop is the refusals no longer counted there;
+  `provider_unavailable_cooldown_hits` and `provider_rate_limit_cooldown_hits`
+  still count every refusal, and the Changelog states the move.
+- [a held version is taken by mistake] → the reader is the only statement of the
+  age, and its reading is recorded and re-read before the archive.
