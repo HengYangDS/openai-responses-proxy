@@ -33,7 +33,10 @@ present: True`, with `SHA256SUMS.sig` verified against the release-asset
       `dependencies:check` validated the config and `dependencies:inspect`
       exited 0 against the pulled 45.35.2 image; `mise run quick` ran ruff,
       `ruff format --check`, ty and the repository's quality tools and passed
-      653 tests in 34 s; governance passed on the head that ticks this task.
+      653 tests in 34 s. Governance then refused `7554f096` with projection drift
+      in `.github/workflows/verify.yml`, which `toolchains.cue` projects;
+      `8d428c84` regenerated it with `tools.ci.project --write`, and on that head
+      governance and `workflow-check` both exit 0.
 - [ ] 2.2 Read one independent review of the whole Change by a fresh session
       that has not seen it, and answer it. Done when every finding has an answer
       in code or in `design.md`.

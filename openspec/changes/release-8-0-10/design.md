@@ -43,7 +43,9 @@ The Renovate image moves by its registry digest,
 `sha256:180e4b004327273361388434e62b916fc8555e8041ff5ec1a997df9b2a9cccdb`, and
 `jdx/mise-action` by the commit its `v5.6.1` tag names,
 `ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd`, each read on 2026-12-16; the tag stays
-in the trailing comment, as the pins already do.
+in the trailing comment, as the pins already do. `toolchains.cue` projects the
+action into `.github/workflows/verify.yml`, so the workflow moves through
+`tools.ci.project --write`, never by hand.
 
 ### D3. The predecessor fixture runs before publication
 
