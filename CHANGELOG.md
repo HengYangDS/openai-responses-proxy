@@ -8,6 +8,29 @@ other's publication authority.
 
 ## [Unreleased]
 
+## [8.0.10] - 2026-12-16
+
+### Fixed
+
+- Refuse a Responses request to a cooling upstream origin before reading its body. The refusal keeps its status
+  (503 or 429), error code and `Retry-After`, and now closes the connection; previously the proxy read and sanitized
+  the whole body first, so a large request spent that work and its memory on a refusal it was always going to send.
+  Such a refusal no longer counts toward `responses_received`, `request_sanitized`, `large_request` or the
+  sanitization record; the two cooldown-hit counters still count it.
+- A model catalog request (`GET` on `models`) to a cooling origin is now refused the same way; it previously went to
+  the upstream regardless of the cooldown.
+- Count the `upstream_retry` log line's attempt against transient retries alone. A compaction stage spends an attempt
+  but not retry budget, so after one the first retry now reads `attempt=1/3`; it previously read `2/3`.
+
+### Changed
+
+- Take the supply the age admits at this release's head: `filelock` to 4.6.1, which is frozen into the native asset,
+  `pyyaml` to 6.0.5, Prettier to 3.10.3, the Renovate image to 45.35.2 by digest and `jdx/mise-action` to 5.6.1 by
+  commit, with uv's lock moving `platformdirs` 4.15.1, `python-discovery` 1.9.14 and `virtualenv` 21.18.1, which come
+  in through Nox and do not ship. Still held at the reading of 2026-12-16T01:51:22Z: Renovate 45.38.0, Mise 2026.12.9
+  and `HengYangDS/ethos`. npm's audit reports the same three high findings as before the refresh, in `tar` through
+  OpenSpec's `skills`, which is a development tool and does not ship.
+
 ## [8.0.9] - 2026-12-15
 
 ### Changed
