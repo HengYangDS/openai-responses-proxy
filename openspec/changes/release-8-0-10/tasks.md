@@ -2,27 +2,38 @@
 
 ## 1. Record the release
 
-- [ ] 1.1 Set `VERSION` to 8.0.10. Done when the release metadata check,
-      `tools.release.metadata --prepare-release`, accepts it.
-- [ ] 1.2 Open `## [8.0.10] - 2026-12-16` under an empty `## [Unreleased]` in
+- [x] 1.1 Set `VERSION` to 8.0.10. Done when the release metadata check,
+      `tools.release.metadata --prepare-release`, accepts it — `0d3e83b4`; it
+      printed `release and governance metadata: 8.0.10 OK`.
+- [x] 1.2 Open `## [8.0.10] - 2026-12-16` under an empty `## [Unreleased]` in
       `CHANGELOG.md`, stating what `relay-hygiene-followup` changed and what the
-      supply refresh moved.
-- [ ] 1.3 Take the reader's moves at the release head (D2): `filelock` 4.6.1 and
+      supply refresh moved — `0d3e83b4`.
+- [x] 1.3 Take the reader's moves at the release head (D2): `filelock` 4.6.1 and
       `pyyaml` 6.0.5 with uv's lock refreshed under its age, `prettier` 3.10.3
       with npm's lock, the Renovate image 45.35.2 by digest and `jdx/mise-action`
-      5.6.1 by commit. Done when `mise run supply` reports no move due.
-- [ ] 1.4 Rewrite the reading with `mise run supply:write` (D4). Done when the
-      reading names the versions the tree holds.
-- [ ] 1.5 Run the predecessor fixture's admission against the published 8.0.9
+      5.6.1 by commit. Done when `mise run supply` reports no move due —
+      `0d3e83b4`; the read of 2026-12-16T01:51:55Z reports 0 moves due and 3 held.
+- [x] 1.4 Rewrite the reading with `mise run supply:write` (D4). Done when the
+      reading names the versions the tree holds — 48 rows at
+      2026-12-16T01:51:22Z in `0d3e83b4`.
+- [x] 1.5 Run the predecessor fixture's admission against the published 8.0.9
       asset (D3). Done when `admitted_predecessor` admits it and its executable
-      is present.
+      is present — it printed `admitted predecessor 8.0.9 < 8.0.10; executable
+present: True`, with `SHA256SUMS.sig` verified against the release-asset
+      anchor and the local `SHA256SUMS` equal to the published v8.0.9 asset's
+      digest; the reading is in the root's
+      `build/ethos/proxy-358ac825/predecessor-admission-8.0.10.txt`.
 
 ## 2. Verify
 
-- [ ] 2.1 Run `tools.release.metadata --prepare-release`, governance, ruff,
+- [x] 2.1 Run `tools.release.metadata --prepare-release`, governance, ruff,
       `ruff format --check`, `openspec validate --all --strict`, the dependency
       gates the pin moves trigger and `mise run quick`. Done when each exits
-      zero.
+      zero — on `0d3e83b4`'s tree: `--prepare-release` OK; OpenSpec 10 passed;
+      `dependencies:check` validated the config and `dependencies:inspect`
+      exited 0 against the pulled 45.35.2 image; `mise run quick` ran ruff,
+      `ruff format --check`, ty and the repository's quality tools and passed
+      653 tests in 34 s; governance passed on the head that ticks this task.
 - [ ] 2.2 Read one independent review of the whole Change by a fresh session
       that has not seen it, and answer it. Done when every finding has an answer
       in code or in `design.md`.
