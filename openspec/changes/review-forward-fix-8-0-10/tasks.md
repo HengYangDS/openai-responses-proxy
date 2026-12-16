@@ -33,4 +33,5 @@
 
 ## 4. Acceptance
 
-- [ ] 4.1 `mise run quick` passes on the head this record closes. Done when the run exits 0.
+- [x] 4.1 `mise run quick` passes on the head this record closes. Done when the run exits 0.
+      (40e8cb22, one host ticket: 654 passed, 26 deselected, 7 subtests in 40.86 s.)
