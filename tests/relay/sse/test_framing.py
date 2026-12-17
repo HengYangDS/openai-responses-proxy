@@ -66,14 +66,21 @@ class TestSseFraming(InputTransportFixture):
         assert result["events"] == 5
         assert result["wrote_downstream"] is True
 
-    def test_cr_only_blank_lines_end_events(self) -> None:
+    @pytest.mark.parametrize("chunk_size", [1, 2, 3, 4096])
+    def test_cr_only_blank_lines_end_events(self, chunk_size: int) -> None:
         wire = (
             b'data: {"type":"response.created"}\r\r'
             b'data: {"type":"response.output_text.delta","delta":"hi"}\r\r'
             b'data: {"type":"response.completed"}\r\r'
         )
         handler = MemoryHandler()
-        result = sse._read_one_stream(handler, DirectResponse(wire), lambda: None)
+        result = sse._read_one_stream(
+            handler,
+            DirectResponse(
+                *(wire[index : index + chunk_size] for index in range(0, len(wire), chunk_size))
+            ),
+            lambda: None,
+        )
         assert result["events"] == 3
         assert result["terminal"] == "response.completed"
         assert handler.output() == b"".join(

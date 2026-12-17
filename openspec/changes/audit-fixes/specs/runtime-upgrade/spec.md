@@ -49,7 +49,7 @@ with no `.`, `..`, empty, absolute or backslash segment.
 - **WHEN** a signed inventory, archive inventory or serving digest names a member whose path
   contains `..`, `.`, an empty segment, a leading `/` or a backslash
 - **THEN** admission fails before any payload byte is written
-- **AND** the refusal names the payload file set as invalid.
+- **AND** the refusal reports the payload file set or inventory as invalid.
 
 ### Requirement: Native supervision projects the terminal generation
 

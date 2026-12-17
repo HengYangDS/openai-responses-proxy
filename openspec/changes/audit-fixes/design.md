@@ -103,3 +103,25 @@ longer exist. Removing them changes no tracked file.
   `is_proxy_up()` and no child is touched.
 - `\r\r` parsing accepts an additional framing that some servers never send; no existing wire
   test uses lone `\r`, so no existing behaviour changes.
+
+## Independent review answers
+
+The review of `1c4a2c7c..fe2f28bd` raised two Important and four Minor findings.
+
+- Important, surviving child: `_stop_children` now escalates to `child.kill()` and a second
+  bounded wait when `terminate()` does not end the child within `CHILD_STOP_SECONDS`, and
+  `run()` spawns a replacement only when no retained child remains alive (otherwise it logs
+  `listener_spawn_deferred`). The test now models a child that exits on `terminate()`, and a
+  second test pins the unresponsive child blocking the spawn.
+- Important, test strength: the test now sets `poll()` through `wait()` and asserts the
+  survivor blocks a new spawn; it failed against the previous code.
+- Minor, CR split across chunks: the CR-only test is parametrized over chunk sizes 1, 2, 3
+  and 4096.
+- Minor, refusal wording: the scenario now says the refusal reports the payload file set or
+  inventory as invalid, matching the three distinct messages.
+- Minor, colon in a segment: left as is; the archive and candidate paths run through
+  `owned_files.canonical_relative`, which already rejects a Windows drive prefix. The proxy's
+  targets are macOS and Linux.
+- Minor, sequential waits: the wait is bounded at `CHILD_STOP_SECONDS` per retained child and
+  the retained list holds children this watchdog spawned; the kill escalation bounds a child
+  that ignores `terminate()`.
