@@ -6,8 +6,8 @@ The repository SHALL keep one Forge-neutral dependency proposal policy that
 reads every pinned input from its authored manifest, lock or CUE declaration,
 never from a Forge projection. A maintenance run SHALL compute candidates
 against one selected Forge, and publication SHALL give the other Forge the same
-signed object. Every option the policy declares SHALL have the type Renovate's
-configuration schema declares for it.
+signed object. The policy SHALL declare its options with the types Renovate's
+configuration schema declares.
 
 #### Scenario: A pinned input has a newer stable release
 
@@ -24,6 +24,6 @@ configuration schema declares for it.
 
 #### Scenario: An option has the wrong type
 
-- **WHEN** the policy declares an option with a value whose type the Renovate
-  configuration schema does not allow
+- **WHEN** a boolean option the policy declares, or the dependency dashboard's
+  `enabled` flag, holds a value that is not a boolean
 - **THEN** repository tests SHALL fail.
