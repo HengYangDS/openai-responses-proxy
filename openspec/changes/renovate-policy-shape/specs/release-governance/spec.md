@@ -24,6 +24,8 @@ configuration schema declares.
 
 #### Scenario: An option has the wrong type
 
-- **WHEN** a boolean option the policy declares, or the dependency dashboard's
-  `enabled` flag, holds a value that is not a boolean
+- **WHEN** the policy gives a non-boolean value to `ignoreUnstable`,
+  `osvVulnerabilityAlerts`, `automerge`, `platformAutomerge`, the security rule's
+  `automerge`, a package rule's `enabled` or `automerge`, or the dependency
+  dashboard's `enabled` flag
 - **THEN** repository tests SHALL fail.
