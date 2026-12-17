@@ -131,10 +131,10 @@ def test_proposal_commits_follow_the_commit_policy() -> None:
     assert policy["semanticCommitScope"] in workspace["commit_policy"]["scopes"]
 
 
-# Renovate's configuration schema types these options as booleans; any other value fails the
-# whole policy at configuration validation, so their shape is pinned here.
+# Renovate's configuration schema (45.38.0) types these options as booleans and
+# `dependencyDashboard` as an object whose `enabled` flag is a boolean; any other value
+# fails the whole policy at configuration validation, so their shape is pinned here.
 _BOOLEAN_OPTIONS = (
-    "dependencyDashboard",
     "ignoreUnstable",
     "osvVulnerabilityAlerts",
     "automerge",
@@ -142,10 +142,12 @@ _BOOLEAN_OPTIONS = (
 )
 
 
-def test_policy_boolean_options_are_booleans() -> None:
+def test_policy_option_shapes_follow_the_schema() -> None:
     policy = _policy()
     for name in _BOOLEAN_OPTIONS:
         assert type(policy[name]) is bool, name
+    dashboard = _mapping(policy["dependencyDashboard"])
+    assert type(dashboard["enabled"]) is bool
     vulnerability = _mapping(policy["vulnerabilityAlerts"])
     assert type(vulnerability["automerge"]) is bool
     for rule in _rules(policy, "packageRules"):
