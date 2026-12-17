@@ -44,14 +44,19 @@ def _reap_children(children: list[subprocess.Popen[bytes]]) -> None:
     children[:] = [child for child in children if child.poll() is None]
 
 
-def _stop_children(children: list[subprocess.Popen[bytes]]) -> None:
-    """Stop retained listener children still running before spawning a replacement."""
+def _stop_children(children: list[subprocess.Popen[bytes]]) -> bool:
+    """Stop retained listener children; return whether none remains alive."""
     for child in children:
         child.terminate()
     for child in children:
-        with contextlib.suppress(subprocess.TimeoutExpired):
+        try:
             child.wait(timeout=CHILD_STOP_SECONDS)
+        except subprocess.TimeoutExpired:
+            child.kill()
+            with contextlib.suppress(subprocess.TimeoutExpired):
+                child.wait(timeout=CHILD_STOP_SECONDS)
     _reap_children(children)
+    return not children
 
 
 def _log(msg: str) -> None:
@@ -127,9 +132,11 @@ def run(max_iterations: int | None = None) -> None:
                 _log("event=listener_start_deferred reason=transaction_pending")
         if not available:
             _log(f"event=listener_start_requested guard={HOST}:{PORT}")
-            _stop_children(children)
-            if child := spawn_proxy(executable):
-                children.append(child)
+            if _stop_children(children):
+                if child := spawn_proxy(executable):
+                    children.append(child)
+            else:
+                _log("event=listener_spawn_deferred reason=child_still_running")
             consecutive_failures += 1
             settle = min(MAX_BACKOFF, CHECK_INTERVAL * consecutive_failures)
             sleep_for = settle

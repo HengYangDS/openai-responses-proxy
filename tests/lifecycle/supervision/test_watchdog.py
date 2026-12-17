@@ -223,6 +223,12 @@ class TestWatchdogLogging:
         second.poll.return_value = None
         first.pid = 7
         second.pid = 8
+
+        def exit_on_wait(**_kwargs: float) -> int:
+            first.poll.return_value = 0
+            return 0
+
+        first.wait.side_effect = exit_on_wait
         spawn = mocker.patch.object(watchdog, "spawn_proxy", side_effect=[first, second])
         mocker.patch.object(watchdog.time, "sleep")
         mocker.patch.object(watchdog, "_log")
@@ -231,7 +237,31 @@ class TestWatchdogLogging:
 
         first.terminate.assert_called_once_with()
         first.wait.assert_called_once()
+        first.kill.assert_not_called()
         assert spawn.call_count == 2
+
+    def test_watchdog_defers_spawn_while_an_unresponsive_child_survives(
+        self, *, mocker: MockerFixture
+    ) -> None:
+        watchdog = load_watchdog()
+        current = mocker.Mock(executable="/installed/current")
+        mocker.patch.object(watchdog.runtime_context, "create")
+        mocker.patch.object(watchdog.generation, "selected_context", return_value=current)
+        mocker.patch.object(watchdog.records, "status", return_value=None)
+        mocker.patch.object(watchdog, "is_proxy_up", return_value=False)
+        stubborn = mocker.Mock()
+        stubborn.poll.return_value = None
+        stubborn.wait.side_effect = subprocess.TimeoutExpired(cmd="proxy", timeout=5.0)
+        spawn = mocker.patch.object(watchdog, "spawn_proxy", return_value=stubborn)
+        mocker.patch.object(watchdog.time, "sleep")
+        log = mocker.patch.object(watchdog, "_log")
+
+        watchdog.run(max_iterations=2)
+
+        stubborn.terminate.assert_called()
+        stubborn.kill.assert_called()
+        spawn.assert_called_once_with(current.executable)
+        assert any("listener_spawn_deferred" in str(call) for call in log.call_args_list)
 
     def test_watchdog_starts_its_own_program_when_no_generation_is_selected(
         self, *, mocker: MockerFixture
