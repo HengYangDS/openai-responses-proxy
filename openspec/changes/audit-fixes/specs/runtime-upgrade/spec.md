@@ -51,7 +51,6 @@ with no `.`, `..`, empty, absolute or backslash segment.
 - **THEN** admission fails before any payload byte is written
 - **AND** the refusal names the payload file set as invalid.
 
-
 ### Requirement: Native supervision projects the terminal generation
 
 After listener handoff proves the terminal admission owner, installation SHALL
@@ -153,7 +152,6 @@ successful platform command alone SHALL NOT establish convergence.
 - **THEN** it terminates that child before spawning a new one
 - **AND** at most one listener child remains alive.
 
-
 ### Requirement: Handoff control receipt is bounded
 
 The handoff control endpoint SHALL read a declared envelope of at most 32 KiB
@@ -173,4 +171,3 @@ zero or absent declared length with HTTP 400.
 - **WHEN** a handoff control request has no `Content-Length` or declares zero bytes
 - **THEN** the proxy answers HTTP 400
 - **AND** no handoff starts and the connection closes.
-

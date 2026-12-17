@@ -230,7 +230,6 @@ class TestRequestIsSentAtMostOnce(InputTransportFixture):
             body=b'{"input":"current"}',
             url="https://upstream.invalid/v1/responses",
             headers={},
-            is_responses=True,
             attempt_body=b'{"input":"current"}',
             target=addressing.Target(
                 "https://upstream.invalid/v1", "responses", "https://upstream.invalid/v1/responses"

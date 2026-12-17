@@ -18,7 +18,7 @@
   `is_responses` is known true; the catalog route never constructs an `Exchange`. Every
   `is_responses` condition has only one reachable answer.
 - `protocol/recovery/execution._request` catches `TypeError, ValueError, json.JSONDecodeError,
-  UnicodeDecodeError`; the last two are `ValueError` subclasses.
+UnicodeDecodeError`; the last two are `ValueError` subclasses.
 - `serving/control.prepare_handoff` maps `content_length <= 0` to the same 413 refusal as a
   body over the control limit.
 - `tests/providers/__pycache__` and `tests/reliability/__pycache__` hold `.pyc` files whose

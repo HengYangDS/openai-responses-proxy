@@ -66,6 +66,25 @@ class TestSseFraming(InputTransportFixture):
         assert result["events"] == 5
         assert result["wrote_downstream"] is True
 
+    def test_cr_only_blank_lines_end_events(self) -> None:
+        wire = (
+            b'data: {"type":"response.created"}\r\r'
+            b'data: {"type":"response.output_text.delta","delta":"hi"}\r\r'
+            b'data: {"type":"response.completed"}\r\r'
+        )
+        handler = MemoryHandler()
+        result = sse._read_one_stream(handler, DirectResponse(wire), lambda: None)
+        assert result["events"] == 3
+        assert result["terminal"] == "response.completed"
+        assert handler.output() == b"".join(
+            b"%X\r\n%s\r\n" % (len(event), event)
+            for event in (
+                b'data: {"type":"response.created"}\r\r',
+                b'data: {"type":"response.output_text.delta","delta":"hi"}\r\r',
+                b'data: {"type":"response.completed"}\r\r',
+            )
+        )
+
     def test_terminal_stream_finishes_while_chunked_upstream_remains_open(
         self, *, mocker: MockerFixture
     ) -> None:

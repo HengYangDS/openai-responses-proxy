@@ -22,4 +22,3 @@ WebSocket that can carry successive responses and steering events.
 - **THEN** each event is parsed and forwarded as it arrives, like an LF or CRLF
   blank line
 - **AND** the pending buffer does not grow to the stream buffer limit.
-
