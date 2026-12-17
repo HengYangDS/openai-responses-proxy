@@ -4,7 +4,8 @@
     "The one dependency proposal policy of this repository. A maintenance run computes candidates against one selected Forge, and the other Forge receives the same signed object through publication, so no Forge-native updater owns proposals.",
     "Inputs are the authored manifests, locks and CUE declarations; generated Forge workflows are projections, not inputs.",
     "The content stays strict JSON, so repository tests read it with the standard library.",
-    "minimumReleaseAge at the root is the repository's release age, filled from the Mise configuration's minimum_release_age by `mise run fix`: one age in hours for every update this policy proposes, and zero takes a stable release at publication. No rule declares an age of its own except the security-fix rule, which is always zero. Above zero, Renovate adds its default 30-minute buffer and a release whose registry publishes no time stays held. Packages that only a lock pins get no proposal; a lock refresh applies the age itself."
+    "minimumReleaseAge at the root is the repository's release age, filled from the Mise configuration's minimum_release_age by `mise run fix`: one age in hours for every update this policy proposes, and zero takes a stable release at publication. No rule declares an age of its own except the security-fix rule, which is always zero. Above zero, Renovate adds its default 30-minute buffer and a release whose registry publishes no time stays held. Packages that only a lock pins get no proposal; a lock refresh applies the age itself.",
+    "automergeStrategy fast-forward is a Forge setting: Renovate warns that GitHub does not support it and falls back to the repository's merge method, so the Forge's merge settings own whether an automerged proposal lands as the signed commit."
   ],
   "enabledManagers": ["pep621", "npm", "mise", "custom.regex"],
   "includePaths": [
@@ -20,7 +21,7 @@
   ],
   "baseBranchPatterns": ["dev"],
   "branchPrefix": "proposal/dependencies/",
-  "dependencyDashboard": { "enabled": false },
+  "dependencyDashboard": false,
   "prConcurrentLimit": 1,
   "branchConcurrentLimit": 1,
   "semanticCommits": "enabled",

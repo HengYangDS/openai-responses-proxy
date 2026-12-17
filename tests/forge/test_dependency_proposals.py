@@ -131,6 +131,29 @@ def test_proposal_commits_follow_the_commit_policy() -> None:
     assert policy["semanticCommitScope"] in workspace["commit_policy"]["scopes"]
 
 
+# Renovate's configuration schema types these options as booleans; any other value fails the
+# whole policy at configuration validation, so their shape is pinned here.
+_BOOLEAN_OPTIONS = (
+    "dependencyDashboard",
+    "ignoreUnstable",
+    "osvVulnerabilityAlerts",
+    "automerge",
+    "platformAutomerge",
+)
+
+
+def test_policy_boolean_options_are_booleans() -> None:
+    policy = _policy()
+    for name in _BOOLEAN_OPTIONS:
+        assert type(policy[name]) is bool, name
+    vulnerability = _mapping(policy["vulnerabilityAlerts"])
+    assert type(vulnerability["automerge"]) is bool
+    for rule in _rules(policy, "packageRules"):
+        for name in ("enabled", "automerge"):
+            if name in rule:
+                assert type(rule[name]) is bool, rule.get("description", name)
+
+
 def test_policy_reads_authored_inputs_not_forge_projections() -> None:
     policy = _policy()
     assert policy["enabledManagers"] == ["pep621", "npm", "mise", "custom.regex"]
