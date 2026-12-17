@@ -11,7 +11,8 @@ and supervision invariants.
 
 The installed payload SHALL contain one prewarmed native bundle under `bin/`,
 its complete manifest, signed-release receipt, and finalized
-state.
+state. Every payload member path SHALL be a canonical relative path under `bin/`
+with no `.`, `..`, empty, absolute or backslash segment.
 
 #### Scenario: Complete requirement obligations are evaluated
 
@@ -49,6 +50,13 @@ state.
   projection
 - **AND** preserves every unowned file
 - **AND** rollback restores the removed predecessor-owned file exactly.
+
+#### Scenario: A payload member path leaves bin/
+
+- **WHEN** a signed inventory, archive inventory or serving digest names a member whose path
+  contains `..`, `.`, an empty segment, a leading `/` or a backslash
+- **THEN** admission fails before any payload byte is written
+- **AND** the refusal reports the payload file set or inventory as invalid.
 
 ### Requirement: Recovery binds candidate, rollback, and live runtime
 
@@ -623,7 +631,9 @@ executing that exact payload.
   from the committed, secret-free `runtime-config.json`; operating-system service
   definitions SHALL remain derived projections and SHALL NOT duplicate product
   configuration. A watchdog that starts a listener SHALL retain and poll its
-  process handle so an exited child is reaped. The transaction SHALL remain the
+  process handle so an exited child is reaped, and SHALL keep at most one
+  running listener child by terminating a retained live child before it
+  spawns another. The transaction SHALL remain the
   recovery authority until the configured and running supervisor identity is
   proved. If handoff rolls back, installation SHALL restore the predecessor
   payload and prove native supervision from that payload before closing the
@@ -701,6 +711,13 @@ successful platform command alone SHALL NOT establish convergence.
 - **AND** content without current ownership evidence remains in the control root
 - **THEN** purge preserves that content and exits nonzero
 - **AND** a later install rejects the nonempty root before claiming a payload transaction.
+
+#### Scenario: A listener child is alive but not yet listening
+
+- **WHEN** the resident watchdog finds no listener on its port while a child it
+  spawned is still running
+- **THEN** it terminates that child before spawning a new one
+- **AND** at most one listener child remains alive.
 
 ### Requirement: Transactional handoff is the sole generation transition
 
@@ -1345,7 +1362,8 @@ one that reaches the listener through DNS rebinding, SHALL NOT start a handoff.
 ### Requirement: Handoff control receipt is bounded
 
 The handoff control endpoint SHALL read a declared envelope of at most 32 KiB
-within five seconds, and SHALL NOT read beyond its declared length.
+within five seconds, SHALL NOT read beyond its declared length, and SHALL refuse a
+zero or absent declared length with HTTP 400.
 
 #### Scenario: A controller stalls while it sends the envelope
 
@@ -1354,6 +1372,12 @@ within five seconds, and SHALL NOT read beyond its declared length.
 - **THEN** the proxy answers HTTP 408, closes that connection and starts no
   handoff
 - **AND** the serving listener keeps its process identity and admission.
+
+#### Scenario: A control request declares no body length
+
+- **WHEN** a handoff control request has no `Content-Length` or declares zero bytes
+- **THEN** the proxy answers HTTP 400
+- **AND** no handoff starts and the connection closes.
 
 ### Requirement: Runtime settings persist every selected budget
 
