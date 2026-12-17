@@ -126,6 +126,33 @@ class TestPayloadValidation:
         with pytest.raises(errors.InstallError, match="candidate unowned collision"):
             transaction.commit_projection()
 
+    @pytest.mark.parametrize(
+        "member",
+        ["bin/../x", "bin/./x", "bin//x", "bin/", "/bin/x", "bin\\x", "bin/..", "bin/."],
+    )
+    def test_payload_member_paths_must_be_canonical_under_bin(self, member: str) -> None:
+        assert not inventory.is_runtime_file(member)
+
+    def test_candidate_rejects_a_member_path_that_leaves_bin(self) -> None:
+        candidate = released_artifact()
+        blobs = candidate.peek_blobs()
+        escaped = b"outside"
+        forged = artifact.ArtifactFile(
+            path="bin/../outside",
+            mode="100644",
+            blob_oid=hashlib.sha256(escaped).hexdigest(),
+            sha256=hashlib.sha256(escaped).hexdigest(),
+            content=escaped,
+        )
+        expanded = (*blobs, forged)
+        receipt = dict(candidate.receipt)
+        receipt["serving_files"] = [item.path for item in expanded]
+        receipt["serving_payload_sha256"] = payload_digest.aggregate_file_digests_sha256(
+            {item.path: item.sha256 for item in expanded}
+        )
+        with pytest.raises(errors.InstallError, match="file set mismatch"):
+            payload_candidate.validate(expanded, "1.2.3", "0" * 64, receipt)
+
     def test_bundle_payload_accepts_manifested_nested_runtime_files(self) -> None:
         candidate = released_artifact()
         blobs = candidate.peek_blobs()

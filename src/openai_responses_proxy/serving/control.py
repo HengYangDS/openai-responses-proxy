@@ -99,7 +99,10 @@ def prepare_handoff(
     except TypeError, ValueError:
         handler.send_error(400, "invalid handoff content length")
         return
-    if content_length <= 0 or content_length > handoff_protocol.HANDOFF_CONTROL_MAX_BYTES:
+    if content_length <= 0:
+        handler.send_error(400, "invalid handoff content length")
+        return
+    if content_length > handoff_protocol.HANDOFF_CONTROL_MAX_BYTES:
         handler.send_error(413, "handoff request exceeds the control limit")
         return
     raw, failure = admission.read_bounded_body(

@@ -37,7 +37,6 @@ def _exchange(handler: MemoryHandler) -> upstream_exchange.Exchange:
         body=b'{"input":"current"}',
         url=target.url,
         headers={},
-        is_responses=True,
         attempt_body=b'{"input":"current","store":false}',
         target=target,
     )

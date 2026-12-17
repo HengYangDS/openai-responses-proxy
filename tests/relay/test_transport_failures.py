@@ -161,7 +161,6 @@ class TestTransportFailures(InputTransportFixture):
         self, *, mocker: MockerFixture
     ) -> None:
         exchange = mocker.Mock(
-            is_responses=True,
             response_failed_stages=upstream_exchange.RESPONSE_FAILED_MAX_STAGES,
             used_response_failed_dialogue=True,
         )
@@ -175,7 +174,6 @@ class TestTransportFailures(InputTransportFixture):
             b"{}",
             "https://upstream.test/v1/responses",
             {},
-            is_responses=True,
             attempt_body=b"{}",
             target=addressing.Target(
                 "https://upstream.test/v1", "responses", "https://upstream.test/v1/responses"

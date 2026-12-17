@@ -137,7 +137,6 @@ class Exchange(Protocol):
 
     handler: BaseHTTPRequestHandler
     request_id: int
-    is_responses: bool
     used_input_variant_dialogue: bool
     deadline: float
 

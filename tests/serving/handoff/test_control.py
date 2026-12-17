@@ -198,7 +198,7 @@ class TestHandoffControlHandler:
     ) -> None:
         cases = (
             ({"Content-Length": "not-an-int"}, b"{}", 400),
-            ({"Content-Length": "0"}, b"", 413),
+            ({"Content-Length": "0"}, b"", 400),
             (
                 {"Content-Length": str(handoff_protocol_module.HANDOFF_CONTROL_MAX_BYTES + 1)},
                 b"",

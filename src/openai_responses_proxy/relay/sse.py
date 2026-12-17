@@ -91,7 +91,7 @@ def _pop_event(buffer: bytearray, start: int) -> bytes | None:
     """Remove the first complete event, searching only the newly extended suffix."""
     separators = tuple(
         (index, len(marker))
-        for marker in (b"\n\n", b"\r\n\r\n")
+        for marker in (b"\n\n", b"\r\n\r\n", b"\r\r")
         if (index := buffer.find(marker, start)) >= 0
     )
     if not separators:

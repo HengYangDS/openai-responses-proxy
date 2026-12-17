@@ -26,7 +26,12 @@ REQUIRED_RUNTIME_FILES = frozenset((EXECUTABLE,))
 
 def is_runtime_file(relative: str) -> bool:
     """Return whether a canonical member belongs to a native bundle."""
-    return relative.startswith("bin/")
+    prefix, _, member = relative.partition("/")
+    return (
+        prefix == "bin"
+        and bool(member)
+        and all(part not in {"", ".", ".."} and "\\" not in part for part in member.split("/"))
+    )
 
 
 def installed_executable(root: str) -> str:

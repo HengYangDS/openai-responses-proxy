@@ -102,7 +102,6 @@ class Exchange:
     body: bytes
     url: str
     headers: dict[str, str]
-    is_responses: bool
     attempt_body: bytes
     target: addressing.Target
     response_failed_stages: int = 0
@@ -241,9 +240,7 @@ def _recover_input_variant(exchange: Exchange) -> bool:
 
 
 def _recover_response_failed(exchange: Exchange, status_code: int, disposition: str) -> bool:
-    if not (
-        exchange.is_responses and status_code == HTTPStatus.BAD_REQUEST and disposition == "full"
-    ):
+    if not (status_code == HTTPStatus.BAD_REQUEST and disposition == "full"):
         return False
     if exchange.response_failed_stages < RESPONSE_FAILED_MAX_STAGES:
         compact, metrics = execution_recovery.compact_request(
@@ -364,7 +361,7 @@ def _http_error(exchange: Exchange, error: urllib.error.HTTPError, attempt: int)
     finally:
         error.close()
     portable = execution_recovery.retry_disposition(status_code, payload)
-    rate_limited = exchange.is_responses and status_code == HTTPStatus.TOO_MANY_REQUESTS
+    rate_limited = status_code == HTTPStatus.TOO_MANY_REQUESTS
     disposition = portable
     exact = input_recovery.is_exact_validation_error(status_code, payload)
     classification = telemetry.classify_upstream_failure(
@@ -384,7 +381,7 @@ def _http_error(exchange: Exchange, error: urllib.error.HTTPError, attempt: int)
         exchange.log("input_capacity_recovery_rejected", f"upstream_status={status_code} ")
         downstream.relay_error(exchange.handler, status_code, headers, payload)
         return "terminal"
-    if exchange.is_responses and portable == "capacity":
+    if portable == "capacity":
         if _recover_capacity(exchange):
             return "retry"
         telemetry.record_failure("input_capacity_recovery_declined")
@@ -398,7 +395,7 @@ def _http_error(exchange: Exchange, error: urllib.error.HTTPError, attempt: int)
         return "retry"
     if _recover_response_failed(exchange, status_code, disposition):
         return "retry"
-    if exchange.is_responses and status_code == HTTPStatus.BAD_REQUEST and portable == "full":
+    if status_code == HTTPStatus.BAD_REQUEST and portable == "full":
         _exhaust_response_failed(exchange)
         return "terminal"
     retry_ceiling = 1 if disposition == "once" else _MAX_ATTEMPTS - 1
@@ -485,12 +482,12 @@ def _transport_exhausted(exchange: Exchange, detail: str) -> None:
 
 def open_upstream(exchange: Exchange) -> UpstreamResponse | None:
     """Open an upstream response or emit the bounded terminal error."""
-    stages = RESPONSE_FAILED_MAX_STAGES if exchange.is_responses else 0
-    dialogue_slots = RESPONSE_FAILED_DIALOGUE_SLOTS if exchange.is_responses else 0
-    input_slots = INPUT_VARIANT_DIALOGUE_SLOTS if exchange.is_responses else 0
     try:
         for attempt in range(
-            (_MAX_ATTEMPTS if exchange.is_responses else 1) + stages + dialogue_slots + input_slots
+            _MAX_ATTEMPTS
+            + RESPONSE_FAILED_MAX_STAGES
+            + RESPONSE_FAILED_DIALOGUE_SLOTS
+            + INPUT_VARIANT_DIALOGUE_SLOTS
         ):
             try:
                 response = exchange.upstream()

@@ -309,7 +309,6 @@ def relay(handler: BaseHTTPRequestHandler, method: str) -> None:
         body,
         target.url,
         headers,
-        is_responses,
         body,
         target,
         input_dependencies=projection.input_dependencies,

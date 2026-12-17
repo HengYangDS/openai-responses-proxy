@@ -586,3 +586,11 @@ def test_archive_requires_exact_declared_inventory(tmp_path: Path) -> None:
     document["files"].pop("LICENSE")
     with pytest.raises(errors.InstallError, match="inventory"):
         artifact._archive_blobs(paths["archive"].read_bytes(), document)
+
+
+def test_archive_inventory_rejects_a_member_path_that_leaves_bin(tmp_path: Path) -> None:
+    paths = _write_asset_set(tmp_path)
+    document = json.loads(paths["manifest"].read_bytes())
+    document["files"]["bin/../outside"] = "0" * 64
+    with pytest.raises(errors.InstallError, match="inventory"):
+        artifact._archive_blobs(paths["archive"].read_bytes(), document)

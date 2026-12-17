@@ -33,7 +33,7 @@ def _request(raw: bytes, minimum_items: int = 1) -> Request | None:
     """Decode sufficient portable input and bind its required current turn."""
     try:
         decoded: object = json.loads(raw)
-    except TypeError, ValueError, json.JSONDecodeError, UnicodeDecodeError:
+    except TypeError, ValueError:
         return None
     if not isinstance(decoded, dict) or not all(isinstance(key, str) for key in decoded):
         return None

@@ -209,6 +209,30 @@ class TestWatchdogLogging:
         watchdog.run(max_iterations=1)
         spawn.assert_called_once_with(current.executable)
 
+    def test_watchdog_replaces_an_alive_child_before_spawning_another(
+        self, *, mocker: MockerFixture
+    ) -> None:
+        watchdog = load_watchdog()
+        current = mocker.Mock(executable="/installed/current")
+        mocker.patch.object(watchdog.runtime_context, "create")
+        mocker.patch.object(watchdog.generation, "selected_context", return_value=current)
+        mocker.patch.object(watchdog.records, "status", return_value=None)
+        mocker.patch.object(watchdog, "is_proxy_up", return_value=False)
+        first, second = mocker.Mock(), mocker.Mock()
+        first.poll.return_value = None
+        second.poll.return_value = None
+        first.pid = 7
+        second.pid = 8
+        spawn = mocker.patch.object(watchdog, "spawn_proxy", side_effect=[first, second])
+        mocker.patch.object(watchdog.time, "sleep")
+        mocker.patch.object(watchdog, "_log")
+
+        watchdog.run(max_iterations=2)
+
+        first.terminate.assert_called_once_with()
+        first.wait.assert_called_once()
+        assert spawn.call_count == 2
+
     def test_watchdog_starts_its_own_program_when_no_generation_is_selected(
         self, *, mocker: MockerFixture
     ) -> None:
