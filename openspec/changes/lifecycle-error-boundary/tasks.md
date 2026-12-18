@@ -16,6 +16,6 @@
 
 ## 3. Verification and closeout
 
-- [ ] 3.1 Run the lifecycle test suites, then `mise run quick` and the formatting/type checks; update tasks above. Done when all pass.
+- [x] 3.1 Run the lifecycle test suites, then `mise run quick` and the formatting/type checks; update tasks above. Done when all pass.
 - [ ] 3.2 Independent review of the whole change; answer findings in code or design. Done when the reviewer reports no unresolved finding.
 - [ ] 3.3 Archive the Change, run the full proof in a host ticket, land and publish. Done when both push runs pass and the lane is retired.
