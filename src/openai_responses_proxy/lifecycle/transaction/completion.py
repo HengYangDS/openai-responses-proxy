@@ -222,7 +222,11 @@ def _purged_release(ctx: runtime_context.InstallationContext) -> tuple[object, o
         projection.payload_manifest_path(generation.context(ctx, selection.active)),
         "installed payload manifest",
     )
-    return manifest["release"], manifest["release_receipt_sha256"]
+    release = manifest.get("release")
+    receipt_sha256 = manifest.get("release_receipt_sha256")
+    if not isinstance(release, str) or not release or not digest.is_sha256(receipt_sha256):
+        raise errors.InstallError("installed payload manifest is invalid")
+    return release, receipt_sha256
 
 
 def purge(ctx: runtime_context.InstallationContext) -> dict[str, object]:

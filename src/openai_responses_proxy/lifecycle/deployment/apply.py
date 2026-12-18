@@ -257,7 +257,13 @@ def _upgrade(
         successor_committed = True
         bind_control_supervisor(adapter, generation.require_control_context(ctx))
     except UnknownDeploymentOutcome as exc:
-        payload.preserve_for_recovery(str(exc))
+        try:
+            payload.preserve_for_recovery(str(exc))
+        except errors.InstallError as preserve_error:
+            raise UnknownDeploymentOutcome(
+                f"{exc}; preserving the recovery record also failed: "
+                f"{errors.failure_summary(preserve_error)}"
+            ) from preserve_error
         raise
     except BaseException as upgrade_error:
         if successor_committed:
@@ -292,7 +298,13 @@ def _upgrade(
                 )
                 payload.preserve_for_recovery(str(unknown))
                 raise unknown from proof_error
-        payload.rollback()
+        try:
+            payload.rollback()
+        except errors.InstallError as rollback_error:
+            raise errors.InstallError(
+                f"upgrade failed: {errors.failure_summary(upgrade_error)}; "
+                f"rollback also failed: {errors.failure_summary(rollback_error)}"
+            ) from rollback_error
         raise
     payload.finalize(runtime)
     return {"state": "upgraded", "runtime": runtime}

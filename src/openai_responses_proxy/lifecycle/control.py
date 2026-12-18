@@ -72,7 +72,12 @@ def status(
     Without a selected generation no payload location is read: no payload is verified, no
     listener or runtime is this installation's, and whatever is at the command path is foreign.
     """
-    active = generation.selected_context(ctx)
+    selector_error: str | None = None
+    try:
+        active = generation.selected_context(ctx)
+    except errors.InstallError as exc:
+        active = None
+        selector_error = str(exc)
     installed_error: str | None = None
     try:
         installed = records.read_installed(ctx)
@@ -154,7 +159,9 @@ def status(
         and command_state.get("state") == "owned"
         and payload_transaction is None
     )
-    if installed_error is not None:
+    if selector_error is not None:
+        lifecycle_state, detail = "invalid", selector_error
+    elif installed_error is not None:
         lifecycle_state, detail = "invalid", installed_error
     elif isinstance(payload_transaction, dict) and payload_transaction.get("state") == "invalid":
         lifecycle_state, detail = "invalid", str(payload_transaction["detail"])
@@ -255,7 +262,10 @@ def installed_names(
     """Return whether the installed record names this committed payload as the active selection."""
     if installed is None or committed is None:
         return False
-    selection = generation.read(ctx)
+    try:
+        selection = generation.read(ctx)
+    except errors.InstallError:
+        return False
     return (
         selection is not None
         and installed.get("version") == committed.release

@@ -117,6 +117,8 @@ def read_journal(ctx: runtime_context.InstallationContext) -> JsonObject:
     if (
         not required.issubset(journal)
         or set(journal) - allowed
+        or not isinstance(journal.get("state"), str)
+        or not isinstance(phase, str | None)
         or journal.get("state")
         not in {"prepared", "materialized", "activated", "recovery_required"} | TERMINAL_STATES
         or not identity.is_payload_generation_name(transaction_id)

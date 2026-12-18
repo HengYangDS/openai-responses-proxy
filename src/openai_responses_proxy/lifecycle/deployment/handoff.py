@@ -218,7 +218,7 @@ def expected_metadata(root: str) -> RuntimeSnapshot:
         serving_payload_sha256 = manifest["serving_payload_sha256"]
         release_receipt_sha256 = manifest["release_receipt_sha256"]
         manifest_sha256 = digest.sha256_file(manifest_path)
-    except (OSError, json.JSONDecodeError, KeyError, TypeError) as exc:
+    except (OSError, UnicodeError, json.JSONDecodeError, KeyError, TypeError) as exc:
         raise errors.InstallError(
             "payload files are unavailable for a handoff transaction"
         ) from exc

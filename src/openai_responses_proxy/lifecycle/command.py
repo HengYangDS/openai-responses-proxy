@@ -130,15 +130,18 @@ def project(command_path: Path, target: Path, previous: Snapshot | None = None) 
     """Atomically expose the complete installed runtime through one command."""
     if target.is_symlink() or not target.is_file():
         raise errors.InstallError("installed command target is not a regular file")
+    state, _kind = _classify(command_path, target)
+    if state == "foreign" and not _matches_snapshot(command_path, previous):
+        raise errors.InstallError("command path is occupied by another owner")
     previous_path = Path(previous.path) if previous is not None else command_path
     if previous is not None and previous_path != command_path and previous.state == "owned":
         _remove_snapshot(previous_path, previous)
-    state, _kind = _classify(command_path, target)
     if state == "owned":
         return
-    if state == "foreign" and not _matches_snapshot(command_path, previous):
-        raise errors.InstallError("command path is occupied by another owner")
-    command_path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        command_path.parent.mkdir(parents=True, exist_ok=True)
+    except OSError as exc:
+        raise errors.InstallError("native command projection failed") from exc
     temporary = command_path.with_name(f".{command_path.name}.tmp-{os.getpid()}-{uuid.uuid4().hex}")
     try:
         temporary.symlink_to(target)
@@ -190,7 +193,10 @@ def restore(command_path: Path, target: Path, previous: Snapshot) -> None:
     if state == "foreign":
         raise errors.InstallError("command path changed ownership")
     if state == "owned":
-        command_path.unlink()
+        try:
+            command_path.unlink()
+        except OSError as exc:
+            raise errors.InstallError("native command restoration failed") from exc
     if previous.state == "owned":
         _restore_snapshot(previous_path, Path(previous.target), previous)
 
@@ -260,11 +266,11 @@ def _remove_snapshot(command_path: Path, previous: Snapshot) -> None:
 
 
 def _restore_snapshot(command_path: Path, target: Path, previous: Snapshot) -> None:
-    command_path.parent.mkdir(parents=True, exist_ok=True)
     temporary = command_path.with_name(f".{command_path.name}.tmp-{os.getpid()}-{uuid.uuid4().hex}")
     try:
         if previous.kind != "symlink":
             raise errors.InstallError("command snapshot kind is invalid")
+        command_path.parent.mkdir(parents=True, exist_ok=True)
         temporary.symlink_to(target)
         temporary.replace(command_path)
     except OSError as exc:

@@ -30,7 +30,7 @@ error or a state (`invalid`, `degraded`, `recovery_required`) that a later comma
 - `project()` checks a foreign destination before removing the prior link and restores the prior link on
   every failure after removal; `restore()` converts its `unlink` and snapshot-directory failures.
 - Signature verification hashes the trust anchor from the same bytes it gives `ssh-keygen`, and the
-  prewarm failure names its exit code and a bounded stderr tail.
+  prewarm failure names its exit code without exposing native stderr.
 - An unknown handoff outcome or an upgrade failure still reports its original cause when preserving the
   recovery record or rolling back also fails.
 
