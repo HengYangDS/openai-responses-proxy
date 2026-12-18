@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "read_at": "2026-12-18T06:20:33.319783+00:00",
+  "read_at": "2026-12-18T22:07:37.990507+00:00",
   "age": "1 day, 0:30:00",
   "rows": [
     {
@@ -20,8 +20,8 @@
       "source": "pyproject.toml [project]",
       "admitted": "5.7.6",
       "admitted_at": "2026-12-13T16:41:40.645565+00:00",
-      "newest": "5.8.0",
-      "newest_at": "2026-12-17T22:38:37.561135+00:00",
+      "newest": "5.8.1",
+      "newest_at": "2026-12-18T21:30:06.021018+00:00",
       "move": false,
       "held": true
     },
@@ -181,25 +181,25 @@
     },
     {
       "pin": "ruff",
-      "current": "0.17.7",
+      "current": "0.17.8",
       "source": "pyproject.toml [quality]",
-      "admitted": "0.17.7",
-      "admitted_at": "2026-12-10T16:21:38.636058+00:00",
+      "admitted": "0.17.8",
+      "admitted_at": "2026-12-17T17:06:41.509378+00:00",
       "newest": "0.17.8",
       "newest_at": "2026-12-17T17:06:41.509378+00:00",
       "move": false,
-      "held": true
+      "held": false
     },
     {
       "pin": "ty",
-      "current": "1.4.0",
+      "current": "1.5.0",
       "source": "pyproject.toml [quality]",
-      "admitted": "1.4.0",
-      "admitted_at": "2026-12-10T21:25:31.604846+00:00",
+      "admitted": "1.5.0",
+      "admitted_at": "2026-12-17T10:19:52.327575+00:00",
       "newest": "1.5.0",
       "newest_at": "2026-12-17T10:19:52.327575+00:00",
       "move": false,
-      "held": true
+      "held": false
     },
     {
       "pin": "vulture",
@@ -372,10 +372,10 @@
       "pin": "renovatebot/renovate",
       "current": "45.38.0",
       "source": "mise vars.renovate_image",
-      "admitted": "45.39.1",
-      "admitted_at": "2026-12-16T14:51:23+00:00",
-      "newest": "45.41.3",
-      "newest_at": "2026-12-18T03:36:07+00:00",
+      "admitted": "45.40.3",
+      "admitted_at": "2026-12-17T20:49:11+00:00",
+      "newest": "45.43.2",
+      "newest_at": "2026-12-18T19:07:50+00:00",
       "move": false,
       "held": true,
       "hold": "host-managed mise pin; admitted release moves with the toolchain Change, not this relay Change"
@@ -451,10 +451,10 @@
       "pin": "jdx/mise",
       "current": "2026.12.9",
       "source": "toolchains.cue miseVersion",
-      "admitted": "2026.12.10",
-      "admitted_at": "2026-12-16T12:24:19+00:00",
-      "newest": "2026.12.11",
-      "newest_at": "2026-12-17T20:35:51+00:00",
+      "admitted": "2026.12.11",
+      "admitted_at": "2026-12-17T20:35:51+00:00",
+      "newest": "2026.12.12",
+      "newest_at": "2026-12-18T16:58:24+00:00",
       "move": false,
       "held": true,
       "hold": "host-managed GitHub Actions pin; admitted release moves with the toolchain Change, not this relay Change"
@@ -506,5 +506,5 @@
     }
   ],
   "moves": 0,
-  "held": 11
+  "held": 9
 }

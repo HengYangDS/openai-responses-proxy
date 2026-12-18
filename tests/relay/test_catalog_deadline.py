@@ -389,6 +389,8 @@ class TestCatalogTransport(InputTransportFixture):
                         mocker.patch.object(handler.wfile, "write", side_effect=failure)
                     case "read":
                         mocker.patch.object(opened_response, "read1", side_effect=failure)
+                    case _:
+                        raise AssertionError(f"unexpected stage {stage}")
 
                 responses.relay(handler, "GET")
 

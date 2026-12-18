@@ -298,6 +298,8 @@ def test_removal_authority_is_validated_before_disposal(
             journal["state"] = "closed"
         case "transaction_root":
             records.transaction_root(ctx).mkdir()
+        case _:
+            raise AssertionError(f"unexpected corruption {corruption}")
     records.journal_path(ctx).write_bytes(payload_digest.canonical_json(journal))
     before = _retained_carrier_snapshot(Path(ctx.install_dir), tmp_path / "unrelated")
 
