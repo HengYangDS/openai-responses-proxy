@@ -45,9 +45,11 @@ a guard, so a corrupt selector raises `InstallError` whose next command is
 step that maps a decode, missing-file or missing-generation failure to the
 existing `invalid` classification path (the same state `payload_transaction`
 and `rollback_status` feed). `installed_names` catches the same selector
-failure and returns an empty or partial result per the existing `invalid`
-contract. The next step named for `invalid` is the existing repair action
-(reinstall or explicit removal), not `doctor`.
+failure and returns false, as it already does for a missing selection. The
+existing `invalid` contract names the read-only `status --json` next step,
+which returns the classified result instead of failing the way `doctor` did;
+the repair path for a payload the main specification treats as without a
+selector is explicit uninstall followed by fresh installation.
 
 ### D3 — Trust anchor verified and hashed from one byte read
 
@@ -81,11 +83,11 @@ inventory is compared through the one check that already runs.
 
 ### D6 — Projection restores the prior link on any failure after removal
 
-`command.project()` validates the new path before removing the previous link,
-creates parent directories inside the guarded block, and on any failure after
-removal restores the previous link (or removes the new link if the restore
-fails, reporting both). `restore()` converts an `unlink` failure and a
-snapshot-directory failure into `InstallError`.
+`command.project()` validates the new path and creates parent directories
+before removing the previous link, and on any failure after removal restores
+the previous link, reporting both causes if the restore also fails. Temporary
+cleanup never replaces the failure that left it. `restore()` converts an
+`unlink` failure and a snapshot-directory failure into `InstallError`.
 
 ### D7 — Native supervision converts subprocess failure to `InstallError`
 
@@ -99,10 +101,13 @@ macOS bootout block is inside the same guarded block. `plistlib.loads` catches
 ### D8 — Failure handling reports both causes
 
 `deployment/apply.py`: preserving the recovery record in the
-`UnknownDeploymentOutcome` handler and the rollback inside the upgrade handler
-are each guarded; the resulting `InstallError` carries the original cause and
-the secondary failure through the existing `failure_summary`. The
-`_fresh_install` path already reports both; the upgrade path matches it.
+`UnknownDeploymentOutcome`, successor-committed and predecessor-proof handlers
+and the rollback inside the upgrade handler are each guarded against any
+exception; the resulting error carries the original cause and the secondary
+failure through the existing `failure_summary`. A combined rollback failure
+keeps the original error's class, code and next command, as `closing_prepared`
+does. The `_fresh_install` path already reports both; the upgrade path matches
+it.
 
 ## Alternatives considered
 

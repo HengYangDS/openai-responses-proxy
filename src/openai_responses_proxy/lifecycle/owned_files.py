@@ -259,6 +259,11 @@ def _real_parent(target: Path, root: Path) -> None:
                     f"owned path ancestor is unavailable: {target.relative_to(root)}"
                     f"{errors.os_error_detail(exc)}"
                 ) from exc
+        except OSError as exc:
+            raise errors.InstallError(
+                f"owned path ancestor is unavailable: {target.relative_to(root)}"
+                f"{errors.os_error_detail(exc)}"
+            ) from exc
         if stat.S_ISLNK(metadata.st_mode):
             raise errors.InstallError(
                 f"owned path has a symlink ancestor: {target.relative_to(root)}"
