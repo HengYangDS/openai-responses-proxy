@@ -285,7 +285,7 @@ def _record_stream_failure(
             f"committed={result['wrote_downstream']} attempt={attempt} "
             f"path={operational_log.safe_request_path(path)}"
         )
-    if result.get("provider_bound_refusal"):
+    if result.get("provider_bound_refusal") is True:
         telemetry.record_upstream_classification("provider_bound_encrypted_content")
 
 
@@ -307,7 +307,7 @@ def _degrade_provider_bound(
     ``"reopen"`` with the degraded attempt's stream.
     """
     if not (
-        result.get("provider_bound_refusal")
+        result.get("provider_bound_refusal") is True
         and not result["wrote_downstream"]
         and degrade is not None
         and reopen is not None
@@ -416,7 +416,7 @@ def relay(
     that names the stream's ending, so that a step of the exchange stands before that line.
     """
     headers_sent = False
-    send_headers = send_headers or (lambda _stream: None)
+    send_headers = send_headers or (lambda _: None)
 
     def on_first_write(stream: UpstreamResponse) -> None:
         nonlocal headers_sent
@@ -480,7 +480,7 @@ def relay(
             result = read(reopened)
             continue
         if action == "stop":
-            if result.get("provider_bound_refusal") and not result["wrote_downstream"]:
+            if result.get("provider_bound_refusal") is True and not result["wrote_downstream"]:
                 attempts_started += 1
             reopened_outcome_unknown = outcome_unknown
             break
@@ -528,7 +528,8 @@ def relay(
     delivered = headers_sent and result["detail"] not in {"projection_failed", "buffer_limit"}
     # A degraded attempt that the upstream refused again was not accepted upstream.
     delivered = delivered and not (
-        result.get("provider_bound_refusal") and result["terminal"] in {"error", "response.failed"}
+        result.get("provider_bound_refusal") is True
+        and result["terminal"] in {"error", "response.failed"}
     )
     if accepted is not None and delivered:
         accepted()
