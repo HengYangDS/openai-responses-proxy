@@ -404,6 +404,8 @@ def test_failed_commit_rolls_back_before_propagating(
             mocker.patch.object(
                 payload_transaction.payload_candidate, "prewarm", side_effect=KeyboardInterrupt
             )
+        case _:
+            raise AssertionError(f"unexpected failure {failure}")
     with pytest.raises(failure_type):
         transaction.commit_projection()
     if before is not None:

@@ -249,6 +249,8 @@ def relay(handler: BaseHTTPRequestHandler, method: str) -> None:
                 status, code = 408, "request_body_rejected"
             case "request_body_unreadable":
                 code = "request_body_rejected"
+            case _:
+                pass
         downstream.send_payload(
             handler,
             status,

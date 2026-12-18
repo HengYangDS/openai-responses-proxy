@@ -174,6 +174,8 @@ def current_turn(items: Sequence[object]) -> CurrentTurn | None:
                 "user",
             }:
                 latest[role] = index
+            case _:
+                pass
     if "user" not in latest:
         return None
     retained = set(latest.values())
