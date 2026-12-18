@@ -105,8 +105,11 @@ def projection_is_current(ctx: runtime_spec.NativeRuntimeContext) -> bool:
 def _install_systemd(ctx: runtime_spec.NativeRuntimeContext, systemctl: str) -> None:
     unit = Path(_unit_path(ctx))
     service = f"{ctx.service_id}.service"
-    unit.parent.mkdir(parents=True, exist_ok=True)
-    unit.write_text(render_unit(ctx), encoding="utf-8")
+    try:
+        unit.parent.mkdir(parents=True, exist_ok=True)
+        unit.write_text(render_unit(ctx), encoding="utf-8")
+    except OSError as exc:
+        raise errors.InstallError("systemd user unit could not be written") from exc
     reloaded = subprocess.run([systemctl, "--user", "daemon-reload"], check=False)
     if reloaded.returncode != 0:
         raise errors.InstallError(f"systemctl daemon-reload failed (exit {reloaded.returncode})")

@@ -317,10 +317,17 @@ def _verify_signature(
         except OSError as exc:
             raise errors.InstallError("release trust anchor is unavailable") from exc
     ssh_keygen = system_tools.ssh_keygen()
-    with tempfile.TemporaryDirectory() as directory:
-        materialised = Path(directory) / "allowed-signers"
-        materialised.write_bytes(anchor_bytes)
-        materialised.chmod(0o600)
+    try:
+        directory = tempfile.TemporaryDirectory()
+    except OSError as exc:
+        raise errors.InstallError("release trust anchor is unavailable") from exc
+    with directory as directory_name:
+        materialised = Path(directory_name) / "allowed-signers"
+        try:
+            materialised.write_bytes(anchor_bytes)
+            materialised.chmod(0o600)
+        except OSError as exc:
+            raise errors.InstallError("release trust anchor is unavailable") from exc
         found = subprocess.run(
             [
                 ssh_keygen,

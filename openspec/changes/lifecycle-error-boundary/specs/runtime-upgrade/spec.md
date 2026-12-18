@@ -10,12 +10,18 @@ NOT escape as an unhandled exception.
 
 #### Scenario: Stored bytes are not readable as their declared format
 
-- **WHEN** an installed manifest is not valid UTF-8 or not a JSON object, a
-  release archive is zlib-corrupt, or a rendered launch-agent plist is not
-  well-formed XML
+- **WHEN** a release archive is zlib-corrupt or a rendered launch-agent plist
+  is not well-formed XML
 - **THEN** the lifecycle boundary raises one `InstallError` naming the file or
   archive step
-- **AND** no `UnicodeDecodeError`, `zlib.error` or `ExpatError` escapes.
+- **AND** no `zlib.error` or `ExpatError` escapes.
+
+#### Scenario: The installed manifest is not readable
+
+- **WHEN** the installed payload manifest is not valid UTF-8 or not a JSON
+  object
+- **THEN** payload verification reports the manifest unavailable
+- **AND** no `UnicodeDecodeError` or `JSONDecodeError` escapes.
 
 #### Scenario: A native supervision command fails
 
@@ -26,17 +32,18 @@ NOT escape as an unhandled exception.
 
 ### Requirement: Lifecycle state is classified when its selector or journal is corrupt
 
-`status` and `installed_names` SHALL report a corrupt generation selector as
-an `invalid` state, and the journal reader SHALL raise one `InstallError`
-naming the journal when its `state` or `phase` is not a string. The next step
-named for an `invalid` state SHALL be the repair action and not `doctor`.
+`status` SHALL report a corrupt generation selector as an `invalid` state,
+`installed_names` SHALL treat that selector as not installed, and the journal
+reader SHALL raise one `InstallError` naming the journal when its `state` or
+`phase` is not a string. The next step named for an `invalid` state SHALL NOT
+be `doctor`.
 
 #### Scenario: The generation selector or journal is corrupt
 
 - **WHEN** the generation selector cannot be decoded or names a missing
   generation, or the journal's `state` or `phase` is a JSON array
-- **THEN** `status` and `installed_names` report an `invalid` state and the
-  journal reader raises one `InstallError` naming the journal
+- **THEN** `status` reports an `invalid` state, `installed_names` returns
+  false, and the journal reader raises one `InstallError` naming the journal
 - **AND** the next step returned is not `doctor`.
 
 ### Requirement: Lifecycle validators reject undecodable paths, temporaries and anchors before use

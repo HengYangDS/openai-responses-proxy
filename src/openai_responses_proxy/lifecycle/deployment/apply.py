@@ -76,16 +76,21 @@ def closing_prepared(payload: transaction.PayloadTransaction, operation: str) ->
                 f"{operation} failed: {errors.failure_summary(failure)}; "
                 f"prepared payload cleanup failed: {errors.failure_summary(cleanup_error)}"
             )
-            combined = (
-                type(failure)(message)
-                if isinstance(failure, errors.InstallError)
-                else errors.InstallError(message)
-            )
-            if isinstance(failure, errors.ProductError):
-                combined.code = failure.code
-                combined.next_command = failure.next_command
-            raise combined from cleanup_error
+            raise _combined_failure(failure, message) from cleanup_error
         raise
+
+
+def _combined_failure(failure: BaseException, message: str) -> errors.InstallError:
+    """Report a secondary failure under the original error's class and next action."""
+    combined = (
+        type(failure)(message)
+        if isinstance(failure, errors.InstallError)
+        else errors.InstallError(message)
+    )
+    if isinstance(failure, errors.ProductError):
+        combined.code = failure.code
+        combined.next_command = failure.next_command
+    return combined
 
 
 def install(
@@ -259,7 +264,7 @@ def _upgrade(
     except UnknownDeploymentOutcome as exc:
         try:
             payload.preserve_for_recovery(str(exc))
-        except errors.InstallError as preserve_error:
+        except BaseException as preserve_error:
             raise UnknownDeploymentOutcome(
                 f"{exc}; preserving the recovery record also failed: "
                 f"{errors.failure_summary(preserve_error)}"
@@ -272,9 +277,11 @@ def _upgrade(
                     "successor committed but native supervisor rebind failed; "
                     f"failure: {errors.failure_summary(upgrade_error)}"
                 )
-            except errors.InstallError as preserve_error:
+            except BaseException as preserve_error:
                 unknown = UnknownDeploymentOutcome(
-                    "successor committed but native supervisor recovery is unconfirmed"
+                    "successor committed but native supervisor recovery is unconfirmed; "
+                    f"rebind failure: {errors.failure_summary(upgrade_error)}; "
+                    f"preserve failure: {errors.failure_summary(preserve_error)}"
                 )
                 raise unknown from preserve_error
             raise UnknownDeploymentOutcome(
@@ -296,14 +303,21 @@ def _upgrade(
                     f"handoff failure: {errors.failure_summary(upgrade_error)}; "
                     f"proof failure: {errors.failure_summary(proof_error)}"
                 )
-                payload.preserve_for_recovery(str(unknown))
+                try:
+                    payload.preserve_for_recovery(str(unknown))
+                except BaseException as preserve_error:
+                    raise UnknownDeploymentOutcome(
+                        f"{unknown}; preserving the recovery record also failed: "
+                        f"{errors.failure_summary(preserve_error)}"
+                    ) from preserve_error
                 raise unknown from proof_error
         try:
             payload.rollback()
-        except errors.InstallError as rollback_error:
-            raise errors.InstallError(
+        except BaseException as rollback_error:
+            raise _combined_failure(
+                upgrade_error,
                 f"upgrade failed: {errors.failure_summary(upgrade_error)}; "
-                f"rollback also failed: {errors.failure_summary(rollback_error)}"
+                f"rollback also failed: {errors.failure_summary(rollback_error)}",
             ) from rollback_error
         raise
     payload.finalize(runtime)

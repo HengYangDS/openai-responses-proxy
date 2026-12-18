@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import os
 import uuid
 from dataclasses import dataclass
@@ -134,24 +135,38 @@ def project(command_path: Path, target: Path, previous: Snapshot | None = None) 
     if state == "foreign" and not _matches_snapshot(command_path, previous):
         raise errors.InstallError("command path is occupied by another owner")
     previous_path = Path(previous.path) if previous is not None else command_path
-    if previous is not None and previous_path != command_path and previous.state == "owned":
-        _remove_snapshot(previous_path, previous)
+    owned_previous = (
+        previous
+        if previous is not None and previous_path != command_path and previous.state == "owned"
+        else None
+    )
     if state == "owned":
+        if owned_previous is not None:
+            _remove_snapshot(previous_path, owned_previous)
         return
+    temporary = command_path.with_name(f".{command_path.name}.tmp-{os.getpid()}-{uuid.uuid4().hex}")
+    removed_previous = False
     try:
         command_path.parent.mkdir(parents=True, exist_ok=True)
-    except OSError as exc:
-        raise errors.InstallError("native command projection failed") from exc
-    temporary = command_path.with_name(f".{command_path.name}.tmp-{os.getpid()}-{uuid.uuid4().hex}")
-    try:
         temporary.symlink_to(target)
+        if owned_previous is not None:
+            _remove_snapshot(previous_path, owned_previous)
+            removed_previous = True
         temporary.replace(command_path)
-    except OSError as exc:
-        if previous is not None and previous_path != command_path and previous.state == "owned":
-            _restore_snapshot(previous_path, Path(previous.target), previous)
-        raise errors.InstallError("native command projection failed") from exc
+    except (OSError, errors.InstallError) as exc:
+        detail = errors.failure_summary(exc)
+        if removed_previous and owned_previous is not None:
+            try:
+                _restore_snapshot(previous_path, Path(owned_previous.target), owned_previous)
+            except errors.InstallError as restore_error:
+                raise errors.InstallError(
+                    f"native command projection failed: {detail}; "
+                    "restoring the previous command link also failed: "
+                    f"{errors.failure_summary(restore_error)}"
+                ) from restore_error
+        raise errors.InstallError(f"native command projection failed: {detail}") from exc
     finally:
-        temporary.unlink(missing_ok=True)
+        _discard_temporary(temporary)
     if _classify(command_path, target)[0] != "owned":
         raise errors.InstallError("native command projection ownership is unproved")
 
@@ -276,6 +291,12 @@ def _restore_snapshot(command_path: Path, target: Path, previous: Snapshot) -> N
     except OSError as exc:
         raise errors.InstallError("native command restoration failed") from exc
     finally:
+        _discard_temporary(temporary)
+
+
+def _discard_temporary(temporary: Path) -> None:
+    """Remove one temporary link without replacing the failure that left it."""
+    with contextlib.suppress(OSError):
         temporary.unlink(missing_ok=True)
 
 
