@@ -144,24 +144,31 @@ class Exchange(Protocol):
         self, body: bytes | None = None, *, deadline: float | None = None
     ) -> UpstreamResponse:
         """Open the current attempt within an optional existing deadline."""
+        ...
 
     def log(self, event: str, detail: str = "") -> None:
         """Record a bounded request event."""
+        ...
 
     def input_variant_accepted(self) -> None:
         """Record accepted input-variant recovery."""
+        ...
 
     def input_variant_exhausted(self, detail: str) -> None:
         """Record exhausted input-variant recovery."""
+        ...
 
     def prepare_provider_bound_degradation(self) -> bool:
         """Project a degraded attempt body if it would replace any encrypted agent task."""
+        ...
 
     def apply_provider_bound_degradation(self) -> bool:
         """Make the prepared degraded body the exchange's one degraded attempt."""
+        ...
 
     def provider_bound_accepted(self) -> None:
         """Record the degraded attempt accepted upstream."""
+        ...
 
 
 def send_payload(
@@ -238,6 +245,30 @@ def relay_sse(exchange: Exchange, response: UpstreamResponse) -> None:
         if degraded_in_stream:
             exchange.provider_bound_accepted()
 
+    def relay_http_error(error: urllib.error.HTTPError) -> None:
+        """Relay an HTTP error raised by the degraded-attempt reopen before a stream."""
+        try:
+            payload = upstream_transport.read_body(
+                cast("UpstreamResponse", error), exchange.deadline, MAX_RESPONSES_JSON_BYTES
+            )
+            status_code, headers = error.code, error.headers
+        except Exception:  # noqa: BLE001 upstream-outcome
+            exchange.handler.close_connection = True
+            exchange.log("sse_degraded_reopen_error_body_unreadable")
+            return
+        finally:
+            error.close()
+        classification = telemetry.classify_upstream_failure(status_code, payload, "", exact=False)
+        telemetry.record_upstream_classification(classification)
+        relay_error(exchange.handler, status_code, headers, payload)
+        exchange.log(
+            "sse_degraded_reopen_http_error",
+            f"status={status_code} bytes={len(payload)} ",
+        )
+
+    will_degrade = (
+        not exchange.used_input_variant_dialogue and exchange.prepare_provider_bound_degradation()
+    )
     try:
         result = sse.relay(
             exchange.handler,
@@ -245,17 +276,15 @@ def relay_sse(exchange: Exchange, response: UpstreamResponse) -> None:
             exchange.handler.path,
             exchange.request_id,
             reopen=None if exchange.used_input_variant_dialogue else reopen,
-            degrade=(
-                degrade
-                if not exchange.used_input_variant_dialogue
-                and exchange.prepare_provider_bound_degradation()
-                else None
-            ),
+            degrade=degrade if will_degrade else None,
             send_headers=lambda delivered: _send_stream_headers(exchange.handler, delivered),
             accepted=accepted,
             deadline=exchange.deadline,
+            relay_http_error=relay_http_error if will_degrade else None,
         )
         stream = result["result"]
+        if result.get("http_relayed"):
+            return
         if (
             result["pre_content_exhausted"]
             and stream is not None
@@ -510,4 +539,5 @@ def relay_responses_json(exchange: Exchange, response: UpstreamResponse) -> None
     send_payload(exchange.handler, response.status, payload)
     telemetry.record_counter("responses_completed")
     exchange.input_variant_accepted()
+    exchange.provider_bound_accepted()
     exchange.log("json_terminal", f"status={status} ")

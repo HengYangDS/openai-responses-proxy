@@ -375,6 +375,37 @@ class DegradedAgentProjectionContracts:
         assert second.body == first_body
         assert second.metrics.omission_markers == 0
 
+    def test_default_projection_keeps_phase_before_content_in_envelope(self) -> None:
+        item = {
+            "type": "agent_message",
+            "author": "/root",
+            "recipient": "/root/reviewer",
+            "content": [{"type": "input_text", "text": "done"}],
+        }
+        result = rewrite.sanitize_responses_body(self._body(item))
+        projected = json.loads(cast("bytes", result.body))["input"][0]
+        assert list(projected.keys()) == ["type", "role", "phase", "content"]
+        assert projected["phase"] == "commentary"
+
+    def test_degraded_projection_replaces_every_encrypted_task(self) -> None:
+        items = [
+            {
+                "type": "agent_message",
+                "author": "/root",
+                "recipient": f"/root/worker-{index}",
+                "content": [{"type": "encrypted_content", "encrypted_content": f"task-{index}"}],
+            }
+            for index in range(2)
+        ]
+        body = json.dumps({"input": items}, separators=(",", ":")).encode()
+        result = rewrite.sanitize_responses_body(body, degrade_encrypted_agents=True)
+        out = cast("bytes", result.body)
+        assert b"task-0" not in out
+        assert b"task-1" not in out
+        assert out.count(self._MARKER.encode()) == 2
+        assert result.metrics.encrypted_blocks == 2
+        assert result.metrics.omission_markers == 2
+
     def test_degraded_projection_still_rejects_malformed_ciphertext(self) -> None:
         item = {
             "type": "agent_message",
