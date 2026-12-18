@@ -4,3 +4,9 @@
 # reason, fails the offline check. Removing an entry is what lets its pin move at the next refresh.
 
 [hold]
+node = "host-managed mise pin; admitted release moves with the toolchain Change, not this relay Change"
+uv = "host-managed mise pin; admitted release moves with the toolchain Change, not this relay Change"
+"cue-lang/cue" = "host-managed mise pin; admitted release moves with the toolchain Change, not this relay Change"
+"renovatebot/renovate" = "host-managed mise pin; admitted release moves with the toolchain Change, not this relay Change"
+"jdx/mise-action" = "host-managed GitHub Actions pin; admitted release moves with the toolchain Change, not this relay Change"
+"jdx/mise" = "host-managed GitHub Actions pin; admitted release moves with the toolchain Change, not this relay Change"
