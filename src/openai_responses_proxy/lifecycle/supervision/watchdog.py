@@ -125,7 +125,8 @@ def run(max_iterations: int | None = None) -> None:
                     executable = selected.executable
                 transaction = records.status(ctx)
             except errors.InstallError:
-                transaction = {"state": "invalid"}
+                transaction = None
+                available = True
                 _log("event=listener_start_refused reason=invalid_runtime_ownership")
             if transaction is not None and transaction.get("state") != "activated":
                 available = True

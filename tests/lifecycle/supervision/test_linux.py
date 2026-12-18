@@ -124,6 +124,7 @@ class TestLinuxLifecycle:
                 check=False,
                 text=True,
                 encoding="locale",
+                timeout=30.0,
             )
 
     def test_native_service_contract_never_persists_python_or_source_paths(self) -> None:
@@ -407,3 +408,18 @@ class TestLinuxLifecycle:
             ctx.executable,
             roles={serving_roles.WATCHDOG_MODE},
         )
+
+    def test_native_systemctl_command_timeout_is_a_product_error(
+        self, *, mocker: MockerFixture
+    ) -> None:
+        mocker.patch.object(linux.system_tools, "posix_tool", return_value="/usr/bin/systemctl")
+        run = mocker.patch.object(
+            linux.subprocess,
+            "run",
+            side_effect=linux.subprocess.TimeoutExpired(["systemctl"], 30.0),
+        )
+
+        with pytest.raises(errors.InstallError, match="systemctl user manager query timed out"):
+            linux._user_systemctl()
+
+        assert run.call_args.kwargs["timeout"] == 30.0
