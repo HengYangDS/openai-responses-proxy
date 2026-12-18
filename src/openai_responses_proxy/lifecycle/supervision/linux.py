@@ -107,7 +107,9 @@ def _install_systemd(ctx: runtime_spec.NativeRuntimeContext, systemctl: str) -> 
     service = f"{ctx.service_id}.service"
     unit.parent.mkdir(parents=True, exist_ok=True)
     unit.write_text(render_unit(ctx), encoding="utf-8")
-    subprocess.run([systemctl, "--user", "daemon-reload"], check=True)
+    reloaded = subprocess.run([systemctl, "--user", "daemon-reload"], check=False)
+    if reloaded.returncode != 0:
+        raise errors.InstallError(f"systemctl daemon-reload failed (exit {reloaded.returncode})")
     enabled = subprocess.run(
         [systemctl, "--user", "enable", str(unit)],
         capture_output=True,

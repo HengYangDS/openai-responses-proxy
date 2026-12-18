@@ -103,7 +103,13 @@ def write_projection(
             mode=0o755 if blob.mode == "100755" else 0o644,
             root=install,
         )
-        if digest.sha256_file(target) != blob.sha256:
+        try:
+            observed = digest.sha256_file(target)
+        except OSError as exc:
+            raise errors.InstallError(
+                f"installed payload digest read failed: {blob.path}{errors.os_error_detail(exc)}"
+            ) from exc
+        if observed != blob.sha256:
             raise errors.InstallError(f"installed payload digest mismatch: {blob.path}")
     owned_files.write_bytes(
         install / inventory.MANIFEST_FILENAME,
@@ -140,4 +146,6 @@ def prewarm(ctx: runtime_context.RuntimeContext) -> None:
     try:
         completed.check_returncode()
     except subprocess.CalledProcessError as exc:
-        raise errors.InstallError("native bundle prewarm failed") from exc
+        raise errors.InstallError(
+            f"native bundle prewarm failed (exit {completed.returncode})"
+        ) from exc

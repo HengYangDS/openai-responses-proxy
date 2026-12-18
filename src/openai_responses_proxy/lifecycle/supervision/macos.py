@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 from typing import cast
+from xml.parsers.expat import ExpatError
 
 from openai_responses_proxy import errors
 from openai_responses_proxy.lifecycle import owned_files
@@ -163,7 +164,7 @@ def _carrier(ctx: runtime_spec.NativeServiceContext) -> tuple[bytes, str] | None
     try:
         content = target.read_bytes()
         payload = plistlib.loads(content)
-    except (OSError, ValueError, TypeError, plistlib.InvalidFileException) as exc:
+    except (OSError, ValueError, TypeError, ExpatError, plistlib.InvalidFileException) as exc:
         raise errors.InstallError("macOS launch-agent carrier is invalid") from exc
     arguments = payload.get("ProgramArguments") if isinstance(payload, dict) else None
     environment = payload.get("EnvironmentVariables") if isinstance(payload, dict) else None
@@ -251,13 +252,20 @@ def install(ctx: runtime_spec.NativeRuntimeContext) -> None:
     if _carrier(ctx) != previous_carrier:
         raise errors.InstallError("macOS launch-agent carrier changed before replacement")
 
-    Path(ctx.log_dir).mkdir(mode=0o700, parents=True, exist_ok=True)
+    try:
+        Path(ctx.log_dir).mkdir(mode=0o700, parents=True, exist_ok=True)
+    except OSError as exc:
+        raise errors.InstallError(
+            f"macOS launch-agent log directory is unavailable{errors.os_error_detail(exc)}"
+        ) from exc
     owned_files.write_bytes(Path(plist), render_plist(ctx).encode(), root=Path(ctx.user_home))
-    subprocess.run(
+    linted = subprocess.run(
         [_native_tool("plutil"), "-lint", plist],
-        check=True,
+        check=False,
         stdout=subprocess.DEVNULL,
     )
+    if linted.returncode != 0:
+        raise errors.InstallError(f"plutil -lint failed (exit {linted.returncode})")
     bootstrap = subprocess.run(
         [_native_tool("launchctl"), "bootstrap", target, plist],
         capture_output=True,

@@ -8,7 +8,9 @@ import json
 import re
 import subprocess
 import tarfile
+import tempfile
 import weakref
+import zlib
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
@@ -246,10 +248,21 @@ def admit(asset: Path, *, trust_anchor: Path) -> VerifiedArtifact:
     ):
         if not path.is_file():
             raise errors.InstallError(f"release {label} is unavailable")
-    checksums = checksums_path.read_bytes()
-    _verify_signature(checksums, signature_path, anchor)
-    archive_bytes = archive.read_bytes()
-    manifest_bytes = manifest_path.read_bytes()
+    try:
+        checksums = checksums_path.read_bytes()
+        anchor_bytes = anchor.read_bytes()
+    except OSError as exc:
+        raise errors.InstallError(
+            f"release assets could not be read{errors.os_error_detail(exc)}"
+        ) from exc
+    _verify_signature(checksums, signature_path, anchor, anchor_bytes)
+    try:
+        archive_bytes = archive.read_bytes()
+        manifest_bytes = manifest_path.read_bytes()
+    except OSError as exc:
+        raise errors.InstallError(
+            f"release assets could not be read{errors.os_error_detail(exc)}"
+        ) from exc
     checksum_map = _parse_checksums(checksums)
     expected = {
         archive.name: hashlib.sha256(archive_bytes).hexdigest(),
@@ -267,7 +280,7 @@ def admit(asset: Path, *, trust_anchor: Path) -> VerifiedArtifact:
         "archive": archive.name,
         "archive_sha256": expected[archive.name],
         "checksum_manifest_sha256": hashlib.sha256(checksums).hexdigest(),
-        "trust_anchor_sha256": hashlib.sha256(anchor.read_bytes()).hexdigest(),
+        "trust_anchor_sha256": hashlib.sha256(anchor_bytes).hexdigest(),
         "serving_files": [blob.path for blob in blobs],
         "serving_payload_sha256": inventory.validated_serving_payload_sha256(
             {blob.path: blob.sha256 for blob in blobs}
@@ -292,43 +305,59 @@ def admit(asset: Path, *, trust_anchor: Path) -> VerifiedArtifact:
     return mint(blobs, receipt, sidecar)
 
 
-def _verify_signature(content: bytes, signature: Path, trust_anchor: Path) -> None:
+def _verify_signature(
+    content: bytes,
+    signature: Path,
+    trust_anchor: Path,
+    anchor_bytes: bytes | None = None,
+) -> None:
+    if anchor_bytes is None:
+        try:
+            anchor_bytes = trust_anchor.read_bytes()
+        except OSError as exc:
+            raise errors.InstallError("release trust anchor is unavailable") from exc
     ssh_keygen = system_tools.ssh_keygen()
-    found = subprocess.run(
-        [
-            ssh_keygen,
-            "-Y",
-            "find-principals",
-            "-s",
-            str(signature),
-            "-f",
-            str(trust_anchor),
-        ],
-        input=content,
-        capture_output=True,
-        check=False,
-    )
-    principals = tuple(line for line in found.stdout.decode(errors="replace").splitlines() if line)
-    if found.returncode or len(principals) != 1:
-        raise errors.InstallError("release signature has no unique authorized principal")
-    verified = subprocess.run(
-        [
-            ssh_keygen,
-            "-Y",
-            "verify",
-            "-f",
-            str(trust_anchor),
-            "-I",
-            principals[0],
-            "-n",
-            _NAMESPACE,
-            "-s",
-            str(signature),
-        ],
-        input=content,
-        capture_output=True,
-        check=False,
-    )
+    with tempfile.TemporaryDirectory() as directory:
+        materialised = Path(directory) / "allowed-signers"
+        materialised.write_bytes(anchor_bytes)
+        materialised.chmod(0o600)
+        found = subprocess.run(
+            [
+                ssh_keygen,
+                "-Y",
+                "find-principals",
+                "-s",
+                str(signature),
+                "-f",
+                str(materialised),
+            ],
+            input=content,
+            capture_output=True,
+            check=False,
+        )
+        principals = tuple(
+            line for line in found.stdout.decode(errors="replace").splitlines() if line
+        )
+        if found.returncode or len(principals) != 1:
+            raise errors.InstallError("release signature has no unique authorized principal")
+        verified = subprocess.run(
+            [
+                ssh_keygen,
+                "-Y",
+                "verify",
+                "-f",
+                str(materialised),
+                "-I",
+                principals[0],
+                "-n",
+                _NAMESPACE,
+                "-s",
+                str(signature),
+            ],
+            input=content,
+            capture_output=True,
+            check=False,
+        )
     if verified.returncode:
         raise errors.InstallError("release signature verification failed")
 
@@ -439,6 +468,6 @@ def _archive_blobs(archive: bytes, document: JsonObject) -> tuple[ArtifactFile, 
                         content=content,
                     )
                 )
-    except (tarfile.TarError, OSError, EOFError) as exc:
+    except (tarfile.TarError, OSError, EOFError, zlib.error) as exc:
         raise errors.InstallError("release archive is malformed") from exc
     return tuple(sorted(blobs, key=lambda blob: blob.path))

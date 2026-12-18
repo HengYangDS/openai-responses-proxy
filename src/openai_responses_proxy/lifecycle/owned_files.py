@@ -60,6 +60,7 @@ def canonical_relative(value: object, label: str) -> str:
         or relative.as_posix() != value
         or value.endswith("/")
         or "\\" in value
+        or "\x00" in value
         or any(part in {"", ".", ".."} for part in value.split("/"))
     ):
         raise errors.InstallError(f"{label} path is not canonical: {value!r}")
@@ -183,9 +184,16 @@ def stale_temporary_target(entry: Path) -> str | None:
     if written is None:
         return None
     target = written["target"]
-    if not isinstance(target, str) or stat.S_ISREG(entry.lstat().st_mode) is False:
+    if not isinstance(target, str):
         return None
-    if psutil.pid_exists(int(written["pid"])):
+    try:
+        metadata = entry.lstat()
+    except OSError:
+        return None
+    if not stat.S_ISREG(metadata.st_mode):
+        return None
+    pid = int(written["pid"])
+    if pid > 2**31 - 1 or psutil.pid_exists(pid):
         return None
     return target
 
@@ -225,7 +233,12 @@ def read_canonical_json(
 def _real_parent(target: Path, root: Path) -> None:
     if root.is_symlink():
         raise errors.InstallError("installed payload root is a symlink")
-    root.mkdir(parents=True, exist_ok=True)
+    try:
+        root.mkdir(parents=True, exist_ok=True)
+    except OSError as exc:
+        raise errors.InstallError(
+            f"installed payload root is unavailable{errors.os_error_detail(exc)}"
+        ) from exc
     if root.is_symlink() or not root.is_dir():
         raise errors.InstallError("installed payload root is not a real directory")
     current = root
@@ -238,8 +251,14 @@ def _real_parent(target: Path, root: Path) -> None:
         try:
             metadata = current.lstat()
         except FileNotFoundError:
-            current.mkdir()
-            metadata = current.lstat()
+            try:
+                current.mkdir()
+                metadata = current.lstat()
+            except OSError as exc:
+                raise errors.InstallError(
+                    f"owned path ancestor is unavailable: {target.relative_to(root)}"
+                    f"{errors.os_error_detail(exc)}"
+                ) from exc
         if stat.S_ISLNK(metadata.st_mode):
             raise errors.InstallError(
                 f"owned path has a symlink ancestor: {target.relative_to(root)}"

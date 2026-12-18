@@ -57,22 +57,31 @@ def purge_owned_files(root: Path, files: Mapping[str, str]) -> tuple[str, ...]:
         if not target.exists() and not target.is_symlink():
             continue
         target = owned_files.regular_file(root, relative, "installed payload purge")
-        captured = _disposal_identity(root, target)
-        if digest.sha256_file(target) != expected or _disposal_identity(root, target) != captured:
+        try:
+            captured = _disposal_identity(root, target)
+            actual = digest.sha256_file(target)
+            after = _disposal_identity(root, target)
+        except OSError as exc:
+            raise _disposal_failure(relative, exc) from exc
+        if actual != expected or after != captured:
             raise errors.InstallError(f"installed payload purge identity changed: {relative}")
         remaining_files[relative] = captured
     for relative in sorted(
         remaining_files, key=lambda value: (-len(PurePosixPath(value).parts), value)
     ):
         target = owned_files.regular_file(root, relative, "installed payload purge")
-        if (
-            _disposal_identity(root, target) != remaining_files[relative]
-            or hashlib.sha256(
-                owned_files.read_bytes(target, root=root, label="installed payload purge")
-            ).hexdigest()
-            != files[relative]
-            or _disposal_identity(root, target) != remaining_files[relative]
-        ):
+        try:
+            unchanged = (
+                _disposal_identity(root, target) == remaining_files[relative]
+                and hashlib.sha256(
+                    owned_files.read_bytes(target, root=root, label="installed payload purge")
+                ).hexdigest()
+                == files[relative]
+                and _disposal_identity(root, target) == remaining_files[relative]
+            )
+        except OSError as exc:
+            raise _disposal_failure(relative, exc) from exc
+        if not unchanged:
             raise errors.InstallError(f"installed payload purge identity changed: {relative}")
         try:
             target.unlink()
@@ -177,7 +186,7 @@ def verify_payload_manifest(ctx: runtime_context.RuntimeContext) -> tuple[bool, 
     """Verify the installed executable and its payload manifest."""
     try:
         manifest = json.loads(payload_manifest_path(ctx).read_text(encoding="utf-8"))
-    except OSError, json.JSONDecodeError:
+    except OSError, UnicodeError, json.JSONDecodeError:
         return False, "installed payload manifest is unavailable"
     if (
         not isinstance(manifest, dict)
@@ -208,16 +217,10 @@ def verify_payload_manifest(ctx: runtime_context.RuntimeContext) -> tuple[bool, 
             return False, "manifest file set mismatch"
     except errors.InstallError as exc:
         return False, str(exc)
-    if sorted(files) != sorted(expected_files):
-        return False, "manifest file set mismatch"
     if sorted(serving_files) != sorted(expected_files):
         return False, "manifest serving file set mismatch"
     for relative, expected in files.items():
-        if (
-            not isinstance(relative, str)
-            or not isinstance(expected, str)
-            or len(expected) != digest.SHA256_HEX_LENGTH
-        ):
+        if not isinstance(expected, str) or len(expected) != digest.SHA256_HEX_LENGTH:
             return False, f"invalid digest: {relative}"
         try:
             actual = digest.sha256_file(Path(ctx.payload_dir, *relative.split("/")))
