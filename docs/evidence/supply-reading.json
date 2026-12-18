@@ -485,9 +485,7 @@
     {
       "pin": "uv.lock",
       "source": "uv lock --upgrade --dry-run under its own age",
-      "lock_moves": [
-        "Update markdown-it-py v4.3.0 -> v4.4.0"
-      ],
+      "lock_moves": ["Update markdown-it-py v4.3.0 -> v4.4.0"],
       "move": true,
       "held": false,
       "error": ""
@@ -495,9 +493,7 @@
     {
       "pin": "package-lock.json",
       "source": "npm update --package-lock-only on a copy, its own age",
-      "lock_moves": [
-        "brace-expansion 5.1.4 -> 5.1.5"
-      ],
+      "lock_moves": ["brace-expansion 5.1.4 -> 5.1.5"],
       "move": true,
       "held": false,
       "error": ""
