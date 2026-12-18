@@ -311,7 +311,9 @@ class ProviderBoundStreamRecoveryContracts(InputTransportFixture):
             handler, DirectResponse(), "/v1/responses", 1, reopen=reopen, degrade=degrade
         )
 
-        assert result["result"]["detail"] == "deadline"
+        stream = result["result"]
+        assert stream is not None
+        assert stream["detail"] == "deadline"
         degrade.assert_not_called()
         reopen.assert_not_called()
 

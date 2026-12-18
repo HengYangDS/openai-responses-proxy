@@ -283,7 +283,7 @@ def relay_sse(exchange: Exchange, response: UpstreamResponse) -> None:
             relay_http_error=relay_http_error if will_degrade else None,
         )
         stream = result["result"]
-        if result.get("http_relayed"):
+        if result.get("http_relayed") is True:
             return
         if (
             result["pre_content_exhausted"]
