@@ -187,7 +187,9 @@ def _agent_ciphertext(item: JsonObject) -> int:
     return len(ciphertext)
 
 
-def _project_agent_message(item: JsonObject) -> tuple[JsonObject, dict[str, int]]:
+def _project_agent_message(
+    item: JsonObject, *, degrade_encrypted: bool = False
+) -> tuple[JsonObject, dict[str, int]]:
     _unknown_fields(item, _AGENT_FIELDS, "unknown_agent_message_field")
     author, recipient = item.get("author"), item.get("recipient")
     phase = item.get("phase", "commentary")
@@ -200,7 +202,7 @@ def _project_agent_message(item: JsonObject) -> tuple[JsonObject, dict[str, int]
     content, _changed, encrypted, markers = project_assistant_text(
         item.get("content"), encrypted_marker=True, root_ciphertext=root_ciphertext
     )
-    if ciphertext:
+    if ciphertext and not degrade_encrypted:
         native = {
             key: value
             for key, value in item.items()
@@ -215,8 +217,8 @@ def _project_agent_message(item: JsonObject) -> tuple[JsonObject, dict[str, int]
     return {
         "type": "message",
         "role": "assistant",
-        "phase": phase,
         "content": header + "\n" + content,
+        "phase": phase,
     }, {
         "changed": 1,
         "item_ids": int("id" in item),
@@ -467,6 +469,8 @@ def _project_tool_catalog(item: JsonObject) -> tuple[JsonObject, dict[str, int]]
 
 def project_input(
     items: list[object],
+    *,
+    degrade_encrypted_agents: bool = False,
 ) -> tuple[list[object], dict[str, int], item_policy.InputDependencies]:
     """Normalize one sequence while preserving exact tool and delivery dependencies."""
     relationships = item_policy.ToolRelationships()
@@ -513,7 +517,7 @@ def project_input(
         elif strategy is item_policy.ProjectionStrategy.MESSAGE:
             projection = _project_message(item)
         elif strategy is item_policy.ProjectionStrategy.AGENT_MESSAGE:
-            projection = _project_agent_message(item)
+            projection = _project_agent_message(item, degrade_encrypted=degrade_encrypted_agents)
         elif strategy is item_policy.ProjectionStrategy.CALL:
             projection = _project_call(item, relationships)
         elif (

@@ -198,9 +198,9 @@ class TestProxyTransport(LoopbackTransportFixture):
 
         assert json.loads(received[0]) == {**json.loads(body), "store": False}
 
-    def test_rejected_encrypted_delegation_keeps_its_required_task_payload(self) -> None:
-        rejection = b'{"error":{"type":"invalid_request_error","code":"invalid_encrypted_content"}}'
-        request_body = json.dumps(
+    @staticmethod
+    def _encrypted_delegation_body() -> bytes:
+        return json.dumps(
             {
                 "model": "gpt-6-astra",
                 "stream": False,
@@ -219,20 +219,48 @@ class TestProxyTransport(LoopbackTransportFixture):
             separators=(",", ":"),
         ).encode()
 
-        with running_proxy(
-            [(400, rejection), (200, b'{"id":"resp_unrelated","status":"completed","output":[]}')]
-        ) as (
-            port,
-            received,
-        ):
-            with pytest.raises(urllib.error.HTTPError) as raised:
-                request(port, request_body)
-            with raised.value:
-                assert raised.value.code == 400
-                assert raised.value.read() == rejection
+    _ENCRYPTED_REJECTION = (
+        b'{"error":{"type":"invalid_request_error","code":"invalid_encrypted_content"}}'
+    )
 
-        assert len(received) == 1
+    def test_rejected_encrypted_delegation_degrades_once_with_explicit_marker(self) -> None:
+        success = b'{"id":"resp_degraded","status":"completed","output":[]}'
+        request_body = self._encrypted_delegation_body()
+        captures: list[dict[str, object]] = []
+
+        with (
+            running_proxy(
+                [(400, self._ENCRYPTED_REJECTION), (200, success)], captures=captures
+            ) as (port, received),
+            request(port, request_body) as response,
+        ):
+            assert response.status == 200
+            assert response.read() == success
+
+        assert len(received) == 2
+        first, second = (json.loads(body) for body in received)
         assert b"task-payload" in received[0]
+        assert b"task-payload" not in received[1]
+        assert first["input"] == json.loads(request_body)["input"]
+        assert second["input"] == [
+            {
+                "type": "message",
+                "role": "assistant",
+                "content": (
+                    '{"type":"agent_message","author":"/root","recipient":"/root/reviewer"}'
+                    "\nMessage Type: NEW_TASK\nPayload:\n"
+                    "[opaque provider content omitted: not portable across providers]"
+                ),
+                "phase": "commentary",
+            }
+        ]
+        first_headers = cast("dict[str, str]", captures[0]["headers"])
+        second_headers = cast("dict[str, str]", captures[1]["headers"])
+        assert {
+            key: value for key, value in first_headers.items() if key.lower() != "content-length"
+        } == {
+            key: value for key, value in second_headers.items() if key.lower() != "content-length"
+        }
         snapshot = telemetry.status(
             release="test",
             serving_payload_sha256=None,
@@ -241,7 +269,66 @@ class TestProxyTransport(LoopbackTransportFixture):
             runtime_identity={},
         )
         classifications = cast("dict[str, int]", snapshot["upstream_classifications"])
+        counters = cast("dict[str, int]", snapshot["counters"])
         assert classifications["provider_bound_encrypted_content"] == 1
+        assert counters["provider_bound_content_recovery_attempts"] == 1
+        assert counters["provider_bound_content_recovery_accepted"] == 1
+
+    def test_degraded_encrypted_delegation_refused_again_is_relayed_without_another_attempt(
+        self,
+    ) -> None:
+        request_body = self._encrypted_delegation_body()
+        success = b'{"id":"resp_unrelated","status":"completed","output":[]}'
+
+        with running_proxy(
+            [(400, self._ENCRYPTED_REJECTION), (400, self._ENCRYPTED_REJECTION), (200, success)]
+        ) as (port, received):
+            with pytest.raises(urllib.error.HTTPError) as raised:
+                request(port, request_body)
+            with raised.value:
+                assert raised.value.code == 400
+                assert raised.value.read() == self._ENCRYPTED_REJECTION
+
+        assert len(received) == 2
+        assert b"task-payload" in received[0]
+        assert b"task-payload" not in received[1]
+        snapshot = telemetry.status(
+            release="test",
+            serving_payload_sha256=None,
+            release_receipt_sha256=None,
+            admission={},
+            runtime_identity={},
+        )
+        classifications = cast("dict[str, int]", snapshot["upstream_classifications"])
+        counters = cast("dict[str, int]", snapshot["counters"])
+        assert classifications["provider_bound_encrypted_content"] == 2
+        assert counters["provider_bound_content_recovery_attempts"] == 1
+        assert counters["provider_bound_content_recovery_accepted"] == 0
+
+    def test_encrypted_refusal_without_an_encrypted_agent_task_is_relayed_once(self) -> None:
+        body = b'{"stream":false,"input":[{"type":"message","role":"user","content":"hello"}]}'
+        success = b'{"id":"resp_unrelated","status":"completed","output":[]}'
+
+        with running_proxy([(400, self._ENCRYPTED_REJECTION), (200, success)]) as (
+            port,
+            received,
+        ):
+            with pytest.raises(urllib.error.HTTPError) as raised:
+                request(port, body)
+            with raised.value:
+                assert raised.value.code == 400
+                assert raised.value.read() == self._ENCRYPTED_REJECTION
+
+        assert len(received) == 1
+        snapshot = telemetry.status(
+            release="test",
+            serving_payload_sha256=None,
+            release_receipt_sha256=None,
+            admission={},
+            runtime_identity={},
+        )
+        counters = cast("dict[str, int]", snapshot["counters"])
+        assert counters["provider_bound_content_recovery_attempts"] == 0
 
     def test_response_failed_final_recovery_retains_the_current_tool_pair(
         self, *, mocker: MockerFixture

@@ -154,6 +154,15 @@ class Exchange(Protocol):
     def input_variant_exhausted(self, detail: str) -> None:
         """Record exhausted input-variant recovery."""
 
+    def prepare_provider_bound_degradation(self) -> bool:
+        """Project a degraded attempt body if it would replace any encrypted agent task."""
+
+    def apply_provider_bound_degradation(self) -> bool:
+        """Make the prepared degraded body the exchange's one degraded attempt."""
+
+    def provider_bound_accepted(self) -> None:
+        """Record the degraded attempt accepted upstream."""
+
 
 def send_payload(
     handler: BaseHTTPRequestHandler,
@@ -214,9 +223,20 @@ def _send_stream_headers(handler: BaseHTTPRequestHandler, response: UpstreamResp
 
 def relay_sse(exchange: Exchange, response: UpstreamResponse) -> None:
     """Relay one Responses SSE stream with bounded pre-content recovery."""
+    degraded_in_stream = False
 
     def reopen(deadline: float) -> UpstreamResponse:
         return exchange.upstream(deadline=deadline)
+
+    def degrade() -> bool:
+        nonlocal degraded_in_stream
+        degraded_in_stream = exchange.apply_provider_bound_degradation()
+        return degraded_in_stream
+
+    def accepted() -> None:
+        exchange.input_variant_accepted()
+        if degraded_in_stream:
+            exchange.provider_bound_accepted()
 
     try:
         result = sse.relay(
@@ -225,8 +245,14 @@ def relay_sse(exchange: Exchange, response: UpstreamResponse) -> None:
             exchange.handler.path,
             exchange.request_id,
             reopen=None if exchange.used_input_variant_dialogue else reopen,
+            degrade=(
+                degrade
+                if not exchange.used_input_variant_dialogue
+                and exchange.prepare_provider_bound_degradation()
+                else None
+            ),
             send_headers=lambda delivered: _send_stream_headers(exchange.handler, delivered),
-            accepted=exchange.input_variant_accepted,
+            accepted=accepted,
             deadline=exchange.deadline,
         )
         stream = result["result"]

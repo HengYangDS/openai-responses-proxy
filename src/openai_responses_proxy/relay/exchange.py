@@ -18,6 +18,7 @@ from openai_responses_proxy.protocol import response as live_response
 from openai_responses_proxy.protocol.recovery import execution as execution_recovery
 from openai_responses_proxy.protocol.recovery import input as input_recovery
 from openai_responses_proxy.protocol.replay import items as item_policy
+from openai_responses_proxy.protocol.replay import projection as replay_projection
 from openai_responses_proxy.relay import cooldown
 from openai_responses_proxy.relay import downstream
 from openai_responses_proxy.relay import operational_log
@@ -112,6 +113,8 @@ class Exchange:
     used_input_variant_dialogue: bool = False
     input_variant_metrics: input_recovery.RecoveryMetrics | None = None
     used_capacity_recovery: bool = False
+    used_provider_bound_degradation: bool = False
+    _provider_bound_body: tuple[bytes, int] | None = field(default=None, repr=False)
     input_dependencies: item_policy.InputDependencies = field(
         default_factory=item_policy.InputDependencies
     )
@@ -164,6 +167,9 @@ class Exchange:
 
     def accepted_recovery(self) -> None:
         """Record the response-failure recovery strategy accepted upstream."""
+        if self.used_provider_bound_degradation:
+            self.provider_bound_accepted()
+            return
         if self.used_capacity_recovery:
             telemetry.record_counter("input_capacity_recovery_accepted")
             self.log("input_capacity_recovery_accepted")
@@ -209,6 +215,42 @@ class Exchange:
         telemetry.record_counter("input_variant_dialogue_recovery_exhausted")
         telemetry.record_failure("input_variant_dialogue_recovery_exhausted")
         self.log("input_variant_dialogue_recovery_exhausted", detail)
+
+    def prepare_provider_bound_degradation(self) -> bool:
+        """Project a degraded attempt body if it would replace any encrypted agent task."""
+        if self.used_provider_bound_degradation:
+            return False
+        # A serialized encrypted agent task always names its ciphertext field literally.
+        if b"encrypted_content" not in self.attempt_body and b"\\u" not in self.attempt_body:
+            return False
+        projection = replay_projection.sanitize_responses_body(
+            self.attempt_body, degrade_encrypted_agents=True
+        )
+        if projection.body is None or projection.metrics.omission_markers == 0:
+            return False
+        self._provider_bound_body = (projection.body, projection.metrics.omission_markers)
+        return True
+
+    def apply_provider_bound_degradation(self) -> bool:
+        """Make the prepared degraded body the exchange's one degraded attempt."""
+        if self._provider_bound_body is None:
+            return False
+        body, markers = self._provider_bound_body
+        self._provider_bound_body = None
+        self.used_provider_bound_degradation = True
+        previous_bytes = len(self.attempt_body)
+        self.attempt_body = body
+        telemetry.record_counter("provider_bound_content_recovery_attempts")
+        self.log(
+            "provider_bound_content_recovery",
+            f"omission_markers={markers} bytes={previous_bytes}->{len(body)} ",
+        )
+        return True
+
+    def provider_bound_accepted(self) -> None:
+        """Record the degraded attempt accepted upstream."""
+        telemetry.record_counter("provider_bound_content_recovery_accepted")
+        self.log("provider_bound_content_recovery_accepted")
 
 
 def _recover_input_variant(exchange: Exchange) -> bool:
@@ -312,6 +354,14 @@ def _recover_capacity(exchange: Exchange) -> bool:
     return True
 
 
+def _recover_provider_bound_degradation(exchange: Exchange) -> bool:
+    """Make one attempt with encrypted agent task bodies replaced by the omission marker."""
+    return (
+        exchange.prepare_provider_bound_degradation()
+        and exchange.apply_provider_bound_degradation()
+    )
+
+
 def _exhaust_response_failed(exchange: Exchange) -> None:
     telemetry.record_counter("response_failed_recovery_exhausted")
     telemetry.record_failure("response_failed_recovery_exhausted")
@@ -375,6 +425,10 @@ def _http_error(exchange: Exchange, error: urllib.error.HTTPError, attempt: int)
         )
         telemetry.record_counter("provider_rate_limits")
         exchange.log("provider_rate_limit", f"cooldown_seconds={seconds} ")
+    if classification == "provider_bound_encrypted_content" and (
+        _recover_provider_bound_degradation(exchange)
+    ):
+        return "retry"
     if exchange.used_capacity_recovery:
         telemetry.record_counter("input_capacity_recovery_rejected")
         telemetry.record_failure("input_capacity_recovery_rejected")

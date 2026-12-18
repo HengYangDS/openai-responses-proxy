@@ -82,7 +82,9 @@ def _finite_json_number(value: str) -> float:
     return number
 
 
-def sanitize_responses_body(raw: bytes) -> ProjectionResult:
+def sanitize_responses_body(
+    raw: bytes, *, degrade_encrypted_agents: bool = False
+) -> ProjectionResult:
     """Return portable request data and typed secret-free projection metrics."""
     try:
         payload = json.loads(
@@ -128,7 +130,8 @@ def sanitize_responses_body(raw: bytes) -> ProjectionResult:
                 _reject("empty_input")
         elif isinstance(raw_input, list):
             candidate["input"], metrics, input_dependencies = replay_input.project_input(
-                cast("list[object]", raw_input)
+                cast("list[object]", raw_input),
+                degrade_encrypted_agents=degrade_encrypted_agents,
             )
         else:
             _reject("invalid_input")

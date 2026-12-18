@@ -253,14 +253,20 @@ admission rules.
 
 Encrypted `agent_message` content is required control data, not disposable
 reasoning history. Preserve its native envelope and exact ciphertext for the
-selected upstream; never reduce a task to its visible routing header. The proxy
-does not decrypt messages or promise that another provider can decrypt them.
-An upstream `invalid_encrypted_content` response is relayed without replacing
-the task body and classified as `provider_bound_encrypted_content` in secret-free
-telemetry. This identifies the upstream refusal, not the origin of the ciphertext
-or a safe migration target. Shrinking recovery is unavailable for a request
-carrying a native agent message; it cannot discard the task and retry an empty
-continuation.
+selected upstream on the first attempt; never reduce a task to its visible
+routing header. The proxy does not decrypt messages or promise that another
+provider can decrypt them. A refusal that names `invalid_encrypted_content`
+before downstream commitment admits one degraded attempt: each encrypted agent
+task body is replaced by the explicit omission marker while its routing header
+remains, and the refusal is classified as `provider_bound_encrypted_content` in
+secret-free telemetry on both the HTTP and the stream path. A second refusal,
+a refusal after commitment, or a request with no encrypted agent task is
+relayed without another attempt. The transcript is untouched, so returning to
+a provider that can read the ciphertext restores full fidelity. The
+classification identifies the upstream refusal, not the origin of the
+ciphertext or a safe migration target. Shrinking recovery is unavailable for a
+request carrying a native agent message; it cannot discard the task and retry
+an empty continuation.
 
 The live-response boundary preserves encrypted control content needed for the
 current turn. Empty, truncated, malformed, oversized, or non-terminal JSON success
@@ -269,7 +275,8 @@ before delivery; a failure after commitment preserves emitted bytes and closes
 without replay, a second HTTP status or fabricated completion.
 
 Codex's native collaboration messages reach every upstream as the client sent
-them. Existing encrypted messages keep their envelope and ciphertext. Empty
+them on the first attempt. Existing encrypted messages keep their envelope and
+ciphertext there; a refusal admits the bounded degraded attempt above. Empty
 `additional_tools` lists retain their explicit current-turn meaning during
 native compaction.
 
@@ -279,7 +286,7 @@ native compaction.
 | -------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | `response_failed`                                  | Strictly shrinking pair-safe attempts, then at most one dialogue-only attempt         |
 | Invalid `input` union                              | One smaller current-dialogue attempt                                                  |
-| Undecryptable agent content                        | Relay the upstream rejection without replacing the task                               |
+| Undecryptable agent content                        | One degraded attempt with the explicit omission marker, then relay the refusal        |
 | Pre-content `response.failed`                      | Retry only before substantive downstream commitment                                   |
 | Connection or stream lost after a complete request | One `502 upstream_outcome_unknown`; the request is not sent again                     |
 | `429`                                              | Relay once; cooldown per upstream origin; no global queue                             |
