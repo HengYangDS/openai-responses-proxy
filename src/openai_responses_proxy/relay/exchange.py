@@ -39,6 +39,7 @@ RESPONSE_FAILED_COMPACTION_BUDGET = _SETTINGS.response_failed_compaction_budget
 RESPONSE_FAILED_MAX_STAGES = _SETTINGS.response_failed_max_stages
 RESPONSE_FAILED_DIALOGUE_SLOTS = 1
 INPUT_VARIANT_DIALOGUE_SLOTS = 1
+PROVIDER_BOUND_DEGRADATION_SLOTS = 1
 _MAX_ATTEMPTS = 4
 _BACKOFFS = (0.4, 1.0, 2.0)
 
@@ -167,9 +168,6 @@ class Exchange:
 
     def accepted_recovery(self) -> None:
         """Record the response-failure recovery strategy accepted upstream."""
-        if self.used_provider_bound_degradation:
-            self.provider_bound_accepted()
-            return
         if self.used_capacity_recovery:
             telemetry.record_counter("input_capacity_recovery_accepted")
             self.log("input_capacity_recovery_accepted")
@@ -248,7 +246,9 @@ class Exchange:
         return True
 
     def provider_bound_accepted(self) -> None:
-        """Record the degraded attempt accepted upstream."""
+        """Record the degraded attempt accepted upstream, once its response completed."""
+        if not self.used_provider_bound_degradation:
+            return
         telemetry.record_counter("provider_bound_content_recovery_accepted")
         self.log("provider_bound_content_recovery_accepted")
 
@@ -425,8 +425,11 @@ def _http_error(exchange: Exchange, error: urllib.error.HTTPError, attempt: int)
         )
         telemetry.record_counter("provider_rate_limits")
         exchange.log("provider_rate_limit", f"cooldown_seconds={seconds} ")
-    if classification == "provider_bound_encrypted_content" and (
-        _recover_provider_bound_degradation(exchange)
+    # One recovery lane per exchange: after an input-variant retry the refusal is relayed.
+    if (
+        classification == "provider_bound_encrypted_content"
+        and not exchange.used_input_variant_dialogue
+        and _recover_provider_bound_degradation(exchange)
     ):
         return "retry"
     if exchange.used_capacity_recovery:
@@ -542,6 +545,7 @@ def open_upstream(exchange: Exchange) -> UpstreamResponse | None:
             + RESPONSE_FAILED_MAX_STAGES
             + RESPONSE_FAILED_DIALOGUE_SLOTS
             + INPUT_VARIANT_DIALOGUE_SLOTS
+            + PROVIDER_BOUND_DEGRADATION_SLOTS
         ):
             try:
                 response = exchange.upstream()

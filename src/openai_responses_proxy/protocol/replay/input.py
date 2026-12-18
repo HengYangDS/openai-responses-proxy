@@ -217,8 +217,8 @@ def _project_agent_message(
     return {
         "type": "message",
         "role": "assistant",
-        "content": header + "\n" + content,
         "phase": phase,
+        "content": header + "\n" + content,
     }, {
         "changed": 1,
         "item_ids": int("id" in item),

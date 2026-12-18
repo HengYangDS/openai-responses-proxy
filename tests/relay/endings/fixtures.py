@@ -69,6 +69,7 @@ def _one_attempt(mocker: MockerFixture) -> None:
     mocker.patch.object(upstream_exchange, "RESPONSE_FAILED_MAX_STAGES", 0)
     mocker.patch.object(upstream_exchange, "RESPONSE_FAILED_DIALOGUE_SLOTS", 0)
     mocker.patch.object(upstream_exchange, "INPUT_VARIANT_DIALOGUE_SLOTS", 0)
+    mocker.patch.object(upstream_exchange, "PROVIDER_BOUND_DEGRADATION_SLOTS", 0)
 
 
 def _small_stream_buffer(mocker: MockerFixture) -> None:

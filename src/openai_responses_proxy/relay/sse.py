@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import http.client
 import time
+import urllib.error
 from contextlib import suppress
 from typing import TYPE_CHECKING
 from typing import NotRequired
@@ -57,6 +58,7 @@ class RelayResult(TypedDict):
     outcome_unknown: bool
     attempts: int
     result: StreamResult | None
+    http_relayed: NotRequired[bool]
 
 
 def exhausted_payload(attempts: int) -> bytes:
@@ -266,10 +268,15 @@ def _reopen_stream(
 
 
 def _record_stream_failure(
-    result: StreamResult, *, request_id: int, path: str, attempt: int
+    result: StreamResult,
+    *,
+    request_id: int,
+    path: str,
+    attempt: int,
+    defer_provider_bound: bool,
 ) -> None:
     """Log a failed terminal event and classify any provider-bound refusal."""
-    if result["terminal"] == "response.failed":
+    if result["terminal"] == "response.failed" and not defer_provider_bound:
         code = result.get("failure_code", "unknown")
         telemetry.record_upstream_classification(f"sse_{code}")
         operational_log.log(
@@ -291,6 +298,7 @@ def _degrade_provider_bound(
     request_id: int,
     path: str,
     attempt: int,
+    relay_http_error: Callable[[urllib.error.HTTPError], None] | None,
 ) -> tuple[str, UpstreamResponse | None, bool]:
     """Make the one degraded attempt after a pre-commit provider-bound refusal.
 
@@ -310,16 +318,41 @@ def _degrade_provider_bound(
         f"code=invalid_encrypted_content committed=False attempt={attempt} "
         f"path={operational_log.safe_request_path(path)}"
     )
-    if not degrade():
-        return "stop", None, False
     if time.monotonic() >= deadline:
         result["detail"] = "deadline"
         return "stop", None, False
-    reopened, outcome_unknown, deadline_hit = _reopen_stream(reopen, deadline, request_id, path)
-    if deadline_hit:
-        result["detail"] = "deadline"
-    if reopened is None:
+    if not degrade():
+        return "stop", None, False
+    try:
+        reopened = reopen(deadline)
+    except urllib.error.HTTPError as error:
+        if relay_http_error is not None:
+            relay_http_error(error)
+            return "http_relayed", None, False
+        error.close()
+        operational_log.log(
+            f"req={request_id} event=sse_reconnect_failed exception=HTTPError "
+            f"path={operational_log.safe_request_path(path)}"
+        )
+        return "stop", None, False
+    except Exception as error:  # noqa: BLE001 upstream-outcome
+        operational_log.log(
+            f"req={request_id} event=sse_reconnect_failed "
+            f"exception={operational_log.safe_exception_label(error)} "
+            f"path={operational_log.safe_request_path(path)}"
+        )
+        deadline_hit = (
+            isinstance(error, upstream_transport.ExchangeDeadlineError)
+            or time.monotonic() >= deadline
+        )
+        outcome_unknown = isinstance(error, upstream_transport.UpstreamOutcomeUnknownError)
+        if deadline_hit:
+            result["detail"] = "deadline"
         return "stop", None, outcome_unknown
+    if time.monotonic() >= deadline:
+        result["detail"] = "deadline"
+        _release_upstream(reopened)
+        return "stop", None, False
     return "reopen", reopened, False
 
 
@@ -374,6 +407,7 @@ def relay(
     send_headers: Callable[[UpstreamResponse], None] | None = None,
     accepted: Callable[[], None] | None = None,
     deadline: float | None = None,
+    relay_http_error: Callable[[urllib.error.HTTPError], None] | None = None,
 ) -> RelayResult:
     """Relay validated SSE with retries only before downstream commitment.
 
@@ -407,12 +441,24 @@ def relay(
         finally:
             _release_upstream(stream)
 
-    result = read(response, hold_provider_bound=degrade is not None and reopen is not None)
+    hold_refusal = degrade is not None and reopen is not None
+    result = read(response, hold_provider_bound=hold_refusal)
     attempts_started = 1
     reopened_outcome_unknown = False
+    http_relayed = False
     for attempt in range(max_attempts):
         terminal = result["terminal"]
-        _record_stream_failure(result, request_id=request_id, path=path, attempt=attempt + 1)
+        _record_stream_failure(
+            result,
+            request_id=request_id,
+            path=path,
+            attempt=attempt + 1,
+            defer_provider_bound=(
+                bool(result.get("provider_bound_refusal"))
+                and not result["wrote_downstream"]
+                and hold_refusal
+            ),
+        )
         action, reopened, outcome_unknown = _degrade_provider_bound(
             result,
             degrade=degrade,
@@ -421,14 +467,21 @@ def relay(
             request_id=request_id,
             path=path,
             attempt=attempt + 1,
+            relay_http_error=relay_http_error,
         )
         if action != "skip":
             degrade = None
+        if action == "http_relayed":
+            http_relayed = True
+            attempts_started += 1
+            break
         if action == "reopen" and reopened is not None:
             attempts_started += 1
             result = read(reopened)
             continue
         if action == "stop":
+            if result.get("provider_bound_refusal") and not result["wrote_downstream"]:
+                attempts_started += 1
             reopened_outcome_unknown = outcome_unknown
             break
         # Only an explicit pre-content failure is reopened. After any other ending the upstream
@@ -459,7 +512,7 @@ def relay(
                 result["detail"] = "deadline"
             reopened_outcome_unknown = outcome_unknown
             break
-        result = read(reopened)
+        result = read(reopened, hold_provider_bound=hold_refusal)
     pre_content_exhausted = not headers_sent
     outcome_unknown = _outcome_unknown(
         result, headers_sent=headers_sent, reopened_outcome_unknown=reopened_outcome_unknown
@@ -473,6 +526,10 @@ def relay(
         result, pre_content_exhausted=pre_content_exhausted, outcome_unknown=outcome_unknown
     )
     delivered = headers_sent and result["detail"] not in {"projection_failed", "buffer_limit"}
+    # A degraded attempt that the upstream refused again was not accepted upstream.
+    delivered = delivered and not (
+        result.get("provider_bound_refusal") and result["terminal"] in {"error", "response.failed"}
+    )
     if accepted is not None and delivered:
         accepted()
     safe_path = operational_log.safe_request_path(path)
@@ -497,8 +554,9 @@ def relay(
             f"last={result.get('last_event_type', 'none')}"
         )
     return {
-        "pre_content_exhausted": pre_content_exhausted,
+        "pre_content_exhausted": pre_content_exhausted and not http_relayed,
         "outcome_unknown": outcome_unknown,
         "attempts": attempts_started,
         "result": result,
+        "http_relayed": http_relayed,
     }
