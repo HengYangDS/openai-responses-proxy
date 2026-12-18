@@ -14,8 +14,8 @@ Before upstream I/O, the proxy SHALL project the current request through one
 proved portability grammar, preserving portable input and generation settings.
 It SHALL remove provider-bound continuation and optional encrypted replay state,
 set `store=false`, and omit requests for `reasoning.encrypted_content`. Required
-encrypted agent tasks SHALL keep their native envelope and exact ciphertext;
-upstream rejection SHALL NOT substitute a header-only task.
+encrypted agent tasks SHALL keep their native envelope and exact ciphertext on
+the first attempt; upstream rejection SHALL NOT substitute a header-only task.
 
 #### Scenario: A stored conversation changes provider
 
@@ -70,8 +70,10 @@ upstream rejection SHALL NOT substitute a header-only task.
 - **WHEN** a subsequent request switches among provider routes
 - **THEN** the outbound request uses `store=false`
 - **AND** no optional reasoning or continuation binding crosses the provider boundary
-- **AND** portable user and plaintext agent content remains replayable; encrypted
-  delegation additionally requires an upstream capable of interpreting it.
+- **AND** portable user and plaintext agent content remains replayable; an
+  encrypted delegation that the selected upstream explicitly refuses with
+  `invalid_encrypted_content` before downstream commitment is retried once with
+  its body replaced by the explicit omission marker and the refusal recorded.
 
 ### Requirement: Portable dialogue and tool relationships are preserved
 
@@ -139,9 +141,13 @@ SHALL NOT depend on provider IDs or opaque metadata.
 - **WHEN** a valid agent message contains nonempty encrypted task content,
   with or without a visible routing header
 - **THEN** the original message kind, author, recipient, content order and
-  ciphertext remain unchanged; local bookkeeping metadata is removed
+  ciphertext remain unchanged on the first attempt; local bookkeeping metadata
+  is removed
 - **AND** a missing, empty, malformed or unknown ciphertext field is rejected
   rather than replaced by a header-only task or a fabricated plaintext result
+- **AND** on the degraded attempt the ciphertext is omitted, the explicit
+  omission marker is present even when routing header or visible text remains,
+  and the routing header never stands alone as the task
 - **AND** shrinking recovery cannot discard this native control input.
 
 #### Scenario: An agent or tool output has only opaque ciphertext
@@ -156,10 +162,15 @@ SHALL NOT depend on provider IDs or opaque metadata.
 #### Scenario: A selected Provider cannot decrypt native delegation
 
 - **WHEN** an encrypted agent task receives HTTP 400 with
-  `type=invalid_request_error` and `code=invalid_encrypted_content`
-- **THEN** the proxy relays that rejection without a second upstream request
+  `type=invalid_request_error` and `code=invalid_encrypted_content`, or a
+  stream error carrying that code, before any downstream bytes are committed
+- **THEN** the proxy makes one more upstream attempt in which each encrypted
+  agent task body is replaced by the explicit omission marker while its routing
+  header remains
+- **AND** the marker, never the header alone, stands for the unreadable task;
+  the proxy does not decrypt or fabricate the task
 - **AND** the original encrypted task and local conversation history remain
-  unchanged; a visible routing header is never accepted as the task body.
+  unchanged.
 
 #### Scenario: Classified DMX retry preserves the projected bytes
 
@@ -1105,3 +1116,46 @@ A relayed stream SHALL carry the header fields of the upstream response whose co
 
 - **WHEN** an upstream answers a model-catalog request with HTTP 204 or 304
 - **THEN** the client receives that status with no body and no chunked framing.
+
+### Requirement: A pre-commit encrypted delegation refusal degrades once
+
+When the selected upstream explicitly refuses an encrypted agent task with
+`invalid_encrypted_content` before any downstream bytes are committed, the
+proxy SHALL make exactly one more upstream attempt with each encrypted agent
+task body replaced by the explicit omission marker and its routing header kept.
+The proxy SHALL NOT decrypt or fabricate the task, and SHALL relay a second
+refusal, a refusal after commitment, or a request with no encrypted agent task
+without another degraded attempt.
+
+#### Scenario: A stream refusal arrives before commitment
+
+- **WHEN** a stream carries a top-level `error` event or a `response.failed`
+  event with `code=invalid_encrypted_content` before any downstream byte is
+  written
+- **THEN** the proxy writes nothing from that stream and sends one degraded
+  request
+- **AND** the degraded response is relayed.
+
+#### Scenario: A refusal arrives after downstream commitment
+
+- **WHEN** any downstream byte has already been written
+- **THEN** the refusal is relayed without another upstream request.
+
+#### Scenario: The degraded attempt is refused too
+
+- **WHEN** the degraded attempt also receives `invalid_encrypted_content`
+- **THEN** the proxy relays that refusal without another upstream request.
+
+#### Scenario: The request has no encrypted agent task
+
+- **WHEN** a request receives `invalid_encrypted_content` but carries no
+  encrypted agent task to degrade
+- **THEN** the refusal is relayed without another upstream request.
+
+#### Scenario: The refusal and recovery are counted
+
+- **WHEN** an upstream refuses with `invalid_encrypted_content` on the HTTP or
+  the stream path
+- **THEN** the proxy records the `provider_bound_encrypted_content`
+  classification, counts the degraded attempt when one is made, and logs
+  neither ciphertext nor message text.
