@@ -47,6 +47,7 @@ class StreamResult(TypedDict):
     upstream_request_id: NotRequired[str]
     last_event_type: NotRequired[str]
     error_code: NotRequired[str]
+    provider_bound_refusal: NotRequired[bool]
 
 
 class RelayResult(TypedDict):
@@ -110,6 +111,8 @@ def _read_one_stream(
     response: UpstreamResponse,
     on_first_write: Callable[[], None],
     deadline: float | None = None,
+    *,
+    hold_provider_bound: bool = False,
 ) -> StreamResult:
     """Relay one upstream stream while withholding retry-safe prelude events."""
     if deadline is None:
@@ -121,6 +124,7 @@ def _read_one_stream(
     upstream_error: BaseException | None = None
     failure_code, upstream_request_id = "unknown", "none"
     last_event_type, error_code = "none", "unknown"
+    provider_bound_refusal = False
     wrote_downstream = False
     prelude = bytearray()
     prelude_bytes = 0
@@ -143,6 +147,7 @@ def _read_one_stream(
     def process_event(event: bytes) -> None:
         nonlocal event_count, terminal_event, upstream_detail, upstream_error
         nonlocal failure_code, upstream_request_id, last_event_type, error_code
+        nonlocal provider_bound_refusal
         try:
             payload = live_response.sse_event_data(event)
         except (TypeError, ValueError) as error:
@@ -161,13 +166,26 @@ def _read_one_stream(
         error = response_body.get("error") if isinstance(response_body, dict) else None
         if event_type == "response.failed":
             failure_code, upstream_request_id = live_response.failure_diagnostic(error)
+        provider_bound = (event_type == "error" and error_code == "invalid_encrypted_content") or (
+            event_type == "response.failed"
+            and live_response.stream_error_code({"error": error}) == "invalid_encrypted_content"
+        )
+        provider_bound_refusal = provider_bound_refusal or provider_bound
         retryable = (
             event_type == "response.failed"
             and failure_code == "server_error"
             and isinstance(response_body, dict)
             and not response_body.get("output")
         )
-        emit(event, hold=payload is None or event_type in _HELD_TYPES or retryable)
+        emit(
+            event,
+            hold=(
+                payload is None
+                or event_type in _HELD_TYPES
+                or retryable
+                or (provider_bound and hold_provider_bound and not wrote_downstream)
+            ),
+        )
 
     while True:
         try:
@@ -220,7 +238,129 @@ def _read_one_stream(
         "upstream_request_id": upstream_request_id,
         "last_event_type": last_event_type,
         "error_code": error_code,
+        "provider_bound_refusal": provider_bound_refusal,
     }
+
+
+def _reopen_stream(
+    reopen: Callable[[float], UpstreamResponse],
+    deadline: float,
+    request_id: int,
+    path: str,
+) -> tuple[UpstreamResponse | None, bool, bool]:
+    """Reopen the upstream after a failure; return (stream, outcome_unknown, deadline_hit)."""
+    try:
+        return reopen(deadline), False, False
+    except Exception as error:  # noqa: BLE001 upstream-outcome
+        operational_log.log(
+            f"req={request_id} event=sse_reconnect_failed "
+            f"exception={operational_log.safe_exception_label(error)} "
+            f"path={operational_log.safe_request_path(path)}"
+        )
+        deadline_hit = (
+            isinstance(error, upstream_transport.ExchangeDeadlineError)
+            or time.monotonic() >= deadline
+        )
+        outcome_unknown = isinstance(error, upstream_transport.UpstreamOutcomeUnknownError)
+        return None, outcome_unknown, deadline_hit
+
+
+def _record_stream_failure(
+    result: StreamResult, *, request_id: int, path: str, attempt: int
+) -> None:
+    """Log a failed terminal event and classify any provider-bound refusal."""
+    if result["terminal"] == "response.failed":
+        code = result.get("failure_code", "unknown")
+        telemetry.record_upstream_classification(f"sse_{code}")
+        operational_log.log(
+            f"req={request_id} event=sse_upstream_failed code={code} "
+            f"upstream_request_id={result.get('upstream_request_id', 'none')} "
+            f"committed={result['wrote_downstream']} attempt={attempt} "
+            f"path={operational_log.safe_request_path(path)}"
+        )
+    if result.get("provider_bound_refusal"):
+        telemetry.record_upstream_classification("provider_bound_encrypted_content")
+
+
+def _degrade_provider_bound(
+    result: StreamResult,
+    *,
+    degrade: Callable[[], bool] | None,
+    reopen: Callable[[float], UpstreamResponse] | None,
+    deadline: float,
+    request_id: int,
+    path: str,
+    attempt: int,
+) -> tuple[str, UpstreamResponse | None, bool]:
+    """Make the one degraded attempt after a pre-commit provider-bound refusal.
+
+    Returns ``(action, stream, outcome_unknown)``: ``"skip"`` when no degraded
+    attempt applies, ``"stop"`` when the refusal stands as the result, and
+    ``"reopen"`` with the degraded attempt's stream.
+    """
+    if not (
+        result.get("provider_bound_refusal")
+        and not result["wrote_downstream"]
+        and degrade is not None
+        and reopen is not None
+    ):
+        return "skip", None, False
+    operational_log.log(
+        f"req={request_id} event=sse_upstream_failed "
+        f"code=invalid_encrypted_content committed=False attempt={attempt} "
+        f"path={operational_log.safe_request_path(path)}"
+    )
+    if not degrade():
+        return "stop", None, False
+    if time.monotonic() >= deadline:
+        result["detail"] = "deadline"
+        return "stop", None, False
+    reopened, outcome_unknown, deadline_hit = _reopen_stream(reopen, deadline, request_id, path)
+    if deadline_hit:
+        result["detail"] = "deadline"
+    if reopened is None:
+        return "stop", None, outcome_unknown
+    return "reopen", reopened, False
+
+
+def _outcome_unknown(
+    result: StreamResult, *, headers_sent: bool, reopened_outcome_unknown: bool
+) -> bool:
+    """Whether an uncommitted stream's upstream outcome cannot be known."""
+    return not headers_sent and (
+        reopened_outcome_unknown
+        or (
+            result["terminal"] is None
+            and result["detail"] not in {"projection_failed", "deadline", "buffer_limit"}
+        )
+    )
+
+
+def _record_stream_outcome(
+    result: StreamResult, *, pre_content_exhausted: bool, outcome_unknown: bool
+) -> None:
+    """Count and record the stream's terminal outcome."""
+    if result["terminal"] == "response.completed":
+        telemetry.record_counter("streams_completed")
+        telemetry.record_counter("responses_completed")
+    elif result["terminal"] == "response.incomplete":
+        telemetry.record_counter("streams_incomplete")
+        telemetry.record_failure("stream_response_incomplete")
+    else:
+        telemetry.record_counter("streams_failed")
+        detail = result["detail"]
+        if detail == "projection_failed":
+            telemetry.record_counter("stream_projection_failures")
+            telemetry.record_failure("stream_projection_failed")
+        elif outcome_unknown:
+            # The exchange owner reports the outcome-unknown failure once, for streams and JSON
+            # alike.
+            pass
+        elif pre_content_exhausted:
+            telemetry.record_counter("streams_pre_content_exhausted")
+            telemetry.record_failure("stream_pre_content_exhausted")
+        else:
+            telemetry.record_failure(f"stream_{detail}")
 
 
 def relay(
@@ -230,6 +370,7 @@ def relay(
     request_id: int,
     reopen: Callable[[float], UpstreamResponse] | None = None,
     *,
+    degrade: Callable[[], bool] | None = None,
     send_headers: Callable[[UpstreamResponse], None] | None = None,
     accepted: Callable[[], None] | None = None,
     deadline: float | None = None,
@@ -253,27 +394,43 @@ def relay(
     if deadline is None:
         deadline = time.monotonic() + UPSTREAM_TIMEOUT
 
-    def read(stream: UpstreamResponse) -> StreamResult:
+    def read(stream: UpstreamResponse, *, hold_provider_bound: bool = False) -> StreamResult:
         try:
             # The client gets the header fields of the stream whose content it receives.
-            return _read_one_stream(handler, stream, lambda: on_first_write(stream), deadline)
+            return _read_one_stream(
+                handler,
+                stream,
+                lambda: on_first_write(stream),
+                deadline,
+                hold_provider_bound=hold_provider_bound,
+            )
         finally:
             _release_upstream(stream)
 
-    result = read(response)
+    result = read(response, hold_provider_bound=degrade is not None and reopen is not None)
     attempts_started = 1
     reopened_outcome_unknown = False
     for attempt in range(max_attempts):
         terminal = result["terminal"]
-        if terminal == "response.failed":
-            code = result.get("failure_code", "unknown")
-            telemetry.record_upstream_classification(f"sse_{code}")
-            operational_log.log(
-                f"req={request_id} event=sse_upstream_failed code={code} "
-                f"upstream_request_id={result.get('upstream_request_id', 'none')} "
-                f"committed={result['wrote_downstream']} attempt={attempt + 1} "
-                f"path={operational_log.safe_request_path(path)}"
-            )
+        _record_stream_failure(result, request_id=request_id, path=path, attempt=attempt + 1)
+        action, reopened, outcome_unknown = _degrade_provider_bound(
+            result,
+            degrade=degrade,
+            reopen=reopen,
+            deadline=deadline,
+            request_id=request_id,
+            path=path,
+            attempt=attempt + 1,
+        )
+        if action != "skip":
+            degrade = None
+        if action == "reopen" and reopened is not None:
+            attempts_started += 1
+            result = read(reopened)
+            continue
+        if action == "stop":
+            reopened_outcome_unknown = outcome_unknown
+            break
         # Only an explicit pre-content failure is reopened. After any other ending the upstream
         # may have accepted the request, so it is not sent again.
         if (
@@ -296,58 +453,25 @@ def relay(
         if time.monotonic() >= deadline:
             break
         attempts_started += 1
-        try:
-            reopened = reopen(deadline)
-        except Exception as error:  # noqa: BLE001 upstream-outcome
-            if (
-                isinstance(error, upstream_transport.ExchangeDeadlineError)
-                or time.monotonic() >= deadline
-            ):
+        reopened, outcome_unknown, deadline_hit = _reopen_stream(reopen, deadline, request_id, path)
+        if reopened is None:
+            if deadline_hit:
                 result["detail"] = "deadline"
-            reopened_outcome_unknown = isinstance(
-                error, upstream_transport.UpstreamOutcomeUnknownError
-            )
-            operational_log.log(
-                f"req={request_id} event=sse_reconnect_failed "
-                f"exception={operational_log.safe_exception_label(error)} "
-                f"path={operational_log.safe_request_path(path)}"
-            )
+            reopened_outcome_unknown = outcome_unknown
             break
         result = read(reopened)
     pre_content_exhausted = not headers_sent
-    outcome_unknown = pre_content_exhausted and (
-        reopened_outcome_unknown
-        or (
-            result["terminal"] is None
-            and result["detail"] not in {"projection_failed", "deadline", "buffer_limit"}
-        )
+    outcome_unknown = _outcome_unknown(
+        result, headers_sent=headers_sent, reopened_outcome_unknown=reopened_outcome_unknown
     )
     if headers_sent:
         if result["terminal"] is not None:
             handler.wfile.write(b"0\r\n\r\n")
         else:
             handler.close_connection = True
-    if result["terminal"] == "response.completed":
-        telemetry.record_counter("streams_completed")
-        telemetry.record_counter("responses_completed")
-    elif result["terminal"] == "response.incomplete":
-        telemetry.record_counter("streams_incomplete")
-        telemetry.record_failure("stream_response_incomplete")
-    else:
-        telemetry.record_counter("streams_failed")
-        detail = result["detail"]
-        if detail == "projection_failed":
-            telemetry.record_counter("stream_projection_failures")
-            telemetry.record_failure("stream_projection_failed")
-        elif outcome_unknown:
-            # The exchange owner reports the outcome-unknown failure once, for streams and JSON
-            # alike.
-            pass
-        elif pre_content_exhausted:
-            telemetry.record_counter("streams_pre_content_exhausted")
-            telemetry.record_failure("stream_pre_content_exhausted")
-        else:
-            telemetry.record_failure(f"stream_{detail}")
+    _record_stream_outcome(
+        result, pre_content_exhausted=pre_content_exhausted, outcome_unknown=outcome_unknown
+    )
     delivered = headers_sent and result["detail"] not in {"projection_failed", "buffer_limit"}
     if accepted is not None and delivered:
         accepted()

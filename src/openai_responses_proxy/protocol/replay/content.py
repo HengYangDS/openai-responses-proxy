@@ -159,6 +159,9 @@ def project_assistant_text(
     """Project assistant history to the provider-neutral easy-message string."""
     if isinstance(value, str):
         if value:
+            if root_ciphertext and encrypted_marker:
+                text = value if value.endswith("\n") else value + "\n"
+                return text + OPAQUE_CONTENT_MARKER, True, root_ciphertext, 1
             return value, False, root_ciphertext, 0
         if root_ciphertext and encrypted_marker:
             return OPAQUE_CONTENT_MARKER, True, root_ciphertext, 1
@@ -195,8 +198,10 @@ def project_assistant_text(
 
     markers = 0
     text = "".join(text_parts)
-    if not text and encrypted and encrypted_marker:
-        text = OPAQUE_CONTENT_MARKER
+    if encrypted and encrypted_marker:
+        if text and not text.endswith("\n"):
+            text += "\n"
+        text += OPAQUE_CONTENT_MARKER
         markers = 1
     if not text:
         reject("empty_portable_content")

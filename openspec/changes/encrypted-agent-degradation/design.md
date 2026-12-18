@@ -12,7 +12,7 @@ This design belongs to [proposal](proposal.md) and the delta in
   (DR-0002, accepted 2026-08-07, amended 2026-11-27).
 - In the observed incident the refusal arrived as a stream `error` event after
   HTTP 200 (`code=invalid_encrypted_content`, `sse_terminal terminal=error
-  events=2`), not as an HTTP 400 response. The SSE path today emits that event
+events=2`), not as an HTTP 400 response. The SSE path today emits that event
   immediately and never records the `provider_bound_encrypted_content`
   classification.
 - The proxy has no key, no issuer identity and no state across requests. It

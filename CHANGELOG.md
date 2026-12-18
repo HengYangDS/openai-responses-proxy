@@ -8,6 +8,19 @@ bundle and would never become another install source.
 
 ## [Unreleased]
 
+### Added
+
+- Continue a Codex thread after an upstream refuses its encrypted delegation. A request that carries an encrypted
+  `agent_message` task keeps the envelope and ciphertext on the first attempt. When the upstream answers
+  `invalid_encrypted_content` before anything is committed downstream (HTTP 400, or a stream error or
+  `response.failed` before the first relayed event), the proxy makes exactly one degraded attempt: each encrypted
+  agent task body is replaced by the explicit omission marker while its routing header remains, so the request never
+  carries the header alone and never fabricates a task. A second refusal, a refusal after commitment, or a request
+  with no encrypted agent task is relayed unchanged. The proxy still never decrypts content or edits Codex's
+  transcript. The refusal is classified as `provider_bound_encrypted_content` on both the HTTP and the stream path,
+  and the new `provider_bound_content_recovery_attempts` and `provider_bound_content_recovery_accepted` counters and
+  log events count each attempt and each accepted degraded response.
+
 ## [8.0.11] - 2026-12-16
 
 ### Changed

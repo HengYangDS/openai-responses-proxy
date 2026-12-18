@@ -58,6 +58,8 @@ _COUNTERS = {
     "input_capacity_recovery_attempts": 0,
     "input_capacity_recovery_accepted": 0,
     "input_capacity_recovery_rejected": 0,
+    "provider_bound_content_recovery_attempts": 0,
+    "provider_bound_content_recovery_accepted": 0,
     "encrypted_replayed_reasoning_items_stripped": 0,
     "encrypted_replay_content_blocks_stripped": 0,
     "invalid_responses_success_bodies": 0,

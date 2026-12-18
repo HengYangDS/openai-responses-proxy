@@ -266,3 +266,122 @@ def test_replay_projection_returns_structured_metrics() -> None:
     assert result.metrics.reasoning_items == 1
     assert result.metrics.provider_bindings == 1
     assert "private" not in result.diagnostic()
+
+
+class DegradedAgentProjectionContracts:
+    _HEADER = '{"type":"agent_message","author":"/root","recipient":"/root/reviewer"}'
+    _MARKER = "[opaque provider content omitted: not portable across providers]"
+
+    @staticmethod
+    def _body(item: object) -> bytes:
+        return json.dumps({"input": [item]}, separators=(",", ":")).encode()
+
+    def test_degraded_projection_replaces_ciphertext_with_marker_after_visible_text(self) -> None:
+        item = {
+            "type": "agent_message",
+            "author": "/root",
+            "recipient": "/root/reviewer",
+            "content": [
+                {"type": "input_text", "text": "Message Type: NEW_TASK\nPayload:\n"},
+                {"type": "encrypted_content", "encrypted_content": "task-payload"},
+            ],
+        }
+        result = rewrite.sanitize_responses_body(self._body(item), degrade_encrypted_agents=True)
+        assert result.status == "projected"
+        out = cast("bytes", result.body)
+        assert b"task-payload" not in out
+        assert json.loads(out)["input"] == [
+            {
+                "type": "message",
+                "role": "assistant",
+                "content": (self._HEADER + "\nMessage Type: NEW_TASK\nPayload:\n" + self._MARKER),
+                "phase": "commentary",
+            }
+        ]
+        assert result.metrics.encrypted_blocks == 1
+        assert result.metrics.omission_markers == 1
+        assert result.metrics.changed_items == 1
+
+    def test_degraded_projection_puts_marker_after_header_without_visible_text(self) -> None:
+        item = {
+            "type": "agent_message",
+            "author": "/root",
+            "recipient": "/root/reviewer",
+            "content": [{"type": "encrypted_content", "encrypted_content": "task-payload"}],
+        }
+        result = rewrite.sanitize_responses_body(self._body(item), degrade_encrypted_agents=True)
+        out = cast("bytes", result.body)
+        assert b"task-payload" not in out
+        assert json.loads(out)["input"] == [
+            {
+                "type": "message",
+                "role": "assistant",
+                "content": self._HEADER + "\n" + self._MARKER,
+                "phase": "commentary",
+            }
+        ]
+        assert result.metrics.omission_markers == 1
+
+    def test_degraded_projection_handles_root_ciphertext(self) -> None:
+        item = {
+            "type": "agent_message",
+            "author": "/root",
+            "recipient": "/root/reviewer",
+            "phase": "final_answer",
+            "content": "Payload:\n",
+            "encrypted_content": "task-payload",
+        }
+        result = rewrite.sanitize_responses_body(self._body(item), degrade_encrypted_agents=True)
+        out = cast("bytes", result.body)
+        assert b"task-payload" not in out
+        assert json.loads(out)["input"] == [
+            {
+                "type": "message",
+                "role": "assistant",
+                "content": self._HEADER + "\nPayload:\n" + self._MARKER,
+                "phase": "final_answer",
+            }
+        ]
+        assert result.metrics.encrypted_blocks == 1
+        assert result.metrics.omission_markers == 1
+
+    def test_default_projection_preserves_encrypted_task(self) -> None:
+        item = {
+            "type": "agent_message",
+            "author": "/root",
+            "recipient": "/root/reviewer",
+            "content": [
+                {"type": "input_text", "text": "Message Type: NEW_TASK\nPayload:\n"},
+                {"type": "encrypted_content", "encrypted_content": "task-payload"},
+            ],
+        }
+        result = rewrite.sanitize_responses_body(self._body(item))
+        assert json.loads(cast("bytes", result.body))["input"] == [item]
+        assert result.metrics.omission_markers == 0
+
+    def test_degraded_projection_is_idempotent(self) -> None:
+        item = {
+            "type": "agent_message",
+            "author": "/root",
+            "recipient": "/root/reviewer",
+            "content": [
+                {"type": "input_text", "text": "Payload:\n"},
+                {"type": "encrypted_content", "encrypted_content": "task-payload"},
+            ],
+        }
+        first = rewrite.sanitize_responses_body(self._body(item), degrade_encrypted_agents=True)
+        first_body = cast("bytes", first.body)
+        second = rewrite.sanitize_responses_body(first_body, degrade_encrypted_agents=True)
+        assert second.body == first_body
+        assert second.metrics.omission_markers == 0
+
+    def test_degraded_projection_still_rejects_malformed_ciphertext(self) -> None:
+        item = {
+            "type": "agent_message",
+            "author": "/root",
+            "recipient": "/root/reviewer",
+            "content": [{"type": "encrypted_content"}],
+        }
+        result = rewrite.sanitize_responses_body(self._body(item), degrade_encrypted_agents=True)
+        assert result.body is None
+        assert result.reason == "invalid_encrypted_content"
