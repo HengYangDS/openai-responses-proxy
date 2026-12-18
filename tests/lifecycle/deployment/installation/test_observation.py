@@ -140,6 +140,7 @@ class TestReleasedDeployment(ReleasedDeploymentFixture):
             {**match, "pid": True},
             {**match, "pid": 0},
             {**match, "pid": -1},
+            {**match, "pid": "222"},
             {**match, "release": "wrong"},
             match,
         ]
@@ -168,6 +169,17 @@ class TestReleasedDeployment(ReleasedDeploymentFixture):
                 self.ctx,
                 expected,
                 runtime_reader=lambda _ctx: None,
+                timeout_seconds=0.15,
+            )
+
+        mocker.patch.object(process, "verified_proxy_listener_pids", return_value=[222])
+        mocker.patch.object(process, "capture_executable", return_value=None)
+        mocker.patch.object(apply.time, "monotonic", side_effect=[0.0, 0.1, 0.2])
+        with pytest.raises(errors.InstallError, match="SERVING identity"):
+            apply.wait_for_serving_runtime(
+                self.ctx,
+                expected,
+                runtime_reader=lambda _ctx: match,
                 timeout_seconds=0.15,
             )
 

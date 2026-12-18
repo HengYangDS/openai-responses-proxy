@@ -62,7 +62,9 @@ class TestProcessIdentity:
             side_effect=([first, second], [first, second]),
         )
 
-        assert process._process_inventory() == [(7, ["python", "/installed/proxy.py"])]
+        assert [(item.pid, argv) for item, argv in process._process_inventory()] == [
+            (7, ["python", "/installed/proxy.py"])
+        ]
         assert process.listener_pids(8791) == [7]
         assert process_iter.call_args_list[1].args == (["pid", "net_connections"],)
 
@@ -103,6 +105,15 @@ class TestProcessIdentity:
         with pytest.raises(errors.InstallError, match="identity is unproved: no such process"):
             process.pid_names_executable(8, "/installed/openai-responses-proxy")
 
+        launcher = mocker.Mock(pid=9)
+        launcher.cmdline.return_value = ["/installed/.retired-launcher", "--internal-listener"]
+        launcher.exe.side_effect = process.psutil.AccessDenied(9)
+        mocker.patch.object(process.psutil, "Process", return_value=launcher)
+        with pytest.raises(errors.InstallError, match="identity is unproved: access denied"):
+            process.pid_names_executable(
+                9, "/installed/openai-responses-proxy", roles={"--internal-listener"}
+            )
+
     def test_inspectable_other_program_is_not_ours(self, *, mocker: MockerFixture) -> None:
         candidate = mocker.Mock(pid=8)
         candidate.cmdline.return_value = ["/usr/bin/other", "--internal-listener"]
@@ -120,14 +131,32 @@ class TestProcessIdentity:
         self, *, mocker: MockerFixture
     ) -> None:
         executable = os.path.abspath("/installed/openai-responses-proxy")
+        installed = mocker.Mock(pid=17)
+        other = mocker.Mock(pid=18)
         mocker.patch.object(
             process,
             "_process_inventory",
-            return_value=[(17, [executable]), (18, ["/usr/bin/other"])],
+            return_value=[(installed, [executable]), (other, ["/usr/bin/other"])],
         )
         constructor = mocker.patch.object(process.psutil, "Process")
         assert process.pids_naming_executable(executable) == [17]
         constructor.assert_not_called()
+
+    def test_pids_naming_executable_survives_a_retired_launcher_argv(
+        self, *, mocker: MockerFixture
+    ) -> None:
+        expected = os.path.abspath("/installed/openai-responses-proxy")
+        candidate = mocker.Mock(pid=17)
+        candidate.exe.return_value = expected
+        mocker.patch.object(
+            process,
+            "_process_inventory",
+            return_value=[
+                (candidate, ["/installed/.retired-launcher", "--internal-handoff-child"]),
+                (mocker.Mock(pid=18), ["/usr/bin/other", "--internal-handoff-child"]),
+            ],
+        )
+        assert process.pids_naming_executable(expected, roles={"--internal-handoff-child"}) == [17]
 
     def test_argv_denial_reported_as_system_error_is_unreadable(
         self, *, mocker: MockerFixture
@@ -146,7 +175,9 @@ class TestProcessIdentity:
         mocker.patch.object(process.psutil, "process_iter", return_value=[readable, denied])
         mocker.patch.object(process.psutil, "Process", return_value=denied)
 
-        assert process._process_inventory() == [(7, ["python", "/installed/proxy.py"])]
+        assert [(item.pid, argv) for item, argv in process._process_inventory()] == [
+            (7, ["python", "/installed/proxy.py"])
+        ]
         assert process.process_argv(8) == []
         assert process.capture_executable(8, "/installed/proxy.py") is None
 
@@ -215,7 +246,8 @@ class TestProcessIdentity:
             with subtests.test(argv=argv, roles=roles):
                 assert process.argv_names_executable(argv, executable, roles=roles) is expected
 
-        mocker.patch.object(process, "_process_inventory", return_value=[(17, [executable])])
+        candidate = mocker.Mock(pid=17)
+        mocker.patch.object(process, "_process_inventory", return_value=[(candidate, [executable])])
         assert process.pids_naming_executable(executable) == [17]
 
     @pytest.mark.skipif(sys.platform != "darwin", reason="real Darwin argv integration")

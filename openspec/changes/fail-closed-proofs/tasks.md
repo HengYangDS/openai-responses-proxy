@@ -19,7 +19,7 @@
 ## 3. Verification and closeout
 
 - [x] 3.1 Run the lifecycle and supervision suites, then `mise run quick` and formatting/type checks. Done when all pass.
-- [ ] 3.2 Independent review of the whole change; answer findings in code or design. Done when the reviewer reports no unresolved finding.
+- [x] 3.2 Independent review of the whole change; answer findings in code or design. Done when the reviewer reports no unresolved finding.
 
 The full proof, the archive and the landing are lifecycle steps this file does not record as
 tasks (CONTRIBUTING, "A source-only Change closes in one order").

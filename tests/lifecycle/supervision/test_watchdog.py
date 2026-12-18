@@ -120,6 +120,39 @@ class TestWatchdogLogging:
                 "listener_start_refused",
             ]
 
+    @pytest.mark.parametrize("failure", ["selected", "status"])
+    def test_watchdog_refuses_when_ownership_observation_raises(
+        self, failure: str, tmp_path: Path, *, mocker: MockerFixture
+    ) -> None:
+        watchdog = load_watchdog()
+        executable = tmp_path / "private-installation" / "openai-responses-proxy"
+        executable.parent.mkdir()
+        executable.write_text("native fixture\n", encoding="utf-8")
+        log_path = tmp_path / "watchdog.log"
+        mocker.patch.object(watchdog, "LOG_PATH", str(log_path))
+        mocker.patch.object(watchdog, "EXECUTABLE", str(executable))
+        mocker.patch.object(watchdog, "is_proxy_up", return_value=False)
+        mocker.patch.object(watchdog.runtime_context, "create", return_value=mocker.Mock(port=8791))
+        failure_error = errors.InstallError("private-credential-context")
+        if failure == "selected":
+            mocker.patch.object(watchdog.generation, "selected_context", side_effect=failure_error)
+        else:
+            mocker.patch.object(watchdog.generation, "selected_context", return_value=None)
+            mocker.patch.object(watchdog.records, "status", side_effect=failure_error)
+        popen = mocker.patch.object(watchdog.subprocess, "Popen")
+
+        watchdog.run(max_iterations=1)
+
+        lines = log_path.read_text(encoding="utf-8").splitlines()
+        fields = [dict(field.split("=", 1) for field in line.split()[1:]) for line in lines]
+        assert [item["event"] for item in fields] == [
+            "watchdog_started",
+            "listener_start_refused",
+        ]
+        assert fields[1]["reason"] == "invalid_runtime_ownership"
+        assert "private-credential-context" not in "\n".join(lines)
+        popen.assert_not_called()
+
     def test_watchdog_log_is_bounded_and_redacts_secrets(self, *, mocker: MockerFixture) -> None:
         watchdog = load_watchdog()
         with tempfile.TemporaryDirectory() as directory:

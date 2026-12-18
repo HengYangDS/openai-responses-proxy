@@ -162,9 +162,9 @@ def process_argv(pid: int) -> list[str]:
         return []
 
 
-def _process_inventory() -> list[tuple[int, list[str]]]:
-    """Return one fail-closed host process inventory as PID and native argv."""
-    inventory: list[tuple[int, list[str]]] = []
+def _process_inventory() -> list[tuple[psutil.Process, list[str]]]:
+    """Return one fail-closed host process inventory as candidate and native argv."""
+    inventory: list[tuple[psutil.Process, list[str]]] = []
     try:
         processes = psutil.process_iter(["pid"])
         for candidate in processes:
@@ -173,7 +173,7 @@ def _process_inventory() -> list[tuple[int, list[str]]]:
             except OSError, TypeError, psutil.Error:
                 continue
             if argv:
-                inventory.append((candidate.pid, argv))
+                inventory.append((candidate, argv))
     except (OSError, psutil.Error) as error:
         raise _inventory_error("native process inventory", error) from None
     return inventory
@@ -351,9 +351,9 @@ def pids_naming_executable(
 ) -> list[int]:
     """Return PIDs bound to one native executable and optional private role."""
     return [
-        pid
-        for pid, argv in _process_inventory()
-        if argv_names_executable(argv, expected_path, roles=roles)
+        candidate.pid
+        for candidate, argv in _process_inventory()
+        if _argv_or_kernel_names_executable(candidate, argv, expected_path, roles=roles)
     ]
 
 
@@ -383,7 +383,9 @@ def terminate_executable(
         candidate = psutil.Process(pid)
         argv = _argv(candidate)
         if not argv_names_executable(argv, expected_path, roles=roles):
-            if not argv or (roles is not None and not roles.intersection(argv[1:])):
+            if not argv:
+                return _status(candidate) == psutil.STATUS_ZOMBIE or not _is_running(candidate)
+            if roles is not None and not roles.intersection(argv[1:]):
                 return False
             actual_path = _executable(candidate)
             expected = os.path.realpath(os.path.abspath(expected_path))
