@@ -35,6 +35,24 @@ WantedBy=default.target
 """
 
 
+_COMMAND_TIMEOUT_SECONDS = 30.0
+
+
+def _run_text(command: list[str], step: str) -> subprocess.CompletedProcess[str]:
+    """Run one bounded systemctl query or command, naming the step on expiry."""
+    try:
+        return subprocess.run(
+            command,
+            capture_output=True,
+            check=False,
+            text=True,
+            encoding="locale",
+            timeout=_COMMAND_TIMEOUT_SECONDS,
+        )
+    except subprocess.TimeoutExpired as error:
+        raise errors.InstallError(f"{step} timed out") from error
+
+
 def _systemctl() -> str | None:
     """Resolve systemctl from the trusted system directories, independently of the caller's PATH."""
     return system_tools.posix_tool("systemctl")
@@ -45,12 +63,9 @@ def _user_systemctl() -> str | None:
     systemctl = _systemctl()
     if systemctl is None:
         return None
-    result = subprocess.run(
+    result = _run_text(
         [systemctl, "--user", "show", "--property=SystemState", "--value"],
-        capture_output=True,
-        check=False,
-        text=True,
-        encoding="locale",
+        "systemctl user manager query",
     )
     return systemctl if result.returncode == 0 and result.stdout.strip() else None
 
@@ -110,33 +125,24 @@ def _install_systemd(ctx: runtime_spec.NativeRuntimeContext, systemctl: str) -> 
         unit.write_text(render_unit(ctx), encoding="utf-8")
     except OSError as exc:
         raise errors.InstallError("systemd user unit could not be written") from exc
-    reloaded = subprocess.run([systemctl, "--user", "daemon-reload"], check=False)
+    reloaded = _run_text([systemctl, "--user", "daemon-reload"], "systemctl daemon-reload")
     if reloaded.returncode != 0:
         raise errors.InstallError(f"systemctl daemon-reload failed (exit {reloaded.returncode})")
-    enabled = subprocess.run(
+    enabled = _run_text(
         [systemctl, "--user", "enable", str(unit)],
-        capture_output=True,
-        check=False,
-        text=True,
-        encoding="locale",
+        "systemctl enable",
     )
     if enabled.returncode != 0:
         raise errors.InstallError(f"systemctl enable failed (exit {enabled.returncode})")
-    restarted = subprocess.run(
+    restarted = _run_text(
         [systemctl, "--user", "restart", service],
-        capture_output=True,
-        check=False,
-        text=True,
-        encoding="locale",
+        "systemctl restart",
     )
     if restarted.returncode != 0:
         raise errors.InstallError(f"systemctl restart failed (exit {restarted.returncode})")
-    observed = subprocess.run(
+    observed = _run_text(
         [systemctl, "--user", "show", service, "--property=MainPID", "--value"],
-        capture_output=True,
-        check=False,
-        text=True,
-        encoding="locale",
+        "systemctl main process query",
     )
     try:
         watchdog_pid = int(observed.stdout.strip()) if observed.returncode == 0 else 0
@@ -178,22 +184,16 @@ def uninstall(ctx: runtime_spec.NativeServiceContext, executables: Sequence[str]
         systemctl = _systemctl()
         if systemctl is None:
             raise errors.InstallError("systemctl is unavailable; service removal is unproven")
-        disabled = subprocess.run(
+        disabled = _run_text(
             [systemctl, "--user", "disable", "--now", service],
-            capture_output=True,
-            check=False,
-            text=True,
-            encoding="locale",
+            "systemctl disable",
         )
         if disabled.returncode and registered:
             raise errors.InstallError(f"systemctl disable failed (exit {disabled.returncode})")
         unit.unlink(missing_ok=True)
-        reloaded = subprocess.run(
+        reloaded = _run_text(
             [systemctl, "--user", "daemon-reload"],
-            capture_output=True,
-            check=False,
-            text=True,
-            encoding="locale",
+            "systemctl daemon-reload",
         )
         if reloaded.returncode:
             raise errors.InstallError("systemctl daemon-reload failed after unit removal")
@@ -217,7 +217,7 @@ def status(ctx: runtime_spec.NativeServiceContext) -> str:
     unit = Path(_unit_path(ctx))
     systemctl = _systemctl()
     if systemctl is not None:
-        observed = subprocess.run(
+        observed = _run_text(
             [
                 systemctl,
                 "--user",
@@ -226,10 +226,7 @@ def status(ctx: runtime_spec.NativeServiceContext) -> str:
                 "--property=LoadState",
                 "--property=ActiveState",
             ],
-            capture_output=True,
-            check=False,
-            text=True,
-            encoding="locale",
+            "systemctl service state query",
         )
         properties = dict(
             line.split("=", 1) for line in observed.stdout.splitlines() if "=" in line

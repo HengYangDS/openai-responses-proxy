@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+from openai_responses_proxy import errors
 from openai_responses_proxy.lifecycle.supervision import process
 from tests.lifecycle.fixtures import platform_context
 
@@ -71,7 +72,8 @@ class TestProcessIdentity:
             "process_iter",
             side_effect=process.psutil.AccessDenied(),
         )
-        assert process.listener_pids(8791) == []
+        with pytest.raises(errors.InstallError, match="listener inventory is unproved"):
+            process.listener_pids(8791)
         mocker.patch.object(
             process.psutil,
             "Process",
@@ -85,7 +87,47 @@ class TestProcessIdentity:
             "process_iter",
             side_effect=process.psutil.AccessDenied(),
         )
-        assert process._process_inventory() == []
+        with pytest.raises(errors.InstallError, match="process inventory is unproved"):
+            process._process_inventory()
+
+    def test_unreadable_identity_raises_instead_of_dropping_the_process(
+        self, *, mocker: MockerFixture
+    ) -> None:
+        denied = mocker.Mock(pid=8)
+        denied.cmdline.side_effect = process.psutil.AccessDenied(8)
+        mocker.patch.object(process.psutil, "Process", return_value=denied)
+        with pytest.raises(errors.InstallError, match="identity is unproved: access denied"):
+            process.pid_names_executable(8, "/installed/openai-responses-proxy")
+
+        mocker.patch.object(process.psutil, "Process", side_effect=process.psutil.NoSuchProcess(8))
+        with pytest.raises(errors.InstallError, match="identity is unproved: no such process"):
+            process.pid_names_executable(8, "/installed/openai-responses-proxy")
+
+    def test_inspectable_other_program_is_not_ours(self, *, mocker: MockerFixture) -> None:
+        candidate = mocker.Mock(pid=8)
+        candidate.cmdline.return_value = ["/usr/bin/other", "--internal-listener"]
+        candidate.exe.return_value = "/usr/bin/other"
+        mocker.patch.object(process.psutil, "Process", return_value=candidate)
+        assert not process.pid_names_executable(
+            8,
+            "/installed/openai-responses-proxy",
+            roles={"--internal-listener"},
+        )
+        candidate.cmdline.return_value = []
+        assert not process.pid_names_executable(8, "/installed/openai-responses-proxy")
+
+    def test_inventory_argv_is_used_without_a_second_process_read(
+        self, *, mocker: MockerFixture
+    ) -> None:
+        executable = os.path.abspath("/installed/openai-responses-proxy")
+        mocker.patch.object(
+            process,
+            "_process_inventory",
+            return_value=[(17, [executable]), (18, ["/usr/bin/other"])],
+        )
+        constructor = mocker.patch.object(process.psutil, "Process")
+        assert process.pids_naming_executable(executable) == [17]
+        constructor.assert_not_called()
 
     def test_argv_denial_reported_as_system_error_is_unreadable(
         self, *, mocker: MockerFixture
@@ -136,11 +178,11 @@ class TestProcessIdentity:
                     == expected
                 )
         mocker.patch.object(process, "listener_pids", return_value=[7, 8])
-        mocker.patch.object(
-            process,
-            "process_argv",
-            side_effect=[[executable, "--internal-watchdog"], [executable, listener]],
-        )
+        watchdog = mocker.Mock(pid=7)
+        watchdog.cmdline.return_value = [executable, "--internal-watchdog"]
+        listener_process = mocker.Mock(pid=8)
+        listener_process.cmdline.return_value = [executable, listener]
+        mocker.patch.object(process.psutil, "Process", side_effect=[watchdog, listener_process])
         assert process.verified_proxy_listener_pids(ctx) == [8]
 
     def test_native_identity_survives_a_retired_launcher_argv(
@@ -174,7 +216,6 @@ class TestProcessIdentity:
                 assert process.argv_names_executable(argv, executable, roles=roles) is expected
 
         mocker.patch.object(process, "_process_inventory", return_value=[(17, [executable])])
-        mocker.patch.object(process, "pid_names_executable", return_value=True)
         assert process.pids_naming_executable(executable) == [17]
 
     @pytest.mark.skipif(sys.platform != "darwin", reason="real Darwin argv integration")

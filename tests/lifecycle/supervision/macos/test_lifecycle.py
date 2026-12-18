@@ -495,3 +495,31 @@ class TestMacosLifecycle:
             with pytest.raises(errors.InstallError, match="remains registered"):
                 macos.uninstall(ctx, [ctx.executable])
             assert plist.exists()
+
+    def test_native_launchctl_command_timeout_is_a_product_error(
+        self, *, mocker: MockerFixture
+    ) -> None:
+        run = mocker.patch.object(
+            macos.subprocess,
+            "run",
+            side_effect=macos.subprocess.TimeoutExpired(["launchctl"], 30.0),
+        )
+
+        with pytest.raises(errors.InstallError, match="launchctl service print timed out"):
+            macos._service(SimpleNamespace(service_id="s"), "user/501")
+
+        assert run.call_args.kwargs["timeout"] == 30.0
+
+    def test_plutil_lint_timeout_is_a_product_error(self, *, mocker: MockerFixture) -> None:
+        with _temporary_context("log_dir") as ctx:
+            mocker.patch.object(
+                macos.subprocess,
+                "run",
+                side_effect=[
+                    _completed(returncode=113),
+                    macos.subprocess.TimeoutExpired(["plutil"], 30.0),
+                ],
+            )
+
+            with pytest.raises(errors.InstallError, match="plutil -lint timed out"):
+                macos.install(ctx)

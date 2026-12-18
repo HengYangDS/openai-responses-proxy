@@ -114,6 +114,11 @@ class TestWatchdogLogging:
         assert str(executable.parent) not in "\n".join(lines)
         if condition in {"transaction", "ownership", "missing"}:
             popen.assert_not_called()
+        if condition == "ownership":
+            assert [item["event"] for item in fields] == [
+                "watchdog_started",
+                "listener_start_refused",
+            ]
 
     def test_watchdog_log_is_bounded_and_redacts_secrets(self, *, mocker: MockerFixture) -> None:
         watchdog = load_watchdog()

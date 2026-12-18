@@ -135,9 +135,21 @@ class TestReleasedDeployment(ReleasedDeploymentFixture):
     ) -> None:
         expected = FakeTransaction(self.ctx).expected
         match = self.successor()
-        snapshots = [None, {**match, "pid": True}, {**match, "release": "wrong"}, match]
+        snapshots = [
+            None,
+            {**match, "pid": True},
+            {**match, "pid": 0},
+            {**match, "pid": -1},
+            {**match, "release": "wrong"},
+            match,
+        ]
         mocker.patch.object(process, "verified_proxy_listener_pids", side_effect=[[], [222]])
-        mocker.patch.object(apply.time, "monotonic", side_effect=map(float, range(6)))
+        capture = mocker.patch.object(
+            process,
+            "capture_executable",
+            return_value=process.OwnedProcess(222, self.ctx.executable, 1.0),
+        )
+        mocker.patch.object(apply.time, "monotonic", side_effect=map(float, range(10)))
         mocker.patch.object(apply.time, "sleep")
         assert (
             apply.wait_for_serving_runtime(
@@ -148,6 +160,7 @@ class TestReleasedDeployment(ReleasedDeploymentFixture):
             )
             == match
         )
+        assert {call.args[0] for call in capture.call_args_list} == {222}
 
         mocker.patch.object(apply.time, "monotonic", side_effect=[0.0, 0.1, 0.2])
         with pytest.raises(errors.InstallError, match="SERVING identity"):
@@ -158,25 +171,25 @@ class TestReleasedDeployment(ReleasedDeploymentFixture):
                 timeout_seconds=0.15,
             )
 
-    def test_wait_for_serving_runtime_accepts_exact_process_when_tcp_inventory_lags(
+    def test_wait_for_serving_runtime_refuses_a_process_that_is_not_the_listener(
         self, *, mocker: MockerFixture
     ) -> None:
-        """Loopback identity and exact process ownership outlive stale TCP inventory."""
+        """A matching health snapshot and process generation need the listener table too."""
         expected = FakeTransaction(self.ctx).expected
         match = self.successor()
         owned = process.OwnedProcess(222, self.ctx.executable, 1.0)
         mocker.patch.object(process, "verified_proxy_listener_pids", return_value=[])
         mocker.patch.object(process, "capture_executable", return_value=owned)
+        mocker.patch.object(apply.time, "monotonic", side_effect=[0.0, 0.05, 0.2])
+        mocker.patch.object(apply.time, "sleep")
 
-        assert (
+        with pytest.raises(errors.InstallError, match="SERVING identity"):
             apply.wait_for_serving_runtime(
                 self.ctx,
                 expected,
                 runtime_reader=lambda _ctx: match,
-                timeout_seconds=0.2,
+                timeout_seconds=0.1,
             )
-            == match
-        )
 
     def test_read_runtime_accepts_only_http_200_json_objects(
         self, *, mocker: MockerFixture

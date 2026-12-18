@@ -49,9 +49,10 @@ class TestReleasedDeployment(ReleasedDeploymentFixture):
             return_value={"state": "upgraded", "runtime": {"pid": 654}},
         )
         service = FakeServiceAdapter(mocker=mocker)
+        current = self.current_runtime(release="1.2.3")
 
         def runtime_reader(_ctx: runtime_context.InstallationContext) -> dict[str, object] | None:
-            return {"pid": 321}
+            return current
 
         result = apply.rollback(
             self.ctx,
@@ -155,7 +156,7 @@ class TestReleasedDeployment(ReleasedDeploymentFixture):
         payload = FakeTransaction(self.ctx)
         current = self.current_runtime(release="1.2.3", handoff_capabilities=[capability])
         service = FakeServiceAdapter(mocker=mocker)
-        mocker.patch.object(transaction, "begin_rollback_transaction", return_value=payload)
+        begin = mocker.patch.object(transaction, "begin_rollback_transaction", return_value=payload)
         request = mocker.patch.object(apply, "request_handoff")
         control_request = no_control_connection(mocker)
         terminate = mocker.patch.object(process, "terminate_owned_process")
@@ -169,14 +170,53 @@ class TestReleasedDeployment(ReleasedDeploymentFixture):
             )
 
         assert str(refused.value) == (
-            "installed runtime is incompatible; remove it before installing this release"
+            "rollback requires a verified running successor: "
+            "runtime is not a handoff-capable successor"
         )
-        assert payload.events == ["close_prepared"]
+        begin.assert_not_called()
+        assert payload.events == []
         service.install_mock.assert_not_called()
         service.uninstall_mock.assert_not_called()
         request.assert_not_called()
         control_request.assert_not_called()
         terminate.assert_not_called()
+
+    @pytest.mark.parametrize(
+        ("cause", "detail"),
+        [
+            ("pid", "runtime is not a handoff-capable successor"),
+            ("generation", "no generation is selected"),
+            ("capture", "installed listener process generation is not verified"),
+        ],
+    )
+    def test_explicit_rollback_refuses_before_journal_when_successor_is_unproved(
+        self, cause: str, detail: str, *, mocker: MockerFixture
+    ) -> None:
+        """Every unproved successor condition refuses before a journal is written."""
+        retained = payload_rollback.RetainedRollback(
+            root=Path("/retained/1.2.2"),
+            predecessor=retained_identity("1.2.2"),
+            successor=retained_identity("1.2.3"),
+        )
+        current = self.current_runtime(release="1.2.3", pid=0 if cause == "pid" else 111)
+        begin = mocker.patch.object(transaction, "begin_rollback_transaction")
+        install = mocker.patch.object(apply, "install")
+        if cause == "generation":
+            mocker.patch.object(generation, "selected_context", return_value=None)
+        if cause == "capture":
+            mocker.patch.object(process, "capture_executable", return_value=None)
+
+        with pytest.raises(errors.InstallError) as refused:
+            apply.rollback(
+                self.ctx,
+                retained,
+                adapter=FakeServiceAdapter(mocker=mocker),
+                runtime_reader=lambda _ctx: current,
+            )
+
+        assert str(refused.value) == (f"rollback requires a verified running successor: {detail}")
+        begin.assert_not_called()
+        install.assert_not_called()
 
     def test_explicit_rollback_requires_an_upgrade_result(self, *, mocker: MockerFixture) -> None:
         retained = payload_rollback.RetainedRollback(
@@ -216,13 +256,18 @@ def test_refused_rollback_leaves_no_transaction(tmp_path: Path, *, mocker: Mocke
     selection = generation.read(ctx)
     installed = records.read_installed(ctx)
     assert records.status(ctx) is None
+    source = process.OwnedProcess(111, ctx.executable, 1.0)
+    mocker.patch.object(process, "capture_executable", return_value=source)
+    mocker.patch.object(process, "owned_process_alive", return_value=True)
+    unverified: dict[str, object] = {"pid": 321}
+    answers = iter((ReleasedDeploymentFixture.current_runtime(release="1.2.3"), unverified))
 
     with pytest.raises(errors.InstallError, match="installed runtime is incompatible"):
         apply.rollback(
             ctx,
             retained,
             adapter=FakeServiceAdapter(mocker=mocker),
-            runtime_reader=lambda _ctx: {"pid": 321},
+            runtime_reader=lambda _ctx: next(answers),
         )
 
     assert records.status(ctx) is None

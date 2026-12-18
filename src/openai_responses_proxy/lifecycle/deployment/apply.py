@@ -155,8 +155,12 @@ def rollback(
     timeout_seconds: float = 30.0,
 ) -> dict[str, object]:
     """Apply one retained predecessor through the ordinary upgrade machinery."""
-    if runtime_reader(ctx) is None:
-        raise errors.InstallError("rollback requires a verified running successor")
+    try:
+        _capture_running_successor(ctx, runtime_reader(ctx))
+    except errors.InstallError as error:
+        raise errors.InstallError(
+            f"rollback requires a verified running successor: {error}"
+        ) from None
     payload = transaction.begin_rollback_transaction(ctx, retained)
     with closing_prepared(payload, "rollback"):
         result = install(
@@ -174,6 +178,18 @@ def rollback(
         "to_release": retained.predecessor.release,
         "runtime": result["runtime"],
     }
+
+
+def _capture_running_successor(
+    ctx: runtime_context.InstallationContext, runtime: handoff.RuntimeSnapshot | None
+) -> None:
+    """Prove a handoff-capable successor and its captured listener before rollback."""
+    if runtime is None or not strategy.runtime_supports_handoff(runtime):
+        raise errors.InstallError("runtime is not a handoff-capable successor")
+    source = generation.selected_context(ctx)
+    if source is None:
+        raise errors.InstallError("no generation is selected")
+    handoff.capture_source_listener(source, runtime)
 
 
 def _fresh_install(
@@ -467,16 +483,14 @@ def wait_for_serving_runtime(
                     ctx.executable,
                     roles=serving_roles.LISTENER_ROLES,
                 )
-                if type(pid) is int
+                if type(pid) is int and pid > 0
                 else None
             )
             if (
                 type(pid) is int
                 and pid > 0
-                and (
-                    process.verified_proxy_listener_pids(ctx) == [pid]
-                    or runtime_process is not None
-                )
+                and process.verified_proxy_listener_pids(ctx) == [pid]
+                and runtime_process is not None
                 and _runtime_matches(runtime, expected)
             ):
                 return runtime

@@ -290,6 +290,7 @@ class TestMacosBackgroundContract:
                 check=False,
                 text=True,
                 encoding="locale",
+                timeout=30.0,
             )
         assert not home.exists()
 
@@ -329,6 +330,7 @@ class TestMacosBackgroundContract:
             check=False,
             text=True,
             encoding="locale",
+            timeout=30.0,
         )
 
     def test_competing_service_registrations_are_not_removed(

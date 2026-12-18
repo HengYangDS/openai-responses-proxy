@@ -15,6 +15,7 @@ from tests.lifecycle.deployment.installation.fixtures import FakeTransaction
 from tests.lifecycle.deployment.installation.fixtures import ReleasedDeploymentFixture
 from tests.lifecycle.deployment.installation.fixtures import as_transaction
 from tests.lifecycle.fixtures import control_root
+from tests.serving.handoff.fixtures import idle_runtime
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -162,6 +163,8 @@ def test_refused_rollback_reports_a_failed_cleanup_with_its_refusal(
         "payload generation removal failed (OS error 32)"
     )
     mocker.patch.object(apply.transaction, "begin_rollback_transaction", return_value=payload)
+    mocker.patch.object(apply.generation, "selected_context", return_value=mocker.Mock())
+    mocker.patch.object(apply.handoff, "capture_source_listener", return_value=mocker.Mock())
     mocker.patch.object(
         apply, "install", side_effect=errors.InstallError("installed runtime is incompatible")
     )
@@ -171,7 +174,7 @@ def test_refused_rollback_reports_a_failed_cleanup_with_its_refusal(
             control_root(tmp_path),
             mocker.Mock(),
             adapter=FakeServiceAdapter(mocker=mocker),
-            runtime_reader=lambda _ctx: {"pid": 321},
+            runtime_reader=lambda _ctx: idle_runtime(),
         )
 
     assert str(raised.value) == (

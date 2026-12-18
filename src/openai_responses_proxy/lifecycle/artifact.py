@@ -36,6 +36,23 @@ _ARCHIVE = re.compile(
 )
 _NAMESPACE = product_identity.RELEASE_NAMESPACE
 _MAX_ASSET_BYTES = 512 * 1024 * 1024
+_SIGNATURE_TIMEOUT_SECONDS = 30.0
+
+
+def _run_ssh_keygen(
+    command: list[str], step: str, *, content: bytes
+) -> subprocess.CompletedProcess[bytes]:
+    """Run one bounded ssh-keygen signature check, naming the step on expiry."""
+    try:
+        return subprocess.run(
+            command,
+            input=content,
+            capture_output=True,
+            check=False,
+            timeout=_SIGNATURE_TIMEOUT_SECONDS,
+        )
+    except subprocess.TimeoutExpired as error:
+        raise errors.InstallError(f"{step} timed out") from error
 
 
 class ArtifactError(RuntimeError):
@@ -328,7 +345,7 @@ def _verify_signature(
             materialised.chmod(0o600)
         except OSError as exc:
             raise errors.InstallError("release trust anchor is unavailable") from exc
-        found = subprocess.run(
+        found = _run_ssh_keygen(
             [
                 ssh_keygen,
                 "-Y",
@@ -338,16 +355,15 @@ def _verify_signature(
                 "-f",
                 str(materialised),
             ],
-            input=content,
-            capture_output=True,
-            check=False,
+            "release signature principal lookup",
+            content=content,
         )
         principals = tuple(
             line for line in found.stdout.decode(errors="replace").splitlines() if line
         )
         if found.returncode or len(principals) != 1:
             raise errors.InstallError("release signature has no unique authorized principal")
-        verified = subprocess.run(
+        verified = _run_ssh_keygen(
             [
                 ssh_keygen,
                 "-Y",
@@ -361,9 +377,8 @@ def _verify_signature(
                 "-s",
                 str(signature),
             ],
-            input=content,
-            capture_output=True,
-            check=False,
+            "release signature verification",
+            content=content,
         )
     if verified.returncode:
         raise errors.InstallError("release signature verification failed")

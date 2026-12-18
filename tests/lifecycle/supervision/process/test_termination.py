@@ -176,7 +176,7 @@ class TestTermination:
         owned = process.OwnedProcess(123, "/installed/openai-responses-proxy", 42.0)
         for case, failure in (
             ("capture", process.psutil.AccessDenied(123)),
-            ("alive", process.psutil.NoSuchProcess(123)),
+            ("alive", process.psutil.AccessDenied(123)),
             ("terminate", process.psutil.TimeoutExpired(123, 1)),
         ):
             with subtests.test(case=case):
@@ -200,7 +200,8 @@ class TestTermination:
                         process.capture_executable(123, "/installed/openai-responses-proxy") is None
                     )
                 elif case == "alive":
-                    assert not process.owned_process_alive(owned)
+                    with pytest.raises(errors.InstallError, match="exit is unproved"):
+                        process.owned_process_alive(owned)
                 else:
                     with pytest.raises(errors.InstallError, match="wait: deadline expired"):
                         process.terminate_owned_process(owned, timeout_seconds=1.0)
@@ -313,13 +314,12 @@ class TestTermination:
 
     def test_native_termination_rechecks_identity_and_waits(self, *, mocker: MockerFixture) -> None:
         roles = {"--internal-listener"}
-        mocker.patch.object(
-            process,
-            "pid_names_executable",
-            side_effect=[True, True],
-        )
         candidate = mocker.Mock()
-        mocker.patch.object(process.psutil, "Process", return_value=candidate)
+        candidate.cmdline.return_value = [
+            "/installed/openai-responses-proxy",
+            "--internal-listener",
+        ]
+        constructor = mocker.patch.object(process.psutil, "Process", return_value=candidate)
 
         assert process.terminate_executable(
             123,
@@ -327,6 +327,7 @@ class TestTermination:
             roles=roles,
             timeout_seconds=1.0,
         )
+        constructor.assert_called_once_with(123)
         candidate.terminate.assert_called_once_with()
         candidate.wait.assert_called_once_with(timeout=1.0)
 
@@ -334,52 +335,113 @@ class TestTermination:
         self, *, mocker: MockerFixture
     ) -> None:
         mocker.patch.object(
-            process,
-            "pid_names_executable",
-            side_effect=[True, True],
+            process.psutil,
+            "Process",
+            side_effect=process.psutil.NoSuchProcess(123),
         )
-        candidate = mocker.Mock()
-        candidate.wait.side_effect = process.psutil.NoSuchProcess(123)
-        mocker.patch.object(process.psutil, "Process", return_value=candidate)
-
         assert process.terminate_executable(123, "/installed/openai-responses-proxy")
 
     def test_native_termination_fails_closed(
         self, subtests: pytest.Subtests, *, mocker: MockerFixture
     ) -> None:
-        for case, identities, constructor_failure, wait_failure in (
-            ("initial identity", [False], None, None),
-            ("reused pid", [True, False], None, None),
-            ("constructor", [True], process.psutil.AccessDenied(123), None),
-            ("wait", [True, True], None, process.psutil.TimeoutExpired(123, 1)),
+        for case, identity, failure, expected in (
+            (
+                "another program",
+                ["/usr/bin/other", "--internal-listener"],
+                None,
+                "other program",
+            ),
+            ("constructor", None, process.psutil.AccessDenied(123), "capture: access denied"),
+            ("argv", ["raise-argv"], process.psutil.AccessDenied(123), "capture: access denied"),
+            (
+                "wait",
+                ["/installed/openai-responses-proxy"],
+                process.psutil.TimeoutExpired(123, 1),
+                "wait: deadline expired",
+            ),
         ):
             with subtests.test(case=case):
-                mocker.patch.object(
-                    process,
-                    "pid_names_executable",
-                    side_effect=identities,
-                )
                 candidate = mocker.Mock()
-                candidate.wait.side_effect = wait_failure
+                candidate.cmdline.side_effect = failure if case == "argv" else [identity]
+                candidate.wait.side_effect = failure if case == "wait" else None
+                candidate.exe.return_value = "/usr/bin/other"
                 constructor = mocker.patch.object(
                     process.psutil,
                     "Process",
-                    side_effect=constructor_failure or [candidate],
+                    side_effect=failure if case == "constructor" else [candidate],
                 )
-                if constructor_failure is None and wait_failure is None:
+                if case == "another program":
                     assert not process.terminate_executable(
                         123, "/installed/openai-responses-proxy", timeout_seconds=1.0
                     )
+                    constructor.assert_called_once_with(123)
                 else:
-                    expected = (
-                        "capture: access denied"
-                        if constructor_failure
-                        else "wait: deadline expired"
-                    )
                     with pytest.raises(errors.InstallError, match=expected):
                         process.terminate_executable(
                             123, "/installed/openai-responses-proxy", timeout_seconds=1.0
                         )
-                if case == "initial identity":
-                    constructor.assert_not_called()
+                if case != "wait":
+                    candidate.terminate.assert_not_called()
                 mocker.stopall()
+
+
+class TestExitProof:
+    def test_proven_exit_cases(self, *, mocker: MockerFixture) -> None:
+        owned = process.OwnedProcess(123, "/installed/openai-responses-proxy", 42.0)
+        mocker.patch.object(
+            process.psutil, "Process", side_effect=process.psutil.NoSuchProcess(123)
+        )
+        assert process.owned_process_exited(owned)
+
+        for created, status, running in (
+            (43.0, process.psutil.STATUS_RUNNING, True),
+            (42.0, process.psutil.STATUS_ZOMBIE, True),
+            (42.0, process.psutil.STATUS_RUNNING, False),
+        ):
+            candidate = mocker.Mock()
+            candidate.create_time.return_value = created
+            candidate.status.return_value = status
+            candidate.is_running.return_value = running
+            mocker.patch.object(process.psutil, "Process", return_value=candidate)
+            assert process.owned_process_exited(owned)
+
+        candidate = mocker.Mock()
+        candidate.create_time.return_value = 42.0
+        candidate.status.return_value = process.psutil.STATUS_RUNNING
+        candidate.is_running.return_value = True
+        mocker.patch.object(process.psutil, "Process", return_value=candidate)
+        assert not process.owned_process_exited(owned)
+        assert process.owned_process_alive(owned)
+
+    def test_unproved_exit_raises_and_wait_refuses(
+        self, subtests: pytest.Subtests, *, mocker: MockerFixture
+    ) -> None:
+        owned = process.OwnedProcess(123, "/installed/openai-responses-proxy", 42.0)
+        for case, failure in (
+            ("access denied", process.psutil.AccessDenied(123)),
+            ("os error", OSError(5, "private")),
+            ("non-finite", float("nan")),
+        ):
+            with subtests.test(case=case):
+                candidate = mocker.Mock()
+                candidate.create_time.return_value = failure
+                mocker.patch.object(process.psutil, "Process", return_value=candidate)
+                with pytest.raises(errors.InstallError, match="exit is unproved"):
+                    process.owned_process_exited(owned)
+                with pytest.raises(errors.InstallError, match="exit is unproved"):
+                    process.wait_for_exit(owned, timeout_seconds=1.0)
+                mocker.stopall()
+
+        mocker.patch.object(process.psutil, "Process", side_effect=process.psutil.AccessDenied(123))
+        with pytest.raises(errors.InstallError, match="exit is unproved: access denied"):
+            process.owned_process_exited(owned)
+
+    def test_wait_for_exit_returns_false_only_on_deadline(self, *, mocker: MockerFixture) -> None:
+        owned = process.OwnedProcess(123, "/installed/openai-responses-proxy", 42.0)
+        candidate = mocker.Mock()
+        candidate.create_time.return_value = 42.0
+        candidate.status.return_value = process.psutil.STATUS_RUNNING
+        candidate.is_running.return_value = True
+        mocker.patch.object(process.psutil, "Process", return_value=candidate)
+        mocker.patch.object(process.time, "monotonic", side_effect=[0.0, 2.0])
+        assert not process.wait_for_exit(owned, timeout_seconds=1.0)

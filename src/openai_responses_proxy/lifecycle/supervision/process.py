@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import os
 import time
 from dataclasses import dataclass
@@ -69,23 +70,33 @@ def wait_for_executable(
         time.sleep(min(0.05, remaining))
 
 
-def owned_process_alive(owned: OwnedProcess) -> bool:
-    """Return whether the same captured PID generation is still alive."""
+def owned_process_exited(owned: OwnedProcess) -> bool:
+    """Return whether the captured process generation has provably exited."""
     try:
         candidate = psutil.Process(owned.pid)
-        return (
-            _created_at(candidate) == owned.created_at
-            and _status(candidate) != psutil.STATUS_ZOMBIE
-            and _is_running(candidate)
-        )
-    except OSError, TypeError, psutil.Error:
-        return False
+    except psutil.NoSuchProcess:
+        return True
+    except (OSError, TypeError, psutil.Error) as error:
+        raise _exit_error(error) from None
+    try:
+        if _created_at(candidate) != owned.created_at:
+            return True
+        return _status(candidate) == psutil.STATUS_ZOMBIE or not _is_running(candidate)
+    except psutil.NoSuchProcess, psutil.ZombieProcess:
+        return True
+    except (OSError, TypeError, psutil.Error) as error:
+        raise _exit_error(error) from None
+
+
+def owned_process_alive(owned: OwnedProcess) -> bool:
+    """Return whether the same captured PID generation is still alive."""
+    return not owned_process_exited(owned)
 
 
 def wait_for_exit(owned: OwnedProcess, *, timeout_seconds: float = 5.0) -> bool:
     """Boundedly prove that one captured process generation has exited."""
     deadline = time.monotonic() + timeout_seconds
-    while owned_process_alive(owned):
+    while not owned_process_exited(owned):
         remaining = deadline - time.monotonic()
         if remaining <= 0:
             return False
@@ -138,8 +149,8 @@ def listener_pids(port: int) -> list[int]:
                 for connection in connections or ()
             ):
                 listeners.add(candidate.pid)
-    except OSError, psutil.Error:
-        pass
+    except (OSError, psutil.Error) as error:
+        raise _inventory_error("native listener inventory", error) from None
     return sorted(listeners)
 
 
@@ -163,8 +174,8 @@ def _process_inventory() -> list[tuple[int, list[str]]]:
                 continue
             if argv:
                 inventory.append((candidate.pid, argv))
-    except OSError, psutil.Error:
-        return []
+    except (OSError, psutil.Error) as error:
+        raise _inventory_error("native process inventory", error) from None
     return inventory
 
 
@@ -191,16 +202,26 @@ def pid_names_executable(
     roles: set[str] | frozenset[str] | None = None,
 ) -> bool:
     """Re-read one PID and prove its exact native executable and private role."""
-    argv = process_argv(pid)
+    try:
+        candidate = psutil.Process(pid)
+        argv = _argv(candidate)
+    except psutil.NoSuchProcess:
+        raise errors.InstallError(
+            f"native process {pid} identity is unproved: no such process"
+        ) from None
+    except (OSError, TypeError, psutil.Error) as error:
+        raise _identity_error(error) from None
     if argv_names_executable(argv, expected_path, roles=roles):
         return True
     if not argv or (roles is not None and not roles.intersection(argv[1:])):
         return False
     try:
-        candidate = psutil.Process(pid)
-        return _kernel_executable_matches(candidate, expected_path)
-    except OSError, psutil.Error:
-        return False
+        actual_path = _executable(candidate)
+    except (OSError, TypeError, psutil.Error) as error:
+        raise _identity_error(error) from None
+    expected = os.path.realpath(os.path.abspath(expected_path))
+    actual = os.path.realpath(os.path.abspath(actual_path))
+    return actual == expected
 
 
 def _argv_or_kernel_names_executable(
@@ -234,7 +255,10 @@ def _created_at(candidate: psutil.Process) -> float:
     value: object = candidate.create_time()
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise TypeError("psutil process creation time must be numeric")
-    return float(value)
+    created = float(value)
+    if not math.isfinite(created):
+        raise TypeError("psutil process creation time must be finite")
+    return created
 
 
 def _status(candidate: psutil.Process) -> str:
@@ -289,6 +313,26 @@ def _timed_out_process_is_gone(candidate: psutil.Process, owned: OwnedProcess) -
         raise _termination_error("timeout observation", error) from None
 
 
+def _exit_error(error: BaseException) -> errors.InstallError:
+    return errors.InstallError(f"native process exit is unproved: {_reason(error)}")
+
+
+def _identity_error(error: BaseException) -> errors.InstallError:
+    return errors.InstallError(f"native process identity is unproved: {_reason(error)}")
+
+
+def _inventory_error(step: str, error: BaseException) -> errors.InstallError:
+    return errors.InstallError(f"{step} is unproved: {_reason(error)}")
+
+
+def _reason(error: BaseException) -> str:
+    if isinstance(error, psutil.AccessDenied):
+        return "access denied"
+    if isinstance(error, TypeError):
+        return "invalid native observation"
+    return errors.failure_summary(error)
+
+
 def _termination_error(phase: str, error: BaseException) -> errors.InstallError:
     """Retain a closed failure vocabulary without exposing native exception text."""
     if isinstance(error, psutil.AccessDenied):
@@ -308,8 +352,8 @@ def pids_naming_executable(
     """Return PIDs bound to one native executable and optional private role."""
     return [
         pid
-        for pid, _argv in _process_inventory()
-        if pid_names_executable(pid, expected_path, roles=roles)
+        for pid, argv in _process_inventory()
+        if argv_names_executable(argv, expected_path, roles=roles)
     ]
 
 
@@ -334,13 +378,17 @@ def terminate_executable(
     timeout_seconds: float = 5.0,
 ) -> bool:
     """Signal and prove exit of one exact native executable identity."""
-    if not pid_names_executable(pid, expected_path, roles=roles):
-        return False
     phase = "capture"
     try:
         candidate = psutil.Process(pid)
-        if not pid_names_executable(pid, expected_path, roles=roles):
-            return False
+        argv = _argv(candidate)
+        if not argv_names_executable(argv, expected_path, roles=roles):
+            if not argv or (roles is not None and not roles.intersection(argv[1:])):
+                return False
+            actual_path = _executable(candidate)
+            expected = os.path.realpath(os.path.abspath(expected_path))
+            if os.path.realpath(os.path.abspath(actual_path)) != expected:
+                return False
         phase = "signal"
         candidate.terminate()
         phase = "wait"

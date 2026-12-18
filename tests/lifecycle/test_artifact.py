@@ -460,6 +460,11 @@ def test_signature_verification_fails_closed_at_each_external_boundary(
     assert verify_command[verify_command.index("-I") + 1] == "release@example.test"
     assert verify_command[verify_command.index("-n") + 1] == NAMESPACE
 
+    run.side_effect = subprocess.TimeoutExpired(["ssh-keygen"], 30.0)
+    with pytest.raises(errors.InstallError, match="release signature principal lookup timed out"):
+        artifact._verify_signature(b"content", signature, anchor)
+    assert run.call_args.kwargs["timeout"] == 30.0
+
 
 @pytest.mark.parametrize(
     "content",

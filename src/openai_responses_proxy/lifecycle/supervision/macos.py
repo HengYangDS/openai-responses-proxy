@@ -39,6 +39,24 @@ class _Service:
     pid: int | None
 
 
+_COMMAND_TIMEOUT_SECONDS = 30.0
+
+
+def _run_text(command: list[str], step: str) -> subprocess.CompletedProcess[str]:
+    """Run one bounded launchctl or plutil command, naming the step on expiry."""
+    try:
+        return subprocess.run(
+            command,
+            capture_output=True,
+            check=False,
+            text=True,
+            encoding="locale",
+            timeout=_COMMAND_TIMEOUT_SECONDS,
+        )
+    except subprocess.TimeoutExpired as error:
+        raise errors.InstallError(f"{step} timed out") from error
+
+
 def _native_tool(name: str) -> str:
     """Resolve one macOS system tool from trusted system directories, never the caller's PATH."""
     executable = system_tools.posix_tool(name)
@@ -67,12 +85,9 @@ def _service_target(ctx: runtime_spec.NativeServiceContext, domain: str) -> str:
 def _domains() -> tuple[str, ...]:
     """Prove the user domain; list its GUI login domain last when one exists."""
     domain = _user_domain()
-    completed = subprocess.run(
+    completed = _run_text(
         [_native_tool("launchctl"), "print", domain],
-        capture_output=True,
-        check=False,
-        text=True,
-        encoding="locale",
+        "launchctl domain print",
     )
     if completed.returncode:
         raise errors.NativeServiceUnavailableError(
@@ -89,12 +104,9 @@ def _domains() -> tuple[str, ...]:
 
 
 def _service(ctx: runtime_spec.NativeServiceContext, domain: str) -> _Service:
-    completed = subprocess.run(
+    completed = _run_text(
         [_native_tool("launchctl"), "print", _service_target(ctx, domain)],
-        capture_output=True,
-        check=False,
-        text=True,
-        encoding="locale",
+        "launchctl service print",
     )
     if completed.returncode == _SERVICE_ABSENT:
         return _Service(registered=False, pid=None)
@@ -236,12 +248,9 @@ def install(ctx: runtime_spec.NativeRuntimeContext) -> None:
             msg = "registered launchd watchdog process identity is unproved"
             raise errors.InstallError(msg)
     if previous.registered:
-        bootout = subprocess.run(
+        bootout = _run_text(
             [_native_tool("launchctl"), "bootout", _service_target(ctx, previous_domain)],
-            capture_output=True,
-            check=False,
-            text=True,
-            encoding="locale",
+            "launchctl bootout",
         )
         _require_success(bootout, "bootout")
     if generation is not None and not process.wait_for_exit(generation):
@@ -259,27 +268,25 @@ def install(ctx: runtime_spec.NativeRuntimeContext) -> None:
             f"macOS launch-agent log directory is unavailable{errors.os_error_detail(exc)}"
         ) from exc
     owned_files.write_bytes(Path(plist), render_plist(ctx).encode(), root=Path(ctx.user_home))
-    linted = subprocess.run(
-        [_native_tool("plutil"), "-lint", plist],
-        check=False,
-        stdout=subprocess.DEVNULL,
-    )
+    try:
+        linted = subprocess.run(
+            [_native_tool("plutil"), "-lint", plist],
+            check=False,
+            stdout=subprocess.DEVNULL,
+            timeout=_COMMAND_TIMEOUT_SECONDS,
+        )
+    except subprocess.TimeoutExpired:
+        raise errors.InstallError("plutil -lint timed out") from None
     if linted.returncode != 0:
         raise errors.InstallError(f"plutil -lint failed (exit {linted.returncode})")
-    bootstrap = subprocess.run(
+    bootstrap = _run_text(
         [_native_tool("launchctl"), "bootstrap", target, plist],
-        capture_output=True,
-        check=False,
-        text=True,
-        encoding="locale",
+        "launchctl bootstrap",
     )
     _require_success(bootstrap, "bootstrap")
-    kickstart = subprocess.run(
+    kickstart = _run_text(
         [_native_tool("launchctl"), "kickstart", "-p", _service_target(ctx, target)],
-        capture_output=True,
-        check=False,
-        text=True,
-        encoding="locale",
+        "launchctl kickstart",
     )
     _require_success(kickstart, "kickstart")
     try:
@@ -328,12 +335,9 @@ def uninstall(ctx: runtime_spec.NativeServiceContext, _executables: Sequence[str
             msg = "registered launchd watchdog process identity is unproved"
             raise errors.InstallError(msg)
     if current.registered:
-        bootout = subprocess.run(
+        bootout = _run_text(
             [_native_tool("launchctl"), "bootout", _service_target(ctx, domain)],
-            capture_output=True,
-            check=False,
-            text=True,
-            encoding="locale",
+            "launchctl bootout",
         )
         _require_success(bootout, "bootout")
     if generation is not None and not process.wait_for_exit(generation):
