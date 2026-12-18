@@ -229,6 +229,8 @@ class TestReleasedDeployment(ReleasedDeploymentFixture):
             "begin_rollback_transaction",
             return_value=FakeTransaction(self.ctx),
         )
+        mocker.patch.object(apply.generation, "selected_context", return_value=mocker.Mock())
+        mocker.patch.object(apply.handoff, "capture_source_listener", return_value=mocker.Mock())
         mocker.patch.object(
             apply,
             "install",
@@ -240,7 +242,7 @@ class TestReleasedDeployment(ReleasedDeploymentFixture):
                 self.ctx,
                 retained,
                 adapter=FakeServiceAdapter(mocker=mocker),
-                runtime_reader=lambda _ctx: {"pid": 321},
+                runtime_reader=lambda _ctx: self.current_runtime(release="1.2.3"),
             )
 
 

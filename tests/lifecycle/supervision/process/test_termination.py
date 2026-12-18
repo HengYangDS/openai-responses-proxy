@@ -384,6 +384,52 @@ class TestTermination:
                     candidate.terminate.assert_not_called()
                 mocker.stopall()
 
+    def test_native_termination_accepts_a_retired_launcher_kernel_identity(
+        self, *, mocker: MockerFixture
+    ) -> None:
+        expected = os.path.abspath("/installed/openai-responses-proxy")
+        candidate = mocker.Mock()
+        candidate.cmdline.return_value = [
+            "/installed/.retired-launcher",
+            "--internal-listener",
+        ]
+        candidate.exe.return_value = expected
+        mocker.patch.object(process.psutil, "Process", return_value=candidate)
+
+        assert process.terminate_executable(
+            123, expected, roles={"--internal-listener"}, timeout_seconds=1.0
+        )
+        candidate.terminate.assert_called_once_with()
+        candidate.wait.assert_called_once_with(timeout=1.0)
+
+    def test_empty_argv_is_proved_exited_or_refused_never_signalled(
+        self, subtests: pytest.Subtests, *, mocker: MockerFixture
+    ) -> None:
+        for status, running, expected, case in (
+            (process.psutil.STATUS_ZOMBIE, True, True, "zombie"),
+            (process.psutil.STATUS_RUNNING, False, True, "not running"),
+            (process.psutil.STATUS_RUNNING, True, False, "running without argv"),
+            (process.psutil.AccessDenied(123), True, None, "unreadable status"),
+        ):
+            with subtests.test(case=case):
+                candidate = mocker.Mock()
+                candidate.cmdline.return_value = []
+                candidate.status.return_value = status if case != "unreadable status" else None
+                if case == "unreadable status":
+                    candidate.status.side_effect = status
+                candidate.is_running.return_value = running
+                mocker.patch.object(process.psutil, "Process", return_value=candidate)
+                if expected is None:
+                    with pytest.raises(errors.InstallError, match="capture: access denied"):
+                        process.terminate_executable(123, "/installed/openai-responses-proxy")
+                else:
+                    assert (
+                        process.terminate_executable(123, "/installed/openai-responses-proxy")
+                        is expected
+                    )
+                candidate.terminate.assert_not_called()
+                mocker.stopall()
+
 
 class TestExitProof:
     def test_proven_exit_cases(self, *, mocker: MockerFixture) -> None:
