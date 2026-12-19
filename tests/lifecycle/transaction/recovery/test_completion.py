@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import shutil
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -222,6 +223,39 @@ def test_recovery_binds_only_the_terminal_generation_once(
     assert result["state"] == "rolled_back"
     bind_terminal.assert_called_once_with(predecessor.context)
     assert not Path(records.transaction_root(ctx)).exists()
+
+
+def test_finalization_drops_a_predecessor_whose_directory_is_gone(
+    tmp_path: Path, *, mocker: MockerFixture
+) -> None:
+    ctx = install_context(tmp_path)
+    predecessor = install_payload(ctx, "1.2.2", mocker=mocker)
+    candidate = begin_transaction(ctx, released_artifact("1.2.3"), mocker=mocker)
+    candidate.commit_projection()
+    candidate.activate()
+    candidate.preserve_for_recovery("handoff outcome unknown")
+    candidate_identity = listener_identity.committed_payload(Path(candidate.context.executable))
+    assert candidate_identity is not None
+    shutil.rmtree(Path(predecessor.context.payload_dir))
+    bind_terminal = mocker.Mock()
+
+    result = recover_transaction(
+        ctx,
+        runtime=recovery_runtime(candidate_identity, candidate_identity),
+        bind_terminal=bind_terminal,
+    )
+
+    assert result["state"] == "finalized"
+    bind_terminal.assert_called_once_with(candidate.context)
+    selection = payload_generation.read(ctx)
+    assert selection is not None
+    assert selection.active == candidate.expected["transaction_id"]
+    assert selection.predecessor is None
+    installed = records.read_installed(ctx)
+    assert installed is not None
+    assert records.require_version(installed) == "1.2.3"
+    assert not Path(records.transaction_root(ctx)).exists()
+    assert not Path(predecessor.context.payload_dir).exists()
 
 
 def test_recovery_keeps_superseded_generation_until_terminal_binding(

@@ -252,6 +252,35 @@ def test_purge_of_a_selected_generation_reads_its_release_from_its_own_manifest(
     assert records.status(ctx) is None
 
 
+def test_purge_refuses_a_damaged_manifest_before_any_journal_and_resumes(
+    tmp_path: Path, *, mocker: MockerFixture
+) -> None:
+    ctx = install_context(tmp_path)
+    install_payload(ctx, "1.2.3", mocker=mocker)
+    records.installed_path(ctx).unlink()
+    manifest_path = payload_projection.payload_manifest_path(ctx)
+    original = manifest_path.read_bytes()
+    manifest = json.loads(original)
+    manifest["release"] = "not-a-release"
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    before = listing_with_digests(tmp_path)
+
+    with pytest.raises(errors.InstallError, match="manifest"):
+        transaction_completion.purge(ctx)
+
+    assert listing_with_digests(tmp_path) == before
+    assert not records.journal_path(ctx).exists()
+
+    manifest_path.write_bytes(original)
+    assert transaction_completion.purge(ctx) == {
+        "transaction_id": mocker.ANY,
+        "version": "1.2.3",
+        "state": "purged",
+    }
+    assert not Path(ctx.install_dir).exists()
+    assert records.status(ctx) is None
+
+
 def test_pending_transaction_retains_exclusive_removal_authority(
     tmp_path: Path, *, mocker: MockerFixture
 ) -> None:
@@ -527,14 +556,18 @@ def test_commit_and_cleanup_fail_closed_on_unproved_terminal_state(
     mocker.patch.object(
         payload_transaction.PayloadTransaction,
         "rollback",
-        side_effect=errors.InstallError("restore failed at /Users/private/rollback"),
+        side_effect=errors.InstallError("restore failed"),
     )
     with subtests.test("rollback"):
         with pytest.raises(
-            errors.InstallError, match="payload commit failed and rollback failed"
+            errors.InstallError,
+            match=(
+                "payload commit failed: operating-system operation failed; "
+                "rollback failed: restore failed"
+            ),
         ) as raised:
             transaction.commit_projection()
-        assert "/Users/private/rollback" not in str(raised.value)
+        assert "write failed" not in str(raised.value)
     mocker.stopall()
 
     ctx = control_root(tmp_path / "cleanup")

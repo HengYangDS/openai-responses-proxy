@@ -311,3 +311,28 @@ def test_a_kill_inside_the_first_journal_write_is_swept_by_recovery(
     assert recover_transaction(install_context(root), runtime=None) == {"state": "not_required"}
 
     assert not stale.exists()
+
+
+def test_commit_failure_and_rollback_failure_name_both_causes(
+    tmp_path: Path, *, mocker: MockerFixture
+) -> None:
+    ctx = install_context(tmp_path)
+    install_payload(ctx, "1.2.2", mocker=mocker)
+    transaction = begin_transaction(ctx, released_artifact("1.2.3"), mocker=mocker)
+    mocker.patch.object(
+        execution.payload_candidate,
+        "prewarm",
+        side_effect=errors.InstallError("prewarm refused"),
+    )
+    mocker.patch.object(
+        completion,
+        "restore_prior_projection",
+        side_effect=errors.InstallError("restoration refused"),
+    )
+
+    with pytest.raises(errors.InstallError) as raised:
+        transaction.commit_projection()
+
+    message = str(raised.value)
+    assert "payload commit failed: prewarm refused" in message
+    assert "rollback failed: restoration refused" in message
