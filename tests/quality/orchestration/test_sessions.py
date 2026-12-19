@@ -314,8 +314,7 @@ def test_native_builder_preserves_the_callers_explicit_test_root(
         return_value=(tmp_path, tmp_path / "bundle", tmp_path / "proxy"),
     )
     mocker.patch.object(nox_configuration, "ROOT", tmp_path)
-    # Packing names the host's release platform; pin one so that a host outside the
-    # release inventory, such as GitLab's Linux ARM64 runner, still runs this test.
+    # Packing names the host's release platform; pin one so the test runs on any host.
     mocker.patch.object(
         nox_configuration.construction,
         "platform",
@@ -447,9 +446,8 @@ def test_every_session_pytest_run_binds_the_explicit_configuration(
     """Pytest finds no root configuration, so each Nox run names its owner and rootdir."""
     command = nox_configuration.PYTEST_COMMAND
 
-    assert command[command.index("-c") + 1] == str(ROOT / ".config/checks/pytest/pytest.toml")
-    assert command[command.index("--rootdir") + 1] == str(ROOT)
-    assert not (ROOT / "pytest.ini").exists()
+    config = ROOT / ".config/checks/pytest/pytest.toml"
+    assert command == ("python", "-m", "pytest", "-q", "--rootdir", str(ROOT), "-c", str(config))
 
 
 def test_fix_fills_the_release_age_then_formats_python_and_text_through_their_owners(
@@ -503,9 +501,13 @@ def test_nox_environment_selects_the_native_uv_configuration(
 
     environment = nox_configuration._environment()
 
-    assert environment["UV_CONFIG_FILE"] == str(ROOT / ".config/mise/uv.toml")
-    assert environment["UV_NO_CONFIG"] == "false"
-    assert "UV_LINK_MODE" not in environment
+    raw = "PYTHONHASHSEED=0 PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 PYTHONWARNINGS=error "
+    raw += "SOURCE_DATE_EPOCH=315532800 UV_NO_CONFIG=false"
+    expected = dict(pair.split("=", 1) for pair in raw.split())
+    expected["UV_CONFIG_FILE"] = str(ROOT / ".config/mise/uv.toml")
+    if "COVERAGE_FILE" in os.environ:
+        expected["COVERAGE_FILE"] = os.environ["COVERAGE_FILE"]
+    assert environment == expected
 
 
 @pytest.mark.parametrize("session_name", ["quick", "quality"])

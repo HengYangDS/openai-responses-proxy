@@ -95,8 +95,28 @@ class TestReleasedDeployment(ReleasedDeploymentFixture):
         assert errors.failure_summary(failure) == expected
 
 
-def test_install_has_no_json_publication_proof_loader() -> None:
-    assert not hasattr(install, "publication_proof_from_file")
+def test_install_module_exposes_only_its_declared_surface() -> None:
+    public = sorted(name for name in vars(install) if not name.startswith("_"))
+    assert public == [
+        "Path",
+        "TYPE_CHECKING",
+        "annotations",
+        "apply",
+        "artifact",
+        "command",
+        "config",
+        "control",
+        "errors",
+        "generation",
+        "identity",
+        "install_asset",
+        "native_service",
+        "process",
+        "records",
+        "runtime_context",
+        "runtime_spec",
+        "transaction",
+    ]
 
 
 def test_install_admission_failure_closes_the_prepared_transaction(

@@ -5,6 +5,7 @@ from __future__ import annotations
 import tomllib
 
 from tests.quality.fixtures import ROOT
+from tests.quality.fixtures import git
 
 
 def test_openspec_material_scope_covers_every_repository_carrier() -> None:
@@ -48,5 +49,29 @@ def test_commit_policy_restricts_scopes_without_redeclaring_grammar() -> None:
     assert len(scopes) == len(set(scopes))
 
 
-def test_governance_hooks_are_installed_runtime_state_not_product_source() -> None:
-    assert not (ROOT / ".githooks").exists()
+def test_tracked_root_entries_name_the_repository_carriers() -> None:
+    tracked = git(ROOT, "ls-files").stdout.decode().splitlines()
+    assert sorted({line.split("/", 1)[0] for line in tracked}) == [
+        ".config",
+        ".editorconfig",
+        ".ethos",
+        ".gitattributes",
+        ".github",
+        ".gitignore",
+        "AGENTS.md",
+        "CHANGELOG.md",
+        "CONTRIBUTING.md",
+        "LICENSE",
+        "README.md",
+        "VERSION",
+        "docs",
+        "noxfile.py",
+        "openspec",
+        "package-lock.json",
+        "package.json",
+        "pyproject.toml",
+        "src",
+        "tests",
+        "tools",
+        "uv.lock",
+    ]

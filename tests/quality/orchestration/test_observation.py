@@ -262,7 +262,7 @@ def test_native_behavior_reports_share_one_actual_pytest_attempt(
             encoding="utf-8",
             timeout=45,
         )
-        assert "ResourceWarning" not in result.stderr
+        assert result.stderr == ""
         return result.stdout
 
     session.run.side_effect = execute
@@ -341,4 +341,7 @@ def test_native_static_report_observes_one_original_ruff_launch(
     assert len(report["runs"]) == 1
     assert report["runs"][0]["tool"]["driver"]["name"] == "ruff"
     assert report["runs"][0]["results"] == []
-    assert not (output / "quality-ruff.json").exists()
+    assert sorted(path.name for path in output.iterdir()) == [
+        "quality-ruff-runtime.json",
+        "quality-ruff.sarif",
+    ]

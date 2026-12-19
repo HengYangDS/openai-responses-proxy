@@ -165,11 +165,27 @@ def _assert_github_governance_contract(text: str) -> None:
 
 def _assert_github_native_and_forbidden_contract(text: str) -> None:
     jobs = _mapping(_load_yaml(ROOT / ".github/workflows/verify.yml")["jobs"])
+    observed: set[str] = set()
     for job_id in ("native-assets", "native-linux"):
         for step in _sequence(_mapping(jobs[job_id])["steps"]):
             native_step = _mapping(step)
             assert "shell" not in native_step
-            assert "set -euo pipefail" not in _string(native_step.get("run", ""))
+            if "run" in native_step:
+                observed.add(_string(native_step["run"]))
+    assert observed == {
+        "uv sync --locked --group quality",
+        (
+            'uv run --locked --no-sync nox -s release -- "${{ runner.temp }}/native-assets"'
+            ' --basetemp="${{ runner.temp }}/native-pytest"'
+        ),
+        'git -c safe.directory="$GITHUB_WORKSPACE" worktree add --detach /workspace HEAD',
+        "uv sync --locked --group quality --python python --no-python-downloads",
+        (
+            "uv run --locked --no-sync --python python --no-python-downloads nox -s release_asset"
+            ' -- "$GITHUB_WORKSPACE/.release-assets/linux-x86_64"'
+        ),
+        'git -c safe.directory="$GITHUB_WORKSPACE" worktree remove --force /workspace',
+    }
     if re.search(r"(?:^|\s)\S+\.sh(?:\s|$)", text):
         raise AssertionError("GitHub verification must not depend on repository shell scripts")
     for forbidden in (

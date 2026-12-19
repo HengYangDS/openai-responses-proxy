@@ -416,6 +416,12 @@ class TestInputRecovery(InputTransportFixture):
         assert "private-current-prompt" not in logs
         assert "stale-private-cache-key" not in logs
         assert "exception=URLError" in logs
-        assert "event=upstream_transport_retry" not in logs
+        assert sorted(set(re.findall(r"event=([a-z_]+)", logs))) == [
+            "input_variant_dialogue_recovery",
+            "input_variant_dialogue_recovery_exhausted",
+            "input_variant_validation_error",
+            "request_sanitized",
+            "responses_admitted",
+        ]
         counters, _classifications = self._status_maps()
         assert counters["input_variant_dialogue_recovery_exhausted"] == 1

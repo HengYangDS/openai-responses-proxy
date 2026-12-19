@@ -128,7 +128,7 @@ class BundleContracts:
     def test_distinct_checkout_roots_produce_identical_archives(self, tmp_path: Path) -> None:
         """Prove checkout-local installer provenance cannot perturb release bytes."""
         archives = []
-        for index, checkout in enumerate(("gitlab-build", "github-runner")):
+        for index, checkout in enumerate(("primary-runner", "github-runner")):
             bundle = tmp_path / checkout / "openai-responses-proxy"
             metadata = bundle / "_internal" / "openai_responses_proxy-2.0.26.dist-info"
             metadata.mkdir(parents=True)
@@ -151,7 +151,7 @@ class BundleContracts:
     def test_native_freeze_input_discards_installer_provenance(self, tmp_path: Path) -> None:
         """Normalize metadata before it can alter the frozen executable."""
         first = _installed_distribution(tmp_path / "github", "/workspace/github")
-        second = _installed_distribution(tmp_path / "gitlab", "/builds/gitlab")
+        second = _installed_distribution(tmp_path / "secondary", "/runner/secondary")
 
         commands.main(("normalize", "--packages", str(first)))
         commands.main(("normalize", "--packages", str(second)))

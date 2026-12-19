@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "read_at": "2026-12-18T22:07:37.990507+00:00",
+  "read_at": "2026-12-19T08:49:19.232006+00:00",
   "age": "1 day, 0:30:00",
   "rows": [
     {
@@ -16,10 +16,10 @@
     },
     {
       "pin": "cyclopts",
-      "current": "5.7.6",
+      "current": "5.8.0",
       "source": "pyproject.toml [project]",
-      "admitted": "5.7.6",
-      "admitted_at": "2026-12-13T16:41:40.645565+00:00",
+      "admitted": "5.8.0",
+      "admitted_at": "2026-12-17T22:38:37.561135+00:00",
       "newest": "5.8.1",
       "newest_at": "2026-12-18T21:30:06.021018+00:00",
       "move": false,
@@ -27,12 +27,12 @@
     },
     {
       "pin": "filelock",
-      "current": "4.6.1",
+      "current": "4.6.2",
       "source": "pyproject.toml [project]",
-      "admitted": "4.6.1",
-      "admitted_at": "2026-12-15T00:35:51.727164+00:00",
-      "newest": "4.6.2",
-      "newest_at": "2026-12-18T00:16:34.519976+00:00",
+      "admitted": "4.6.2",
+      "admitted_at": "2026-12-18T00:16:34.519976+00:00",
+      "newest": "4.7.0",
+      "newest_at": "2026-12-18T23:46:03.958247+00:00",
       "move": false,
       "held": true
     },
@@ -283,8 +283,8 @@
       "pin": "uv",
       "current": "0.13.15",
       "source": "mise uv",
-      "admitted": "0.13.17",
-      "admitted_at": "2026-12-16T21:36:08.787473+00:00",
+      "admitted": "0.14.0",
+      "admitted_at": "2026-12-17T22:56:35.296922+00:00",
       "newest": "0.14.0",
       "newest_at": "2026-12-17T22:56:35.296922+00:00",
       "move": false,
@@ -295,68 +295,62 @@
       "pin": "cue-lang/cue",
       "current": "0.18.0",
       "source": "mise cue",
-      "admitted": "0.18.1",
-      "admitted_at": "2026-12-16T14:12:04+00:00",
-      "newest": "0.18.1",
-      "newest_at": "2026-12-16T14:12:04+00:00",
+      "admitted": null,
+      "newest": null,
       "move": false,
       "held": true,
+      "note": "no stable release read",
       "hold": "host-managed mise pin; admitted release moves with the toolchain Change, not this relay Change"
     },
     {
       "pin": "tamasfe/taplo",
       "current": "0.10.0",
       "source": "mise aqua:tamasfe/taplo",
-      "admitted": "0.10.0",
-      "admitted_at": "2025-05-23T04:06:45+00:00",
-      "newest": "0.10.0",
-      "newest_at": "2025-05-23T04:06:45+00:00",
+      "admitted": null,
+      "newest": null,
       "move": false,
-      "held": false
+      "held": true,
+      "note": "no stable release read"
     },
     {
       "pin": "gitleaks/gitleaks",
       "current": "8.30.1",
       "source": "mise github:gitleaks/gitleaks",
-      "admitted": "8.30.1",
-      "admitted_at": "2026-03-21T02:17:58+00:00",
-      "newest": "8.30.1",
-      "newest_at": "2026-03-21T02:17:58+00:00",
+      "admitted": null,
+      "newest": null,
       "move": false,
-      "held": false
+      "held": true,
+      "note": "no stable release read"
     },
     {
       "pin": "rhysd/actionlint",
       "current": "1.7.12",
       "source": "mise github:rhysd/actionlint",
-      "admitted": "1.7.12",
-      "admitted_at": "2026-03-30T17:49:21+00:00",
-      "newest": "1.7.12",
-      "newest_at": "2026-03-30T17:49:21+00:00",
+      "admitted": null,
+      "newest": null,
       "move": false,
-      "held": false
+      "held": true,
+      "note": "no stable release read"
     },
     {
       "pin": "koalaman/shellcheck",
       "current": "0.12.0",
       "source": "mise aqua:koalaman/shellcheck",
-      "admitted": "0.12.0",
-      "admitted_at": "2026-12-03T04:47:02+00:00",
-      "newest": "0.12.0",
-      "newest_at": "2026-12-03T04:47:02+00:00",
+      "admitted": null,
+      "newest": null,
       "move": false,
-      "held": false
+      "held": true,
+      "note": "no stable release read"
     },
     {
       "pin": "lycheeverse/lychee",
       "current": "0.24.2",
       "source": "mise github:lycheeverse/lychee",
-      "admitted": "0.24.2",
-      "admitted_at": "2026-05-01T15:41:38+00:00",
-      "newest": "0.24.2",
-      "newest_at": "2026-05-01T15:41:38+00:00",
+      "admitted": null,
+      "newest": null,
       "move": false,
-      "held": false
+      "held": true,
+      "note": "no stable release read"
     },
     {
       "pin": "HengYangDS/ethos",
@@ -372,91 +366,83 @@
       "pin": "renovatebot/renovate",
       "current": "45.38.0",
       "source": "mise vars.renovate_image",
-      "admitted": "45.40.3",
-      "admitted_at": "2026-12-17T20:49:11+00:00",
-      "newest": "45.43.2",
-      "newest_at": "2026-12-18T19:07:50+00:00",
+      "admitted": null,
+      "newest": null,
       "move": false,
       "held": true,
+      "note": "no stable release read",
       "hold": "host-managed mise pin; admitted release moves with the toolchain Change, not this relay Change"
     },
     {
       "pin": "actions/checkout",
       "current": "7.0.1",
       "source": "toolchains.cue githubActions",
-      "admitted": "7.0.1",
-      "admitted_at": "2026-07-20T15:10:05+00:00",
-      "newest": "7.0.1",
-      "newest_at": "2026-07-20T15:10:05+00:00",
+      "admitted": null,
+      "newest": null,
       "move": false,
-      "held": false
+      "held": true,
+      "note": "no stable release read"
     },
     {
       "pin": "actions/setup-python",
       "current": "7.1.0",
       "source": "toolchains.cue githubActions",
-      "admitted": "7.1.0",
-      "admitted_at": "2026-10-22T02:56:04+00:00",
-      "newest": "7.1.0",
-      "newest_at": "2026-10-22T02:56:04+00:00",
+      "admitted": null,
+      "newest": null,
       "move": false,
-      "held": false
+      "held": true,
+      "note": "no stable release read"
     },
     {
       "pin": "astral-sh/setup-uv",
       "current": "10.4.2",
       "source": "toolchains.cue githubActions",
-      "admitted": "10.4.2",
-      "admitted_at": "2026-12-03T10:31:26+00:00",
-      "newest": "10.4.2",
-      "newest_at": "2026-12-03T10:31:26+00:00",
+      "admitted": null,
+      "newest": null,
       "move": false,
-      "held": false
+      "held": true,
+      "note": "no stable release read"
     },
     {
       "pin": "jdx/mise-action",
       "current": "5.6.1",
       "source": "toolchains.cue githubActions",
-      "admitted": "5.6.2",
-      "admitted_at": "2026-12-16T04:37:46+00:00",
-      "newest": "5.6.2",
-      "newest_at": "2026-12-16T04:37:46+00:00",
+      "admitted": null,
+      "newest": null,
       "move": false,
       "held": true,
+      "note": "no stable release read",
       "hold": "host-managed GitHub Actions pin; admitted release moves with the toolchain Change, not this relay Change"
     },
     {
       "pin": "actions/upload-artifact",
       "current": "7.0.2",
       "source": "toolchains.cue githubActions",
-      "admitted": "7.0.2",
-      "admitted_at": "2026-10-07T10:08:14+00:00",
-      "newest": "7.0.2",
-      "newest_at": "2026-10-07T10:08:14+00:00",
+      "admitted": null,
+      "newest": null,
       "move": false,
-      "held": false
+      "held": true,
+      "note": "no stable release read"
     },
     {
       "pin": "actions/download-artifact",
       "current": "8.0.2",
       "source": "toolchains.cue githubActions",
-      "admitted": "8.0.2",
-      "admitted_at": "2026-10-07T10:09:51+00:00",
-      "newest": "8.0.2",
-      "newest_at": "2026-10-07T10:09:51+00:00",
+      "admitted": null,
+      "newest": null,
       "move": false,
-      "held": false
+      "held": true,
+      "note": "no stable release read"
     },
     {
       "pin": "jdx/mise",
       "current": "2026.12.9",
       "source": "toolchains.cue miseVersion",
-      "admitted": "2026.12.11",
-      "admitted_at": "2026-12-17T20:35:51+00:00",
-      "newest": "2026.12.12",
-      "newest_at": "2026-12-18T16:58:24+00:00",
+      "admitted": null,
+      "newest": null,
       "move": false,
       "held": true,
+      "note": "no stable release read",
       "hold": "host-managed GitHub Actions pin; admitted release moves with the toolchain Change, not this relay Change"
     },
     {
@@ -473,8 +459,8 @@
     {
       "pin": "library/python:3.14.11-bookworm (digest)",
       "source": "image digest",
-      "digest_pinned": "79db614891363dab29381bf6fd091cad93450a35e6dc2305465e327d7796bb0d",
-      "digest_current": "79db614891363dab29381bf6fd091cad93450a35e6dc2305465e327d7796bb0d",
+      "digest_pinned": "93874800e80b1b5e6ad80d72bcbff3a022b9394ebdd5b4799afd69cf6b5be014",
+      "digest_current": "93874800e80b1b5e6ad80d72bcbff3a022b9394ebdd5b4799afd69cf6b5be014",
       "move": false,
       "held": false,
       "error": ""
@@ -506,5 +492,5 @@
     }
   ],
   "moves": 0,
-  "held": 9
+  "held": 19
 }

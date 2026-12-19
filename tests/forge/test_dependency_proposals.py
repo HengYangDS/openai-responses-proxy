@@ -30,9 +30,6 @@ DISCOVERED = (
     ".github/renovate.json",
     ".github/renovate.json5",
     ".github/renovate.jsonc",
-    ".gitlab/renovate.json",
-    ".gitlab/renovate.json5",
-    ".gitlab/renovate.jsonc",
     ".github/dependabot.yml",
     ".github/dependabot.yaml",
 )

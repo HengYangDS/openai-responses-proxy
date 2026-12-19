@@ -162,7 +162,6 @@ class PublicationProofContracts:
 
         assert result["verified"]
         assert set(result) == {"schema_version", "tag", "verified", "reasons", "forges"}
-        assert "release_source" not in result
         forges = cast("dict[str, dict[str, object]]", result["forges"])
         assert forges["github"]["provider"] == "github"
         assert "jobs" not in cast("dict[str, object]", forges["github"]["ci"])
@@ -266,10 +265,55 @@ class PublicationEvidenceContracts:
     def test_evidence_projection_has_no_installation_capability(
         self, *, mocker: MockerFixture
     ) -> None:
-        assert not hasattr(artifact, "ForgePublication")
-        assert not hasattr(artifact, "PublicationProof")
-        assert not hasattr(publication, "PublishedRelease")
-        assert not hasattr(publication, "consume")
+        assert sorted(name for name in vars(artifact) if not name.startswith("_")) == [
+            "ArtifactError",
+            "ArtifactFile",
+            "FrozenJsonObject",
+            "JsonObject",
+            "Literal",
+            "Mapping",
+            "Path",
+            "RECEIPT_SCHEMA",
+            "ReadOnlyJsonObject",
+            "VerifiedArtifact",
+            "admit",
+            "annotations",
+            "claim",
+            "dataclass",
+            "digest",
+            "errors",
+            "freeze_object",
+            "hashlib",
+            "inventory",
+            "io",
+            "is_json_object",
+            "json",
+            "mint",
+            "override",
+            "product_identity",
+            "re",
+            "subprocess",
+            "system_tools",
+            "tarfile",
+            "tempfile",
+            "thaw_value",
+            "weakref",
+            "zlib",
+        ]
+        assert sorted(name for name in vars(publication) if not name.startswith("_")) == [
+            "Callable",
+            "Mapping",
+            "PublicationError",
+            "Sequence",
+            "TYPE_CHECKING",
+            "annotations",
+            "evaluator",
+            "freeze_object",
+            "git",
+            "github",
+            "identity",
+            "verify",
+        ]
         assert verified_evidence(forge_evidence(), mocker=mocker)["verified"]
 
     def test_publication_verifier_fails_closed_on_invalid_inputs(

@@ -22,10 +22,6 @@ MACOS_CONTAINS = f"""<key>KeepAlive</key>
 --internal-watchdog
 openai-responses-proxy.watchdog
 <string>/dev/null</string>""".splitlines()
-LINUX_CONTAINS = f"""Restart=always
-RestartSec=3
-WantedBy=default.target
-ExecStart="{EXECUTABLE}" --internal-watchdog""".splitlines()
 
 
 class TestServiceDefinitions:
@@ -40,8 +36,22 @@ class TestServiceDefinitions:
 
     def test_linux_unit(self) -> None:
         unit = linux.render_unit(platform_context())
-        _assert_fragments(unit, LINUX_CONTAINS)
-        assert "multi-user.target" not in unit
+        assert unit == (
+            "[Unit]\n"
+            "Description=OpenAI Responses Proxy watchdog\n"
+            "After=network-online.target\n"
+            "Wants=network-online.target\n"
+            "\n"
+            "[Service]\n"
+            "Type=simple\n"
+            f'ExecStart="{EXECUTABLE}" --internal-watchdog\n'
+            "KillMode=process\n"
+            "Restart=always\n"
+            "RestartSec=3\n"
+            "\n"
+            "[Install]\n"
+            "WantedBy=default.target\n"
+        )
 
     def test_service_definitions_never_persist_python_or_source_paths(
         self, subtests: pytest.Subtests

@@ -24,6 +24,6 @@ import "strings"
 // Local Nox and hosted CI consume text projections of this one release runtime. The image reference is its only
 // literal, so one dependency proposal moves the Python patch and the image digest together.
 #ReleaseRuntime: {
-	linuxImage: "python:3.14.11-bookworm@sha256:79db614891363dab29381bf6fd091cad93450a35e6dc2305465e327d7796bb0d"
+	linuxImage: "python:3.14.11-bookworm@sha256:93874800e80b1b5e6ad80d72bcbff3a022b9394ebdd5b4799afd69cf6b5be014"
 	python:     strings.TrimSuffix(strings.TrimPrefix(strings.SplitN(linuxImage, "@", 2)[0], "python:"), "-bookworm")
 }

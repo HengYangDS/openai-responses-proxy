@@ -11,6 +11,14 @@ if TYPE_CHECKING:
     import pytest
 
 
+REFUSED_CLIENT_INTERFACE_PHRASES = (
+    "fully quit & reopen",
+    "start a new codex thread",
+    "conversation",
+    "config.toml",
+)
+
+
 def test_lifecycle_never_reads_or_prescribes_client_state() -> None:
     text = "\n".join(
         Path(ROOT, relative).read_text(encoding="utf-8").lower()
@@ -19,10 +27,7 @@ def test_lifecycle_never_reads_or_prescribes_client_state() -> None:
             "src/openai_responses_proxy/lifecycle/uninstall.py",
         )
     )
-    assert "fully " + "quit & reopen" not in text
-    assert "start a " + "new codex thread" not in text
-    assert "conversation" not in text
-    assert "config.toml" not in text
+    assert [phrase for phrase in REFUSED_CLIENT_INTERFACE_PHRASES if phrase in text] == []
 
 
 def test_control_and_data_planes_keep_explicit_privacy_boundaries(

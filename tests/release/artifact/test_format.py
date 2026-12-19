@@ -232,7 +232,7 @@ def test_a_predecessor_verifies_its_supported_platforms_and_ignores_the_others()
     retired = set(published) - supported
     expected = {name: hashlib.sha256(published[name]).hexdigest() for name in supported}
 
-    # GitLab downloads every asset; GitHub leaves the retired ones undownloaded.
+    # The GitHub peer leaves retired assets undownloaded.
     assert assets.published_release_digests(published, version) == expected
     downloaded = {name: content for name, content in published.items() if name in supported}
     assert assets.published_release_digests(downloaded, version) == expected

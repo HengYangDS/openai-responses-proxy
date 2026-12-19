@@ -124,7 +124,6 @@ def test_linux_release_source_preserves_tracked_package_inventory(
         execute(materialize)
         assert source_manifest(destination) == expected
         assert git(destination, "rev-parse", "HEAD").stdout == selected_head
-        assert not (destination / "src/openai_responses_proxy/local.py").exists()
     finally:
         if (destination / ".git").is_file():
             execute(retire)
@@ -191,15 +190,13 @@ def test_release_compatibility_runs_real_published_upgrade_on_each_platform() ->
         step for step in steps if step.get("name") == "Download the published predecessor release"
     )
     assert _mapping(download["env"])["GH_TOKEN"] == "${{ github.token }}"
-    assert (
+    assert download["run"] == (
         'gh release download "${{ env.OPENAI_RESPONSES_PROXY_PREVIOUS_RELEASE_TAG }}"'
-        in _string(download["run"])
+        ' --pattern "openai-responses-proxy-*-${{ matrix.platform }}.tar.gz"'
+        ' --pattern "openai-responses-proxy-${{ matrix.platform }}.manifest.json"'
+        " --pattern SHA256SUMS --pattern SHA256SUMS.sig"
+        ' --dir "${{ runner.temp }}/previous-release"'
     )
-    assert '"$OPENAI_RESPONSES_PROXY_PREVIOUS_RELEASE_TAG"' not in _string(download["run"])
-    assert '--pattern "openai-responses-proxy-*-${{ matrix.platform }}.tar.gz"' in _string(
-        download["run"]
-    )
-    assert "--repo" not in _string(download["run"])
     predecessor = next(
         step for step in steps if step.get("name") == "Resolve the exact published predecessor"
     )
@@ -287,7 +284,7 @@ def test_native_release_runtime_is_exact_and_platform_independent() -> None:
     assert re.fullmatch(r"\d+\.\d+\.\d+", native_runtime)
     assert image_version is not None
     assert native_runtime == image_version.group(1)
-    assert 'if platform.system() != "Linux":' not in nox_source
+    assert re.findall(r"platform\.[a-z_]+", nox_source) == ["platform.python_version"]
     assert "@nox.session(python=RELEASE_PYTHON)" in nox_source
     assert "python-version: ${{ needs.python-matrix.outputs.release }}" in native_job
 

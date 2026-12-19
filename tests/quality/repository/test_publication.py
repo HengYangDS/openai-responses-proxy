@@ -171,11 +171,12 @@ def test_release_command_tag_is_matched_as_a_whole_option(
     assert metadata._release_command_passes_tag(operations) is expected
 
 
+REFUSED_TRUST_SOURCES = ("packaging/release", "/Users/", "$HOME/.ssh")
+
+
 def test_forge_publication_has_no_implicit_actor_or_trust_source() -> None:
     source = (ROOT / "tools" / "release" / "tag_signature.py").read_text(encoding="utf-8")
-    assert "packaging/release" not in source
-    assert "/Users/" not in source
-    assert "$HOME/.ssh" not in source
+    assert [entry for entry in REFUSED_TRUST_SOURCES if entry in source] == []
     assert "anchor" in source
 
 

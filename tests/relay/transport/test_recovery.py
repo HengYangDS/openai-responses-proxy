@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import urllib.error
 import urllib.request
 from typing import TYPE_CHECKING
@@ -410,8 +411,15 @@ class TestProxyTransport(LoopbackTransportFixture):
             {"type": "custom_tool_call", "call_id": "call_new", "name": "tool", "input": "{}"},
             {"type": "custom_tool_call_output", "call_id": "call_new", "output": "tool result"},
         ]
-        assert "event=response_failed_dialogue_recovery_accepted" in logs
-        assert "event=response_failed_compact_recovery_accepted" not in logs
+        assert sorted(set(re.findall(r"event=([a-z_]+)", logs))) == [
+            "json_terminal",
+            "request_sanitized",
+            "response_failed_compact_recovery",
+            "response_failed_dialogue_recovery",
+            "response_failed_dialogue_recovery_accepted",
+            "responses_admitted",
+            "responses_released",
+        ]
 
     def test_normalizes_exhausted_response_failed_recovery_to_retryable_503(
         self, *, mocker: MockerFixture

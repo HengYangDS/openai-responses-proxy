@@ -171,11 +171,14 @@ class GitPublicationContracts:
             clear=True,
         )
         environment = immutable_remote_proof_environment()
-        assert "GIT_DIR" not in environment
-        assert environment["GIT_TERMINAL_PROMPT"] == "0"
-
-        assert "GIT_CONFIG_COUNT" not in environment
-        assert "credential.helper" not in environment.values()
+        assert {key: value for key, value in environment.items() if key.startswith("GIT_")} == {
+            "GIT_CONFIG_GLOBAL": os.devnull,
+            "GIT_CONFIG_NOSYSTEM": "1",
+            "GIT_CONFIG_SYSTEM": os.devnull,
+            "GIT_TERMINAL_PROMPT": "0",
+            "GIT_OPTIONAL_LOCKS": "0",
+            "GIT_NO_REPLACE_OBJECTS": "1",
+        }
 
         completed = SimpleNamespace(stdout=b"\xff")
         non_ascii = mocker.patch.object(git, "_run", return_value=completed)

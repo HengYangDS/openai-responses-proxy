@@ -342,12 +342,16 @@ def test_exact_release_tag_contract(*, mocker: MockerFixture) -> None:
     metadata.check_release_tag("v1.2.3", "1.2.3")
 
 
-def test_release_metadata_command_has_no_forge_semantics() -> None:
+REFUSED_FORGE_SELECTORS = ("--provider", "--forge", "--peer")
+
+
+def test_release_metadata_command_refuses_forge_selectors() -> None:
     """Keep ordinary product validation independent from publication peers."""
     completed = _run(sys.executable, "-m", METADATA_MODULE)
-    assert (completed).returncode == 0
-    legacy = _run(sys.executable, "-m", METADATA_MODULE, "--provider", "gitlab")
-    assert legacy.returncode != 0, "metadata retained a Forge-specific compatibility flag"
+    assert completed.returncode == 0
+    for selector in REFUSED_FORGE_SELECTORS:
+        refused = _run(sys.executable, "-m", METADATA_MODULE, selector, "fixture")
+        assert refused.returncode != 0, selector
 
 
 def test_canonical_git_environment_is_isolated_from_personal_config() -> None:
