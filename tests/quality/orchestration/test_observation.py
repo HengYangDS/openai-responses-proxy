@@ -343,5 +343,7 @@ def test_native_static_report_observes_one_original_ruff_launch(
     assert report["runs"][0]["results"] == []
     assert sorted(path.name for path in output.iterdir()) == [
         "quality-ruff-runtime.json",
+        "quality-ruff-runtime.stderr",
+        "quality-ruff-runtime.stdout",
         "quality-ruff.sarif",
     ]
