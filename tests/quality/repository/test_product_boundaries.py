@@ -99,8 +99,13 @@ def test_entrypoint_composes_without_redefining_owner_symbols() -> None:
     )
 
 
-def test_owner_modules_never_import_the_entrypoint() -> None:
-    for relative in ("lifecycle/control.py", "serving/server.py", "relay/sse.py"):
+def test_owner_modules_declare_only_their_own_imports() -> None:
+    expected = {
+        "lifecycle/control.py": {"http.client", "json", "time", "urllib.error", "urllib.request"},
+        "serving/server.py": {"contextlib", "socket", "socketserver", "sys", "time", "weakref"},
+        "relay/sse.py": {"http.client", "time", "urllib.error"},
+    }
+    for relative, names in expected.items():
         tree = ast.parse((PACKAGE / relative).read_text())
         imports = {
             alias.name
@@ -108,7 +113,7 @@ def test_owner_modules_never_import_the_entrypoint() -> None:
             if isinstance(node, ast.Import)
             for alias in node.names
         }
-        assert "openai_responses_proxy.serving.entrypoint" not in imports, relative
+        assert imports == names, relative
 
 
 def test_response_transport_has_no_listener_facade() -> None:
@@ -133,7 +138,13 @@ def test_packages_are_declarations_not_reexport_facades() -> None:
 
 
 def test_runtime_state_is_split_into_concrete_semantic_owners(subtests: pytest.Subtests) -> None:
-    assert not (PACKAGE / "runtime" / "state.py").exists()
+    assert sorted(path.name for path in (PACKAGE / "runtime").glob("*.py")) == [
+        "__init__.py",
+        "bounded_log.py",
+        "config.py",
+        "loopback.py",
+        "process_environment.py",
+    ]
     owners = {
         "relay/admission.py": "admit_response",
         "relay/operational_log.py": "log",

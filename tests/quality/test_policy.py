@@ -104,8 +104,9 @@ def test_quality_policy_has_one_explicit_owner_per_concern() -> None:
         assert duplicate not in tool
     repository = tool.get("openai-responses-proxy", {})
     assert "quality" not in repository
-    assert not (ROOT / "pytest.ini").exists()
-    assert not (ROOT / ".gitleaks.toml").exists()
+    assert sorted(
+        path.name for path in ROOT.iterdir() if path.is_file() and path.suffix in {".toml", ".ini"}
+    ) == ["pyproject.toml"]
 
     governance = " ".join(
         (ROOT / "docs/governance/release-and-change-policy.md").read_text(encoding="utf-8").split()
@@ -114,7 +115,6 @@ def test_quality_policy_has_one_explicit_owner_per_concern() -> None:
         "`.config/checks/pytest/pytest.toml` therefore owns test discovery and warning policy"
         in governance
     )
-    assert "`.config/quality/policy/` owns quality policy" not in governance
 
     ruff = tomllib.loads((ROOT / ".config/checks/ruff/ruff.toml").read_text(encoding="utf-8"))
     assert ruff["lint"]["select"] == ["ALL"]
@@ -246,7 +246,7 @@ def test_native_ty_enforces_the_declared_boundary_without_mutation(
             "--error-on-warning",
             "--no-progress",
             "--output-format",
-            "gitlab",
+            "github",
             str(source),
         ),
         cwd=ROOT,
@@ -261,8 +261,8 @@ def test_native_ty_enforces_the_declared_boundary_without_mutation(
     assert result.returncode == int(not valid)
     # ty 0.0.102 split `invalid-return-type` into focused rules; a returned value of the wrong
     # type is `invalid-explicit-return`.
-    assert {entry["check_name"] for entry in json.loads(result.stdout)} == (
-        set() if valid else {"invalid-explicit-return"}
+    assert re.findall(r"::error title=ty \(([a-z-]+)\),", result.stdout) == (
+        [] if valid else ["invalid-explicit-return"]
     )
     assert source.read_text(encoding="utf-8") == content
 
@@ -286,8 +286,7 @@ def test_editor_defaults_and_text_layout_policy_are_aligned() -> None:
 def test_readme_install_path_matches_product_contract() -> None:
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
 
-    assert "$OPENAI_RESPONSES_PROXY_RELEASE_ASSET" not in readme
-    assert "$OPENAI_RESPONSES_PROXY_RELEASE_TRUST_ANCHOR" not in readme
+    assert set(re.findall(r"\$[A-Za-z_][A-Za-z0-9_]*", readme)) == {"$HOME"}
     assert "openai-responses-proxy-<version>-macos-arm64.tar.gz" in readme
     assert re.search(r"openai-responses-proxy-\d+\.\d+\.\d+-", readme) is None
     assert "Replace `<version>` with the release version you downloaded." in readme
@@ -296,7 +295,6 @@ def test_readme_install_path_matches_product_contract() -> None:
     assert "SSH" in readme
     assert "`allowed_signers` file" in readme
     assert "--port 8801" in readme
-    assert "OPENAI_RESPONSES_PROXY_PROXY_PORT" not in readme
 
 
 def test_python_command_surfaces_use_one_modern_parser() -> None:

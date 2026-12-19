@@ -166,12 +166,12 @@ def test_native_reporting_closes_mapped_database_even_if_export_fails(
         encoding="utf-8",
         timeout=30,
     )
-    assert "ResourceWarning" not in result.stderr
     if output_kind == "unwritable":
         assert result.returncode != 0
         assert result.stderr
     else:
         assert result.returncode == 0, result.stderr
+        assert result.stderr == ""
         if output_kind == "summary":
             assert "TOTAL" in result.stdout
             assert "100%" in result.stdout

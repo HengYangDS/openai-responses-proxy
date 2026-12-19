@@ -157,16 +157,31 @@ class TestArchitectureContracts:
 
             gaps = architecture_gaps(root)
 
-        assert "architecture_root_implementation:control.py" in gaps
-        assert "architecture_init_behavior:src/openai_responses_proxy/__init__.py" in gaps
-        assert "architecture_undeclared_package:common" in gaps
-        assert (
-            "architecture_package_declaration_missing:src/openai_responses_proxy/serving/__init__.py"
-            in gaps
-        )
-        assert "architecture_undeclared_package:extra" in gaps
-        assert "architecture_disallowed_edge:relay->runtime" not in gaps
-        assert "architecture_disallowed_edge:extra->relay" in gaps
+        assert set(gaps) == {
+            "architecture_concept_owner_missing:cli-presentation",
+            "architecture_concept_owner_missing:lifecycle-transactions",
+            "architecture_concept_owner_missing:native-supervision",
+            "architecture_concept_owner_missing:payload-generations",
+            "architecture_concept_owner_missing:portable-responses",
+            "architecture_concept_owner_missing:relay-transport",
+            "architecture_concept_owner_missing:request-admission",
+            "architecture_concept_owner_missing:runtime-configuration",
+            "architecture_concept_owner_missing:upstream-addressing",
+            "architecture_disallowed_edge:extra->relay",
+            "architecture_init_behavior:src/openai_responses_proxy/__init__.py",
+            "architecture_package_declaration_missing:src/openai_responses_proxy/__init__.py",
+            "architecture_package_declaration_missing:src/openai_responses_proxy/serving/__init__.py",
+            "architecture_package_missing:cli",
+            "architecture_package_missing:lifecycle",
+            "architecture_package_missing:protocol",
+            "architecture_package_missing:runtime",
+            "architecture_root_implementation:control.py",
+            "architecture_root_module_missing:errors",
+            "architecture_root_module_missing:json_value",
+            "architecture_root_module_missing:product_identity",
+            "architecture_undeclared_package:common",
+            "architecture_undeclared_package:extra",
+        }
 
     def test_architecture_gate_reads_module_source_rather_than_a_directory_name(
         self,

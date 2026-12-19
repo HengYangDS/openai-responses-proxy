@@ -25,8 +25,7 @@ def test_sign_and_verify_uses_one_external_trust_boundary(tmp_path: Path) -> Non
 
     signing.sign_and_verify(assets=assets, key=key, trust=trust)
 
-    assert (assets / "SHA256SUMS.sig").is_file()
-    assert not (assets / ".release-asset-trust").exists()
+    assert sorted(path.name for path in assets.iterdir()) == ["SHA256SUMS", "SHA256SUMS.sig"]
 
 
 def test_sign_and_verify_preserves_complete_provider_key_path(

@@ -18,7 +18,30 @@ class AdmissionTests:
         admitted = [admission.admit_response() for _ in range(256)]
         assert admitted == list(range(1, 257))
         assert admission.snapshot() == {"active_responses": 256}
-        assert not hasattr(admission, "MAX_ACTIVE_RESPONSES")
+        assert sorted(name for name in vars(admission) if not name.startswith("_")) == [
+            "LOOPBACK_HOSTS",
+            "TYPE_CHECKING",
+            "active_handlers",
+            "active_responses",
+            "admit_response",
+            "annotations",
+            "begin_handler",
+            "dataclass",
+            "end_handler",
+            "ipaddress",
+            "is_local_client",
+            "is_loopback_client",
+            "next_request_id",
+            "read_bounded_body",
+            "release_response",
+            "reset_for_test",
+            "response_gate_lock",
+            "snapshot",
+            "suppress",
+            "threading",
+            "time",
+            "urllib",
+        ]
         for expected in range(255, -1, -1):
             assert admission.release_response() == expected
 

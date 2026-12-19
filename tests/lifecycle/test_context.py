@@ -223,12 +223,52 @@ class TestRuntimeContext:
         projected = generation.context(context.create(port=8808), FIXTURE_GENERATION)
 
         assert projected.executable == generation_executable(payload)
-        assert "python" not in projected.__dataclass_fields__
-        assert "proxy_script" not in projected.__dataclass_fields__
-        assert "watchdog_script" not in projected.__dataclass_fields__
+        assert list(context.RuntimeContext.__dataclass_fields__) == [
+            "install_dir",
+            "command",
+            "log_dir",
+            "user_home",
+            "port",
+            "proxy_log_max_bytes",
+            "proxy_log_backup_count",
+            "watchdog_log_max_bytes",
+            "watchdog_log_backup_count",
+            "upstream_timeout",
+            "upstream_read_timeout",
+            "request_body_max_bytes",
+            "request_body_timeout",
+            "sse_buffer_max_bytes",
+            "catalog_timeout",
+            "catalog_max_bytes",
+            "watchdog_interval",
+            "watchdog_max_backoff",
+            "response_failed_compaction_budget",
+            "response_failed_max_stages",
+            "executable",
+        ]
         environment = runtime_spec.environment(runtime_spec.write(projected))
-        assert "OPENAI_RESPONSES_PROXY_PROXY_PYTHON" not in environment
-        assert "OPENAI_RESPONSES_PROXY_PROXY_SCRIPT" not in environment
+        assert set(environment) == {
+            "OPENAI_RESPONSES_PROXY_HOME",
+            "OPENAI_RESPONSES_PROXY_STATE_HOME",
+            "OPENAI_RESPONSES_PROXY_PROXY_PORT",
+            "OPENAI_RESPONSES_PROXY_PROXY_LOG",
+            "OPENAI_RESPONSES_PROXY_PROXY_LOG_MAX_BYTES",
+            "OPENAI_RESPONSES_PROXY_PROXY_LOG_BACKUP_COUNT",
+            "OPENAI_RESPONSES_PROXY_WATCHDOG_LOG",
+            "OPENAI_RESPONSES_PROXY_WATCHDOG_LOG_MAX_BYTES",
+            "OPENAI_RESPONSES_PROXY_WATCHDOG_LOG_BACKUP_COUNT",
+            "OPENAI_RESPONSES_PROXY_UPSTREAM_TIMEOUT",
+            "OPENAI_RESPONSES_PROXY_UPSTREAM_READ_TIMEOUT",
+            "OPENAI_RESPONSES_PROXY_REQUEST_BODY_MAX_BYTES",
+            "OPENAI_RESPONSES_PROXY_REQUEST_BODY_TIMEOUT",
+            "OPENAI_RESPONSES_PROXY_SSE_BUFFER_MAX_BYTES",
+            "OPENAI_RESPONSES_PROXY_CATALOG_TIMEOUT",
+            "OPENAI_RESPONSES_PROXY_CATALOG_MAX_BYTES",
+            "OPENAI_RESPONSES_PROXY_WATCHDOG_INTERVAL",
+            "OPENAI_RESPONSES_PROXY_WATCHDOG_MAX_BACKOFF",
+            "OPENAI_RESPONSES_PROXY_RESPONSE_FAILED_COMPACTION_BUDGET",
+            "OPENAI_RESPONSES_PROXY_RESPONSE_FAILED_MAX_STAGES",
+        }
 
     def test_runtime_spec_rejects_schema_location_and_setting_drift(
         self, tmp_path: Path, subtests: pytest.Subtests

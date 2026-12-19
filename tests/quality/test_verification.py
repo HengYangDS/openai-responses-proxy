@@ -298,8 +298,11 @@ class TestVerificationContracts:
         assert environment["PYTHONPATH"] is False
         assert environment["PYTHONNOUSERSITE"] == "1"
         assert environment["NPM_CONFIG_USERCONFIG"] == "{{ config_root }}/.config/npm/npmrc"
-        assert not (ROOT / ".npmrc").exists()
-        assert not (ROOT / "mise.toml").exists()
+        assert sorted(
+            path.name
+            for path in ROOT.iterdir()
+            if path.is_file() and (path.suffix in {".toml", ".ini"} or path.name == ".npmrc")
+        ) == ["pyproject.toml"]
         assert toolchain["tasks"]["bootstrap"]["run"] == [
             'uv sync --locked --all-groups --python "{{tools.python.path}}"',
             "npm ci --ignore-scripts",
@@ -379,9 +382,21 @@ class TestVerificationContracts:
         github = (ROOT / ".github/workflows/verify.yml").read_text(encoding="utf-8")
         supported = (ROOT / ".config/ci/python-versions").read_text(encoding="utf-8").splitlines()
         assert len(supported) == 1
-        assert "python -m tools.quality.python_matrix" in github
-        assert 'print(f"floor={versions[0]}"' not in github
-        assert 'print(f"latest={versions[-1]}"' not in github
+        matrix_job = github.split("\n  python-matrix:", 1)[1].split(
+            "\n  source-and-governance:", 1
+        )[0]
+        assert "run: uv run --locked --no-sync python -m tools.quality.python_matrix" in matrix_job
+        assert [
+            line.strip()
+            for line in matrix_job.splitlines()
+            if line.startswith("      ") and ": ${{ steps.versions.outputs." in line
+        ] == [
+            "versions: ${{ steps.versions.outputs.value }}",
+            "floor: ${{ steps.versions.outputs.floor }}",
+            "latest: ${{ steps.versions.outputs.latest }}",
+            "release: ${{ steps.versions.outputs.release }}",
+            "linux-release-image: ${{ steps.versions.outputs.linux-release-image }}",
+        ]
         assert "needs.python-matrix.outputs.floor" in github
         assert "needs.python-matrix.outputs.latest" in github
         assert "needs.python-matrix.outputs.release" in github
@@ -405,9 +420,10 @@ class TestVerificationContracts:
 
     def test_forge_quality_jobs_use_the_locked_runner(self) -> None:
         github = (ROOT / ".github" / "workflows" / "verify.yml").read_text(encoding="utf-8")
-        quality_job = github.split("  python-quality:", 1)[1].split("  native-assets:", 1)[0]
-        assert "uv run --locked --group quality nox -s quality coverage" in quality_job
-        assert "uv sync --locked --only-group quality" not in quality_job
+        quality_job = github.split("  python-quality:", 1)[1].split("  performance:", 1)[0]
+        assert [
+            line.strip() for line in quality_job.splitlines() if line.strip().startswith("run: ")
+        ] == ["run: uv run --locked --group quality nox -s quality coverage"]
         assert "fetch-depth: 0" in quality_job
         assert "fetch-tags: true" in quality_job
         assert "python -m tools.quality.repository" not in quality_job

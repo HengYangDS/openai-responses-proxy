@@ -167,7 +167,26 @@ def test_publish_owns_download_validation_creation_and_byte_parity(
     assert create.call_count == (0 if state == "matched" else 1)
     gate.assert_called_once_with(repository="team/proxy", tag="v1.2.3", commit_oid="a" * 40)
     assert {call.args[2] for call in verify_assets.call_args_list} == {"1.2.3"}
-    assert not hasattr(publish, "wait_for_verify")
+    assert sorted(name for name in vars(publish) if not name.startswith("_")) == [
+        "GitHubPublishError",
+        "Mapping",
+        "Path",
+        "Sequence",
+        "annotations",
+        "assembly",
+        "github_observer",
+        "hosted",
+        "identity",
+        "preflight",
+        "product_identity",
+        "publish",
+        "select_release",
+        "subprocess",
+        "sys",
+        "tag_signature",
+        "tempfile",
+        "verify_remote_tag",
+    ]
 
 
 def test_publication_refuses_before_any_release_request_until_the_tag_run_passed(

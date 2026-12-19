@@ -19,47 +19,77 @@ class OptionGrammarContracts:
     ) -> None:
         # A value that passed the grammar would run the command on this host.
         execute = mocker.patch.object(application, "_execute", return_value=0)
+        digits = "Invalid value for --port: a port is a whole number written in decimal digits"
+        too_large = "Invalid value for --port: a port is at most 65535"
         cases = (
-            ("status", "--port", "0"),
-            ("status", "--port", "65536"),
+            (("status", "--port", "0"), 'Invalid value "0" for --port. Must be >= 1.'),
+            (("status", "--port", "65536"), 'Invalid value "65536" for --port. Must be <= 65535.'),
             # A decimal that overflows a float reached the conversion as an unhandled
             # OverflowError until Cyclopts 5.4.2: a traceback and exit status 1.
-            ("status", "--port", "1.0e999"),
-            ("status", "--port", "-1.5e400"),
-            ("status", "--port="),
+            (("status", "--port", "1.0e999"), digits),
+            (("status", "--port", "-1.5e400"), digits),
+            (("status", "--port="), digits),
             # A long digit string met the interpreter's integer-conversion limit.
-            ("status", "--port", "9" * 5000),
-            ("status", "--port", "100000"),
+            (("status", "--port", "9" * 5000), too_large),
+            (("status", "--port", "100000"), too_large),
             # A port is written in ASCII decimal digits. Each of these was accepted, and
             # a fraction and a base prefix ran on another port: 8.5 as 8, 9.5 as 10,
             # 0x50 as 80.
-            ("status", "--port", "8.5"),
-            ("status", "--port", "9.5"),
-            ("status", "--port", "8080.0"),
-            ("status", "--port", "0x50"),
-            ("status", "--port", "8_080"),
-            ("status", "--port", "+8080"),
-            ("status", "--port", "\uff18\uff10\uff18\uff10"),
-            ("uninstall", "--port", "8.5"),
-            ("reload", "--timeout-seconds", "0"),
-            ("reload", "--timeout-seconds", "-1"),
-            ("reload", "--timeout-seconds", "nan"),
+            (("status", "--port", "8.5"), digits),
+            (("status", "--port", "9.5"), digits),
+            (("status", "--port", "8080.0"), digits),
+            (("status", "--port", "0x50"), digits),
+            (("status", "--port", "8_080"), digits),
+            (("status", "--port", "+8080"), digits),
+            (("status", "--port", "\uff18\uff10\uff18\uff10"), digits),
+            (("uninstall", "--port", "8.5"), digits),
+            (
+                ("reload", "--timeout-seconds", "0"),
+                'Invalid value "0.0" for --timeout-seconds. Must be > 0.',
+            ),
+            (
+                ("reload", "--timeout-seconds", "-1"),
+                'Invalid value "-1.0" for --timeout-seconds. Must be > 0.',
+            ),
+            (
+                ("reload", "--timeout-seconds", "nan"),
+                'Invalid value "nan" for --timeout-seconds. Must be <= 3600.',
+            ),
             # A deadline has an end: these were accepted without an upper bound.
-            ("reload", "--timeout-seconds", "inf"),
-            ("reload", "--timeout-seconds", "1e999"),
-            ("reload", "--timeout-seconds", "1e308"),
-            ("reload", "--timeout-seconds", "3600.5"),
-            ("rollback", "--to-release", "1.0.0", "--timeout-seconds", "inf"),
+            (
+                ("reload", "--timeout-seconds", "inf"),
+                'Invalid value "inf" for --timeout-seconds. Must be <= 3600.',
+            ),
+            (
+                ("reload", "--timeout-seconds", "1e999"),
+                'Invalid value "inf" for --timeout-seconds. Must be <= 3600.',
+            ),
+            (
+                ("reload", "--timeout-seconds", "1e308"),
+                'Invalid value "1e+308" for --timeout-seconds. Must be <= 3600.',
+            ),
+            (
+                ("reload", "--timeout-seconds", "3600.5"),
+                'Invalid value "3600.5" for --timeout-seconds. Must be <= 3600.',
+            ),
+            (
+                ("rollback", "--to-release", "1.0.0", "--timeout-seconds", "inf"),
+                'Invalid value "inf" for --timeout-seconds. Must be <= 3600.',
+            ),
         )
-        for arguments in cases:
+        for arguments, problem in cases:
             code, stdout, stderr = invoke(*arguments)
             assert code == 2
             assert stdout == ""
-            assert f"openai-responses-proxy {arguments[0]} --help" in stderr
-            assert "openai-responses-proxy doctor" not in stderr
-            assert "Traceback" not in stderr
-            assert "Warning" not in stderr
-            assert "set_int_max_str_digits" not in stderr
+            assert stderr == (
+                "OpenAI Responses Proxy  Action required\n"
+                "----------------------------------------\n"
+                "\n"
+                f"  Problem     {problem}\n"
+                "\n"
+                "Next\n"
+                f"  openai-responses-proxy {arguments[0]} --help\n"
+            )
         execute.assert_not_called()
 
     def test_ports_and_deadlines_inside_the_grammar_reach_the_command(

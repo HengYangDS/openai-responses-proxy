@@ -400,9 +400,27 @@ class DegradedAgentProjectionContracts:
         body = json.dumps({"input": items}, separators=(",", ":")).encode()
         result = rewrite.sanitize_responses_body(body, degrade_encrypted_agents=True)
         out = cast("bytes", result.body)
-        assert b"task-0" not in out
-        assert b"task-1" not in out
-        assert out.count(self._MARKER.encode()) == 2
+        assert json.loads(out) == {
+            "input": [
+                {
+                    "type": "message",
+                    "role": "assistant",
+                    "phase": "commentary",
+                    "content": json.dumps(
+                        {
+                            "type": "agent_message",
+                            "author": "/root",
+                            "recipient": f"/root/worker-{index}",
+                        },
+                        separators=(",", ":"),
+                    )
+                    + "\n"
+                    + self._MARKER,
+                }
+                for index in range(2)
+            ],
+            "store": False,
+        }
         assert result.metrics.encrypted_blocks == 2
         assert result.metrics.omission_markers == 2
 

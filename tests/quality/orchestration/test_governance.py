@@ -105,18 +105,26 @@ def test_dependency_and_dead_code_policy_has_one_precise_owner() -> None:
     assert dead_code == {"min_confidence": 100, "sort_by_size": True}
 
     commands = governance._commands()
-    assert sum(command[0] == "deptry" for command in commands) == 1
-    assert sum(command[0] == "vulture" for command in commands) == 1
-    quality_commands = tuple(
-        argument
-        for command in commands
-        if command[0] in {"deptry", "vulture"}
-        for argument in command
-    )
-    assert "--ignore" not in quality_commands
-    assert "--exclude" not in quality_commands
-    assert "--whitelist" not in quality_commands
-    assert "--baseline" not in quality_commands
+    assert {command[0]: command for command in commands if command[0] in {"deptry", "vulture"}} == {
+        "deptry": (
+            "deptry",
+            "src/openai_responses_proxy",
+            "--config",
+            "pyproject.toml",
+            "--known-first-party",
+            "openai_responses_proxy",
+            "--package-module-name-map",
+            "pyinstaller=PyInstaller",
+            "--no-ansi",
+        ),
+        "vulture": (
+            "vulture",
+            "src/openai_responses_proxy",
+            "tools",
+            "--config",
+            ".config/checks/vulture/vulture.toml",
+        ),
+    }
 
 
 def test_governance_composition_owns_each_repository_check_once(mocker: MockerFixture) -> None:

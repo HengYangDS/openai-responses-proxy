@@ -246,8 +246,12 @@ def test_commit_admission_runs_the_locked_ethos_release_on_the_github_peer() -> 
     assert "astral-sh/setup-uv" not in uses
     mise = steps[uses.index("jdx/mise-action")]
     options = _mapping(mise["with"])
-    assert options["install"] == options["cache"] == "true"
-    assert options["install_args"] == ETHOS
+    assert options == {
+        "version": "2026.12.9",
+        "install": "true",
+        "cache": "true",
+        "install_args": ETHOS,
+    }
     commands = [_string(step["run"]) for step in steps if "run" in step]
     preflight, provide, bind, admit = commands
     assert preflight.startswith("test ")
@@ -258,7 +262,6 @@ def test_commit_admission_runs_the_locked_ethos_release_on_the_github_peer() -> 
     assert steps.index(mise) < order.index(provide)
     assert bind == f"{ETHOS_RUN}hook bind-trust --apply --root . --json"
     assert admit.startswith(f"{ETHOS_RUN}hook commit-range ")
-    assert "ethos-source" not in yaml.safe_dump(job)
 
 
 def test_only_commit_admission_installs_ethos() -> None:

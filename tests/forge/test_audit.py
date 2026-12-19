@@ -28,7 +28,7 @@ class ForgeFixture(TypedDict):
     """One signed local source and two independent bare peers."""
 
     source: Path
-    gitlab: Path
+    mirror: Path
     github: Path
     anchor: Path
     email: str
@@ -67,7 +67,7 @@ def forge_fixture(tmp_path: Path, mocker: MockerFixture) -> ForgeFixture:
         },
     )
     source = tmp_path / "source"
-    gitlab = tmp_path / "gitlab.git"
+    mirror = tmp_path / "mirror.git"
     github = tmp_path / "github.git"
     key = tmp_path / "signing"
     anchor = tmp_path / "allowed-signers"
@@ -75,7 +75,7 @@ def forge_fixture(tmp_path: Path, mocker: MockerFixture) -> ForgeFixture:
     run("ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(key), cwd=tmp_path)
     public = " ".join(key.with_suffix(".pub").read_text(encoding="ascii").split()[:2])
     anchor.write_text(f'{email} namespaces="git" {public}\n', encoding="ascii")
-    for remote in (gitlab, github):
+    for remote in (mirror, github):
         run("git", "init", "-q", "--bare", str(remote), cwd=tmp_path)
     run("git", "init", "-q", "-b", "main", str(source), cwd=tmp_path)
     for key_name, value in (
@@ -92,11 +92,11 @@ def forge_fixture(tmp_path: Path, mocker: MockerFixture) -> ForgeFixture:
     run("git", "add", "README.md", cwd=source)
     run("git", "commit", "-qS", "-m", "test: README.md", cwd=source)
     run("git", "branch", "dev", cwd=source)
-    run("git", "remote", "add", "origin", str(gitlab), cwd=source)
+    run("git", "remote", "add", "origin", str(mirror), cwd=source)
     run("git", "remote", "add", "github", str(github), cwd=source)
     return {
         "source": source,
-        "gitlab": gitlab,
+        "mirror": mirror,
         "github": github,
         "anchor": anchor,
         "email": email,

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from typing import TYPE_CHECKING
 
 import pytest
@@ -65,9 +66,13 @@ def test_publication_commands_share_one_semantic_entrypoint(
     commands.main(("--help",))
     help_text = capsys.readouterr().out
     assert f"python -m {commands.__package__}" in help_text
-    for operation in ("bundle", "github", "verify", "predecessor"):
-        assert operation in help_text
-    assert not any(line.strip().startswith(("gitlab", "both")) for line in help_text.splitlines())
+    listed = {
+        match.group(1)
+        for line in help_text.splitlines()
+        for match in (re.match(r"│ ([a-z][a-z-]*)\s", line),)
+        if match
+    }
+    assert listed == {"bundle", "github", "predecessor", "verify"}
 
 
 def test_github_predecessor_cli_projects_the_exact_tag_to_github_environment(

@@ -1,6 +1,6 @@
 [[step]]
 class = 'operating-system-glue'
-evidence = "GitHub job 150557896799 (ubuntu-24.04 20261129.29.1) failed at a full refresh on packages.microsoft.com, a source the job does not use, and job 150505380525 on the same image found all three installed; GitLab job 99203 (Mise Debian 13 image, arm64) installed only openssh-client; tests/forge/workflows/test_ethos_prerequisites.py runs the projection under the job's shell options."
+evidence = "GitHub job 150557896799 (ubuntu-24.04 20261129.29.1) failed at a full refresh on packages.microsoft.com, a source the job does not use, and job 150505380525 on the same image found all three installed; tests/forge/workflows/test_ethos_prerequisites.py runs the projection under the job's shell options."
 file = '.github/workflows/verify.yml'
 jobs = ['commit-admission']
 owner = '#EthosRelease.#linuxProvide in .config/ci/graph/proof.cue'

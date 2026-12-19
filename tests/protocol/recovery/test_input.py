@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import re
 
 import pytest
 
@@ -202,10 +201,26 @@ class TestInputDiagnostic:
             assert item.matched_pairs
             assert item.unmatched_calls
             assert item.missing_call_ids
-            assert "first_incompatible_index" not in input_recovery.format_diagnostic(item)
+            rendered_keys = [
+                part.split("=", 1)[0] for part in input_recovery.format_diagnostic(item).split(" ")
+            ]
+            assert rendered_keys == list(input_recovery.InputDiagnostic.__dataclass_fields__)
         rendered = input_recovery.format_diagnostic(diagnostic_for(2))
-        assert "input_items=" not in rendered
-        assert not re.search(r"(?:matched_pairs|unmatched_calls|missing_call_ids)=\d", rendered)
+        assert rendered == (
+            "input_items_bucket=2-4"
+            " item_types=custom_tool_call:2-4"
+            " content_types=-"
+            " matched_pairs=absent"
+            " unmatched_calls=present"
+            " unmatched_outputs=absent"
+            " outputs_before_calls=absent"
+            " duplicate_calls=absent"
+            " duplicate_outputs=absent"
+            " missing_call_ids=present"
+            " mismatched_output_types=absent"
+            " first_incompatible_reason=invalid_call_id"
+            " shape_sha256=45ae55369c1e83699bc6a34af09e47b1e7580e0a4779753b8bbad241cfb53cde"
+        )
 
     def test_shape_hash_erases_order_repetition_and_exact_sizes(self) -> None:
         user = {"type": "message", "role": "user", "content": "current"}

@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib.metadata
 import json
 import os
+import re
 import runpy
 import socket
 import subprocess
@@ -60,7 +61,7 @@ class ProductInterfaceContracts:
             assert "--json" in stdout
             assert "stable JSON" in stdout
             json_line = next(line for line in stdout.splitlines() if "--json" in line)
-            assert "[default: False]" not in json_line
+            assert re.fullmatch(r"│\s+--json\s+Emit stable JSON for automation\.\s+│", json_line)
             assert stderr == ""
 
     def test_every_public_command_has_bounded_invalid_input(self) -> None:
@@ -212,14 +213,18 @@ class ProductInterfaceContracts:
         assert code == 0
         assert stderr == ""
         assert "Native lifecycle deadline" in reload_help
-        assert "Installation deadline" not in reload_help
+        assert re.findall(r"--[a-z][a-z-]+", reload_help) == [
+            "--json",
+            "--port",
+            "--timeout-seconds",
+        ]
 
         code, uninstall_help, stderr = invoke("uninstall", "--help")
         assert code == 0
         assert stderr == ""
         assert "Also remove the verified installed payload" in uninstall_help
-        assert "--no-purge" not in uninstall_help
-        assert "[default: False]" not in uninstall_help
+        assert re.findall(r"--[a-z][a-z-]+", uninstall_help) == ["--json", "--port", "--purge"]
+        assert re.findall(r"\[default: [^\]]+\]", uninstall_help) == ["[default: 8792]"]
 
     def test_missing_install_inputs_are_clean_usage_errors(
         self, tmp_path: Path, *, mocker: MockerFixture
@@ -232,33 +237,34 @@ class ProductInterfaceContracts:
         asset = tmp_path / "missing-release.tar.gz"
         trust_anchor = tmp_path / "missing-allowed-signers"
 
+        text_error = (
+            "OpenAI Responses Proxy  Action required\n"
+            "----------------------------------------\n"
+            "\n"
+            "  Problem     native release archive is unavailable\n"
+            "\n"
+            "Next\n"
+            "  openai-responses-proxy install --help\n"
+        )
+        error = {
+            "error": {
+                "code": "install_input_invalid",
+                "message": "native release archive is unavailable",
+                "next": "openai-responses-proxy install --help",
+            }
+        }
         for arguments in (
-            (
-                "install",
-                "--asset",
-                str(asset),
-                "--trust-anchor",
-                str(trust_anchor),
-            ),
-            (
-                "install",
-                "--asset",
-                str(asset),
-                "--trust-anchor",
-                str(trust_anchor),
-                "--json",
-            ),
+            ("install", "--asset", str(asset), "--trust-anchor", str(trust_anchor)),
+            ("install", "--asset", str(asset), "--trust-anchor", str(trust_anchor), "--json"),
         ):
             code, stdout, stderr = invoke(*arguments)
 
             assert code == 2
             assert stdout == ""
-            assert "native release archive is unavailable" in stderr
-            assert "[Errno" not in stderr
-            assert "openai-responses-proxy install --help" in stderr
-            assert "openai-responses-proxy doctor" not in stderr
-            assert "Traceback" not in stderr
-            assert "Warning" not in stderr
+            if "--json" in arguments:
+                assert json.loads(stderr) == error
+            else:
+                assert stderr == text_error
 
         asset = tmp_path / "openai-responses-proxy-2.0.48-macos-arm64.tar.gz"
         asset.write_bytes(b"not-admitted")
@@ -273,9 +279,13 @@ class ProductInterfaceContracts:
 
         assert code == 2
         assert stdout == ""
-        assert "release trust anchor is unavailable" in stderr
-        assert "[Errno" not in stderr
-        assert "openai-responses-proxy install --help" in stderr
+        assert json.loads(stderr) == {
+            "error": {
+                "code": "install_input_invalid",
+                "message": "release trust anchor is unavailable",
+                "next": "openai-responses-proxy install --help",
+            }
+        }
 
     def test_module_boundary_delegates_exit_status(self, *, mocker: MockerFixture) -> None:
         main = mocker.patch.object(application, "main", return_value=7)
