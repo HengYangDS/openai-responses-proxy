@@ -44,9 +44,12 @@ topology declares one peer collection".
 
 ### Requirement: Platform-true GitLab evidence
 
-**Reason**: The GitLab runner it constrained is gone. The GitHub Linux release
-job runs in the digest-pinned `linux/amd64` image and is described by the
-requirements above and "Forge release projections use one exact common runtime".
+**Reason**: The GitLab runner it constrained is gone with the GitLab peer. The
+repository declares one Linux release platform, `linux-x86_64`, on the GitHub
+`ubuntu-24.04` runner in `.config/ci/graph/platforms.cue`; the GitHub Linux
+release job runs inside the digest-pinned release image and is described by
+"Platform runners come from one declaration" and "Forge release projections use
+one exact common runtime".
 
 **Migration**: None.
 
@@ -83,6 +86,38 @@ GitHub peer.
 
 **Migration**: None. `.config/ci/graph/platforms.cue` names each platform's
 GitHub runner once.
+
+### Requirement: Forge jobs run on admitted native runners
+
+**Reason**: Its ARM Docker executor scenario described a runner surface the
+repository does not declare; the repository's GitHub jobs run on the declared
+native runners. The obligation is restated as "GitHub jobs run on declared
+native runners".
+
+**Migration**: None.
+
+### Requirement: Link checks need no network
+
+**Reason**: Its wording stated either and both Forges; the repository declares
+GitHub alone. The obligation is restated as "Link checks run offline in the
+local check and GitHub".
+
+**Migration**: None.
+
+### Requirement: Product release metadata is Forge-neutral
+
+**Reason**: Its scenario name stated either Forge; the obligation applies to the
+declared GitHub peer. It is restated as "Product release metadata is
+provider-neutral".
+
+**Migration**: None.
+
+### Requirement: Release signing uses the provider's key path
+
+**Reason**: Its scenario named a generic Forge. The obligation is restated as
+"Release signing preserves the caller's key path" for the declared GitHub peer.
+
+**Migration**: None.
 
 ## ADDED Requirements
 
@@ -157,9 +192,11 @@ entrypoint.
 
 #### Scenario: GitHub resolves the supported Python matrix
 
-- **WHEN** the GitHub verification workflow reads `.config/ci/python-versions`
-- **THEN** it first installs the locked quality environment
-- **AND** it invokes the matrix owner through `python -m`
+- **WHEN** the GitHub `python-matrix` job resolves the supported Python lines
+- **THEN** it syncs every locked Python group and invokes
+  `tools.quality.python_matrix` through `python -m`
+- **AND** the workflow outputs the projected floor, latest, release Python, and
+  Linux release image
 - **AND** no workflow-local parser duplicates the matrix semantics.
 
 #### Scenario: Release repository tests execute on GitHub
@@ -325,8 +362,8 @@ target-platform cache. `uv.lock` SHALL own dependencies, and CUE SHALL generate
 
 #### Scenario: The supported Python declaration changes
 
-- **WHEN** the native projection checker finds a matrix or Forge file that differs
-  from the CUE declaration
+- **WHEN** the native projection checker finds a matrix or GitHub workflow file
+  that differs from the CUE declaration
 - **THEN** it refuses without changing any file
 - **AND** explicit regeneration updates every declared projection
 - **AND** a second generation is byte-identical and unrelated files are preserved.
@@ -365,6 +402,107 @@ pipeline.
 - **THEN** the macOS Python job runs on the declared macOS runner once for each
   supported Python minor line.
 
+### Requirement: GitHub jobs run on declared native runners
+
+Hosted jobs SHALL run on the GitHub runners declared in
+`.config/ci/graph/platforms.cue`, use supported native shells and filesystem
+semantics, install their explicit operating-system prerequisites, and reach a
+terminal result. A container whose user does not own the GitHub checkout SHALL
+grant Git trust only to the exact workflow workspace for the one archive
+command.
+
+#### Scenario: Linux builds its x86_64 release asset
+
+- **WHEN** the GitHub Linux release job builds the native asset
+- **THEN** it runs on the declared `ubuntu-24.04` runner in the pinned release
+  image
+- **AND** the asset is named for the declared `linux-x86_64` release platform.
+
+#### Scenario: A required runner is unavailable
+
+- **WHEN** the GitHub workflow cannot start a job on its declared runner
+- **THEN** publication is blocked before a run is treated as accepted
+- **AND** a pending job is not reported as verification success.
+
+#### Scenario: A GitHub release container reads the checked-out tag
+
+- **WHEN** the Linux container user does not own `GITHUB_WORKSPACE`
+- **THEN** the archive command trusts that exact workspace for that invocation
+- **AND** no global, repository-local, system, or wildcard safe-directory rule
+  is created
+- **AND** the canonical `/workspace` source materialization continues.
+
+### Requirement: Link checks run offline in the local check and GitHub
+
+The repository's documentation link check SHALL make no network request. The
+local check and every GitHub job that runs the governance check SHALL run the
+same link check with the same configuration: it checks the links of the tracked
+Markdown that the governance check selects, outside archived OpenSpec changes,
+to local files and their anchors, and SHALL NOT fetch an external URL. No
+option, job or configuration SHALL select a second link-check mode.
+
+#### Scenario: A GitHub job and the local check run one link check
+
+- **WHEN** a GitHub job or the repository's local check runs the governance check
+- **THEN** each SHALL run the same offline link check with the same configuration
+- **AND** no command line SHALL select another link-check mode
+
+#### Scenario: A local link or anchor is broken
+
+- **WHEN** a tracked Markdown file that the governance check selects links to a
+  local file or anchor that does not exist
+- **THEN** the link check SHALL fail in the GitHub job and in the local check
+
+#### Scenario: An external host answers an error
+
+- **WHEN** an external URL in the tracked Markdown answers 503 or 504, or cannot
+  be reached
+- **THEN** the link check result SHALL be unchanged, because no request is sent
+
+### Requirement: Product release metadata is provider-neutral
+
+The release metadata validator SHALL derive product version, Changelog, and tag
+state only from the exact local checkout. Publication-provider selection,
+transport identity, and peer-local Release records SHALL remain outside that
+product semantic.
+
+#### Scenario: GitHub validates the same source object
+
+- **WHEN** the GitHub workflow runs release metadata validation
+- **THEN** it invokes the provider-free command and observes its result
+- **AND** the command accepts only the release metadata options and no provider
+  flag, provider tag namespace, or compatibility alias.
+
+### Requirement: Release signing preserves the caller's key path
+
+Release signing MUST use a complete caller-provided private-key file without
+copying it. It MAY create one process-scoped private copy only to restore a
+missing terminal newline. Tests MUST model both contracts.
+
+#### Scenario: GitHub signs release assets
+
+- **WHEN** GitHub assembles one release asset set
+- **THEN** the protected environment supplies an existing private-key path
+- **AND** repository code preserves a complete key's path and security metadata
+- **AND** OpenSSH signs and independently verifies the checksum inventory.
+
+#### Scenario: The signing input is unsafe
+
+- **WHEN** the path is absent, a symbolic link, or the trust input is empty
+- **THEN** release assembly fails closed before publication.
+
+#### Scenario: The provider supplies a complete key
+
+- **WHEN** the private-key file ends with a terminal newline
+- **THEN** OpenSSH receives that exact file path
+- **AND** no temporary private-key copy is created.
+
+#### Scenario: A file variable omits its terminal newline
+
+- **WHEN** a valid private-key file lacks its terminal newline
+- **THEN** signing uses one process-scoped `0600` normalized copy
+- **AND** removes the copy after signing.
+
 ## MODIFIED Requirements
 
 ### Requirement: Forge release projections use one exact common runtime
@@ -375,7 +513,7 @@ asset its declared builder produces.
 #### Scenario: Independent Linux builders select the release runtime
 
 - **WHEN** the GitHub Linux release job builds the Linux release asset
-- **THEN** it uses the repository-owned image digest and architecture
+- **THEN** it uses the repository-owned image digest for the declared `linux-x86_64` release platform
 - **AND** it materializes the release commit at the canonical build root
 - **AND** the build consumes only repository-owned sources and artifacts.
 
@@ -421,45 +559,26 @@ A hosted native asset job SHALL write each accepted platform bundle to the exact
 - **AND** the upload action reads that exact directory without path translation
 - **AND** the accepted directory is the GitHub Linux job's upload input.
 
-### Requirement: Product release metadata is Forge-neutral
+### Requirement: Clean-room verification follows the locked repository environment
 
-The release metadata validator SHALL derive product version, Changelog, and tag
-state only from the exact local checkout. Forge selection, transport identity,
-and peer-local Release records SHALL remain outside that product semantic.
+The repository SHALL expose one cross-platform developer entrypoint that
+selects locked tools, reconstructs Work-Lane-local mutable environments, and
+runs the same semantic verification graph consumed by the GitHub workflow. Its
+declared environment SHALL disable the user site and bind uv and npm to the
+repository's own configuration.
 
-#### Scenario: Either Forge validates the same source object
+#### Scenario: A fresh checkout is bootstrapped
 
-- **WHEN** the GitHub workflow runs release metadata validation
-- **THEN** it invokes the provider-free command and observes its result
-- **AND** the command accepts only the release metadata options and no provider
-  flag, provider tag namespace, or compatibility alias.
+- **WHEN** the repository has no local virtual environment, Nox environment,
+  Node modules, build output, coverage data, or test temporary state
+- **THEN** the documented bootstrap task syncs every locked Python group,
+  installs the locked Node modules without their scripts and verifies their
+  registry signatures.
 
-### Requirement: Release signing uses the provider's key path
+#### Scenario: Operator uv configuration is present
 
-Release signing MUST use a complete caller-provided private-key file without
-copying it. It MAY create one process-scoped private copy only to restore a
-missing terminal newline. Tests MUST model both contracts.
-
-#### Scenario: A Forge signs release assets
-
-- **WHEN** GitHub assembles one release asset set
-- **THEN** the protected environment supplies an existing private-key path
-- **AND** repository code preserves a complete key's path and security metadata
-- **AND** OpenSSH signs and independently verifies the checksum inventory.
-
-#### Scenario: The signing input is unsafe
-
-- **WHEN** the path is absent, a symbolic link, or the trust input is empty
-- **THEN** release assembly fails closed before publication.
-
-#### Scenario: The provider supplies a complete key
-
-- **WHEN** the private-key file ends with a terminal newline
-- **THEN** OpenSSH receives that exact file path
-- **AND** no temporary private-key copy is created.
-
-#### Scenario: A file variable omits its terminal newline
-
-- **WHEN** a valid private-key file lacks its terminal newline
-- **THEN** signing uses one process-scoped `0600` normalized copy
-- **AND** removes the copy after signing.
+- **WHEN** the developer entrypoint, Nox or a projected project job launches uv
+- **THEN** it selects the repository's native configuration explicitly
+- **AND** inherited configuration paths and discovery-disable settings cannot
+  replace its version and installation policy
+- **AND** external source preparation retains the external repository's policy.

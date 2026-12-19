@@ -28,6 +28,13 @@ if TYPE_CHECKING:
     from nox.sessions import Session
     from pytest_mock import MockerFixture
 
+_PREPARED_SESSION_HELPERS = (
+    "_install_tools",
+    "_build_wheel",
+    "_install_wheel",
+    "_assert_installed_product",
+)
+
 
 def test_nox_console_discovers_the_repository_sessions_without_pythonpath() -> None:
     result = subprocess.run(
@@ -315,11 +322,8 @@ def test_native_builder_preserves_the_callers_explicit_test_root(
     )
     mocker.patch.object(nox_configuration, "ROOT", tmp_path)
     # Packing names the host's release platform; pin one so the test runs on any host.
-    mocker.patch.object(
-        nox_configuration.construction,
-        "platform",
-        SimpleNamespace(system=lambda: "Linux", machine=lambda: "x86_64"),
-    )
+    platform = SimpleNamespace(system=lambda: "Linux", machine=lambda: "x86_64")
+    mocker.patch.object(nox_configuration.construction, "platform", platform)
     observed = []
 
     def populate(*arguments: str, **_kwargs: object) -> None:
@@ -503,7 +507,8 @@ def test_nox_environment_selects_the_native_uv_configuration(
 
     raw = "PYTHONHASHSEED=0 PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 PYTHONWARNINGS=error "
     raw += "SOURCE_DATE_EPOCH=315532800 UV_NO_CONFIG=false"
-    expected = dict(pair.split("=", 1) for pair in raw.split())
+    parts = (part.partition("=") for part in raw.split())
+    expected: dict[str, str] = {key: value for key, _, value in parts}
     expected["UV_CONFIG_FILE"] = str(ROOT / ".config/mise/uv.toml")
     if "COVERAGE_FILE" in os.environ:
         expected["COVERAGE_FILE"] = os.environ["COVERAGE_FILE"]
@@ -519,12 +524,7 @@ def test_static_checks_cover_the_same_source_and_configuration_scope(
 ) -> None:
     session = mocker.Mock()
     session.create_tmp.return_value = str(tmp_path)
-    for name in (
-        "_install_tools",
-        "_build_wheel",
-        "_install_wheel",
-        "_assert_installed_product",
-    ):
+    for name in _PREPARED_SESSION_HELPERS:
         mocker.patch.object(nox_configuration, name)
     mocker.patch.object(nox_configuration, "_installed_executable", return_value=tmp_path / "proxy")
 
@@ -553,12 +553,7 @@ def test_static_failure_stops_acceptance_before_behavioral_gates(
 ) -> None:
     session = mocker.Mock()
     session.create_tmp.return_value = str(tmp_path)
-    for name in (
-        "_install_tools",
-        "_build_wheel",
-        "_install_wheel",
-        "_assert_installed_product",
-    ):
+    for name in _PREPARED_SESSION_HELPERS:
         mocker.patch.object(nox_configuration, name)
     mocker.patch.object(nox_configuration, "_installed_executable", return_value=tmp_path / "proxy")
     failure = CommandFailed("source validation failed", return_code=1)

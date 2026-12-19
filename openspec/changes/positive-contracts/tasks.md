@@ -34,9 +34,9 @@
 ## 3. Verification and closeout
 
 - [x] 3.1 Run the affected suites, then `mise run quick` and `nox -s governance`; all pass.
-- [ ] 3.2 Independent review of the whole Change on an isolated copy; answer findings in code or
+- [x] 3.2 Independent review of the whole Change on an isolated copy; answer findings in code or
       design.
-- [ ] 3.3 Check that the ETHOS positive-contract scan section for this repository is empty or each
+- [x] 3.3 Check that the ETHOS positive-contract scan section for this repository is empty or each
       remaining line is a declared boundary named here.
 
 The full proof, the archive and the landing are lifecycle steps this file does not record as

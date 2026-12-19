@@ -45,10 +45,12 @@ Each flagged line states the complete current set instead of naming the retired 
   four commands.
 
 Deletion only when another positive assertion already proves the same thing:
-`tests/quality/test_policy.py:117` (already covered by the exact owner sentence in governance) and
-`tests/release/publication/test_proof.py:165` (already covered by `set(result) == {...}`).
-`tests/forge/workflows/test_release.py:127` is covered by `source_manifest(destination) ==
-expected`, which compares the complete tracked source inventory, so the line is deleted.
+`tests/quality/test_policy.py:117` denied a retired owner path (`.config/quality/policy/`) that
+appears in no active document; the test already asserts the exact current pytest owner sentence,
+so the negative line asserted no positive contract of its own. `tests/release/publication/test_proof.py:165`
+is covered by `set(result) == {...}`. `tests/forge/workflows/test_release.py:127` is covered by
+`source_manifest(destination) == expected`, which compares the complete tracked source inventory,
+so the line is deleted.
 
 ### D2 — Declared refusal boundaries
 
@@ -74,10 +76,12 @@ stacked absence patch.
 
 ### D3 — GitHub-only active surface
 
-`.ethos/release.toml` declares GitHub alone. Active specs state the GitHub-only set positively:
-GitHub jobs, the GitHub workflow, its runner selectors, the Linux release image, the Python matrix,
-the release runtime, signing and metadata validation. GitLab-only scenarios that describe a peer,
-image or pipeline the repository does not have are removed from the modified requirements.
+`.ethos/release.toml` declares GitHub alone. Active specs state the GitHub-only set positively
+where they named a GitLab peer, runner, image or pipeline: GitHub jobs, the GitHub workflow, its
+runner selectors, the Linux release image, the Python matrix, the release runtime, signing and
+metadata validation. Requirements that named either or both Forges or an ARM Docker executor are
+restated for the declared GitHub peer; the remaining references to "a Forge" state a property of
+any declared peer and name no second peer.
 
 GitLab stays in these history carriers and is not rewritten:
 

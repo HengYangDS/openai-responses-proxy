@@ -207,10 +207,10 @@ class TestInputDiagnostic:
             assert rendered_keys == list(input_recovery.InputDiagnostic.__dataclass_fields__)
         rendered = input_recovery.format_diagnostic(diagnostic_for(2))
         assert rendered == (
-            "input_items_bucket=2-4"
-            " item_types=custom_tool_call:2-4"
-            " content_types=-"
-            " matched_pairs=absent"
+            "input_items_bucket=5-16"
+            " item_types=custom_tool_call:2-4,function_call:1,function_call_output:1,message:1"
+            " content_types=string:1"
+            " matched_pairs=present"
             " unmatched_calls=present"
             " unmatched_outputs=absent"
             " outputs_before_calls=absent"
@@ -219,7 +219,7 @@ class TestInputDiagnostic:
             " missing_call_ids=present"
             " mismatched_output_types=absent"
             " first_incompatible_reason=invalid_call_id"
-            " shape_sha256=45ae55369c1e83699bc6a34af09e47b1e7580e0a4779753b8bbad241cfb53cde"
+            " shape_sha256=25c2702d832f5e7f45dac15d814228edc305c627448718205ef3f42fd12fabfa"
         )
 
     def test_shape_hash_erases_order_repetition_and_exact_sizes(self) -> None:
