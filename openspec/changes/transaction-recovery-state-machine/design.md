@@ -58,6 +58,9 @@ for the file inventory.
 - A selection that exists while the installed record is absent now has its version checked
   against the selected control payload; an upgrade from such a state still proceeds when the
   candidate is newer. No upgrade path is removed.
-- Treating a non-directory predecessor path as gone is consistent with `_reconcile`, but a
-  corrupt predecessor is no longer distinguished from an absent one at finalization; the
-  selector then drops it, which is the recovery the existing design intends.
+- A predecessor path that is neither present nor a symbolic link is dropped; an existing file or
+  symbolic link is passed to `generation.select` and refused before the selector is written.
+- The same vanished-predecessor state on the rollback branch (`admit_prior_projection`) is not
+  changed here and still refuses; it is left for a later change.
+- The strict release predicate stays at the purge boundary; `verify_payload_manifest` continues
+  to accept any non-empty release string.
