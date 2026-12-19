@@ -35,6 +35,6 @@ revision-bound release artifact or ETHOS-selected Attestation.
 
 #### Scenario: Forge state is compared
 
-- **WHEN** GitLab and GitHub publication state is audited
+- **WHEN** the declared peer's publication state is audited
 - **THEN** the Forge audit command produces the comparison result
 - **AND** no parallel evidence taxonomy is created.

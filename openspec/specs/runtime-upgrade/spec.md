@@ -377,18 +377,6 @@ SHALL fail closed.
 - **AND** uninstall reports the ownership conflict without claiming complete
   removal.
 
-### Requirement: Native release artifacts are reproducible
-
-The same accepted source tree, locked supply chain, platform, architecture, and
-release inputs SHALL produce byte-identical native assets. Standard-library
-modules with nondeterministic bytecode serialization SHALL use supported
-PyInstaller collection modes rather than a custom archive rewriter.
-
-#### Scenario: Independent Linux Forges build one release
-
-- **WHEN** GitLab and GitHub build the same accepted tree with the locked Linux toolchain
-- **THEN** their native archives and executables have identical SHA-256 digests.
-
 ### Requirement: Canonical supervision precedes payload mutation
 
 Installation SHALL require the current native listener and its native
@@ -1564,3 +1552,16 @@ leave the raw `TimeoutExpired` or block unboundedly.
 - **WHEN** `launchctl`, `plutil`, `systemctl` or `ssh-keygen` exceeds its timeout
 - **THEN** the step raises one `InstallError` naming the command or step
 - **AND** no `TimeoutExpired` escapes.
+
+### Requirement: Native release artifacts are reproducible across checkout roots
+
+The same accepted source tree, locked supply chain, platform, architecture, and
+release inputs SHALL produce byte-identical native assets. Standard-library
+modules with nondeterministic bytecode serialization SHALL use supported
+PyInstaller collection modes rather than a custom archive rewriter.
+
+#### Scenario: Two checkout roots build one release
+
+- **WHEN** the repository release build runs twice at two distinct checkout
+  roots with the same accepted tree and locked Linux toolchain
+- **THEN** its native archives and executables have identical SHA-256 digests.
