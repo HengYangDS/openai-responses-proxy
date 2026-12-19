@@ -160,18 +160,17 @@ NOT remain as parallel publication authorities.
 - **AND** no repository-owned projector, history-mapping module, or
   compatibility flag is consulted.
 
-### Requirement: Tracked content holds no peer coordinates
+### Requirement: Tracked content names no publication peer coordinates
 
-The changelog and the publication declaration SHALL name no publication peer's
-repository, and no tracked content SHALL name the private peer's host, port,
-namespace, project path or project ID. Each peer SHALL be resolved from the
+Tracked content SHALL identify a publication peer only by its declared id. The
+peer's host, port, namespace, project path, and project ID SHALL come from the
 clone's Git configuration.
 
-#### Scenario: A test needs a GitLab project
+#### Scenario: A test exercises publication fixtures
 
-- **WHEN** a test exercises GitLab publication
-- **THEN** it SHALL use a fixture host and project ID
-- **AND** it SHALL NOT contain the operator's private peer identity.
+- **WHEN** a test exercises publication
+- **THEN** it SHALL use fixture host and project identifiers
+- **AND** it SHALL contain only fixture identity for the peer.
 
 #### Scenario: A release is recorded in the changelog
 
