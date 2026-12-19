@@ -82,11 +82,8 @@ def test_cli_is_the_only_production_command_composition_root() -> None:
     assert argparse_owners == []
     assert module_entrypoints == []
     assert shebangs == []
-    assert (
-        (package / "cli/__main__.py")
-        .read_text(encoding="utf-8")
-        .endswith("raise SystemExit(main())\n")
-    )
+    entrypoint = (package / "cli/__main__.py").read_text(encoding="utf-8")
+    assert entrypoint.endswith("raise SystemExit(main())\n")
 
 
 def test_lifecycle_tests_follow_lifecycle_ownership() -> None:
