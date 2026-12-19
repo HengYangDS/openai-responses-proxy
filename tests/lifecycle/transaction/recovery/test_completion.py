@@ -258,6 +258,40 @@ def test_finalization_drops_a_predecessor_whose_directory_is_gone(
     assert not Path(predecessor.context.payload_dir).exists()
 
 
+@pytest.mark.parametrize("corruption", ["file", "dangling-symlink"])
+def test_finalization_refuses_an_invalid_predecessor_entry(
+    tmp_path: Path, corruption: str, *, mocker: MockerFixture
+) -> None:
+    ctx = install_context(tmp_path)
+    install_payload(ctx, "1.2.2", mocker=mocker)
+    candidate = begin_transaction(ctx, released_artifact("1.2.3"), mocker=mocker)
+    candidate.commit_projection()
+    candidate.activate()
+    candidate.preserve_for_recovery("handoff outcome unknown")
+    candidate_identity = listener_identity.committed_payload(Path(candidate.context.executable))
+    assert candidate_identity is not None
+    selection = payload_generation.read(ctx)
+    assert selection is not None
+    assert selection.predecessor is not None
+    predecessor_path = payload_generation.path(ctx, selection.predecessor)
+    selector = payload_generation.selector_path(ctx).read_bytes()
+    shutil.rmtree(predecessor_path)
+    if corruption == "file":
+        predecessor_path.write_bytes(b"operator data")
+    else:
+        predecessor_path.symlink_to(tmp_path / "missing-generation")
+
+    with pytest.raises(
+        errors.InstallError, match="predecessor payload generation is unavailable or invalid"
+    ):
+        recover_transaction(
+            ctx,
+            runtime=recovery_runtime(candidate_identity, candidate_identity),
+        )
+
+    assert payload_generation.selector_path(ctx).read_bytes() == selector
+
+
 def test_recovery_keeps_superseded_generation_until_terminal_binding(
     tmp_path: Path, *, mocker: MockerFixture
 ) -> None:

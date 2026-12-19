@@ -66,8 +66,9 @@ def finalize_installation(
 
 
 def _retained_predecessor(ctx: runtime_context.InstallationContext, previous: str) -> str | None:
-    """Return the predecessor generation only while its payload directory still exists."""
-    if not generation.path(ctx, previous).is_dir():
+    """Return the predecessor generation unless its payload path is definitively absent."""
+    predecessor = generation.path(ctx, previous)
+    if not predecessor.exists() and not predecessor.is_symlink():
         return None
     return previous
 
