@@ -65,10 +65,10 @@ def finalize_installation(
     return close_finalized(ctx, journal=journal, bind_terminal=bind_terminal)
 
 
-def _retained_predecessor(ctx: runtime_context.InstallationContext, previous: str) -> str:
+def _retained_predecessor(ctx: runtime_context.InstallationContext, previous: str) -> str | None:
     """Return the predecessor generation only while its payload directory still exists."""
     if not generation.path(ctx, previous).is_dir():
-        raise errors.InstallError("predecessor payload generation is unavailable")
+        return None
     return previous
 
 
@@ -224,7 +224,7 @@ def _purged_release(ctx: runtime_context.InstallationContext) -> tuple[object, o
     )
     release = manifest.get("release")
     receipt_sha256 = manifest.get("release_receipt_sha256")
-    if not isinstance(release, str) or not release or not digest.is_sha256(receipt_sha256):
+    if not records.is_version(release) or not digest.is_sha256(receipt_sha256):
         raise errors.InstallError("installed payload manifest is invalid")
     return release, receipt_sha256
 

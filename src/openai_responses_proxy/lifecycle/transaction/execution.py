@@ -185,17 +185,18 @@ class PayloadTransaction:
             payload_candidate.prewarm(self._candidate_ctx)
             self._state = "materialized"
             self._write_journal()
-        except BaseException:
+        except BaseException as commit_error:
             if not mutated:
                 completion.complete_transaction(self._ctx, self._owned_journal(), outcome="closed")
                 self._state = "rolled_back"
             else:
                 try:
                     self.rollback()
-                except errors.InstallError as rollback_exc:
+                except errors.InstallError as rollback_error:
                     raise errors.InstallError(
-                        "payload commit failed and rollback failed"
-                    ) from rollback_exc
+                        f"payload commit failed: {errors.failure_summary(commit_error)}; "
+                        f"rollback failed: {errors.failure_summary(rollback_error)}"
+                    ) from rollback_error
             raise
 
     def activate(self) -> None:
@@ -400,12 +401,12 @@ def _begin_transaction(
     payload_candidate.validate(blobs, version, receipt_sha256, receipt)
     previous = records.read_installed(ctx)
     current_selection = generation.read(ctx)
-    if previous is not None:
-        if current_selection is None:
-            raise errors.InstallError(
-                "upgrade requires a selected payload generation; "
-                "uninstall the existing payload explicitly before reinstalling"
-            )
+    if previous is not None and current_selection is None:
+        raise errors.InstallError(
+            "upgrade requires a selected payload generation; "
+            "uninstall the existing payload explicitly before reinstalling"
+        )
+    if previous is not None or current_selection is not None:
         control_identity = identity.committed_payload(
             Path(generation.require_control_context(ctx).executable)
         )

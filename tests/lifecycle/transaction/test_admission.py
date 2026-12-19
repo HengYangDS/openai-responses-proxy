@@ -251,6 +251,31 @@ def test_upgrade_requires_a_selected_generation_before_any_write(
     assert not Path(records.transaction_root(ctx)).exists()
 
 
+def test_version_gate_follows_the_selected_generation_when_the_record_is_absent(
+    tmp_path: Path, *, mocker: MockerFixture, subtests: pytest.Subtests
+) -> None:
+    """A crash before finalization cannot let the selected generation be downgraded or replayed."""
+    ctx = install_context(tmp_path)
+    install_payload(ctx, "1.2.2", mocker=mocker)
+    records.installed_path(ctx).unlink()
+    root = Path(ctx.install_dir)
+    before = _retained_carrier_snapshot(root, tmp_path / "unused")
+    command_before = Path(ctx.command).readlink()
+
+    for version, message in (("1.2.1", "downgrade"), ("1.2.2", "replay")):
+        with (
+            subtests.test(version=version),
+            pytest.raises(errors.InstallError, match=message),
+        ):
+            begin_transaction(ctx, released_artifact(version), mocker=mocker)
+        assert _retained_carrier_snapshot(root, tmp_path / "unused") == before
+        assert Path(ctx.command).readlink() == command_before
+        assert not Path(records.transaction_root(ctx)).exists()
+
+    newer = begin_transaction(ctx, released_artifact("1.2.3"), mocker=mocker)
+    newer.rollback()
+
+
 def test_nonempty_control_root_without_installed_authority_is_rejected(
     tmp_path: Path, *, mocker: MockerFixture
 ) -> None:
