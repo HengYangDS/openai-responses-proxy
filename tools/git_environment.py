@@ -31,9 +31,19 @@ def isolated_config_environment(
     return environment
 
 
-def immutable_remote_proof_environment() -> dict[str, str]:
-    """Return a non-interactive Git environment without inherited Git state."""
+def isolated_repository_environment(
+    overrides: Mapping[str, str] | None = None,
+) -> dict[str, str]:
+    """Return the host environment without inherited Git state or personal configuration."""
     environment = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
     environment.update(_CONFIG_ISOLATION)
+    if overrides is not None:
+        environment.update(overrides)
+    return environment
+
+
+def immutable_remote_proof_environment() -> dict[str, str]:
+    """Return a non-interactive Git environment without inherited Git state."""
+    environment = isolated_repository_environment()
     environment.update(_IMMUTABLE_REMOTE_PROOF)
     return environment

@@ -17,10 +17,10 @@ def _load_yaml(path: Path) -> dict[str, object]:
     class WorkflowLoader(yaml.SafeLoader):
         pass
 
-    for key, resolvers in tuple(WorkflowLoader.yaml_implicit_resolvers.items()):
-        WorkflowLoader.yaml_implicit_resolvers[key] = [
-            resolver for resolver in resolvers if resolver[0] != "tag:yaml.org,2002:bool"
-        ]
+    WorkflowLoader.yaml_implicit_resolvers = {
+        key: [resolver for resolver in resolvers if resolver[0] != "tag:yaml.org,2002:bool"]
+        for key, resolvers in yaml.SafeLoader.yaml_implicit_resolvers.items()
+    }
     data = yaml.load(path.read_text(encoding="utf-8"), Loader=WorkflowLoader)
     assert isinstance(data, dict)
     assert all(isinstance(key, str) for key in data)

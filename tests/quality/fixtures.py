@@ -2,35 +2,21 @@
 
 from __future__ import annotations
 
-import importlib.util
 import os
 import subprocess
-import sys
 import tempfile
 import tomllib
 from contextlib import contextmanager
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from tools.git_environment import isolated_config_environment
+from tools.git_environment import isolated_repository_environment
 from tools.quality.repository import __main__ as repository_audit
 
 if TYPE_CHECKING:
     from collections.abc import Generator
-    from types import ModuleType
 
 ROOT = Path(__file__).resolve().parents[2]
-
-
-def load(name: str, relative: str) -> ModuleType:
-    """Load a repository module without changing import search paths."""
-    spec = importlib.util.spec_from_file_location(name, ROOT / relative)
-    if spec is None or spec.loader is None:
-        raise RuntimeError(f"cannot load {relative}")
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[name] = module
-    spec.loader.exec_module(module)
-    return module
 
 
 def git(root: Path, *args: str) -> subprocess.CompletedProcess[bytes]:
@@ -39,7 +25,7 @@ def git(root: Path, *args: str) -> subprocess.CompletedProcess[bytes]:
         ["git", "-c", f"core.hooksPath={os.devnull}", "-C", str(root), *args],
         capture_output=True,
         check=False,
-        env=isolated_config_environment(),
+        env=isolated_repository_environment(),
     )
     if result.returncode:
         raise AssertionError(result.stderr.decode(errors="replace"))

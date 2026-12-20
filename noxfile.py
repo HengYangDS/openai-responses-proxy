@@ -127,6 +127,7 @@ def performance(session: nox.Session) -> None:
     Startup readiness launches the native candidate that the release sessions
     build, from one private installed generation that the session retires.
     """
+    _refuse_option_output_directory(session)
     _work, _bundle, executable = _build_native_candidate(session)
     output = Path(session.posargs[0] if session.posargs else session.create_tmp()).resolve()
     performance_measurement.measure(
@@ -215,8 +216,15 @@ def native_lifecycle(session: nox.Session) -> None:
     )
 
 
+def _refuse_option_output_directory(session: nox.Session) -> None:
+    """Refuse an option given where the caller must name an output directory."""
+    if session.posargs and session.posargs[0].startswith("-"):
+        session.error("native builders accept only an output directory and --basetemp=<path>")
+
+
 def _verify_native_candidate(session: nox.Session, *lifecycle_cases: str) -> None:
     """Accept shared artifact behavior and selected lifecycle cases before packaging."""
+    _refuse_option_output_directory(session)
     arguments = session.posargs[1:]
     if arguments and (len(arguments) != 1 or not arguments[0].startswith("--basetemp=")):
         session.error("native builders accept only an output directory and --basetemp=<path>")

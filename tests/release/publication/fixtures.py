@@ -93,8 +93,6 @@ def verified_evidence(
             },
             "assets": forge["assets"],
         }
-        if "items" in forge:
-            hosted["items"] = forge["items"]
         return hosted
 
     mocker.patch.object(publication.git, "collect", side_effect=collect_git)

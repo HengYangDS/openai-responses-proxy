@@ -54,8 +54,8 @@ class TestImportIntegrity:
         isolated_config_consumers = (
             ROOT / "tools/forge/audit.py",
             ROOT / "tests/forge/test_audit.py",
-            ROOT / "tests/quality/fixtures.py",
         )
+        isolated_repository_consumers = (ROOT / "tests/quality/fixtures.py",)
         immutable_proof_consumers = (ROOT / "tools/release/publication/git.py",)
 
         assert owner.is_file()
@@ -63,6 +63,11 @@ class TestImportIntegrity:
         for consumer in isolated_config_consumers:
             source = consumer.read_text(encoding="utf-8")
             assert "from tools.git_environment import isolated_config_environment" in source
+            assert "GIT_CONFIG_NOSYSTEM" not in source
+            assert "GIT_CONFIG_GLOBAL" not in source
+        for consumer in isolated_repository_consumers:
+            source = consumer.read_text(encoding="utf-8")
+            assert "from tools.git_environment import isolated_repository_environment" in source
             assert "GIT_CONFIG_NOSYSTEM" not in source
             assert "GIT_CONFIG_GLOBAL" not in source
         for consumer in immutable_proof_consumers:
