@@ -23,10 +23,16 @@ the log inside the context, after the handler has logged its release.
 
 A module helper `_await_released_log(timeout: float = 5.0) -> str` reads the operational log
 until it contains `event=responses_released`, polling at 10 ms intervals and raising
-`AssertionError("response handler did not log its release")` if the deadline passes. The test
-calls it in place of the immediate read and includes `responses_released` in the sorted event
-set. The other test in the file that reads the log for absence assertions keeps its immediate
-read; its assertions do not depend on the release event.
+`AssertionError("response handler did not log its release")` if the deadline passes. A log file
+missing at a poll instant counts as "not yet", so a rotation or first write cannot escape the
+bounded wait as `FileNotFoundError`. The test calls the helper in place of the immediate read and
+includes `responses_released` in the sorted event set. The other test in the file that reads the
+log for absence assertions keeps its immediate read; its assertions do not depend on the release
+event.
+
+The helper returns on the first poll that contains the event, which relies on
+`responses_released` being the handler's final log line; `tests/relay/test_response_endings.py`
+pins that order, and a regression that logs another event after the release would surface there.
 
 ### D2 — Apply the supply moves the close refresh owes
 
@@ -47,3 +53,11 @@ with `mise run supply:write`. Held host-managed pins are left unchanged.
 - The supply refresh is carried by this Change because it must land before `mise run quick`
   accepts the Change; it changes dependency patch/minor pins only, within the declared release
   age.
+
+## Review outcome
+
+An independent reviewer, given only `git diff a41402fe 3ad0bf5f` and an extracted copy, approved
+the change with no blocking or important finding and three minor notes. Two were applied: the
+helper now counts a missing log file as "not yet", and the supply-reading wording in the proposal
+matches what `supply.gaps` enforces. The third — the final-line assumption above — is recorded in
+D1 rather than changed.
