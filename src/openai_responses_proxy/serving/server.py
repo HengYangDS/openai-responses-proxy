@@ -30,6 +30,8 @@ from openai_responses_proxy.serving import control
 type ServerRequest = socket.socket | tuple[bytes, socket.socket]
 type ClientAddress = tuple[str, int] | str
 
+IDLE_KEEPALIVE_TIMEOUT_SECONDS = 5.0
+
 
 @dataclass(frozen=True)
 class Bindings:
@@ -103,15 +105,11 @@ class ResilientProxyServer(ThreadingHTTPServer):
         request: object,
         client_address: object,
     ) -> None:
-        """Count one request handler while it runs."""
-        admission.begin_handler()
-        try:
-            super().process_request_thread(
-                cast("ServerRequest", request),
-                cast("ClientAddress", client_address),
-            )
-        finally:
-            admission.end_handler()
+        """Serve one request in its own thread; the handler counts only a parsed request."""
+        super().process_request_thread(
+            cast("ServerRequest", request),
+            cast("ClientAddress", client_address),
+        )
 
     @override
     def handle_error(self, request: object, client_address: object) -> None:
@@ -143,6 +141,7 @@ class Handler(BaseHTTPRequestHandler):
     server_version = f"{product_identity.PRODUCT_SLUG}/0+unconfigured"
     # Empty until a request line has been read on the current pass of the connection.
     raw_requestline: bytes = b""
+    _handler_counted: bool = False
 
     @override
     def version_string(self) -> str:
@@ -158,20 +157,39 @@ class Handler(BaseHTTPRequestHandler):
         del args, kwargs
 
     @override
-    def handle_one_request(self) -> None:
-        """Serve one request; end quietly a connection that its client closes between two.
+    def parse_request(self) -> bool:
+        """Clear the idle timeout once the request line is read, then count the request."""
+        self.connection.settimeout(None)
+        parsed = super().parse_request()
+        if parsed:
+            self._handler_counted = True
+            admission.begin_handler()
+        return parsed
 
-        A client ends a kept-alive connection by a reset as readily as by an orderly close, and
-        neither is a request. Once a request line has been read, the same error leaves the
-        handler and the server names it.
+    @override
+    def handle_one_request(self) -> None:
+        """Serve one request; end quietly a connection that goes idle or is closed between two.
+
+        An idle kept-alive connection is bounded by the socket timeout armed before the request
+        line is read. A client ends a kept-alive connection by a reset as readily as by an
+        orderly close, and neither is a request. Once a request line has been read, the same
+        error leaves the handler and the server names it.
         """
+        self.connection.settimeout(IDLE_KEEPALIVE_TIMEOUT_SECONDS)
         try:
             super().handle_one_request()
         except downstream.CLIENT_CLOSED:
             if self.raw_requestline:
                 raise
             self.close_connection = True
+        except TimeoutError:
+            if self.raw_requestline:
+                raise
+            self.close_connection = True
         finally:
+            if self._handler_counted:
+                self._handler_counted = False
+                admission.end_handler()
             self.raw_requestline = b""
 
     def _relay(self, method: str) -> None:

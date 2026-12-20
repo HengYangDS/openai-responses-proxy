@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import tempfile
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -137,7 +138,49 @@ class TestListenerEntrypoint:
         } <= fields.keys()
         serve.assert_called_once_with(listener, context)
         listener.server_close.assert_called_once_with()
-        assert entrypoint._PROCESS.server is listener
+
+    def test_handoff_context_reports_no_committed_payload_when_selection_fails(
+        self, subtests: pytest.Subtests, *, mocker: MockerFixture
+    ) -> None:
+        self._admit_run(mocker)
+        entrypoint._PROCESS.bootstrap = entrypoint.bootstrap()
+        committed = mocker.patch.object(entrypoint.identity, "committed_payload")
+        for error in (ValueError("selector is invalid"), OSError("unreadable payload")):
+            with subtests.test(error=type(error).__name__):
+                mocker.patch.object(
+                    entrypoint.identity,
+                    "selected_payload_executable",
+                    side_effect=error,
+                )
+                context = entrypoint._handoff_context()
+                assert context.committed_payload() is None
+        committed.assert_not_called()
+
+    def test_listener_bind_failure_is_logged_and_exits_with_two(
+        self, *, mocker: MockerFixture
+    ) -> None:
+        self._admit_run(mocker)
+        mocker.patch.object(entrypoint, "create_server", side_effect=OSError("address in use"))
+        log = mocker.patch.object(entrypoint.operational_log, "log")
+
+        assert entrypoint.run() == 2
+
+        fields = dict(field.split("=", 1) for field in log.call_args.args[0].split())
+        assert fields["event"] == "listener_bind_failed"
+        assert fields["exception"] == "OSError"
+        assert fields["listener"] == (
+            f"{entrypoint.runtime_config.listener_host()}:"
+            f"{entrypoint.runtime_config.listener_port()}"
+        )
+
+    def test_listener_process_and_handoff_context_have_no_server_slot(self) -> None:
+        assert [field.name for field in dataclasses.fields(entrypoint._ListenerProcess)] == [
+            "bootstrap"
+        ]
+        assert "set_server_instance" not in {
+            field.name for field in dataclasses.fields(entrypoint.handoff.Context)
+        }
+        assert not hasattr(entrypoint, "_set_server_instance")
 
     def test_invalid_runtime_configuration_exits_without_starting_a_server(
         self, *, mocker: MockerFixture

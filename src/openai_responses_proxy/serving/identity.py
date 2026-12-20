@@ -95,9 +95,7 @@ def selected_payload_executable(executable: Path) -> Path:
         raise ValueError("loaded payload is outside the payload generation store")
     control_root = store.parent
     selected = read_payload_selection(control_root / PAYLOAD_SELECTOR_FILENAME)
-    candidate = (
-        control_root / PAYLOAD_GENERATIONS_DIRNAME / selected.active / "bin" / executable.name
-    )
+    candidate = control_root / PAYLOAD_GENERATIONS_DIRNAME / selected.active / inventory.EXECUTABLE
     if not candidate.is_file() or candidate.is_symlink():
         raise ValueError("selected payload executable is unavailable")
     resolved = candidate.resolve(strict=True)
@@ -119,6 +117,7 @@ def read_payload_selection(selector: Path) -> PayloadSelection:
     if (
         not isinstance(value, dict)
         or set(value) != _PAYLOAD_SELECTOR_FIELDS
+        or type(value.get("schema_version")) is not int
         or value.get("schema_version") != PAYLOAD_SELECTOR_SCHEMA
         or digest.canonical_json(value) != content
     ):

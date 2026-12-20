@@ -61,6 +61,39 @@ class TestHandoffControlHandler:
         )
         assert thread_cls.call_args.kwargs["target"] == handoff_module.commit
 
+    def test_handler_aborts_the_child_and_answers_503_when_the_commit_thread_cannot_start(
+        self, subtests: pytest.Subtests, *, mocker: MockerFixture
+    ) -> None:
+        expected = expected_metadata()
+        mocker.patch.object(handoff_module, "disk_payload_matches_expected", return_value=True)
+        cases = (
+            ("confirmed", None),
+            (
+                "unconfirmed",
+                handoff_module.HandoffError("handoff child could not be confirmed exited"),
+            ),
+        )
+        for name, discard_failure in cases:
+            with subtests.test(case=name):
+                child = mocker.Mock(runtime_pid=999)
+                prepared = {"child": child, "expected": expected}
+                mocker.patch.object(handoff_module, "prepare", return_value=prepared)
+                discard = mocker.patch.object(
+                    handoff_module, "discard_preparation", side_effect=discard_failure
+                )
+                thread_cls = mocker.patch("threading.Thread")
+                thread_cls.return_value.start.side_effect = RuntimeError("can't start new thread")
+                handler = fake_handler(expected, mocker=mocker)
+                written = []
+                handler.wfile.write.side_effect = written.append
+                control.prepare_handoff(handler, self.bindings)
+                discard.assert_called_once_with(child)
+                handler.send_response.assert_called_once_with(503)
+                assert json.loads(b"".join(written)) == {
+                    "ok": False,
+                    "error": "handoff_prepare_failed",
+                }
+
     def test_handler_keeps_commit_after_ready_response_disconnect(
         self, subtests: pytest.Subtests, *, mocker: MockerFixture
     ) -> None:

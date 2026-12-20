@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from dataclasses import replace
 from typing import TYPE_CHECKING
 from typing import TypedDict
+from typing import cast
 
 from openai_responses_proxy.runtime import config as runtime_config
 from openai_responses_proxy.serving.handoff.protocol import HANDOFF_CHILD_EXIT_TIMEOUT_SECONDS
@@ -93,7 +94,6 @@ class Context:
     active_handlers: Callable[[], int]
     log: Callable[[str], None]
     server_factory: Callable[[socket.socket], ThreadingHTTPServer]
-    set_server_instance: Callable[[ThreadingHTTPServer], None]
 
 
 _HANDOFF_TRANSITIONS = {
@@ -216,16 +216,22 @@ def _expect_child_phase(
         raise HandoffError(f"handoff child {phase.upper()} identity mismatch")
 
 
-def _reset_preparation(child: HandoffChild | None) -> None:
-    """Release preparation state only after confirming an owned child has exited."""
-    try:
-        if child is not None:
-            abort(child)
-    finally:
+def discard_preparation(child: HandoffChild | None) -> None:
+    """Release preparation state only after confirming an owned child has exited.
+
+    An unconfirmed stop keeps ``state="aborting"`` and the child handle in the session so
+    the next handoff request can retry the stop; the ``HandoffError`` propagates.
+    """
+    if child is not None:
         with _HANDOFF_LOCK:
-            if child is None or _HANDOFF_SESSION.get("state") == "rolled_back":
-                _HANDOFF_SESSION["state"] = "idle"
-            _HANDOFF_SESSION.update(transaction_id=None, child_pid=None)
+            _HANDOFF_SESSION["child"] = child
+            with contextlib.suppress(HandoffError):
+                _HANDOFF_SESSION["child_pid"] = child.runtime_pid
+        abort(child)
+    with _HANDOFF_LOCK:
+        _HANDOFF_SESSION["state"] = "idle"
+        _HANDOFF_SESSION.update(transaction_id=None, child_pid=None)
+        _HANDOFF_SESSION.pop("child", None)
 
 
 def _ignore_failure(action: Callable[[], object]) -> None:
@@ -251,6 +257,26 @@ def abort(child: HandoffChild) -> None:
     with _HANDOFF_LOCK:
         if state not in {"rolled_back", "idle"}:
             _HANDOFF_SESSION["state"] = "rolled_back"
+
+
+def _require_begin_in_time(accepted_at: float | None, timeout_seconds: float) -> None:
+    if accepted_at is None or time.monotonic() > accepted_at + timeout_seconds:
+        raise HandoffRequestExpiredError("handoff request reached its begin after its timeout")
+
+
+def _begin_preparing(
+    expected: ReadOnlyJsonObject, timeout_seconds: float, lease_seconds: float
+) -> None:
+    """Enter the preparing session for one admitted request; the caller holds the lock."""
+    _transition("preparing")
+    _HANDOFF_SESSION.update(
+        transaction_id=expected["transaction_id"],
+        child_pid=None,
+        outcome=None,
+        outcome_ready=threading.Event(),
+        lease_seconds=lease_seconds,
+        timeout_seconds=timeout_seconds,
+    )
 
 
 def prepare(
@@ -280,21 +306,25 @@ def prepare(
         # The clock is read under the lock, after any wait for it, and a request that passes
         # shows its session before the lock is released: no health read sees a session at
         # rest between the two.
-        if accepted_at is None or time.monotonic() > accepted_at + timeout_seconds:
-            raise HandoffRequestExpiredError("handoff request reached its begin after its timeout")
-        if _HANDOFF_SESSION.get("state") == "finalized":
-            reset_session_to_idle()
-        if _HANDOFF_SESSION.get("state") != "idle":
+        _require_begin_in_time(accepted_at, timeout_seconds)
+        state = str(_HANDOFF_SESSION.get("state", "idle"))
+        pending: HandoffChild | None = None
+        if state == "aborting":
+            child = _HANDOFF_SESSION.get("child")
+            if child is None:
+                raise HandoffConflictError("handoff is already in progress")
+            pending = cast("HandoffChild", child)
+        elif state != "idle" or _HANDOFF_SESSION.get("outcome") == "finalized":
             raise HandoffConflictError("handoff is already in progress")
-        _transition("preparing")
-        _HANDOFF_SESSION.update(
-            transaction_id=expected["transaction_id"],
-            child_pid=None,
-            outcome=None,
-            outcome_ready=threading.Event(),
-            lease_seconds=lease_seconds,
-            timeout_seconds=timeout_seconds,
-        )
+        if pending is None:
+            _begin_preparing(expected, timeout_seconds, lease_seconds)
+    if pending is not None:
+        discard_preparation(pending)
+        with _HANDOFF_LOCK:
+            _require_begin_in_time(accepted_at, timeout_seconds)
+            if _HANDOFF_SESSION.get("state") != "idle":
+                raise HandoffConflictError("handoff is already in progress")
+            _begin_preparing(expected, timeout_seconds, lease_seconds)
     child = None
     try:
         child_context = replace(context, executable=context.successor_executable())
@@ -318,7 +348,7 @@ def prepare(
             "lease_seconds": lease_seconds,
         }
     except Exception as exc:
-        _reset_preparation(child)
+        discard_preparation(child)
         if isinstance(exc, HandoffError):
             raise
         raise HandoffError("handoff child preparation failed") from exc
@@ -330,6 +360,16 @@ def _set_outcome(outcome: str) -> None:
         event = _HANDOFF_SESSION.get("outcome_ready")
         if isinstance(event, threading.Event):
             event.set()
+
+
+def _record_finalized() -> None:
+    """Record the finalized state and outcome under one lock acquisition."""
+    with _HANDOFF_LOCK:
+        current = str(_HANDOFF_SESSION.get("state", "idle"))
+        if not validate_transition(current, "finalized"):
+            raise HandoffError(f"illegal handoff transition {current}->finalized")
+        _HANDOFF_SESSION["state"] = "finalized"
+        _set_outcome("finalized")
 
 
 def commit(server: ThreadingHTTPServer, prepared: PreparedHandoff, context: Context) -> str:
@@ -354,8 +394,7 @@ def commit(server: ThreadingHTTPServer, prepared: PreparedHandoff, context: Cont
         _transition("finalizing")
         child.send_message({"type": "finalize"})
         _expect_child_phase(child, child_expected, "finalized", timeout_seconds)
-        _transition("finalized")
-        _set_outcome("finalized")
+        _record_finalized()
     except Exception as exc:  # noqa: BLE001 handoff-rollback
         context.log(f"event=handoff_commit_failed phase={phase} exception={exc.__class__.__name__}")
         try:
@@ -380,7 +419,7 @@ def _serve_until_stopped(
         initial_serving_thread.join()
 
 
-def _wait_for_handoff_outcome() -> tuple[object, object]:
+def _wait_for_handoff_outcome(context: Context) -> tuple[object, object]:
     with _HANDOFF_LOCK:
         state = str(_HANDOFF_SESSION.get("state", "idle"))
         outcome = _HANDOFF_SESSION.get("outcome")
@@ -389,10 +428,19 @@ def _wait_for_handoff_outcome() -> tuple[object, object]:
     if outcome is None and state == "idle":
         return outcome, None
     timeout = float(raw_timeout) if isinstance(raw_timeout, (int, float)) else 1.0
-    if isinstance(outcome_ready, threading.Event) and not outcome_ready.is_set():
-        outcome_ready.wait(timeout=max(1.0, timeout * 3 + HANDOFF_CHILD_EXIT_TIMEOUT_SECONDS))
+    if (
+        outcome is None
+        and isinstance(outcome_ready, threading.Event)
+        and not outcome_ready.is_set()
+    ):
+        outcome_ready.wait(timeout=2 * timeout + 2 * HANDOFF_CHILD_EXIT_TIMEOUT_SECONDS)
     with _HANDOFF_LOCK:
-        return _HANDOFF_SESSION.get("outcome"), _HANDOFF_SESSION.get("drain_deadline")
+        outcome = _HANDOFF_SESSION.get("outcome")
+        deadline = _HANDOFF_SESSION.get("drain_deadline")
+        state = str(_HANDOFF_SESSION.get("state", "idle"))
+    if outcome is None:
+        context.log(f"event=handoff_outcome_missing state={state}")
+    return outcome, deadline
 
 
 def _finish_old_listener(context: Context, deadline: object) -> None:
@@ -416,7 +464,7 @@ def serve_with_resume(
     """Serve until ordinary stop, finalized replacement, or a resumable rollback."""
     _serve_until_stopped(server, initial_serving_thread)
     while True:
-        outcome, deadline = _wait_for_handoff_outcome()
+        outcome, deadline = _wait_for_handoff_outcome(context)
         if outcome != "rolled_back":
             break
         reset_session_to_idle()
@@ -495,7 +543,6 @@ def run_child(context: Context) -> int:
             )
         listener = listener_from_prepare(prepare_message)
         server = context.server_factory(listener)
-        context.set_server_instance(server)
         _transition("ready")
         child_expected = {**prepare_message, "pid": os.getpid()}
         _write_control_message(
@@ -524,7 +571,11 @@ def run_child(context: Context) -> int:
         _transition("finalizing")
         _transition("finalized")
         _write_control_message(output_stream, _control_message("finalized", child_expected))
-    except Exception:  # noqa: BLE001 handoff-rollback
+    except Exception as exc:  # noqa: BLE001 handoff-rollback
+        context.log(
+            f"event=handoff_child_failed state={_HANDOFF_SESSION.get('state', 'idle')} "
+            f"exception={exc.__class__.__name__}"
+        )
         if server is not None:
             if serving_thread is not None:
                 _ignore_failure(server.shutdown)

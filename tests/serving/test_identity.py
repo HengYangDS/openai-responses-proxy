@@ -154,6 +154,8 @@ class TestServiceIdentity:
             ("missing-selector", "selector is invalid"),
             ("selector-symlink", "selector is invalid"),
             ("selector-schema", "selector is invalid"),
+            ("selector-boolean-schema", "selector is invalid"),
+            ("selector-float-schema", "selector is invalid"),
             ("selector-noncanonical", "selector is invalid"),
             ("selector-extra-field", "selector is invalid"),
             ("active-generation", "generation identity is invalid"),
@@ -183,6 +185,16 @@ class TestServiceIdentity:
             selector.write_bytes(
                 digest.canonical_json(
                     {"schema_version": 2, "active": "a" * 32, "predecessor": None}
+                )
+            )
+        elif mutation in {"selector-boolean-schema", "selector-float-schema"}:
+            selector.write_bytes(
+                digest.canonical_json(
+                    {
+                        "schema_version": mutation == "selector-boolean-schema" or 1.0,
+                        "active": "a" * 32,
+                        "predecessor": None,
+                    }
                 )
             )
         elif mutation == "selector-noncanonical":
@@ -290,6 +302,13 @@ def test_loaded_identity_accepts_only_exact_native_projection(subtests: pytest.S
         assert identity.freeze_loaded_payload(executable) is None
         _write_manifest(root, manifest)
         assert identity.freeze_loaded_payload(executable) is not None
+
+
+def test_digest_encoding_failures_are_named_invalid_inputs() -> None:
+    with pytest.raises(digest.PayloadDigestError):
+        digest.canonical_json({"path": "\ud800"})
+    with pytest.raises(digest.PayloadDigestError):
+        digest.aggregate_file_digests_sha256({"\ud800": "a" * 64})
 
 
 def _write_manifest(root: Path, manifest: object) -> None:

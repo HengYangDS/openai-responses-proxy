@@ -26,9 +26,11 @@ def canonical_json(value: object) -> bytes:
     """Encode one mapping in the canonical compact JSON form used by release state."""
     if not is_json_object(value):
         raise PayloadDigestError("canonical JSON requires a finite object with string keys")
-    return (
-        json.dumps(value, ensure_ascii=False, separators=(",", ":"), sort_keys=True) + "\n"
-    ).encode("utf-8")
+    encoded = json.dumps(value, ensure_ascii=False, separators=(",", ":"), sort_keys=True) + "\n"
+    try:
+        return encoded.encode("utf-8")
+    except UnicodeEncodeError as exc:
+        raise PayloadDigestError("canonical JSON is not valid UTF-8") from exc
 
 
 def aggregate_file_digests_sha256(file_digests: Mapping[str, str]) -> str:
@@ -38,7 +40,10 @@ def aggregate_file_digests_sha256(file_digests: Mapping[str, str]) -> str:
         digest = file_digests[relative]
         if not isinstance(relative, str) or not relative or _SHA256.fullmatch(digest) is None:
             raise PayloadDigestError(f"invalid serving payload digest: {relative}")
-        path_bytes = relative.encode("utf-8")
+        try:
+            path_bytes = relative.encode("utf-8")
+        except UnicodeEncodeError as exc:
+            raise PayloadDigestError(f"invalid serving payload digest: {relative}") from exc
         digest_bytes = bytes.fromhex(digest)
         aggregate.update(len(path_bytes).to_bytes(8, "big"))
         aggregate.update(path_bytes)

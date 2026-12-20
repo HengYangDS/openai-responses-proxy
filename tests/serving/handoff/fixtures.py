@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import errno
 import hashlib
+import http.client
 import io
 import json
 import math
@@ -15,7 +16,6 @@ import sys
 import threading
 import time
 import urllib.error
-import urllib.parse
 import urllib.request
 from collections.abc import Callable
 from http.server import BaseHTTPRequestHandler
@@ -200,7 +200,7 @@ def child_pid_matching_health(
     """Return the exact serving or finalized successor observed through health."""
     try:
         _, health = http_json(port, "/healthz", timeout=1)
-    except OSError, urllib.error.URLError, ValueError:
+    except OSError, urllib.error.URLError, ValueError, http.client.IncompleteRead:
         return None
     pid = health.get("pid")
     required = matching_health(pid, expected)

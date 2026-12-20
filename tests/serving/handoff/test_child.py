@@ -14,6 +14,7 @@ import sys
 from typing import TYPE_CHECKING
 from typing import cast
 
+import psutil
 import pytest
 
 from openai_responses_proxy.serving.handoff import protocol as handoff_protocol_module
@@ -26,6 +27,13 @@ if TYPE_CHECKING:
 
     from pytest_mock import MockerFixture
     from pytest_mock import MockType
+
+
+def runtime_gone(pid: int) -> bool:
+    try:
+        return bool(psutil.Process(pid).status() == psutil.STATUS_ZOMBIE)
+    except psutil.NoSuchProcess:
+        return True
 
 
 class TestHandoffChild:
@@ -106,31 +114,109 @@ class TestHandoffChild:
         with pytest.raises(self.p.HandoffError, match="STARTED identity mismatch"):
             child.await_runtime(1)
 
-    def test_bounded_child_shutdown_handles_already_exited_success_and_timeout(
+    def test_bounded_child_shutdown_signals_the_group_and_requires_both_exits(
+        self, subtests: pytest.Subtests, *, mocker: MockerFixture
+    ) -> None:
+        killpg = mocker.patch.object(self.p.os, "killpg")
+        cases = (
+            # launcher already reaped, no runtime bound: no signal, confirmed
+            (0, 0, None, True, False),
+            # launcher unreaped and runtime gone: group signal, confirmed
+            (None, 0, None, True, True),
+            # launcher wait times out: unconfirmed
+            (None, None, subprocess.TimeoutExpired("child", 0.01), False, True),
+        )
+        for method, sig in (
+            ("terminate_bounded", self.p._signal_number("SIGTERM")),
+            ("kill_bounded", self.p._signal_number("SIGKILL")),
+        ):
+            for returncode, poll_result, wait_effect, expected, signalled in cases:
+                with subtests.test(method=method, returncode=returncode, poll=poll_result):
+                    killpg.reset_mock()
+                    process = mocker.Mock(pid=4242, stdin=mocker.Mock(), stdout=mocker.Mock())
+                    process.returncode = returncode
+                    process.poll.return_value = poll_result
+                    process.wait.side_effect = wait_effect
+                    assert getattr(self.p.HandoffChild(process), method)(0.01) is expected
+                    if signalled:
+                        killpg.assert_called_once_with(4242, sig)
+                    else:
+                        killpg.assert_not_called()
+
+    def test_stop_is_unconfirmed_while_the_runtime_pid_lives(
         self, *, mocker: MockerFixture
     ) -> None:
-        def verify(
-            case: tuple[str, int | None, list[None] | None, Exception | None, bool],
-        ) -> None:
-            method, poll_result, poll_effect, wait, expected = case
-            process = mocker.Mock(stdin=mocker.Mock(), stdout=mocker.Mock())
-            process.poll.return_value = poll_result
-            process.poll.side_effect = poll_effect
-            process.wait.side_effect = wait
-            assert getattr(self.p.HandoffChild(process), method)(0) is expected
+        process = mocker.Mock(pid=4242, stdin=mocker.Mock(), stdout=mocker.Mock())
+        process.returncode = None
+        process.wait.return_value = 0
+        process.poll.return_value = 0
+        mocker.patch.object(self.p.os, "killpg")
+        runtime = mocker.Mock()
+        runtime.create_time.return_value = 10.0
+        runtime.status.return_value = "sleeping"
+        mocker.patch.object(self.p.psutil, "Process", return_value=runtime)
+        child = self.p.HandoffChild(process)
+        child._runtime_pid = 5150
+        child._runtime_created_at = 10.0
+        assert child.kill_bounded(0.05) is False
 
-        outcomes = (
-            (0, None, None, True),
-            (None, None, None, True),
-            (None, [None, None], subprocess.TimeoutExpired("child", 0.01), False),
-        )
+    def test_stop_is_confirmed_only_when_the_runtime_pid_is_gone_or_replaced(
+        self, subtests: pytest.Subtests, *, mocker: MockerFixture
+    ) -> None:
+        process = mocker.Mock(pid=4242, stdin=mocker.Mock(), stdout=mocker.Mock())
+        process.returncode = None
+        process.wait.return_value = 0
+        process.poll.return_value = 0
+        mocker.patch.object(self.p.os, "killpg")
         cases = (
-            (method, poll_result, poll_effect, wait, expected)
-            for method in ("terminate_bounded", "kill_bounded")
-            for poll_result, poll_effect, wait, expected in outcomes
+            ("gone", self.p.psutil.NoSuchProcess(5150), None, None, True),
+            ("replaced", None, 11.0, "sleeping", True),
+            ("zombie", None, 10.0, self.p.psutil.STATUS_ZOMBIE, True),
+            ("unobservable", OSError("denied"), None, None, False),
         )
-        for case in cases:
-            verify(case)
+        for name, raise_error, created, status, expected in cases:
+            with subtests.test(case=name):
+                runtime = mocker.Mock()
+                runtime.create_time.return_value = created
+                runtime.status.return_value = status
+                if raise_error is not None:
+                    mocker.patch.object(self.p.psutil, "Process", side_effect=raise_error)
+                else:
+                    mocker.patch.object(self.p.psutil, "Process", return_value=runtime)
+                child = self.p.HandoffChild(process)
+                child._runtime_pid = 5150
+                child._runtime_created_at = 10.0
+                assert child.kill_bounded(0.05) is expected
+
+    def test_a_real_launcher_that_exits_while_its_runtime_lives_is_stopped_with_its_group(
+        self,
+    ) -> None:
+        launcher = (
+            "import json, subprocess, sys, time\n"
+            "runtime = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(30)'])\n"
+            "print(json.dumps({'type': 'started', 'pid': runtime.pid}), flush=True)\n"
+            "time.sleep(0.2)\n"
+        )
+        process = subprocess.Popen(
+            [sys.executable, "-c", launcher],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            start_new_session=True,
+        )
+        child = self.p.HandoffChild(process)
+        runtime_pid = child.await_runtime(5)
+        assert process.wait(timeout=5) == 0
+        try:
+            assert child.kill_bounded(5) is True
+            assert runtime_gone(runtime_pid)
+        finally:
+            if not runtime_gone(runtime_pid):
+                psutil.Process(runtime_pid).kill()
+                psutil.Process(runtime_pid).wait(timeout=5)
+            if process.stdin is not None:
+                process.stdin.close()
+            if process.stdout is not None:
+                process.stdout.close()
 
     def test_spawn_inherits_only_the_listener_and_sends_its_descriptor(
         self, *, mocker: MockerFixture

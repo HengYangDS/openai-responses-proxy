@@ -177,12 +177,23 @@ def prepare_handoff(
         status, error = _refusal(exc)
         _write_json(handler, status, {"ok": False, "error": error})
         return
-    threading.Thread(
+    thread = threading.Thread(
         target=handoff.commit,
         args=(server, prepared, context),
         daemon=True,
         name="responses-proxy-handoff-commit",
-    ).start()
+    )
+    try:
+        thread.start()
+    except RuntimeError:
+        status = HTTPStatus.SERVICE_UNAVAILABLE.value
+        error = "handoff_prepare_failed"
+        try:
+            handoff.discard_preparation(prepared["child"])
+        except handoff.HandoffError as exc:
+            status, error = _refusal(exc)
+        _write_json(handler, status, {"ok": False, "error": error})
+        return
     try:
         _write_json(
             handler,
