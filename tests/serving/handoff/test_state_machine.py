@@ -211,6 +211,28 @@ class TestParentHandoffStateMachine(HandoffFixture):
         assert self.p._HANDOFF_SESSION["outcome"] == "finalized"
         assert self.p._HANDOFF_SESSION["transaction_id"] == "txn-finished"
 
+    def test_a_listener_created_by_a_handoff_begins_a_new_handoff(
+        self, *, mocker: MockerFixture
+    ) -> None:
+        server = fake_server(mocker=mocker)
+        self.p._HANDOFF_SESSION.update(
+            state="finalized", outcome=None, transaction_id="txn-created"
+        )
+        expected = expected_metadata(transaction_id="txn-next")
+        child = fake_child(pid=3333, mocker=mocker)
+        child.recv_message.return_value = child_message("ready", child, expected)
+        spawn = mocker.patch.object(self.p, "spawn_child", return_value=child)
+
+        prepared = self.p.prepare(
+            server, expected, self.context, accepted_at=UNBOUNDED_ACCEPT, timeout_seconds=1
+        )
+
+        assert prepared["child"] is child
+        assert self.p._HANDOFF_SESSION["state"] == "ready"
+        assert self.p._HANDOFF_SESSION["transaction_id"] == "txn-next"
+        assert self.p._HANDOFF_SESSION["outcome"] is None
+        spawn.assert_called_once()
+
     def test_transition_and_disk_identity_helpers_fail_closed(
         self, *, mocker: MockerFixture
     ) -> None:

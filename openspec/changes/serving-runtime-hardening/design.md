@@ -35,11 +35,14 @@ Python runtime as a separate process, and the runtime announces its own PID (`st
   gone: no such process, a zombie, or a different create time. A PID whose state cannot be read
   is not exited (E2). Without a bound runtime PID, only the launcher's exit is required.
 
-### D2 — A finalized parent refuses a second handoff (`serving/handoff/transaction.py`)
+### D2 — A retiring parent refuses a second handoff (`serving/handoff/transaction.py`)
 
-- `prepare` no longer resets a `finalized` session to `idle`; a session whose state or outcome is
-  `finalized` raises `HandoffConflictError`, which the control surface answers with `409
-  handoff_in_progress`. The retiring parent leaves the session `finalized` until it exits.
+- `prepare` refuses a session whose outcome is `finalized` (the retiring parent) with
+  `HandoffConflictError`, which the control surface answers with `409 handoff_in_progress`. The
+  parent leaves the session `finalized` until it exits.
+- A listener created by a handoff reports `state="finalized"` with no outcome until it begins its
+  own handoff; `prepare` resets that successor session to `idle` and begins the new handoff, as
+  before.
 - The transition to `finalized` and the outcome `finalized` are written under one
   `_HANDOFF_LOCK` acquisition, so a reader never sees one without the other.
 
@@ -48,17 +51,20 @@ Python runtime as a separate process, and the runtime announces its own PID (`st
 - `discard_preparation` clears the session only when the abort is confirmed (`rolled_back`). When
   the abort is unconfirmed, the session keeps `state="aborting"`, `transaction_id`, `child_pid`
   and the child handle, and the `HandoffError` propagates.
-- `prepare` under the lock: a session in `aborting` with a child handle is aborted outside the
-  lock before the idle check; a confirmed abort resets it to `idle` and the prepare continues; an
-  unconfirmed abort raises again; an `aborting` session without a child handle is refused as a
-  conflict.
+- `prepare` under the lock: a session in `aborting` with a child handle claims the recovery
+  (`recovering`) before the lock is released, aborts the child outside the lock before the idle
+  check; a confirmed abort resets it to `idle` and the prepare continues; an unconfirmed abort
+  clears the claim, keeps the child handle and raises again. An `aborting` session without a
+  child handle, or whose recovery another request already claimed, is refused as a conflict, so a
+  concurrent request cannot reset a session the first request now owns.
 
 ### D4 — Outcome wait covers the commit worst case (`serving/handoff/transaction.py`)
 
 - `commit` waits at most `timeout` for the child's `serving` message and `timeout` for its
   `finalized` message; on failure, `abort` waits `HANDOFF_CHILD_EXIT_TIMEOUT_SECONDS` for
   terminate and again for kill. The outcome wait is therefore
-  `2 * timeout + 2 * HANDOFF_CHILD_EXIT_TIMEOUT_SECONDS`.
+  `2 * timeout + 2 * HANDOFF_CHILD_EXIT_TIMEOUT_SECONDS + HANDOFF_OUTCOME_WAIT_MARGIN_SECONDS`
+  (1 s), so a worst-case abort records its outcome before the wait ends.
 - `_wait_for_handoff_outcome` takes the context's log callback; when the event is not set after
   that wait and the outcome is still `None`, it logs `event=handoff_outcome_missing state=<state>`.
 
@@ -93,9 +99,10 @@ Python runtime as a separate process, and the runtime announces its own PID (`st
 ### D10 — Idle kept-alive connections are bounded and counted only while serving (`serving/server.py`)
 
 - `Handler` arms a socket timeout (`IDLE_KEEPALIVE_TIMEOUT_SECONDS = 5.0`) before the base class
-  reads the next request line. When `parse_request` starts (the line has been read), the timeout
-  is cleared to `None` before the request is dispatched, so the relay's deadline derivation sees
-  the same connection timeout it saw before.
+  reads the next request line. The timeout stays armed while the request line and headers are
+  read; once `parse_request` returns (the request is parsed), the timeout is cleared to `None`
+  before the request is dispatched, so the relay's deadline derivation sees the same connection
+  timeout it saw before. A client that stalls before ending its headers therefore also times out.
 - A `TimeoutError` raised before any request line is read ends the connection quietly
   (`close_connection = True`); one raised after a line was read propagates.
 - The handler count moves from `process_request_thread` (whole thread lifetime) to the request:
@@ -140,4 +147,23 @@ Python runtime as a separate process, and the runtime announces its own PID (`st
 
 ## Review outcome
 
-Pending.
+Independent review of `53b5e26a..aa0266fc` (fresh read-only reviewer on a detached `/tmp`
+checkout) returned one Critical, one Important and three Minor findings. All five are answered.
+
+- **Critical — a successor listener could not begin a second handoff.** `prepare` refused every
+  `finalized` session, but a listener created by a handoff reports `state="finalized"` with no
+  outcome until it begins its own; only the retiring parent writes `outcome="finalized"`. D2 now
+  refuses `outcome == "finalized"` and recycles the successor shape to `idle`, with
+  `test_a_listener_created_by_a_handoff_begins_a_new_handoff`.
+- **Important — concurrent `prepare` on an `aborting` session could reset a live session.** The
+  recovery is now claimed under `_HANDOFF_LOCK` (`recovering`); a concurrent request is refused
+  with `HandoffConflictError`, and an unconfirmed stop releases the claim so a later request can
+  retry. Covered by
+  `test_a_second_prepare_during_an_unconfirmed_abort_recovery_is_refused` (D3).
+- **Minor — outcome wait had no margin.** Added `HANDOFF_OUTCOME_WAIT_MARGIN_SECONDS = 1.0` and
+  the test now asserts the wait is at least the worst case (D4).
+- **Minor — retired-name assertions in `tests/serving/test_entrypoint.py`.** Replaced with
+  positive equality on the declared `_ListenerProcess` and `Context` field lists.
+- **Minor — headers were read without the idle bound.** `parse_request` now clears the timeout
+  after the headers are parsed, so a stalled header read is bounded too; covered by
+  `test_parse_request_keeps_the_idle_timeout_until_the_headers_are_read` (D10).

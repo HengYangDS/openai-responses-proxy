@@ -148,6 +148,29 @@ def test_idle_timeout_closes_only_before_a_request_line(*, mocker: MockerFixture
     end.assert_not_called()
 
 
+def test_parse_request_keeps_the_idle_timeout_until_the_headers_are_read(
+    *, mocker: MockerFixture
+) -> None:
+    handler = object.__new__(server.Handler)
+    handler.connection = mocker.Mock()
+    handler._handler_counted = False
+    order: list[str] = []
+    handler.connection.settimeout.side_effect = lambda value: order.append(f"settimeout:{value}")
+    mocker.patch.object(
+        server.BaseHTTPRequestHandler,
+        "parse_request",
+        side_effect=lambda: order.append("parse") or True,
+    )
+    mocker.patch.object(
+        server.admission, "begin_handler", side_effect=lambda: order.append("begin")
+    )
+
+    assert server.Handler.parse_request(handler) is True
+
+    assert order == ["parse", "settimeout:None", "begin"]
+    assert handler._handler_counted is True
+
+
 def test_idle_keepalive_connection_times_out_quietly_without_holding_the_handler_count(
     *, mocker: MockerFixture
 ) -> None:

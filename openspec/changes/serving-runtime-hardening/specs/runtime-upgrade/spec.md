@@ -25,17 +25,26 @@ PID that cannot be observed SHALL NOT count as exited.
   the signal
 - **THEN** the stop is confirmed without escalation.
 
-### Requirement: A finalized listener refuses a second handoff
+### Requirement: A retiring parent refuses a second handoff
 
-A listener whose handoff session is `finalized` SHALL refuse a later handoff
-request with HTTP 409 and the error `handoff_in_progress`, SHALL NOT return its
-session to `idle`, and SHALL record the `finalized` state and outcome together.
+A parent whose handoff recorded the outcome `finalized` SHALL refuse a later
+handoff request with HTTP 409 and the error `handoff_in_progress` and SHALL NOT
+return its session to `idle`. A listener created by a handoff, whose session is
+`finalized` with no outcome, SHALL begin its own handoff. The parent SHALL
+record the `finalized` state and outcome together.
 
 #### Scenario: A retry arrives on the retiring parent
 
-- **WHEN** a handoff request arrives at a parent whose session is `finalized`
+- **WHEN** a handoff request arrives at a parent whose session outcome is
+  `finalized`
 - **THEN** the parent answers 409 with `handoff_in_progress`
 - **AND** no child is started and the session stays `finalized`.
+
+#### Scenario: A successor listener begins its own handoff
+
+- **WHEN** a handoff request arrives at a listener whose session is `finalized`
+  with no outcome
+- **THEN** the listener resets its session to `idle` and begins the new handoff.
 
 #### Scenario: A reader sees the finalized session
 
@@ -62,6 +71,13 @@ only after exit is confirmed.
 - **WHEN** the later stop is again unconfirmed
 - **THEN** the request is refused with 503 and `handoff_prepare_failed`
 - **AND** the child handle remains in the session.
+
+#### Scenario: A concurrent request arrives while the abort is retried
+
+- **WHEN** a second handoff request arrives while the first request is
+  stopping the retained child
+- **THEN** the second request is refused with 409 and `handoff_in_progress`
+- **AND** it does not reset or replace the session the first request owns.
 
 ### Requirement: A handoff outcome wait covers the commit worst case
 
@@ -138,8 +154,9 @@ derived from the declared inventory, and an encoding failure SHALL raise
 
 An idle kept-alive connection SHALL time out after a bounded idle wait of 5
 seconds and close quietly. A handler SHALL be counted active only from the
-parsed request line to the end of that request, and the idle timeout SHALL be
-cleared before the request is dispatched so relay deadlines keep their own
+parsed request to the end of that request. The idle timeout SHALL stay armed
+while the request line and headers are read and SHALL be cleared once the
+request is parsed, before it is dispatched, so relay deadlines keep their own
 derivation.
 
 #### Scenario: An idle connection times out
@@ -155,8 +172,14 @@ derivation.
 - **THEN** the connection is not counted as an active handler
 - **AND** the drain does not wait on it.
 
+#### Scenario: A client stalls before ending its headers
+
+- **WHEN** a client sends a request line and then sends no more headers within
+  the idle wait
+- **THEN** the connection times out and is not counted as an active handler.
+
 #### Scenario: A request is dispatched
 
-- **WHEN** a request line has been parsed
+- **WHEN** a request has been parsed
 - **THEN** the connection timeout is `None` before the request is dispatched
 - **AND** the handler is counted active until the request ends.

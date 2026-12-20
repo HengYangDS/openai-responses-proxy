@@ -173,14 +173,25 @@ class TestListenerEntrypoint:
             f"{entrypoint.runtime_config.listener_port()}"
         )
 
-    def test_listener_process_and_handoff_context_have_no_server_slot(self) -> None:
+    def test_listener_process_and_handoff_context_declare_their_fields(self) -> None:
         assert [field.name for field in dataclasses.fields(entrypoint._ListenerProcess)] == [
             "bootstrap"
         ]
-        assert "set_server_instance" not in {
-            field.name for field in dataclasses.fields(entrypoint.handoff.Context)
-        }
-        assert not hasattr(entrypoint, "_set_server_instance")
+        assert [field.name for field in dataclasses.fields(entrypoint.handoff.Context)] == [
+            "executable",
+            "state_root",
+            "successor_executable",
+            "release_version",
+            "serving_payload_sha256",
+            "release_receipt_sha256",
+            "payload_manifest_sha256",
+            "committed_payload",
+            "response_gate_lock",
+            "active_responses",
+            "active_handlers",
+            "log",
+            "server_factory",
+        ]
 
     def test_invalid_runtime_configuration_exits_without_starting_a_server(
         self, *, mocker: MockerFixture
