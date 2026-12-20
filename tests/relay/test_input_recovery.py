@@ -467,3 +467,42 @@ class TestInputRecovery(InputTransportFixture):
         ]
         counters, _classifications = self._status_maps()
         assert counters["input_variant_dialogue_recovery_exhausted"] == 1
+
+    def test_an_accepted_input_variant_recovery_does_not_credit_an_earlier_compaction(
+        self, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        failed = b'{"error":{"type":"server_error","code":"response_failed"}}'
+        success = b'{"id":"resp_recovered","status":"completed"}'
+        assistant = {"type": "message", "role": "assistant", "content": "previous answer"}
+        current = {"type": "message", "role": "user", "content": "current request"}
+        body = json.dumps(
+            {
+                "input": [
+                    {"type": "message", "role": "user", "content": "old" * 1000},
+                    assistant,
+                    current,
+                ]
+            },
+            separators=(",", ":"),
+        ).encode()
+
+        with running_proxy([(400, failed), (400, EXACT_ERROR), (200, success)]) as (port, received):
+            with request(port, body) as response:
+                assert response.status == 200
+                assert response.read() == success
+            origin = upstream_origin()
+
+        assert len(received) == 3
+        assert json.loads(received[1])["input"] == [assistant, current]
+        assert json.loads(received[2])["input"] == [current]
+        logs = capsys.readouterr().err
+        assert "response_failed_compaction_recovery_accepted" not in logs
+        assert (
+            f"event=input_variant_dialogue_recovery_accepted upstream={origin} "
+            f"bytes={len(received[1])}->{len(received[2])} "
+            "retained_messages=1 dropped_input_items=1 "
+        ) in logs
+        counters, _classifications = self._status_maps()
+        assert counters["response_failed_compaction_attempts"] == 1
+        assert counters.get("response_failed_compaction_recovery_accepted", 0) == 0
+        assert counters["input_variant_dialogue_recovery_accepted"] == 1

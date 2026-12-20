@@ -170,6 +170,37 @@ class TestProxyTransport(LoopbackTransportFixture):
         assert classifications.get("blocked_invalid_prompt") == 1
         assert "response_failed" not in classifications
 
+    def test_spaced_blocked_error_is_classified_from_its_structured_fields(self) -> None:
+        blocked = json.dumps(
+            {
+                "error": {
+                    "message": "Request blocked. (request id: fixture)",
+                    "type": "invalid_request_error",
+                    "code": "invalid_prompt",
+                }
+            },
+            indent=2,
+        ).encode()
+        body = json.dumps(
+            {
+                "model": "gpt-5.6-terra",
+                "stream": False,
+                "input": [
+                    {"type": "message", "role": "user", "content": "old" + "x" * 100_000},
+                    {"type": "message", "role": "user", "content": "latest user context"},
+                ],
+            },
+            separators=(",", ":"),
+        ).encode()
+
+        success = b'{"id":"resp_recovered","status":"completed"}'
+        received, payload = self.exchange([(400, blocked), (200, success)], body)
+
+        assert payload == success
+        assert len(received) == 2
+        classifications = cast("dict[str, int]", proxy.runtime_status()["upstream_classifications"])
+        assert classifications.get("blocked_invalid_prompt") == 1
+
     def test_passes_through_unrelated_invalid_prompt(self) -> None:
         invalid_prompt = (
             b'{"error":{"message":"caller supplied an unsupported option",'
@@ -268,6 +299,7 @@ class TestProxyTransport(LoopbackTransportFixture):
             release_receipt_sha256=None,
             admission={},
             runtime_identity={},
+            resolver={},
         )
         classifications = cast("dict[str, int]", snapshot["upstream_classifications"])
         counters = cast("dict[str, int]", snapshot["counters"])
@@ -299,6 +331,7 @@ class TestProxyTransport(LoopbackTransportFixture):
             release_receipt_sha256=None,
             admission={},
             runtime_identity={},
+            resolver={},
         )
         classifications = cast("dict[str, int]", snapshot["upstream_classifications"])
         counters = cast("dict[str, int]", snapshot["counters"])
@@ -327,6 +360,7 @@ class TestProxyTransport(LoopbackTransportFixture):
             release_receipt_sha256=None,
             admission={},
             runtime_identity={},
+            resolver={},
         )
         counters = cast("dict[str, int]", snapshot["counters"])
         assert counters["provider_bound_content_recovery_attempts"] == 0

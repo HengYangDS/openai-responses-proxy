@@ -190,10 +190,12 @@ def _read_one_stream(
         )
 
     while True:
+        clean_end = False
         try:
             chunk = upstream_transport.read_chunk(
                 response, deadline, 8192, idle_timeout=UPSTREAM_READ_TIMEOUT
             )
+            clean_end = not chunk
         except http.client.IncompleteRead as error:
             chunk = error.partial
             upstream_detail = "incomplete_read"
@@ -207,7 +209,7 @@ def _read_one_stream(
                 break
             chunk = b""
         except Exception as error:  # noqa: BLE001 stream-outcome
-            upstream_error = error
+            upstream_detail, upstream_error = "read_error", error
             chunk = b""
         search_start = max(0, len(buffer) - 3)
         buffer.extend(chunk)
@@ -218,8 +220,9 @@ def _read_one_stream(
                 if terminal_event is not None or upstream_detail == "projection_failed":
                     buffer.clear()
                     break
-            if buffer and not chunk:
-                process_event(bytes(buffer))
+            if buffer and clean_end:
+                terminator = b"\n" if buffer.endswith(b"\n") else b"\n\n"
+                process_event(bytes(buffer) + terminator)
                 buffer.clear()
         except StreamBufferLimitError as error:
             terminal_event = None
@@ -496,7 +499,7 @@ def relay(
         if reopen is None or attempt == max_attempts - 1 or time.monotonic() + delay >= deadline:
             break
         telemetry.record_counter("streams_pre_content_reconnect_attempts")
-        why = terminal or result["detail"]
+        why = terminal
         operational_log.log(
             f"req={request_id} event=sse_pre_content_reconnect reason={why} "
             f"events={result['events']} attempt={attempt + 1}/{max_attempts - 1} "

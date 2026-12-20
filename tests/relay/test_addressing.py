@@ -154,3 +154,7 @@ def test_the_longest_dns_name_is_admitted() -> None:
     target = addressing.resolve(f"/https/{host}/v1/responses")
     assert target is not None
     assert target.origin == f"https://{host}/v1"
+
+
+def test_an_unbounded_port_digit_string_is_refused_without_parsing() -> None:
+    assert addressing.resolve(f"/https/api.example.com:{'9' * 5000}/v1/responses") is None

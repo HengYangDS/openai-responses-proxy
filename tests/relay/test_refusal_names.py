@@ -44,6 +44,7 @@ def _counters() -> dict[str, object]:
         release_receipt_sha256=None,
         admission={},
         runtime_identity={},
+        resolver={},
     )
     counters = snapshot["counters"]
     assert isinstance(counters, dict)
@@ -136,6 +137,7 @@ class RefusalNameTests:
             release_receipt_sha256=None,
             admission={},
             runtime_identity={},
+            resolver={},
         )
         assert status["last_failure"] is None
 

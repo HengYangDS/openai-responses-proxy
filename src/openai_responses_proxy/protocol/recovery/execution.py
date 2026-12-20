@@ -87,8 +87,6 @@ def retry_disposition(code: int, err_body: bytes) -> str:
         and message.startswith("Request blocked.")
     ):
         return "full"
-    if error_code == "invalid_payload":
-        return "once"
     return ""
 
 

@@ -361,6 +361,29 @@ class TestTransportFailures(InputTransportFixture):
         assert json.loads(handler.output())["error"]["reason"] == "invalid_content_length"
         opened.assert_not_called()
 
+    def test_a_framing_rejection_records_telemetry_before_writing_to_the_client(
+        self, *, mocker: MockerFixture
+    ) -> None:
+        log = mocker.patch.object(responses.operational_log, "log")
+        handler = MemoryHandler(b"{}")
+        handler.headers.replace_header("Content-Length", "not-a-length")
+        writer = mocker.Mock(**{"write.side_effect": ConnectionResetError("private")})
+        handler.wfile = writer
+        opened = mocker.patch.object(upstream_exchange, "urlopen_direct")
+
+        with pytest.raises(ConnectionResetError):
+            responses.relay(handler, "POST")
+
+        counters, _classifications = self._status_maps()
+        assert counters["request_framing_rejected"] == 1
+        failure = cast("dict[str, object] | None", self._status_snapshot()["last_failure"])
+        assert failure is not None
+        assert failure["classification"] == "request_framing_rejected"
+        [line] = [call.args[0] for call in log.call_args_list]
+        assert "event=request_framing_rejected " in line
+        assert "reason=invalid_content_length " in line
+        opened.assert_not_called()
+
     def test_invalid_successful_responses_fail_before_downstream_commit(
         self, subtests: pytest.Subtests, *, mocker: MockerFixture
     ) -> None:

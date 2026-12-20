@@ -50,7 +50,7 @@ def safe_request_path(value: str) -> str:
     with suppress(TypeError, ValueError):
         path = urllib.parse.urlsplit(value).path
         if path.startswith("/"):
-            return re.sub(r"[^A-Za-z0-9._~/-]", "_", path)[:192] or "/"
+            return re.sub(r"[^A-Za-z0-9._~/-]", "_", path)[:192]
     return "/invalid-path"
 
 

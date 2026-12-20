@@ -173,11 +173,9 @@ class Exchange:
             telemetry.record_counter("input_capacity_recovery_accepted")
             self.log("input_capacity_recovery_accepted")
             return
-        if (
-            not self.used_input_variant_dialogue
-            and self.used_response_failed_dialogue
-            and self.dialogue_metrics is not None
-        ):
+        if self.used_input_variant_dialogue:
+            return
+        if self.used_response_failed_dialogue and self.dialogue_metrics is not None:
             telemetry.record_counter("response_failed_dialogue_recovery_accepted")
             m = self.dialogue_metrics
             self.log(
@@ -459,12 +457,12 @@ def _http_error(exchange: Exchange, error: urllib.error.HTTPError, attempt: int)
     if status_code == HTTPStatus.BAD_REQUEST and disposition == "full":
         _exhaust_response_failed(exchange)
         return "terminal"
-    retry_ceiling = 1 if disposition == "once" else _MAX_ATTEMPTS - 1
+    retry_ceiling = _MAX_ATTEMPTS - 1
     # Only compaction stages are subtracted: a dialogue recovery still spends retry budget.
     transient_retries_used = attempt - exchange.response_failed_stages
     retryable = disposition and status_code != HTTPStatus.BAD_REQUEST
     if retryable and transient_retries_used < retry_ceiling:
-        delay = 3.0 if disposition == "once" else _BACKOFFS[min(attempt, len(_BACKOFFS) - 1)]
+        delay = _BACKOFFS[min(attempt, len(_BACKOFFS) - 1)]
         exchange.log(
             "upstream_retry",
             f"status={status_code} disposition={disposition} "
@@ -515,10 +513,12 @@ def _transport_error(exchange: Exchange, error: Exception, attempt: int) -> str:
         if capacity:
             exchange.log(code, f"{operational_log.safe_exception_context(error)} ")
         return "terminal"
-    if attempt < _MAX_ATTEMPTS - 1:
+    transient_retries_used = attempt - exchange.response_failed_stages
+    if transient_retries_used < _MAX_ATTEMPTS - 1:
         exchange.log(
             "upstream_transport_retry",
-            f"attempt={attempt + 1} {operational_log.safe_exception_context(error)} ",
+            f"attempt={transient_retries_used + 1}/{_MAX_ATTEMPTS - 1} "
+            f"{operational_log.safe_exception_context(error)} ",
         )
         exchange.pause(_BACKOFFS[min(attempt, len(_BACKOFFS) - 1)])
         return "retry"

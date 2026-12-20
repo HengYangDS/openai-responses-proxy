@@ -212,7 +212,7 @@ class TestSseFraming(InputTransportFixture):
                 "timeout",
                 socket.timeout,
             ),
-            (DirectResponse(RuntimeError("private")), None, "eof", RuntimeError),
+            (DirectResponse(RuntimeError("private")), None, "read_error", RuntimeError),
             (DirectResponse(encrypted), None, "eof", object),
         )
         results = []
@@ -233,6 +233,28 @@ class TestSseFraming(InputTransportFixture):
             final_output = handler.output()
         assert results == [(terminal, detail, True) for _, terminal, detail, _ in cases]
         assert b"secret" in final_output
+
+    def test_a_clean_end_forwards_an_unterminated_tail_as_a_terminated_event(self) -> None:
+        tail = b'data: {"type":"response.completed"}'
+        handler = MemoryHandler()
+
+        result = sse._read_one_stream(handler, DirectResponse(tail), lambda: None)
+
+        assert result["terminal"] == "response.completed"
+        assert result["detail"] == "completed"
+        assert handler.output() == b"%X\r\n%s\n\n\r\n" % (len(tail) + 2, tail)
+
+    def test_a_failed_read_discards_an_unterminated_tail(self) -> None:
+        tail = b'data: {"type":"response.completed"}'
+        handler = MemoryHandler()
+
+        result = sse._read_one_stream(
+            handler, DirectResponse(tail, RuntimeError("private")), lambda: None
+        )
+
+        assert result["terminal"] is None
+        assert result["detail"] == "read_error"
+        assert handler.output() == b""
 
     def test_live_sse_preserves_ciphertext_after_commit(self, *, mocker: MockerFixture) -> None:
         plaintext = b'data: {"type":"response.output_text.delta","delta":"visible"}\n\n'

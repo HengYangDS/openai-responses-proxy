@@ -41,6 +41,10 @@ class ResponseSizeError(ValueError):
     """A buffered upstream body exceeds its admitted byte limit."""
 
 
+class ReadTimeoutUnavailableError(RuntimeError):
+    """No native socket surface on the response can carry a read timeout."""
+
+
 def _remaining(deadline: float) -> float:
     remaining = deadline - time.monotonic()
     if remaining <= 0:
@@ -82,6 +86,8 @@ class _Resolver:
     def __init__(self, threads: int) -> None:
         self._threads = threads
         self._started = 0
+        self._resolved = 0
+        self._failed = 0
         self._lock = threading.Lock()
         self._queue: queue.SimpleQueue[tuple[tuple[str, int], _Lookup]] = queue.SimpleQueue()
         self._pending: dict[tuple[str, int], _Lookup] = {}
@@ -107,9 +113,21 @@ class _Resolver:
             raise lookup.error.with_traceback(None)
         return lookup.addresses
 
+    def snapshot(self) -> dict[str, int]:
+        with self._lock:
+            return {
+                "threads_started": self._started,
+                "thread_limit": self._threads,
+                "pending": len(self._pending),
+                "resolved": self._resolved,
+                "failed": self._failed,
+            }
+
     def reset(self) -> None:
         with self._lock:
             self._pending.clear()
+            self._resolved = 0
+            self._failed = 0
 
     def _work(self) -> None:
         while True:
@@ -122,10 +140,19 @@ class _Resolver:
                 with self._lock:
                     if self._pending.get(key) is lookup:
                         del self._pending[key]
+                    if lookup.error is None:
+                        self._resolved += 1
+                    else:
+                        self._failed += 1
                 lookup.done.set()
 
 
 _RESOLVER = _Resolver(threads=4)
+
+
+def resolver_status() -> dict[str, int]:
+    """Return the bounded resolver counters that runtime status reports."""
+    return _RESOLVER.snapshot()
 
 
 def resolve(host: str, port: int, deadline: float) -> list[_AddressInfo]:
@@ -568,6 +595,11 @@ class UpstreamResponse(Protocol):
 
 def set_read_timeout(response: UpstreamResponse, timeout: float) -> None:
     """Arm the standard-library response or HTTP-error socket in place."""
+    handle = response.fp
+    isclosed = getattr(handle, "isclosed", None)
+    if handle is None or (callable(isclosed) and isclosed()):
+        # A body read to its declared length releases the transport; the next read returns EOF.
+        return
     for path in (
         ("raw",),
         ("fp", "raw"),
@@ -584,6 +616,7 @@ def set_read_timeout(response: UpstreamResponse, timeout: float) -> None:
         if isinstance(candidate, _TimeoutSocket):
             candidate.settimeout(timeout)
             return
+    raise ReadTimeoutUnavailableError("upstream response exposes no timeout socket")
 
 
 def read_chunk(

@@ -404,9 +404,12 @@ def test_a_reset_before_a_request_body_is_complete_is_a_request_the_client_close
     _reset(client)
 
     assert proxy.handler_ended.wait(_HANDLER_SECONDS)
-    [line] = _log_lines(log_path)
+    rejection, line = _log_lines(log_path)
     [error] = proxy.errors
     assert isinstance(error, downstream.CLIENT_CLOSED)
+    rejection_fields = _fields(rejection)
+    assert rejection_fields["event"] == "request_body_rejected"
+    assert rejection_fields["reason"] == "request_body_unreadable"
     assert line.split()[1:] == [
         "event=client_closed_mid_request",
         f"exception={type(error).__name__}",

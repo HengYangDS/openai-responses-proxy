@@ -37,9 +37,11 @@ def remember_failure(
     with _FAILURES_LOCK:
         _purge_expired_locked(moment)
         _FAILURES[key] = max(_FAILURES.get(key, moment), moment + cooldown_seconds)
-        oldest = sorted(_FAILURES, key=_FAILURES.__getitem__)
-        for oldest_key in oldest[: -max(1, capacity)]:
-            del _FAILURES[oldest_key]
+        limit = max(1, capacity)
+        if len(_FAILURES) > limit:
+            oldest = sorted(_FAILURES, key=_FAILURES.__getitem__)
+            for oldest_key in oldest[:-limit]:
+                del _FAILURES[oldest_key]
 
 
 def remaining(

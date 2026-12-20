@@ -163,15 +163,12 @@ def _relay_catalog(
 ) -> None:
     """Relay one model catalog read exactly once without Responses policy."""
     deadline = time.monotonic() + _SETTINGS.catalog_timeout
-    try:
-        response = upstream_exchange.open_readonly(target.url, "GET", headers, deadline=deadline)
-    except Exception as error:  # noqa: BLE001 upstream-outcome
-        expired = isinstance(error, ExchangeDeadlineError) or time.monotonic() >= deadline
-        code = "catalog_deadline_exceeded" if expired else "catalog_transport_error"
+
+    def fail_catalog(code: str, status: int, error: BaseException) -> None:
         telemetry.record_failure(code)
         downstream.send_catalog_failure(
             handler,
-            504 if expired else 502,
+            status,
             code,
             timeout=_SETTINGS.catalog_timeout,
         )
@@ -179,6 +176,16 @@ def _relay_catalog(
             f"req={request_id} event={code} upstream={target.origin} "
             f"{operational_log.safe_exception_context(error)} "
             f"path={operational_log.safe_request_path(handler.path)}"
+        )
+
+    try:
+        response = upstream_exchange.open_readonly(target.url, "GET", headers, deadline=deadline)
+    except Exception as error:  # noqa: BLE001 upstream-outcome
+        expired = isinstance(error, ExchangeDeadlineError) or time.monotonic() >= deadline
+        fail_catalog(
+            "catalog_deadline_exceeded" if expired else "catalog_transport_error",
+            504 if expired else 502,
+            error,
         )
         return
     if response.status >= HTTPStatus.BAD_REQUEST:
@@ -192,10 +199,10 @@ def _relay_catalog(
             response.close()
             raise
 
-    def log_body_failure(exception: str) -> None:
+    def log_body_failure(detail: str) -> None:
         operational_log.log(
             f"req={request_id} event=catalog_body_failed upstream={target.origin} "
-            f"exception={exception} path={operational_log.safe_request_path(handler.path)}"
+            f"{detail} path={operational_log.safe_request_path(handler.path)}"
         )
 
     downstream.relay_readonly_body(
@@ -204,6 +211,7 @@ def _relay_catalog(
         deadline=deadline,
         max_bytes=_SETTINGS.catalog_max_bytes,
         log_failure=log_body_failure,
+        deadline_failure=lambda error: fail_catalog("catalog_deadline_exceeded", 504, error),
     )
 
 
@@ -251,6 +259,12 @@ def relay(handler: BaseHTTPRequestHandler, method: str) -> None:
                 code = "request_body_rejected"
             case _:
                 pass
+        telemetry.record_counter(code)
+        telemetry.record_failure(code)
+        operational_log.log(
+            f"req={request_id} event={code} upstream={target.origin} "
+            f"reason={framing_reason} path={operational_log.safe_request_path(handler.path)}"
+        )
         downstream.send_payload(
             handler,
             status,
@@ -261,12 +275,6 @@ def relay(handler: BaseHTTPRequestHandler, method: str) -> None:
                 reason=framing_reason,
             ),
             close=True,
-        )
-        telemetry.record_counter(code)
-        telemetry.record_failure(code)
-        operational_log.log(
-            f"req={request_id} event={code} upstream={target.origin} "
-            f"reason={framing_reason} path={operational_log.safe_request_path(handler.path)}"
         )
         return
     projection = replay_request.sanitize_responses_body(body)

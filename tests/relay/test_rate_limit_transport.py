@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import io
 import json
 import urllib.error
 import urllib.request
@@ -22,6 +21,7 @@ from openai_responses_proxy.relay import telemetry
 from tests.relay.fixtures import DirectResponse
 from tests.relay.fixtures import InputTransportFixture
 from tests.relay.fixtures import MemoryHandler
+from tests.relay.fixtures import error_body
 from tests.relay.fixtures import http_error
 from tests.relay.fixtures import request
 from tests.relay.fixtures import running_proxy
@@ -50,7 +50,7 @@ class TestRateLimitTransport(InputTransportFixture):
                 429,
                 "Too Many Requests",
                 headers,
-                io.BytesIO(payload),
+                error_body(payload),
             )
 
         handler = MemoryHandler(json.dumps({"input": []}).encode())
