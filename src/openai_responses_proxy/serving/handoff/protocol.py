@@ -7,18 +7,22 @@ transfer, and the loopback health proof used at the commit barrier.
 
 from __future__ import annotations
 
+import contextlib
 import json
+import os
 import queue
+import signal
 import socket
 import subprocess
 import threading
 import time
 import urllib.request
-from collections.abc import Callable
 from collections.abc import Mapping
 from typing import IO
 from typing import TYPE_CHECKING
 from typing import Protocol
+
+import psutil
 
 from openai_responses_proxy.runtime import config as runtime_config
 from openai_responses_proxy.runtime import loopback
@@ -52,6 +56,22 @@ HANDOFF_STARTUP_TIMEOUT_SECONDS = 30.0
 
 class HandoffError(RuntimeError):
     """A bounded rolling-handoff operation could not be completed safely."""
+
+
+def _signal_number(name: str) -> int:
+    """Return one stop signal number, refusing a platform that does not define it."""
+    value: object = getattr(signal, name, None)
+    if not isinstance(value, int):
+        raise HandoffError(f"handoff stop signal {name} is unavailable on this platform")
+    return value
+
+
+def _signal_group(pgid: int, sig: int) -> None:
+    """Send one signal to the child's process group when the platform supports it."""
+    killpg = getattr(os, "killpg", None)
+    if callable(killpg):
+        with contextlib.suppress(OSError):
+            killpg(pgid, sig)
 
 
 def _encode_control_message(message: ReadOnlyJsonObject, error: str) -> bytes:
@@ -102,6 +122,7 @@ class HandoffChild:
         self._reader_started = False
         self._reader_lock = threading.Lock()
         self._runtime_pid: int | None = None
+        self._runtime_created_at: float | None = None
 
     @property
     def runtime_pid(self) -> int:
@@ -173,26 +194,57 @@ class HandoffChild:
         ):
             raise HandoffError("handoff child STARTED identity mismatch")
         self._runtime_pid = pid
+        try:
+            created = psutil.Process(pid).create_time()
+        except OSError, psutil.Error:
+            created = None
+        self._runtime_created_at = created if isinstance(created, float) else None
         return pid
 
-    def _stop_bounded(self, action: Callable[[], None], timeout: float) -> bool:
-        if self.process.poll() is not None:
+    def _runtime_exited(self) -> bool:
+        """Return whether the bound runtime PID is proved gone; unobservable is not gone."""
+        pid = self._runtime_pid
+        if pid is None:
             return True
         try:
-            action()
-            self.process.wait(timeout=max(0.01, float(timeout)))
-        except OSError, subprocess.TimeoutExpired:
-            return self.process.poll() is not None
-        else:
+            runtime = psutil.Process(pid)
+        except psutil.NoSuchProcess:
             return True
+        except OSError, psutil.Error:
+            return False
+        try:
+            if (
+                self._runtime_created_at is not None
+                and runtime.create_time() != self._runtime_created_at
+            ):
+                return True
+            return bool(runtime.status() == psutil.STATUS_ZOMBIE)
+        except psutil.NoSuchProcess, psutil.ZombieProcess:
+            return True
+        except OSError, psutil.Error:
+            return False
+
+    def _stop_bounded(self, sig: int, timeout: float) -> bool:
+        """Signal the child's process group and confirm both launcher and runtime exited."""
+        deadline = time.monotonic() + max(0.01, float(timeout))
+        if self.process.returncode is None or not self._runtime_exited():
+            _signal_group(self.process.pid, sig)
+        with contextlib.suppress(OSError, subprocess.TimeoutExpired):
+            self.process.wait(timeout=max(0.01, deadline - time.monotonic()))
+        while not self._runtime_exited():
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                return False
+            time.sleep(min(0.05, remaining))
+        return self.process.poll() is not None
 
     def terminate_bounded(self, timeout: float) -> bool:
         """Request graceful child termination and prove exit within the bound."""
-        return self._stop_bounded(self.process.terminate, timeout)
+        return self._stop_bounded(_signal_number("SIGTERM"), timeout)
 
     def kill_bounded(self, timeout: float) -> bool:
         """Force child termination and prove exit within the bound."""
-        return self._stop_bounded(self.process.kill, timeout)
+        return self._stop_bounded(_signal_number("SIGKILL"), timeout)
 
 
 def spawn_child(

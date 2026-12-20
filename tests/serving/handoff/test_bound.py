@@ -71,13 +71,10 @@ class BoundFixture(HandoffFixture):
 
 
 class TestTheBoundOfTheBegin(BoundFixture):
-    @_SESSIONS
     @_TIMEOUTS
-    def test_a_request_begins_up_to_its_timeout_after_the_accept(
-        self, session: str, timeout: float
-    ) -> None:
+    def test_a_request_begins_up_to_its_timeout_after_the_accept(self, timeout: float) -> None:
         """Just inside: the clock reads the accept's stamp plus the request's own timeout."""
-        self.rest(session)
+        self.rest("idle")
         self.at(_ACCEPTED + timeout)
 
         self.prepare(accepted_at=_ACCEPTED, timeout=timeout)

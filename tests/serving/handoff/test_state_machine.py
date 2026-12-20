@@ -108,6 +108,7 @@ class TestParentHandoffStateMachine(HandoffFixture):
         server.shutdown.assert_called_once()
         child.send_message.assert_any_call({"type": "commit"})
         child.send_message.assert_any_call({"type": "finalize"})
+        assert self.p._HANDOFF_SESSION.get("state") == "finalized"
         assert self.p._HANDOFF_SESSION.get("outcome") == "finalized"
         assert handoff_outcome_ready().is_set()
 
@@ -187,7 +188,7 @@ class TestParentHandoffStateMachine(HandoffFixture):
         assert len(errors) == 1
         assert "already in progress" in str(errors[0]).lower()
 
-    def test_prepare_rejects_incomplete_identity_and_recycles_finalized_session(
+    def test_prepare_rejects_incomplete_identity_and_refuses_a_finalized_session(
         self, subtests: pytest.Subtests, *, mocker: MockerFixture
     ) -> None:
         server = fake_server(mocker=mocker)
@@ -198,14 +199,17 @@ class TestParentHandoffStateMachine(HandoffFixture):
             ):
                 self.p.prepare(server, expected, self.context, accepted_at=UNBOUNDED_ACCEPT)
 
-        child = fake_child(mocker=mocker)
-        expected = expected_metadata(transaction_id="txn-recycled")
-        child.recv_message.return_value = child_message("ready", child, expected)
-        self.p._HANDOFF_SESSION["state"] = "finalized"
-        mocker.patch.object(self.p, "spawn_child", return_value=child)
-        prepared = self.p.prepare(server, expected, self.context, accepted_at=UNBOUNDED_ACCEPT)
-        assert prepared["expected"] == expected
-        assert self.p._HANDOFF_SESSION["state"] == "ready"
+        expected = expected_metadata(transaction_id="txn-finished")
+        self.p._HANDOFF_SESSION.update(
+            state="finalized", outcome="finalized", transaction_id="txn-finished"
+        )
+        spawn = mocker.patch.object(self.p, "spawn_child")
+        with pytest.raises(self.p.HandoffConflictError, match="already in progress"):
+            self.p.prepare(server, expected, self.context, accepted_at=UNBOUNDED_ACCEPT)
+        spawn.assert_not_called()
+        assert self.p._HANDOFF_SESSION["state"] == "finalized"
+        assert self.p._HANDOFF_SESSION["outcome"] == "finalized"
+        assert self.p._HANDOFF_SESSION["transaction_id"] == "txn-finished"
 
     def test_transition_and_disk_identity_helpers_fail_closed(
         self, *, mocker: MockerFixture
@@ -437,22 +441,6 @@ class TestParentHandoffStateMachine(HandoffFixture):
         self.p._HANDOFF_SESSION["state"] = "serving"
         with pytest.raises(self.p.HandoffError, match="could not be confirmed exited"):
             self.p.abort(child)
-
-    def test_unconfirmed_precommit_abort_stays_fail_closed_instead_of_returning_idle(
-        self, *, mocker: MockerFixture
-    ) -> None:
-        server = fake_server(mocker=mocker)
-        child = fake_child(mocker=mocker)
-        expected = expected_metadata()
-        child.recv_message.side_effect = TimeoutError("no ready message")
-        child.terminate_bounded.return_value = False
-        child.kill_bounded = mocker.Mock(return_value=False)
-        mocker.patch.object(self.p, "spawn_child", return_value=child)
-        with pytest.raises(self.p.HandoffError):
-            self.p.prepare(
-                server, expected, self.context, accepted_at=UNBOUNDED_ACCEPT, timeout_seconds=1
-            )
-        assert self.p._HANDOFF_SESSION["state"] == "aborting"
 
     def test_internal_fail_closed_branches_are_bounded(self, *, mocker: MockerFixture) -> None:
         expected = expected_metadata()

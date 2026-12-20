@@ -4,11 +4,15 @@ from __future__ import annotations
 
 import dataclasses
 import socket
+import threading
+import time
 from email.message import Message
 from typing import TYPE_CHECKING
+from typing import override
 
 import pytest
 
+from openai_responses_proxy.relay import admission
 from openai_responses_proxy.relay import responses
 from openai_responses_proxy.relay import upstream
 from openai_responses_proxy.serving import control
@@ -100,13 +104,14 @@ def test_server_tracks_handlers_and_classifies_disconnects(*, mocker: MockerFixt
     begin = mocker.patch.object(server.admission, "begin_handler")
     end = mocker.patch.object(server.admission, "end_handler")
     server.ResilientProxyServer.process_request_thread(proxy, None, None)
-    begin.assert_called_once()
-    process.assert_called_once()
-    end.assert_called_once()
+    process.assert_called_once_with(None, None)
+    begin.assert_not_called()
+    end.assert_not_called()
     process.side_effect = RuntimeError
     with pytest.raises(RuntimeError):
         server.ResilientProxyServer.process_request_thread(proxy, None, None)
-    assert end.call_count == 2
+    begin.assert_not_called()
+    end.assert_not_called()
     log = mocker.patch.object(server.operational_log, "log")
     mocker.patch.object(server.sys, "exception", return_value=BrokenPipeError("private-client"))
     server.ResilientProxyServer.handle_error(proxy, None, None)
@@ -115,6 +120,82 @@ def test_server_tracks_handlers_and_classifies_disconnects(*, mocker: MockerFixt
     mocker.patch.object(server.sys, "exception", return_value=RuntimeError("failed"))
     server.ResilientProxyServer.handle_error(proxy, None, None)
     fallback.assert_called_once()
+
+
+def test_idle_timeout_closes_only_before_a_request_line(*, mocker: MockerFixture) -> None:
+    handler = object.__new__(server.Handler)
+    handler.connection = mocker.Mock()
+    handler.close_connection = False
+    handler.raw_requestline = b""
+    mocker.patch.object(
+        server.BaseHTTPRequestHandler,
+        "handle_one_request",
+        side_effect=TimeoutError,
+    )
+    end = mocker.patch.object(server.admission, "end_handler")
+
+    handler.handle_one_request()
+
+    assert handler.close_connection is True
+    handler.connection.settimeout.assert_called_once_with(server.IDLE_KEEPALIVE_TIMEOUT_SECONDS)
+    end.assert_not_called()
+
+    handler.connection.reset_mock()
+    handler.raw_requestline = b"GET / HTTP/1.1\r\n"
+    with pytest.raises(TimeoutError):
+        handler.handle_one_request()
+    assert handler.raw_requestline == b""
+    end.assert_not_called()
+
+
+def test_idle_keepalive_connection_times_out_quietly_without_holding_the_handler_count(
+    *, mocker: MockerFixture
+) -> None:
+    admission.reset_for_test()
+    observed: dict[str, object] = {}
+
+    class ProbeHandler(server.Handler):
+        @override
+        def do_GET(self) -> None:
+            observed["timeout"] = self.connection.gettimeout()
+            observed["active"] = admission.active_handlers()
+            body = b"{}"
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+    bindings = server.Bindings(
+        control=control.Bindings(mocker.Mock(return_value={}), mocker.Mock()),
+        server_version="dmx/test",
+    )
+    mocker.patch.object(server, "IDLE_KEEPALIVE_TIMEOUT_SECONDS", 0.2)
+    log = mocker.patch.object(server.operational_log, "log")
+    listener = server.ResilientProxyServer(("127.0.0.1", 0), ProbeHandler, bindings)
+    thread = threading.Thread(target=listener.serve_forever, daemon=True)
+    thread.start()
+    try:
+        port = listener.server_address[1]
+        with socket.create_connection(("127.0.0.1", port), timeout=5) as client:
+            client.sendall(b"GET /healthz HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n")
+            response = b""
+            while b"\r\n\r\n{}" not in response:
+                chunk = client.recv(4096)
+                assert chunk
+                response += chunk
+            assert observed == {"timeout": None, "active": 1}
+            deadline = time.monotonic() + 2
+            while admission.active_handlers() != 0 and time.monotonic() < deadline:
+                time.sleep(0.01)
+            assert admission.active_handlers() == 0
+            client.settimeout(2)
+            assert client.recv(1024) == b""
+    finally:
+        listener.shutdown()
+        listener.server_close()
+        thread.join(timeout=5)
+        admission.reset_for_test()
+    log.assert_not_called()
 
 
 def test_the_serve_loop_expires_idle_upstream_connections(*, mocker: MockerFixture) -> None:

@@ -9,7 +9,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING
 
 from openai_responses_proxy import product_identity
 from openai_responses_proxy.relay import admission
@@ -24,9 +23,6 @@ from openai_responses_proxy.serving import identity
 from openai_responses_proxy.serving import roles
 from openai_responses_proxy.serving import server
 from openai_responses_proxy.serving.handoff import transaction as handoff
-
-if TYPE_CHECKING:
-    from http.server import ThreadingHTTPServer
 
 
 @dataclass(frozen=True, slots=True)
@@ -50,10 +46,9 @@ def bootstrap(executable: Path | None = None) -> Bootstrap:
 
 @dataclass(slots=True)
 class _ListenerProcess:
-    """This listener process's verified bootstrap and its serving instance."""
+    """This listener process's verified bootstrap."""
 
     bootstrap: Bootstrap | None = None
-    server: ThreadingHTTPServer | None = None
 
 
 _PROCESS = _ListenerProcess()
@@ -98,8 +93,12 @@ def _server_bindings() -> server.Bindings:
     )
 
 
-def _set_server_instance(server: ThreadingHTTPServer) -> None:
-    _PROCESS.server = server
+def _selected_committed_payload(executable: Path) -> identity.LoadedPayloadIdentity | None:
+    """Return the selected generation's committed identity, or none when it is unreadable."""
+    try:
+        return identity.committed_payload(identity.selected_payload_executable(executable))
+    except OSError, ValueError:
+        return None
 
 
 def _handoff_context() -> handoff.Context:
@@ -117,15 +116,12 @@ def _handoff_context() -> handoff.Context:
         serving_payload_sha256=loaded_serving_payload_sha256,
         release_receipt_sha256=release_receipt_sha256,
         payload_manifest_sha256=payload_manifest_sha256,
-        committed_payload=lambda: identity.committed_payload(
-            identity.selected_payload_executable(executable)
-        ),
+        committed_payload=lambda: _selected_committed_payload(executable),
         response_gate_lock=admission.response_gate_lock(),
         active_responses=admission.active_responses,
         active_handlers=admission.active_handlers,
         log=operational_log.log,
         server_factory=lambda listener: server.server_from_listener(listener, _server_bindings()),
-        set_server_instance=_set_server_instance,
     )
 
 
@@ -174,8 +170,14 @@ def run(*, handoff_child: bool = False) -> int:
         f"log_max_bytes={operational_log.LOG_MAX_BYTES} "
         f"log_backup_count={operational_log.LOG_BACKUP_COUNT}"
     )
-    listener = create_server()
-    _PROCESS.server = listener
+    try:
+        listener = create_server()
+    except OSError as exc:
+        operational_log.log(
+            f"event=listener_bind_failed listener={host}:{port} "
+            f"exception={operational_log.safe_exception_label(exc)}"
+        )
+        return 2
     try:
         handoff.serve_with_resume(listener, _handoff_context())
     except KeyboardInterrupt:

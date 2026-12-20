@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import http.client
 import struct
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -48,6 +49,16 @@ class TestSuccessorHealthObservation:
             mocker.patch("tests.serving.handoff.fixtures.http_json", return_value=(200, health))
             with subtests.test(health=health):
                 assert child_pid_matching_health(8791, expected, exclude_pid=12345) is None
+
+    def test_successor_observer_ignores_an_incomplete_health_response(
+        self, *, mocker: MockerFixture
+    ) -> None:
+        mocker.patch(
+            "tests.serving.handoff.fixtures.http_json",
+            side_effect=http.client.IncompleteRead(b"partial"),
+        )
+
+        assert child_pid_matching_health(8791, expected_metadata(), exclude_pid=12345) is None
 
 
 class TestParentHealthProbe:

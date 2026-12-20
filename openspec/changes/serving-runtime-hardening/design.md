@@ -28,7 +28,8 @@ Python runtime as a separate process, and the runtime announces its own PID (`st
 - `spawn_child` starts the child in a new session (`start_new_session=True`), so the launcher's
   PID is its process group ID. `HandoffChild.terminate_bounded` and `kill_bounded` signal the
   group with `os.killpg(self.process.pid, signal.SIGTERM | signal.SIGKILL)` while the launcher is
-  unreaped (`self.process.returncode is None`), then wait for the launcher.
+  unreaped (`self.process.returncode is None`) or its bound runtime PID has not exited, then wait
+  for the launcher and poll the runtime PID until the bound.
 - `await_runtime` captures the runtime PID's identity (psutil create time, when readable).
   `_stop_bounded` returns `True` only when the launcher has exited and the bound runtime PID is
   gone: no such process, a zombie, or a different create time. A PID whose state cannot be read
@@ -44,7 +45,7 @@ Python runtime as a separate process, and the runtime announces its own PID (`st
 
 ### D3 — An unconfirmed abort stays recoverable (`serving/handoff/transaction.py`)
 
-- `_reset_preparation` clears the session only when the abort is confirmed (`rolled_back`). When
+- `discard_preparation` clears the session only when the abort is confirmed (`rolled_back`). When
   the abort is unconfirmed, the session keeps `state="aborting"`, `transaction_id`, `child_pid`
   and the child handle, and the `HandoffError` propagates.
 - `prepare` under the lock: a session in `aborting` with a child handle is aborted outside the

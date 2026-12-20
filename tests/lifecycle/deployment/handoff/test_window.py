@@ -153,7 +153,7 @@ class TestAnUnansweredRequestInTheWindow(HandoffFixture):
         seen: dict[str, object] = {}
 
         def controller_waits() -> None:
-            steps = iter((_begin, lambda: handoff_module._reset_preparation(None)))
+            steps = iter((_begin, lambda: handoff_module.discard_preparation(None)))
             sessions: list[object] = []
 
             def read_then_let_the_listener_go_on(

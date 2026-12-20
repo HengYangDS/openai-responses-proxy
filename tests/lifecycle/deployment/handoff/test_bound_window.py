@@ -178,7 +178,7 @@ class TestTheWindowFromBothSides(HandoffFixture):
                 listener_control.prepare_handoff(handler, self.bindings, accepted_at=accepted_at)
             elif clock.now == accepted_at + _TIMEOUT + 2.0:
                 # The handoff fails before its successor commits, and the listener resumes.
-                handoff_module._reset_preparation(child)
+                handoff_module.discard_preparation(child)
             return snapshot
 
         resolution = handoff.resolve_after_controller_failure(
