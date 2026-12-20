@@ -13,6 +13,7 @@ from openai_responses_proxy.relay import cooldown
 
 if TYPE_CHECKING:
     import pytest
+    from pytest_mock import MockerFixture
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -85,3 +86,17 @@ class CooldownTests:
         cooldown.remember_failure(key, cooldown_seconds=300, now=10.0)
         cooldown.remember_failure(key, cooldown_seconds=5, now=11.0)
         assert cooldown.remaining(key, now=12.0) == 298.0
+
+    def test_eviction_orders_keys_only_when_the_cache_exceeds_capacity(
+        self, *, mocker: MockerFixture
+    ) -> None:
+        order = mocker.patch.object(cooldown, "sorted", wraps=sorted)
+        for index in range(3):
+            cooldown.remember_failure(f"key-{index}", capacity=3, now=100.0 + index)
+        order.assert_not_called()
+
+        cooldown.remember_failure("key-3", capacity=3, now=103.0)
+
+        order.assert_called_once()
+        assert not cooldown.has_failure_for_test("key-0")
+        assert cooldown.has_failure_for_test("key-3")

@@ -136,6 +136,11 @@ def _absolute_override(source: Mapping[str, str], name: str) -> str | None:
     return raw if PurePosixPath(raw).is_absolute() else os.path.abspath(raw)
 
 
+def _absolute_path(source: Mapping[str, str], name: str) -> str | None:
+    raw = source.get(name, "")
+    return raw if raw and PurePosixPath(raw).is_absolute() else None
+
+
 def data_dir(environment: Mapping[str, str] | None = None) -> str:
     """Return the portable product data root, allowing an explicit override."""
     source = os.environ if environment is None else environment
@@ -150,7 +155,7 @@ def default_data_dir(environment: Mapping[str, str] | None = None) -> str:
     home = home_dir()
     if sys.platform == "darwin":
         return posixpath.join(home, "Library", "Application Support", product_identity.PRODUCT_SLUG)
-    base = source.get("XDG_DATA_HOME", posixpath.join(home, ".local", "share"))
+    base = _absolute_path(source, "XDG_DATA_HOME") or posixpath.join(home, ".local", "share")
     return posixpath.join(base, product_identity.PRODUCT_SLUG)
 
 
@@ -166,7 +171,7 @@ def state_dir(environment: Mapping[str, str] | None = None) -> str:
     home = home_dir()
     if sys.platform == "darwin":
         return posixpath.join(home, "Library", "Logs", product_identity.PRODUCT_SLUG)
-    base = source.get("XDG_STATE_HOME", posixpath.join(home, ".local", "state"))
+    base = _absolute_path(source, "XDG_STATE_HOME") or posixpath.join(home, ".local", "state")
     return posixpath.join(base, product_identity.PRODUCT_SLUG)
 
 
@@ -219,13 +224,15 @@ def listener_port(environment: Mapping[str, str] | None = None) -> int:
 def proxy_log_path(environment: Mapping[str, str] | None = None) -> str:
     """Return the proxy log path owned by the portable state root."""
     source = os.environ if environment is None else environment
-    return source.get(PROXY_LOG_ENV, posixpath.join(state_dir(source), "proxy.log"))
+    override = _absolute_path(source, PROXY_LOG_ENV)
+    return override or posixpath.join(state_dir(source), "proxy.log")
 
 
 def watchdog_log_path(environment: Mapping[str, str] | None = None) -> str:
     """Return the watchdog log path owned by the portable state root."""
     source = os.environ if environment is None else environment
-    return source.get(WATCHDOG_LOG_ENV, posixpath.join(state_dir(source), "watchdog.log"))
+    override = _absolute_path(source, WATCHDOG_LOG_ENV)
+    return override or posixpath.join(state_dir(source), "watchdog.log")
 
 
 def load(environment: Mapping[str, str] | None = None) -> Settings:

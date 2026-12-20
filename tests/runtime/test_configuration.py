@@ -84,6 +84,37 @@ class TestRuntimeConfiguration:
         assert runtime_config.proxy_log_path() == "/portable/state/proxy.log"
         assert runtime_config.watchdog_log_path() == "/portable/state/watchdog.log"
 
+    def test_relative_or_empty_xdg_and_log_overrides_fall_back_to_defaults(
+        self, subtests: pytest.Subtests, *, mocker: MockerFixture
+    ) -> None:
+        mocker.patch.object(runtime_config.sys, "platform", "linux")
+        mocker.patch.object(runtime_config, "home_dir", return_value="/home/tester")
+        data_root = "/home/tester/.local/share/openai-responses-proxy"
+        state_root = "/home/tester/.local/state/openai-responses-proxy"
+        for value in ("relative/data", ""):
+            environment = {"XDG_DATA_HOME": value, "XDG_STATE_HOME": value}
+            with subtests.test(xdg=value):
+                assert runtime_config.data_dir(environment) == data_root
+                assert runtime_config.state_dir(environment) == state_root
+        for value in ("logs/proxy.log", ""):
+            environment = {
+                runtime_config.PROXY_LOG_ENV: value,
+                runtime_config.WATCHDOG_LOG_ENV: value,
+            }
+            with subtests.test(log=value):
+                assert runtime_config.proxy_log_path(environment) == f"{state_root}/proxy.log"
+                assert runtime_config.watchdog_log_path(environment) == f"{state_root}/watchdog.log"
+        assert (
+            runtime_config.proxy_log_path({runtime_config.PROXY_LOG_ENV: "/absolute/proxy.log"})
+            == "/absolute/proxy.log"
+        )
+        assert (
+            runtime_config.watchdog_log_path(
+                {runtime_config.WATCHDOG_LOG_ENV: "/absolute/watchdog.log"}
+            )
+            == "/absolute/watchdog.log"
+        )
+
     def test_runtime_path_overrides_expand_against_the_supplied_home(self) -> None:
         environment = {
             "HOME": "/portable/home",

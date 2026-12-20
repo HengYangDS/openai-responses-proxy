@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 import stat
 import threading
@@ -17,8 +18,8 @@ LINE_MAX_BYTES = 1024
 _LOCK = threading.Lock()
 _SECRET_PATTERNS = (
     re.compile(
-        r"(?i)\b(?:authorization|api[_-]?key|bearer)\s*[:=]?\s*"
-        r"(?:bearer\s+)?[^\s,;]+"
+        r"(?i)\b(?:authorization|api[_-]?key|bearer)[\"']?\s*[:=]?\s*"
+        r"(?:(?:basic|bearer)\s+)?(?:[\"'][^\"']*[\"']|[^\s,;\"'}]+)"
     ),
     re.compile(r"\bgAAAA[A-Za-z0-9_-]+"),
 )
@@ -101,9 +102,11 @@ def append(
         )
         if discarded:
             line = _line(f"log_retention_discarded_oversized_bytes={discarded} {safe_message}")
-        with path.open("a", encoding="utf-8") as handle:
-            with suppress(OSError):
-                path.chmod(0o600)
+        flags = os.O_WRONLY | os.O_CREAT | os.O_APPEND | getattr(os, "O_NOFOLLOW", 0)
+        descriptor = os.open(path, flags, 0o600)
+        with suppress(OSError):
+            os.fchmod(descriptor, 0o600)
+        with os.fdopen(descriptor, "a", encoding="utf-8") as handle:
             handle.write(line)
     if mirror is not None:
         with suppress(Exception):

@@ -84,6 +84,7 @@ def classify_upstream_failure(
     exact: bool,
 ) -> str:
     """Project an upstream failure into a bounded, secret-free telemetry label."""
+    error: object = None
     if status_code == HTTPStatus.BAD_REQUEST:
         try:
             document = json.loads(payload)
@@ -96,8 +97,13 @@ def classify_upstream_failure(
             and error.get("code") == "invalid_encrypted_content"
         ):
             return "provider_bound_encrypted_content"
-    lower = payload.lower()
-    blocked = all(map(lower.__contains__, (b'"code":"invalid_prompt"', b"request blocked")))
+    blocked = (
+        isinstance(error, dict)
+        and error.get("type") == "invalid_request_error"
+        and error.get("code") == "invalid_prompt"
+        and isinstance(error.get("message"), str)
+        and error["message"].startswith("Request blocked.")
+    )
     special = {
         (True, 400, "", False): "input_variant_validation_error",
         (False, 400, "full", False): "response_failed",
@@ -133,6 +139,7 @@ def status(
     release_receipt_sha256: str | None,
     admission: Mapping[str, object],
     runtime_identity: Mapping[str, object],
+    resolver: Mapping[str, object],
 ) -> dict[str, object]:
     """Return the secret-free telemetry, admission, and process identity."""
     with _METRICS_LOCK:
@@ -147,6 +154,7 @@ def status(
         "counters": counters,
         "upstream_classifications": upstream,
         "last_failure": last_failure,
+        "resolver": dict(resolver),
     }
     snapshot.update(admission)
     snapshot.update(runtime_identity)

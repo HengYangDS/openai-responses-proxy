@@ -154,3 +154,20 @@ class TestTransientRetryBudget(InputTransportFixture):
         responses.relay(MemoryHandler(_HISTORY, path=PATH), "POST")
 
         assert self._retry_attempts() == ["1/3", "2/3", "3/3"]
+
+    def test_a_compaction_stage_does_not_consume_a_transport_retry(
+        self, *, mocker: MockerFixture
+    ) -> None:
+        mocker.patch.object(upstream_exchange.time, "sleep", return_value=None)
+        attempts = [_rejected(400, _RESPONSE_FAILED), *[OSError("private") for _ in range(4)]]
+        opened = mocker.patch.object(upstream_exchange, "urlopen_direct", side_effect=attempts)
+
+        responses.relay(MemoryHandler(_HISTORY, path=PATH), "POST")
+
+        attempts_named = [
+            fields["attempt"]
+            for line in _lines()
+            if (fields := _fields(line))["event"] == "upstream_transport_retry"
+        ]
+        assert attempts_named == ["1/3", "2/3", "3/3"]
+        assert opened.call_count == 5

@@ -17,6 +17,7 @@ from openai_responses_proxy.relay import exchange
 from openai_responses_proxy.relay import operational_log
 from openai_responses_proxy.relay import sse
 from openai_responses_proxy.relay import telemetry
+from openai_responses_proxy.relay import upstream
 from openai_responses_proxy.runtime import config as runtime_config
 from openai_responses_proxy.serving import control
 from openai_responses_proxy.serving import identity
@@ -136,6 +137,7 @@ def runtime_status() -> dict[str, object]:
         release_receipt_sha256=release_receipt_sha256(),
         admission=admission.snapshot(),
         runtime_identity=handoff.runtime_identity(_handoff_context()),
+        resolver=upstream.resolver_status(),
     )
 
 

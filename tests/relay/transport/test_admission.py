@@ -5,15 +5,27 @@ from __future__ import annotations
 import http.client
 import json
 import threading
+import time
 import urllib.request
+from typing import TYPE_CHECKING
+from typing import Never
 
 import pytest
 
+from openai_responses_proxy.relay import operational_log
+from openai_responses_proxy.relay import upstream as upstream_transport
+from openai_responses_proxy.serving import entrypoint as proxy
+from tests.relay import fixtures
 from tests.relay.fixtures import LoopbackTransportFixture
 from tests.relay.fixtures import raw_exchange
 from tests.relay.fixtures import request
 from tests.relay.fixtures import running_proxy
 from tests.relay.fixtures import upstream_path
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+    from pytest_mock import MockerFixture
 
 
 class TestProxyTransport(LoopbackTransportFixture):
@@ -90,6 +102,56 @@ class TestProxyTransport(LoopbackTransportFixture):
         assert "counters" in status
         assert "upstream_classifications" in status
         assert status["last_failure"] is None
+        assert status["resolver"]["pending"] == 0
+        assert set(status["resolver"]) == {
+            "threads_started",
+            "thread_limit",
+            "pending",
+            "resolved",
+            "failed",
+        }
+
+    def test_runtime_status_reports_a_pending_resolver_lookup(
+        self, *, mocker: MockerFixture
+    ) -> None:
+        started = threading.Event()
+        released = threading.Event()
+
+        def stalled(*_args: object, **_kwargs: object) -> Never:
+            started.set()
+            released.wait(timeout=5)
+            raise OSError("fixture lookup released")
+
+        mocker.patch.object(upstream_transport.socket, "getaddrinfo", side_effect=stalled)
+        try:
+            with pytest.raises(upstream_transport.ExchangeDeadlineError):
+                upstream_transport.resolve("stalled.example", 443, time.monotonic() + 0.2)
+            assert started.wait(timeout=2)
+            resolver = proxy.runtime_status()["resolver"]
+            assert isinstance(resolver, dict)
+            assert resolver["pending"] == 1
+            assert resolver["thread_limit"] == 4
+            assert resolver["threads_started"] >= 1
+        finally:
+            released.set()
+        deadline = time.monotonic() + 2
+        while upstream_transport.resolver_status()["pending"] and time.monotonic() < deadline:
+            time.sleep(0.01)
+
+    def test_serve_proxy_releases_upstream_when_proxy_startup_fails(
+        self, tmp_path: Path, *, mocker: MockerFixture
+    ) -> None:
+        old_log_path = operational_log.LOG_PATH
+        previous_port = fixtures._UPSTREAM_PORT[0]
+        mocker.patch.object(fixtures.proxy, "create_server", side_effect=OSError("bind failed"))
+        closed = mocker.spy(fixtures.ThreadingHTTPServer, "server_close")
+
+        with pytest.raises(OSError, match="bind failed"):
+            fixtures.serve_proxy([], tmp_path)
+
+        closed.assert_called_once()
+        assert old_log_path == operational_log.LOG_PATH
+        assert fixtures._UPSTREAM_PORT[0] == previous_port
 
     @pytest.mark.parametrize(
         "headers",

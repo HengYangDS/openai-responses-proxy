@@ -193,10 +193,21 @@ def serve_proxy(
     _UPSTREAM_PORT[0] = upstream.server_address[1]
     old_log_path = operational_log.LOG_PATH
     operational_log.LOG_PATH = str(Path(log_dir) / "proxy.log")
-    server = proxy.create_server(("127.0.0.1", 0))
-    server.daemon_threads = False
-    server_thread = threading.Thread(target=server.serve_forever, daemon=True)
-    server_thread.start()
+    server: ThreadingHTTPServer | None = None
+    try:
+        server = proxy.create_server(("127.0.0.1", 0))
+        server.daemon_threads = False
+        server_thread = threading.Thread(target=server.serve_forever, daemon=True)
+        server_thread.start()
+    except BaseException:
+        if server is not None:
+            server.server_close()
+        upstream.shutdown()
+        upstream.server_close()
+        upstream_thread.join(timeout=2)
+        operational_log.LOG_PATH = old_log_path
+        _UPSTREAM_PORT[0] = previous_upstream_port
+        raise
 
     def cleanup() -> None:
         server.shutdown()
@@ -358,10 +369,40 @@ class MemoryHandler(BaseHTTPRequestHandler):
         return cast("io.BytesIO", self.wfile).getvalue()
 
 
+class _ReadTimeout:
+    """Model the native response socket's timeout surface."""
+
+    def __init__(self) -> None:
+        self.timeout: float | None = None
+
+    def settimeout(self, timeout: float) -> None:
+        self.timeout = timeout
+
+
+class _TimeoutBody(io.BytesIO):
+    """Model an HTTP error body that still exposes the native response's raw socket."""
+
+    def __init__(self, body: bytes) -> None:
+        super().__init__(body)
+        self.timeout: float | None = None
+
+    @property
+    def raw(self) -> _TimeoutBody:
+        return self
+
+    def settimeout(self, timeout: float) -> None:
+        self.timeout = timeout
+
+
+def error_body(body: bytes) -> io.BytesIO:
+    """Return an HTTP error body stream with the native timeout surface."""
+    return _TimeoutBody(body)
+
+
 def http_error(code: int, message: str, body: bytes) -> urllib.error.HTTPError:
     """Return an HTTP error with the stdlib header contract."""
     return urllib.error.HTTPError(
-        "https://upstream.test/v1/responses", code, message, Message(), io.BytesIO(body)
+        "https://upstream.test/v1/responses", code, message, Message(), error_body(body)
     )
 
 
@@ -379,7 +420,7 @@ class DirectResponse:
         self._reads = list(reads)
         self.headers = {"Content-Type": content_type, "Content-Length": "opaque"}
         self.status = status
-        self.fp = fp if fp is not None else object()
+        self.fp = fp if fp is not None else SimpleNamespace(raw=_ReadTimeout())
 
     def read(self, amount: int = -1) -> bytes:
         del amount

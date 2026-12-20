@@ -113,6 +113,7 @@ class TestStreamErrorEvent:
             release_receipt_sha256=None,
             admission={},
             runtime_identity={},
+            resolver={},
         )
         counters, failure = status["counters"], status["last_failure"]
         assert isinstance(counters, dict)
@@ -144,7 +145,7 @@ class TestStreamErrorEvent:
             handler, DirectResponse(_DELTA + unfinished), "/https/api.example.com/v1/responses", 12
         )
 
-        assert handler.output() == _chunked(_DELTA, unfinished) + _FINAL_CHUNK
+        assert handler.output() == _chunked(_DELTA, unfinished + b"\n\n") + _FINAL_CHUNK
         assert not getattr(handler, "close_connection", False)
         assert _stream(result)["terminal"] == "error"
         assert _log_fields(log_path, "sse_terminal")["code"] == "validation_error"

@@ -397,22 +397,27 @@ def relay_readonly_body(
     deadline: float,
     max_bytes: int,
     log_failure: Callable[[str], None],
+    deadline_failure: Callable[[BaseException], None] | None = None,
 ) -> None:
     """Relay catalog success or error once within its shared time and byte limits.
 
     Once the headers are sent, a failure can only close the connection; ``log_failure``
-    receives the failure's secret-free exception label.
+    receives the failure's secret-free detail. A deadline before the headers are committed
+    is answered by ``deadline_failure`` instead.
     """
     previous_timeout = handler.connection.gettimeout()
     native = response.fp if isinstance(response, urllib.error.HTTPError) else response
     remaining_bytes = max_bytes
+    committed = False
     try:
         _arm_write_timeout(handler, deadline, previous_timeout)
         if response.status in _BODILESS_STATUSES:
             _send_relayed_fields(handler, response.status, response.headers)
             handler.end_headers()
+            committed = True
             return
         _send_stream_headers(handler, response)
+        committed = True
         while True:
             chunk, terminal = _read_chunk(response, deadline, min(8192, remaining_bytes + 1))
             overflow = len(chunk) > remaining_bytes
@@ -422,25 +427,36 @@ def relay_readonly_body(
                 handler.wfile.write(b"%X\r\n%s\r\n" % (len(chunk), chunk))
                 remaining_bytes -= len(chunk)
             # Bounded stdlib reads can return EOF with Content-Length still unmet.
+            if overflow:
+                handler.close_connection = True
+                log_failure("reason=overflow")
+                return
+            if terminal:
+                handler.close_connection = True
+                log_failure("reason=incomplete_read")
+                return
             if (
-                overflow
-                or terminal
-                or (
-                    not chunk
-                    and isinstance(native, http.client.HTTPResponse)
-                    and native.length is not None
-                    and native.length != 0
-                )
+                not chunk
+                and isinstance(native, http.client.HTTPResponse)
+                and native.length is not None
+                and native.length != 0
             ):
                 handler.close_connection = True
+                log_failure("reason=length_mismatch")
                 return
             if not chunk:
                 break
         _arm_write_timeout(handler, deadline, previous_timeout)
         handler.wfile.write(b"0\r\n\r\n")
+    except upstream_transport.ExchangeDeadlineError as error:
+        handler.close_connection = True
+        if committed or deadline_failure is None:
+            log_failure(f"exception={operational_log.safe_exception_label(error)}")
+        else:
+            deadline_failure(error)
     except Exception as error:  # noqa: BLE001 stream-outcome
         handler.close_connection = True
-        log_failure(operational_log.safe_exception_label(error))
+        log_failure(f"exception={operational_log.safe_exception_label(error)}")
     finally:
         try:
             response.close()

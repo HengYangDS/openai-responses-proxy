@@ -144,7 +144,7 @@ class ResponseFailedContracts:
             (
                 400,
                 b'{"error":{"type":"invalid_request_error","code":"invalid_payload"}}',
-                "once",
+                "",
             ),
             (
                 400,

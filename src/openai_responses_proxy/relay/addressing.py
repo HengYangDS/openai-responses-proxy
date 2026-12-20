@@ -99,7 +99,10 @@ def _canonical_authority(scheme: str, authority: str) -> tuple[str, str] | None:
     digits = rest.removeprefix(":")
     if len(digits) == len(rest) or not digits.isascii() or not digits.isdecimal():
         return None
-    port = int(digits)
+    significant = digits.lstrip("0") or "0"
+    if len(significant) > len(str(_PORT_MAX)):
+        return None
+    port = int(significant)
     if not 0 < port <= _PORT_MAX:
         return None
     return host, written if port == _DEFAULT_PORTS[scheme] else f"{written}:{port}"

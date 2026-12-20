@@ -114,6 +114,12 @@ class TestTransportDeadline(InputTransportFixture):
         assert reader.closed
         assert left.fileno() == right.fileno() == -1
 
+    def test_read_timeout_arming_fails_without_a_timeout_socket(self) -> None:
+        response = cast("upstream_transport.UpstreamResponse", SimpleNamespace(fp=object()))
+
+        with pytest.raises(upstream_transport.ReadTimeoutUnavailableError):
+            upstream_transport.set_read_timeout(response, 1.0)
+
     @pytest.mark.parametrize("interrupt", [False, True], ids=["last-os-error", "interrupt"])
     def test_connection_setup_failure_releases_its_source_bound_socket(
         self, *, interrupt: bool, mocker: MockerFixture

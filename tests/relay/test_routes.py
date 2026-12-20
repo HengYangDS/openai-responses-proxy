@@ -17,6 +17,7 @@ from openai_responses_proxy.relay import cooldown
 from openai_responses_proxy.relay import responses
 from openai_responses_proxy.relay import telemetry
 from openai_responses_proxy.runtime import config
+from tests.relay.fixtures import MemoryHandler
 from tests.relay.fixtures import json_body
 from tests.relay.fixtures import raw_exchange
 from tests.relay.fixtures import request
@@ -170,6 +171,14 @@ class UpstreamRouteTests:
         assert "prompt_cache_key" not in payload
         assert payload["include"] == []
         assert payload["input"] == [{"type": "message", "role": "user", "content": "hello"}]
+
+    def test_a_route_with_an_unbounded_port_is_refused_locally(self) -> None:
+        handler = MemoryHandler(path=f"/https/api.example.com:{'9' * 5000}/v1/responses")
+
+        responses.relay(handler, "POST")
+
+        assert handler.statuses == [404]
+        assert json.loads(handler.output())["error"]["code"] == "upstream_route_invalid"
 
     def test_unaddressed_path_and_unknown_replay_shape_never_reach_upstream(
         self, subtests: pytest.Subtests
