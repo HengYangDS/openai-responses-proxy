@@ -281,6 +281,47 @@ class ResponseFailedContracts:
         assert detail["removed_inputs"] == 1
         assert "prompt_cache_key" not in json.loads(compact)
 
+    def test_response_failed_compaction_measures_utf8_bytes_against_the_budget(self) -> None:
+        latest = "最新请求😀" * 20
+        body = _body([_message("user", "old" + "x" * 5000), _message("user", latest)])
+        retained = {"input": [_message("user", latest)], "store": False}
+        expected = json.dumps(retained, ensure_ascii=False, separators=(",", ":")).encode()
+        escaped = json.dumps(retained, separators=(",", ":")).encode()
+        budget = len(expected) + 16
+        assert len(expected) < budget < len(escaped) < len(body) // 2
+
+        compact, detail = execution_recovery.compact_request(body, budget)
+        compact, detail = self.assert_compacted(compact, detail)
+
+        assert compact == expected
+        assert detail["compact_bytes"] == len(expected)
+        assert "budget_met" not in detail
+        assert latest.encode() in compact
+
+    def test_recovery_metrics_derive_cache_key_removal_from_the_raw_request(
+        self, subtests: pytest.Subtests
+    ) -> None:
+        items: list[object] = [_message("user", "old" * 500), _message("user", "current request")]
+        cases = (
+            (_body(items, prompt_cache_key="stale-key"), True),
+            (_body(items), False),
+        )
+        for body, expected in cases:
+            with subtests.test(expected=expected):
+                compact, compact_metrics = execution_recovery.compact_request(
+                    body, COMPACTION_BUDGET
+                )
+                assert compact is not None
+                assert compact_metrics is not None
+                assert compact_metrics["prompt_cache_key_removed"] is expected
+
+                dialogue, dialogue_metrics = execution_recovery.recover_dialogue(
+                    body, COMPACTION_BUDGET
+                )
+                assert dialogue is not None
+                assert dialogue_metrics is not None
+                assert dialogue_metrics["prompt_cache_key_removed"] is expected
+
     def test_response_failed_compaction_uses_smallest_safe_retention_when_budget_is_impossible(
         self,
     ) -> None:

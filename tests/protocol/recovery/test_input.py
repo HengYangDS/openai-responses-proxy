@@ -365,3 +365,52 @@ class TestInputDiagnostic:
             "first_incompatible_reason=- "
             "shape_sha256=ffde30a4dd14faa7e6d2e2179624efe22037c708abfba2cc12e131f0f746e5d2"
         )
+
+
+class TestDialogueRecoveryGate:
+    """A re-encoding that drops no input item is not a dialogue recovery."""
+
+    def test_declines_a_pretty_body_that_drops_no_input_item(self) -> None:
+        raw = json.dumps(
+            {
+                "store": False,
+                "input": [{"type": "message", "role": "user", "content": "current"}],
+            },
+            indent=2,
+        ).encode()
+        assert sanitize_responses_body(raw).status == "clean"
+        assert len(raw) > len(_json(json.loads(raw)))
+
+        assert input_recovery.build_recovery(raw, len(raw)) == (None, None)
+
+    def test_declines_a_projection_that_drops_no_input_item(self) -> None:
+        raw = _json(
+            {
+                "previous_response_id": "stale",
+                "input": [{"type": "message", "role": "user", "content": "current"}],
+            }
+        )
+        assert sanitize_responses_body(raw).body != raw
+
+        assert input_recovery.build_recovery(raw, len(raw)) == (None, None)
+
+    def test_recovers_a_pretty_body_that_drops_an_input_item(self) -> None:
+        raw = json.dumps(
+            {
+                "store": False,
+                "input": [
+                    {"type": "message", "role": "user", "content": "old"},
+                    {"type": "message", "role": "user", "content": "current"},
+                ],
+            },
+            indent=2,
+        ).encode()
+
+        recovery, metrics = input_recovery.build_recovery(raw, len(raw))
+
+        assert recovery is not None
+        assert metrics is not None
+        assert metrics.dropped_input_items == 1
+        assert json.loads(recovery)["input"] == [
+            {"type": "message", "role": "user", "content": "current"}
+        ]

@@ -27,6 +27,7 @@ block SHALL be omitted as non-semantic history rather than forwarded or rejected
 #### Scenario: Empty ordinary dialogue remains invalid
 
 - **WHEN** a system, developer, user, or synthesized dialogue message contains
-  no portable text, or an assistant message has any other empty shape
+  no portable text, including a list of only empty text blocks, or an assistant
+  message has any other empty shape
 - **THEN** the proxy rejects the shape locally
 - **AND** neither the empty-tool-result nor placeholder exception applies.

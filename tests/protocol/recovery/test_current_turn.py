@@ -306,22 +306,24 @@ class TestDialogueRecovery:
         assert metrics.retained_messages == 1
 
     def test_preserves_envelope_and_reports_exact_reduction(self) -> None:
+        items: list[object] = [
+            {"type": "message", "role": "user", "content": "old"},
+            {"type": "message", "role": "user", "content": "current"},
+            {"type": "message", "role": "developer", "content": "late policy"},
+            {
+                "type": "custom_tool_call",
+                "call_id": "call",
+                "name": "exec",
+                "input": "{}",
+            },
+        ]
         payload: dict[str, object] = {
             "instructions": "top-level policy",
             "previous_response_id": "stale",
             "conversation": {"id": "stale"},
             "prompt_cache_key": "stale",
             "include": ["reasoning.encrypted_content", "other"],
-            "input": [
-                {"type": "message", "role": "user", "content": "current"},
-                {"type": "message", "role": "developer", "content": "late policy"},
-                {
-                    "type": "custom_tool_call",
-                    "call_id": "call",
-                    "name": "exec",
-                    "input": "{}",
-                },
-            ],
+            "input": items,
         }
         raw, recovery, metrics = _recover(payload, 512 * 1024)
         assert recovery is not None
@@ -329,11 +331,11 @@ class TestDialogueRecovery:
         recovered = json.loads(recovery)
         assert recovered["instructions"] == "top-level policy"
         assert recovered["store"] is False
-        assert recovered["input"] == payload["input"]
+        assert recovered["input"] == items[1:]
         assert recovered["include"] == ["other"]
         assert not {"previous_response_id", "conversation", "prompt_cache_key"} & recovered.keys()
         assert metrics == input_recovery.RecoveryMetrics(
-            len(raw), len(recovery), 2, 0, prompt_cache_key_removed=True
+            len(raw), len(recovery), 2, 1, prompt_cache_key_removed=True
         )
 
     @pytest.mark.parametrize(
@@ -391,26 +393,28 @@ class TestDialogueRecovery:
         assert [actual for actual, _ in recovered] == [expected for _, expected in recovered]
 
     def test_preserves_validated_current_content_in_order(self) -> None:
+        current = {
+            "type": "message",
+            "role": "user",
+            "content": [
+                {
+                    "type": "input_image",
+                    "detail": "auto",
+                    "image_url": "https://example.invalid/image.png",
+                },
+                {"type": "input_text", "text": "current"},
+            ],
+        }
         payload = {
             "input": [
-                {
-                    "type": "message",
-                    "role": "user",
-                    "content": [
-                        {
-                            "type": "input_image",
-                            "detail": "auto",
-                            "image_url": "https://example.invalid/image.png",
-                        },
-                        {"type": "input_text", "text": "current"},
-                    ],
-                },
+                {"type": "message", "role": "user", "content": "old"},
+                current,
                 {"type": "reasoning", "summary": []},
             ]
         }
         _, recovery, _ = _recover(payload, 0)
         assert recovery is not None
-        assert json.loads(recovery)["input"] == [payload["input"][0]]
+        assert json.loads(recovery)["input"] == [current]
 
     @pytest.mark.parametrize("position", [0, 2])
     def test_preserves_native_delegation_before_or_after_the_current_user(

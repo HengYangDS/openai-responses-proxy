@@ -287,6 +287,29 @@ class TestInputRecovery(InputTransportFixture):
         assert counters["response_failed_dialogue_recovery_attempts"] == 0
         assert classifications == {"input_variant_validation_error": 1}
 
+    def test_exact_error_does_not_recover_a_pretty_body_that_drops_no_input_item(
+        self,
+    ) -> None:
+        body = json.dumps(
+            {
+                "store": False,
+                "input": [{"type": "message", "role": "user", "content": "current"}],
+            },
+            indent=2,
+        ).encode()
+        with running_proxy([(400, EXACT_ERROR)]) as (port, received):
+            with pytest.raises(urllib.error.HTTPError) as raised:
+                request(port, body)
+            with raised.value as error:
+                assert error.code == 400
+                assert error.read() == EXACT_ERROR
+
+        assert len(received) == 1
+        assert received[0] == body
+        counters, classifications = self._status_maps()
+        assert counters["input_variant_dialogue_recovery_attempts"] == 0
+        assert classifications == {"input_variant_validation_error": 1}
+
     def test_top_level_error_metadata_still_admits_the_exact_contract(self) -> None:
         exact_with_metadata = json.loads(EXACT_ERROR)
         exact_with_metadata.update(

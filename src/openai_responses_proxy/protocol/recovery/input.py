@@ -166,6 +166,8 @@ def build_recovery(
     if not dependencies.allows(set(retained)):
         return None, None
     dialogue = [cast("JsonObject", input_items[index]) for index in retained]
+    if len(dialogue) >= len(input_items):
+        return None, None
     candidate = dict(payload)
     candidate["input"] = dialogue
     try:

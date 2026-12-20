@@ -217,6 +217,70 @@ class TestPortableToolProjection:
                 assert projected is None
                 assert note == "rejected invalid_content"
 
+    def test_marks_only_empty_text_tool_output_lists_with_the_empty_result_marker(
+        self, subtests: pytest.Subtests
+    ) -> None:
+        cases = (
+            ("function_call", "arguments", "function_call_output"),
+            ("custom_tool_call", "input", "custom_tool_call_output"),
+        )
+        for call_type, argument_field, output_type in cases:
+            with subtests.test(call_type=call_type):
+                projection = rewrite.sanitize_responses_body(
+                    _body(
+                        {
+                            "input": [
+                                {
+                                    "type": call_type,
+                                    "call_id": "empty-result",
+                                    "name": "bounded-test-tool",
+                                    argument_field: "{}",
+                                },
+                                {
+                                    "type": output_type,
+                                    "call_id": "empty-result",
+                                    "output": [{"type": "input_text", "text": ""}],
+                                },
+                            ]
+                        }
+                    )
+                )
+                projected_raw = projection.body
+                note = projection.diagnostic()
+
+                assert projected_raw is not None, note
+                projected = json.loads(projected_raw)["input"]
+                assert projected[1]["call_id"] == "empty-result"
+                assert projected[1]["output"] == replay_input.EMPTY_TOOL_OUTPUT_MARKER
+                assert "empty_tool_outputs=1" in note
+
+    def test_rejects_an_empty_tool_root_ciphertext(self, subtests: pytest.Subtests) -> None:
+        for output in ("", "visible"):
+            with subtests.test(output=output):
+                projection = rewrite.sanitize_responses_body(
+                    _body(
+                        {
+                            "input": [
+                                {
+                                    "type": "function_call",
+                                    "call_id": "c",
+                                    "name": "f",
+                                    "arguments": "{}",
+                                },
+                                {
+                                    "type": "function_call_output",
+                                    "call_id": "c",
+                                    "output": output,
+                                    "encrypted_content": "",
+                                },
+                            ]
+                        }
+                    )
+                )
+
+                assert projection.body is None
+                assert projection.diagnostic() == "rejected invalid_encrypted_content"
+
     def test_projects_namespaced_function_output_without_forwarding_namespace(
         self,
     ) -> None:

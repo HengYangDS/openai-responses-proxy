@@ -11,6 +11,7 @@ from typing import cast
 
 from openai_responses_proxy.protocol.replay import items as item_policy
 from openai_responses_proxy.protocol.replay.content import empty_assistant_placeholder
+from openai_responses_proxy.protocol.replay.content import is_empty_text_content
 from openai_responses_proxy.protocol.replay.content import project_assistant_text
 from openai_responses_proxy.protocol.replay.content import project_input_content
 from openai_responses_proxy.protocol.replay.content import reject as _reject
@@ -357,10 +358,12 @@ def _project_output(
         _reject("invalid_caller")
     raw_output = item.get("output")
     root_value = item.get("encrypted_content")
-    if "encrypted_content" in item and not isinstance(root_value, str):
+    if "encrypted_content" in item and (not isinstance(root_value, str) or not root_value):
         _reject("invalid_encrypted_content")
-    root_ciphertext = int(isinstance(root_value, str))
-    empty_tool_outputs = int(raw_output == "" and not root_ciphertext)
+    root_ciphertext = int("encrypted_content" in item)
+    empty_tool_outputs = int(
+        not root_ciphertext and (raw_output == "" or is_empty_text_content(raw_output))
+    )
     if empty_tool_outputs:
         output, changed, encrypted, markers, local_images = (
             EMPTY_TOOL_OUTPUT_MARKER,
