@@ -36,13 +36,12 @@ since the last minor release. The owner can also ask for one at any time.
 
 - The ponytail audit (the installed `ponytail-audit` procedure): a
   whole-repository report read at the release candidate commit.
-- open-code-review:
-  ```
-  ocr scan --exclude 'openspec/changes/archive/**' --format json --audience agent --timeout 120 -o build/evidence/<review>-<yyyymmdd>/scan.json
-  ```
+- open-code-review, run with:
 
-  The 2026-12-17 scan ended `aborted` without writing `scan.json`; its comments
-  were saved in the same directory. The note says so.
+  `ocr scan --exclude 'openspec/changes/archive/**' --format json --audience agent --timeout 120 -o build/evidence/<review>-<yyyymmdd>/scan.json`
+
+The 2026-12-17 scan ended `aborted` without writing `scan.json`; its comments
+were saved in the same directory. The note says so.
 
 Neither tool changes code.
 

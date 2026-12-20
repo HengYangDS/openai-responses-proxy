@@ -307,13 +307,16 @@ reviews over the repository at the release candidate commit:
 
 - the ponytail audit (`ponytail-audit` procedure) for bugs, risk, scale and
   code that should not exist;
-- open-code-review for line-level findings, with the archive excluded:
-  ```
-  ocr scan --exclude 'openspec/changes/archive/**' --format json --audience agent --timeout 120 -o build/evidence/<review>-<yyyymmdd>/scan.json
-  ```
+- open-code-review for line-level findings, with the archive excluded.
 
-  The scan can end `aborted` without writing `scan.json`; keep the comments it
-  printed in the same directory.
+Run the scan with:
+
+```
+ocr scan --exclude 'openspec/changes/archive/**' --format json --audience agent --timeout 120 -o build/evidence/<review>-<yyyymmdd>/scan.json
+```
+
+The scan can end `aborted` without writing `scan.json`; keep the comments it
+printed in the same directory.
 
 Neither tool changes code. Write the output under
 `build/evidence/<review>-<yyyymmdd>/`; its retention is the "Whole-repository
