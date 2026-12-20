@@ -167,3 +167,8 @@ checkout) returned one Critical, one Important and three Minor findings. All fiv
 - **Minor — headers were read without the idle bound.** `parse_request` now clears the timeout
   after the headers are parsed, so a stalled header read is bounded too; covered by
   `test_parse_request_keeps_the_idle_timeout_until_the_headers_are_read` (D10).
+- **Re-check on `9a315dee`.** The reviewer confirmed all five findings resolved and no new
+  Critical or Important issue. Two non-blocking notes stand: a request arriving between the
+  recovery reset and the next `_begin_preparing` can win the session (the first requester gets
+  409, no state corruption), and a header-stall timeout propagates through `handle_error` as a
+  logged error, as D10 states.
