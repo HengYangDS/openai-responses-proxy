@@ -28,6 +28,15 @@ calls it in place of the immediate read and includes `responses_released` in the
 set. The other test in the file that reads the log for absence assertions keeps its immediate
 read; its assertions do not depend on the release event.
 
+### D2 — Apply the supply moves the close refresh owes
+
+The repository reading at 2026-12-19 predates this Change, so `supply.gaps` reports
+`supply_reading_predates`. The close refresh applies the moves the reader reports due —
+cyclopts 5.8.1 and filelock 4.7.0 in `pyproject.toml` and `uv.lock`, the same-tag
+`python:3.14.11-bookworm` digest in `.config/ci/graph/toolchains.cue` and
+`.config/ci/linux-release-image`, and `uv.lock` python-discovery 1.9.15 — then records the reading
+with `mise run supply:write`. Held host-managed pins are left unchanged.
+
 ## Risks / Trade-offs
 
 - The helper adds a fixed 10 ms poll interval and a 5 s bound; the release normally appears within
@@ -35,3 +44,6 @@ read; its assertions do not depend on the release event.
   passing on a short log.
 - A product regression that stops logging `responses_released` now fails this test after 5 s
   instead of failing immediately; the failure message names the missing release.
+- The supply refresh is carried by this Change because it must land before `mise run quick`
+  accepts the Change; it changes dependency patch/minor pins only, within the declared release
+  age.

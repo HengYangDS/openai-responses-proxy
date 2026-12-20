@@ -16,6 +16,9 @@ only on this assertion (`extra 'responses_released'`), and passed on every rerun
 
 - The test waits for the handler's `responses_released` event with a bounded deadline before it
   reads the operational log, and includes `responses_released` in the expected event set.
+- The close refresh applies the supply moves due on 2026-12-20 — cyclopts 5.8.1, filelock 4.7.0,
+  the `python:3.14.11-bookworm` digest and `uv.lock` python-discovery 1.9.15 — and records a new
+  supply reading, because a Change created on a later day requires a reading on that day.
 
 No product code changes.
 
@@ -32,4 +35,6 @@ None. The relay's event contract is unchanged; the test now waits for the comple
 ## Impact
 
 - Tests: `tests/relay/test_input_recovery.py`.
+- Supply: `pyproject.toml`, `uv.lock`, `.config/ci/graph/toolchains.cue`,
+  `.config/ci/linux-release-image`, `docs/evidence/supply-reading.json`.
 - No change to the CLI surface, wire protocol, storage layout or loopback boundary.

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -31,6 +32,19 @@ if TYPE_CHECKING:
     from openai_responses_proxy.relay.upstream import UpstreamResponse
 
 ROOT = Path(__file__).resolve().parents[2]
+
+
+def _await_released_log(timeout: float = 5.0) -> str:
+    """Return the operational log once the handler has logged its release."""
+    path = Path(operational_log.LOG_PATH)
+    deadline = time.monotonic() + timeout
+    while True:
+        logs = path.read_text(encoding="utf-8")
+        if "event=responses_released" in logs:
+            return logs
+        if time.monotonic() >= deadline:
+            raise AssertionError("response handler did not log its release")
+        time.sleep(0.01)
 
 
 class TestInputRecovery(InputTransportFixture):
@@ -408,7 +422,7 @@ class TestInputRecovery(InputTransportFixture):
                     len(json.dumps(payload, separators=(",", ":")).encode())
                 )
                 assert payload["error"]["code"] == "input_variant_recovery_transport_error"
-            logs = Path(operational_log.LOG_PATH).read_text(encoding="utf-8")
+            logs = _await_released_log()
 
         assert calls == 2
         assert len(received) == 1
@@ -422,6 +436,7 @@ class TestInputRecovery(InputTransportFixture):
             "input_variant_validation_error",
             "request_sanitized",
             "responses_admitted",
+            "responses_released",
         ]
         counters, _classifications = self._status_maps()
         assert counters["input_variant_dialogue_recovery_exhausted"] == 1
