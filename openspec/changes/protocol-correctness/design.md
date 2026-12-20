@@ -98,4 +98,5 @@ named the wrong rejection reason for an empty string; and the non-dict block bra
 `is_empty_text_content` had no case. All four are answered in code and tests: the projection
 records the original key presence and carries it through `Exchange` to every recovery call,
 `compact_request` applies the same structural gate as `build_recovery`, D2 is corrected, and
-the parameter table includes non-dict blocks.
+the parameter table includes non-dict blocks. The reviewer re-checked the fix commit and
+reported no unresolved finding.
