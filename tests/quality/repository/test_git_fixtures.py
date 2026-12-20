@@ -11,6 +11,8 @@ if TYPE_CHECKING:
 
     import pytest
 
+IDENTITY = ("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid")
+
 
 def test_quality_git_ignores_inherited_git_state(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
@@ -20,7 +22,7 @@ def test_quality_git_ignores_inherited_git_state(
     git(named, "init", "-q", "--initial-branch=named")
     (named / "file.txt").write_text("named\n", encoding="utf-8")
     git(named, "add", "--", "file.txt")
-    git(named, "commit", "-q", "-m", "named")
+    git(named, *IDENTITY, "commit", "-q", "-m", "named")
     named_head = git(named, "rev-parse", "HEAD").stdout
     named_index = git(named, "ls-files", "--stage").stdout
 
@@ -32,7 +34,7 @@ def test_quality_git_ignores_inherited_git_state(
     monkeypatch.setenv("GIT_INDEX_FILE", str(named / ".git" / "index"))
     (fixture / "other.txt").write_text("other\n", encoding="utf-8")
     git(fixture, "add", "--", "other.txt")
-    git(fixture, "commit", "-q", "-m", "fixture")
+    git(fixture, *IDENTITY, "commit", "-q", "-m", "fixture")
 
     assert git(fixture, "rev-parse", "HEAD").stdout != named_head
     assert git(fixture, "ls-files").stdout == b"other.txt\n"

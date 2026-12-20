@@ -36,6 +36,9 @@ def test_native_builders_refuse_an_option_as_the_output_directory(
     with pytest.raises(RuntimeError, match="native builder arguments refused"):
         getattr(nox_configuration, session_name)(session)
 
+    message = session.error.call_args.args[0]
+    assert "output directory" in message
+    assert "--basetemp=<path>" in message
     build.assert_not_called()
     accept.assert_not_called()
     measure.assert_not_called()

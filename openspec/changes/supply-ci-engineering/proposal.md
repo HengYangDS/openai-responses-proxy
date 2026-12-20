@@ -80,10 +80,10 @@ None.
 - `tests/release/publication/fixtures.py`
 - `docs/guides/forge-operations.md`
 - `docs/governance/evidence-policy.md`
-- Tests: `tests/quality/orchestration/test_sessions.py`,
-  `tests/forge/workflows/test_verification.py`,
-  `tests/quality/repository/test_git_fixtures.py` (new),
-  `tests/forge/workflows/test_fixtures.py` (new).
+- Tests: `tests/quality/orchestration/test_native_builder_arguments.py`,
+  `tests/quality/repository/test_git_fixtures.py`,
+  `tests/forge/workflows/test_fixtures.py`,
+  `tests/quality/repository/test_imports.py`.
 - Acceptance: the focused suites, then `mise run quick`, then the Change's full
   proof and hosted CI. This Change states no release, installation or
   runtime-acceptance claim.
