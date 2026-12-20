@@ -155,4 +155,6 @@ answered in code and tests: the test asserts the real names
 (`event=response_failed_compact_recovery_accepted`, `response_failed_compaction_accepted`),
 both retry paths index the backoff by the stage-adjusted count, a tail is processed only when
 `upstream_detail == "eof"`, the quoted value branches match their own quote kind, and the two
-missing tests were added.
+missing tests were added. The reviewer re-checked the fix commit, confirmed all five findings
+resolved with no new issue, and reported the relay, runtime, protocol and serving suites
+passing.
