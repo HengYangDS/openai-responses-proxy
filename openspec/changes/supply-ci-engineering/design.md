@@ -57,7 +57,7 @@ already strips `GIT_*` for the immutable remote proof.
 
 - `isolated_repository_environment(overrides=None)` returns the host
   environment minus every `GIT_*` key, plus `_CONFIG_ISOLATION`, plus optional
-  overrides. `immutable_remote_proof_environment()` is that function plus
+  overrides. `immutable_remote_proof_environment()` is that function with
   `_IMMUTABLE_REMOTE_PROOF`, so the two isolation policies share one source.
 - `tests/quality/fixtures.py::git` uses `isolated_repository_environment()`.
   `tests/quality/repository/test_imports.py` records the quality fixture as a
@@ -79,10 +79,14 @@ already strips `GIT_*` for the immutable remote proof.
 ### D5 — Unacquired hosted job reruns need the owner's agreement (`docs/guides/forge-operations.md`)
 
 - The `## Runners` paragraph keeps the observation (about 15 minutes, the
-  annotation, `macos-latest` capacity) and the distinction between an
-  unacquired job and a verdict. It replaces "repeated on the same condition"
-  with: report the unacquired run to the owner and rerun with
-  `gh run rerun <run> --failed` only after their agreement.
+  annotation, `macos-latest` capacity), the rerun command's effect on
+  cancelled jobs and dependents, and the distinction between an unacquired job
+  and a verdict. It replaces "repeated on the same condition" with: report the
+  unacquired run to the owner and rerun with `gh run rerun <run> --failed`
+  only after their agreement.
+- The session helper `run-admission.sh` reports an unacquired-only failure and
+  exits without rerunning; the owner-agreement rule therefore also holds for
+  the helper that `land.sh` and `publish-github-dev.sh` call.
 - Basis: the 2026-12-17 retrospective recorded five cancellations and the
   correction that a retry waits for the owner's agreement.
 
@@ -97,11 +101,9 @@ already strips `GIT_*` for the immutable remote proof.
 
 ### D7 — Session helper scripts
 
-- `land.sh` (checks `.ethos/release.toml` for a declared GitLab peer and skips
-  the GitLab dev ticket when absent) and `queue-prove.sh` (mode 755) live under
-  the ignored `build/runtime/work/issuer-boundary-design/scripts/`. They were
-  read on 2026-12-21 and already follow the one-peer policy and the executable
-  bit; no tracked file changes.
+- The ignored session helpers `land.sh` and `queue-prove.sh` already skip the
+  GitLab dev ticket when `.ethos/release.toml` declares no gitlab peer and are
+  executable, so no tracked file changes for them.
 
 ## Risks / Trade-offs
 

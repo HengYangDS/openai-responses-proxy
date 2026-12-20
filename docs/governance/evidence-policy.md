@@ -56,15 +56,15 @@ release commit.
 
 Paths below are relative to the active worktree unless a tool selects them.
 
-| Output                                              | Owner and lifetime                                                                                                                         |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Build intermediates and release candidates          | Nox session `tmp/` directories, ignored `build/` and the hosted `.release-assets/` projection; remove when superseded or published         |
-| Raw verification output needed for an open decision | Ignored `build/verification/<source-commit>/`; retain only until that decision is resolved and its required evidence has a durable owner   |
-| Temporary downloads, extraction, and test scratch   | One private directory per operation under `.cache/tmp/` or the tool-owned Nox session `tmp/`; reclaim on success, failure, or interruption |
-| Dependency caches                                   | The package manager's cache; shared only where the tool supports it                                                                        |
-| ETHOS evidence and coordination                     | The current command's native artifact reference; ETHOS owns its Git-common-dir storage and retention                                       |
+| Output                                              | Owner and lifetime                                                                                                                                                      |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Build intermediates and release candidates          | Nox session `tmp/` directories, ignored `build/` and the hosted `.release-assets/` projection; remove when superseded or published                                      |
+| Raw verification output needed for an open decision | Ignored `build/verification/<source-commit>/`; retain only until that decision is resolved and its required evidence has a durable owner                                |
+| Temporary downloads, extraction, and test scratch   | One private directory per operation under `.cache/tmp/` or the tool-owned Nox session `tmp/`; reclaim on success, failure, or interruption                              |
+| Dependency caches                                   | The package manager's cache; shared only where the tool supports it                                                                                                     |
+| ETHOS evidence and coordination                     | The current command's native artifact reference; ETHOS owns its Git-common-dir storage and retention                                                                    |
 | Whole-repository review output                      | Ignored `build/evidence/<review>-<yyyymmdd>/`, one directory per review; a local review record, not current acceptance authority; remove once its findings are answered |
-| Published evidence                                  | The exact source revision's CI artifacts and release assets; local-only work retains required native evidence without depending on a Forge |
+| Published evidence                                  | The exact source revision's CI artifacts and release assets; local-only work retains required native evidence without depending on a Forge                              |
 
 Operating-system temporary storage remains suitable when a tool needs it, but
 not for long-lived handoffs. An operation owns cleanup, including after a

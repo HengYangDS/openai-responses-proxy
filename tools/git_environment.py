@@ -44,6 +44,4 @@ def isolated_repository_environment(
 
 def immutable_remote_proof_environment() -> dict[str, str]:
     """Return a non-interactive Git environment without inherited Git state."""
-    environment = isolated_repository_environment()
-    environment.update(_IMMUTABLE_REMOTE_PROOF)
-    return environment
+    return isolated_repository_environment(_IMMUTABLE_REMOTE_PROOF)

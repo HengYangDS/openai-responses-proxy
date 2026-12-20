@@ -54,6 +54,7 @@ PYTEST_COMMAND = (
     "-c",
     str(python_quality.PYTEST_CONFIG),
 )
+_NATIVE_BUILDER_ARGUMENTS = "native builders accept only an output directory and --basetemp=<path>"
 
 nox.options.default_venv_backend = "uv"
 nox.options.error_on_missing_interpreters = True
@@ -219,7 +220,7 @@ def native_lifecycle(session: nox.Session) -> None:
 def _refuse_option_output_directory(session: nox.Session) -> None:
     """Refuse an option given where the caller must name an output directory."""
     if session.posargs and session.posargs[0].startswith("-"):
-        session.error("native builders accept only an output directory and --basetemp=<path>")
+        session.error(_NATIVE_BUILDER_ARGUMENTS)
 
 
 def _verify_native_candidate(session: nox.Session, *lifecycle_cases: str) -> None:
@@ -227,7 +228,7 @@ def _verify_native_candidate(session: nox.Session, *lifecycle_cases: str) -> Non
     _refuse_option_output_directory(session)
     arguments = session.posargs[1:]
     if arguments and (len(arguments) != 1 or not arguments[0].startswith("--basetemp=")):
-        session.error("native builders accept only an output directory and --basetemp=<path>")
+        session.error(_NATIVE_BUILDER_ARGUMENTS)
     work, bundle, executable = _build_native_candidate(session)
     environment = {
         **_environment(),
