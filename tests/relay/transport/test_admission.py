@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import http.client
 import json
+import socket
 import threading
 import time
 import urllib.request
@@ -137,6 +138,27 @@ class TestProxyTransport(LoopbackTransportFixture):
         deadline = time.monotonic() + 2
         while upstream_transport.resolver_status()["pending"] and time.monotonic() < deadline:
             time.sleep(0.01)
+
+    def test_resolver_status_counts_finished_lookups(self, *, mocker: MockerFixture) -> None:
+        addresses = [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("192.0.2.10", 443))]
+        lookup = mocker.patch.object(
+            upstream_transport.socket,
+            "getaddrinfo",
+            side_effect=[addresses, OSError("no name")],
+        )
+        before = upstream_transport.resolver_status()
+
+        assert (
+            upstream_transport.resolve("resolved.example", 443, time.monotonic() + 2) == addresses
+        )
+        with pytest.raises(OSError, match="no name"):
+            upstream_transport.resolve("failed.example", 443, time.monotonic() + 2)
+
+        after = upstream_transport.resolver_status()
+        assert lookup.call_count == 2
+        assert after["resolved"] == before["resolved"] + 1
+        assert after["failed"] == before["failed"] + 1
+        assert after["pending"] == 0
 
     def test_serve_proxy_releases_upstream_when_proxy_startup_fails(
         self, tmp_path: Path, *, mocker: MockerFixture

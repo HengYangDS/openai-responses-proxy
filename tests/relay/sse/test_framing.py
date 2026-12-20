@@ -202,8 +202,8 @@ class TestSseFraming(InputTransportFixture):
                 DirectResponse(
                     http.client.IncompleteRead(b'data: {"type": "response.incomplete"}')
                 ),
-                "response.incomplete",
-                "incomplete",
+                None,
+                "incomplete_read",
                 object,
             ),
             (

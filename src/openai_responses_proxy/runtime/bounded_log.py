@@ -19,7 +19,7 @@ _LOCK = threading.Lock()
 _SECRET_PATTERNS = (
     re.compile(
         r"(?i)\b(?:authorization|api[_-]?key|bearer)[\"']?\s*[:=]?\s*"
-        r"(?:(?:basic|bearer)\s+)?(?:[\"'][^\"']*[\"']|[^\s,;\"'}]+)"
+        r"(?:(?:basic|bearer)\s+)?(?:\"[^\"]*\"|'[^']*'|[^\s,;\"'}]+)"
     ),
     re.compile(r"\bgAAAA[A-Za-z0-9_-]+"),
 )

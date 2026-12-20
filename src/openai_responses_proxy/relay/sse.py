@@ -220,7 +220,7 @@ def _read_one_stream(
                 if terminal_event is not None or upstream_detail == "projection_failed":
                     buffer.clear()
                     break
-            if buffer and clean_end:
+            if buffer and clean_end and upstream_detail == "eof":
                 terminator = b"\n" if buffer.endswith(b"\n") else b"\n\n"
                 process_event(bytes(buffer) + terminator)
                 buffer.clear()

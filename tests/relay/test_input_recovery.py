@@ -496,7 +496,7 @@ class TestInputRecovery(InputTransportFixture):
         assert json.loads(received[1])["input"] == [assistant, current]
         assert json.loads(received[2])["input"] == [current]
         logs = capsys.readouterr().err
-        assert "response_failed_compaction_recovery_accepted" not in logs
+        assert "event=response_failed_compact_recovery_accepted" not in logs
         assert (
             f"event=input_variant_dialogue_recovery_accepted upstream={origin} "
             f"bytes={len(received[1])}->{len(received[2])} "
@@ -504,5 +504,21 @@ class TestInputRecovery(InputTransportFixture):
         ) in logs
         counters, _classifications = self._status_maps()
         assert counters["response_failed_compaction_attempts"] == 1
-        assert counters.get("response_failed_compaction_recovery_accepted", 0) == 0
+        assert counters.get("response_failed_compaction_accepted", 0) == 0
         assert counters["input_variant_dialogue_recovery_accepted"] == 1
+
+    def test_a_400_invalid_payload_relays_once_without_recovery(self) -> None:
+        invalid = b'{"error":{"type":"invalid_request_error","code":"invalid_payload"}}'
+        body = json.dumps(
+            {"input": [{"type": "message", "role": "user", "content": "current request"}]}
+        ).encode()
+        scripted = [(400, invalid), (200, b'{"id":"unexpected","status":"completed"}')]
+
+        with running_proxy(scripted) as (port, received):
+            with pytest.raises(urllib.error.HTTPError) as raised:
+                request(port, body)
+            with raised.value:
+                assert raised.value.code == 400
+                assert raised.value.read() == invalid
+
+        assert len(received) == 1

@@ -72,6 +72,8 @@ class BoundedLogTests:
             ("api_key='quoted-secret'", "quoted-secret"),
             ('"authorization": "Bearer abc.def"', "abc.def"),
             ("bearer opaque-token", "opaque-token"),
+            ('{"api_key": "it\'s secret"}', "it's secret"),
+            ("api_key='say \"hi\" secret'", 'say "hi" secret'),
         ],
     )
     def test_redaction_covers_scheme_and_quoted_shapes(self, message: str, secret: str) -> None:

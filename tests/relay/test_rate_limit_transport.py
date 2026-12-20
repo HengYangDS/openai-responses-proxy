@@ -187,3 +187,31 @@ class TestRateLimitTransport(InputTransportFixture):
         assert outcome == "terminal"
         assert handler.statuses == [502]
         assert b"upstream_transport_error" in handler.output()
+
+    def test_compaction_stage_keeps_the_retry_backoff_index_at_zero(
+        self, *, mocker: MockerFixture
+    ) -> None:
+        handler = MemoryHandler()
+        exchange = upstream_exchange.Exchange(
+            handler=handler,
+            method="POST",
+            request_id=1,
+            body=b'{"input":"current"}',
+            url="https://upstream.invalid/v1/responses",
+            headers={},
+            attempt_body=b'{"input":"current"}',
+            target=addressing.Target(
+                "https://upstream.invalid/v1", "responses", "https://upstream.invalid/v1/responses"
+            ),
+            response_failed_stages=1,
+        )
+        sleep = mocker.patch.object(upstream_exchange.time, "sleep", return_value=None)
+
+        assert upstream_exchange._transport_error(exchange, OSError("private"), 1) == "retry"
+        error = http_error(503, "unavailable", b'{"error":{"code":"overloaded"}}')
+        assert upstream_exchange._http_error(exchange, error, 1) == "retry"
+
+        assert [item.args for item in sleep.call_args_list] == [
+            (upstream_exchange._BACKOFFS[0],),
+            (upstream_exchange._BACKOFFS[0],),
+        ]
