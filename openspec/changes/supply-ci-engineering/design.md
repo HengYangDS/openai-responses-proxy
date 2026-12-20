@@ -118,3 +118,34 @@ already strips `GIT_*` for the immutable remote proof.
 
 No state, release or service is migrated. Each edit is independent and
 reversible by reverting its file.
+
+## Review outcome
+
+Independent review of `793cf90b..8d35a24` (fresh read-only reviewer on a `/tmp`
+checkout) returned no Critical finding, two Important findings and six Minor
+findings. All eight are answered in `8d35a24`:
+
+- **Important — the evidence-policy table failed Prettier.** The table was
+  re-padded with the repository Prettier configuration; the new row content is
+  unchanged.
+- **Important — the new Git fixture test relied on host identity detection.**
+  Both `git commit` calls pass an explicit fixture `user.name` and
+  `user.email`.
+- **Minor — the builder error text was not asserted.** The test now checks the
+  message names the output directory and `--basetemp=<path>`.
+- **Minor — the builder error string was duplicated.** One module constant
+  `_NATIVE_BUILDER_ARGUMENTS` supplies both checks.
+- **Minor — the `overrides` parameter was unused.** `immutable_remote_proof_environment()`
+  now passes `_IMMUTABLE_REMOTE_PROOF` to `isolated_repository_environment()`.
+- **Minor — the rerun clause was dropped.** The Forge guide keeps the statement
+  that the rerun also reruns cancelled jobs and their dependents and that
+  `Admission` is read again.
+- **Minor — the new import contract loop repeated negative assertions.** The
+  new consumer check asserts only the positive import; the immutable-proof
+  environment behavior is covered by the existing publication Git test.
+- **Minor — the OpenSpec artifacts disagreed with the diff.** The proposal
+  Impact list and the design D3, D5 and D7 text were corrected.
+
+One scope observation stays outside this Change: other Git subprocess callers
+of `isolated_config_environment` still inherit `GIT_*`; they are recorded in
+the 2026-12-17 plan's follow-up ledger.
