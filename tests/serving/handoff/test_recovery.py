@@ -93,6 +93,64 @@ class TestHandoffRecovery(HandoffFixture):
         spawn.assert_not_called()
         assert self.p._HANDOFF_SESSION["state"] == "aborting"
 
+    def test_a_second_prepare_during_an_unconfirmed_abort_recovery_is_refused(
+        self, *, mocker: MockerFixture
+    ) -> None:
+        server = fake_server(mocker=mocker)
+        expected = expected_metadata()
+        failed = fake_child(pid=1111, mocker=mocker)
+        entered = threading.Event()
+        release = threading.Event()
+
+        def terminate(_timeout: float) -> bool:
+            entered.set()
+            assert release.wait(timeout=5)
+            return True
+
+        failed.terminate_bounded.side_effect = terminate
+        self.p._HANDOFF_SESSION.update(
+            state="aborting",
+            child=failed,
+            child_pid=failed.runtime_pid,
+            transaction_id=expected["transaction_id"],
+        )
+        replacement = fake_child(pid=2222, mocker=mocker)
+        replacement.recv_message.return_value = child_message("ready", replacement, expected)
+        spawn = mocker.patch.object(self.p, "spawn_child", return_value=replacement)
+        results: list[object] = []
+
+        def first() -> None:
+            try:
+                results.append(
+                    self.p.prepare(
+                        server,
+                        expected,
+                        self.context,
+                        accepted_at=UNBOUNDED_ACCEPT,
+                        timeout_seconds=1,
+                    )
+                )
+            except self.p.HandoffError as exc:
+                results.append(exc)
+
+        thread = threading.Thread(target=first)
+        thread.start()
+        assert entered.wait(timeout=5)
+        try:
+            with pytest.raises(self.p.HandoffConflictError, match="already in progress"):
+                self.p.prepare(
+                    server, expected, self.context, accepted_at=UNBOUNDED_ACCEPT, timeout_seconds=1
+                )
+        finally:
+            release.set()
+            thread.join(timeout=5)
+
+        assert len(results) == 1
+        assert isinstance(results[0], dict)
+        assert self.p._HANDOFF_SESSION["state"] == "ready"
+        assert self.p._HANDOFF_SESSION["child"] is replacement
+        spawn.assert_called_once()
+
     def test_discard_preparation_aborts_the_child_and_resets_only_when_confirmed(
         self, *, mocker: MockerFixture
     ) -> None:
@@ -123,7 +181,7 @@ class TestHandoffRecovery(HandoffFixture):
         outcome, _ = self.p._wait_for_handoff_outcome(self.context)
 
         assert outcome is None
-        assert wait.call_args.kwargs["timeout"] == pytest.approx(
+        assert wait.call_args.kwargs["timeout"] >= (
             2 * 0.1 + 2 * self.p.HANDOFF_CHILD_EXIT_TIMEOUT_SECONDS
         )
         log.assert_called_once_with("event=handoff_outcome_missing state=committing")

@@ -158,9 +158,9 @@ class Handler(BaseHTTPRequestHandler):
 
     @override
     def parse_request(self) -> bool:
-        """Clear the idle timeout once the request line is read, then count the request."""
-        self.connection.settimeout(None)
+        """Clear the idle timeout once the headers are read, then count the request."""
         parsed = super().parse_request()
+        self.connection.settimeout(None)
         if parsed:
             self._handler_counted = True
             admission.begin_handler()

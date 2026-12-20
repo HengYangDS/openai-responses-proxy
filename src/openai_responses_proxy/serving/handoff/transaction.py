@@ -57,6 +57,7 @@ class PreparedHandoff(TypedDict):
 
 HANDOFF_READY_TIMEOUT_SECONDS = 30.0
 HANDOFF_DEFAULT_LEASE_SECONDS = 30.0
+HANDOFF_OUTCOME_WAIT_MARGIN_SECONDS = 1.0
 SELECTED_GENERATION_HANDOFF_CAPABILITY = "selected-generation-handoff"
 ADMISSION_PRESERVING_HANDOFF_CAPABILITY = "admission-preserving-handoff"
 
@@ -216,22 +217,43 @@ def _expect_child_phase(
         raise HandoffError(f"handoff child {phase.upper()} identity mismatch")
 
 
+def _reset_after_abort() -> None:
+    with _HANDOFF_LOCK:
+        _HANDOFF_SESSION["state"] = "idle"
+        _HANDOFF_SESSION.update(transaction_id=None, child_pid=None, recovering=False)
+        _HANDOFF_SESSION.pop("child", None)
+
+
+def _recover_claimed(child: HandoffChild) -> None:
+    """Abort a child whose recovery this caller claimed; reset only when confirmed."""
+    try:
+        abort(child)
+    except BaseException:
+        with _HANDOFF_LOCK:
+            _HANDOFF_SESSION["recovering"] = False
+        raise
+    _reset_after_abort()
+
+
 def discard_preparation(child: HandoffChild | None) -> None:
     """Release preparation state only after confirming an owned child has exited.
 
-    An unconfirmed stop keeps ``state="aborting"`` and the child handle in the session so
-    the next handoff request can retry the stop; the ``HandoffError`` propagates.
+    One caller at a time claims the recovery under the lock; a concurrent caller is refused
+    as a conflict instead of resetting the session another caller now owns. An unconfirmed
+    stop keeps ``state="aborting"`` and the child handle in the session, releases the claim
+    so a later request can retry, and propagates the ``HandoffError``.
     """
     if child is not None:
         with _HANDOFF_LOCK:
+            if _HANDOFF_SESSION.get("recovering"):
+                raise HandoffConflictError("handoff is already in progress")
+            _HANDOFF_SESSION["recovering"] = True
             _HANDOFF_SESSION["child"] = child
             with contextlib.suppress(HandoffError):
                 _HANDOFF_SESSION["child_pid"] = child.runtime_pid
-        abort(child)
-    with _HANDOFF_LOCK:
-        _HANDOFF_SESSION["state"] = "idle"
-        _HANDOFF_SESSION.update(transaction_id=None, child_pid=None)
-        _HANDOFF_SESSION.pop("child", None)
+        _recover_claimed(child)
+        return
+    _reset_after_abort()
 
 
 def _ignore_failure(action: Callable[[], object]) -> None:
@@ -308,18 +330,24 @@ def prepare(
         # rest between the two.
         _require_begin_in_time(accepted_at, timeout_seconds)
         state = str(_HANDOFF_SESSION.get("state", "idle"))
+        if state == "finalized" and _HANDOFF_SESSION.get("outcome") is None:
+            # A listener created by a handoff reports its creating session until it begins
+            # its own; only the retiring parent's finalized outcome refuses a new handoff.
+            reset_session_to_idle()
+            state = "idle"
         pending: HandoffChild | None = None
         if state == "aborting":
             child = _HANDOFF_SESSION.get("child")
-            if child is None:
+            if child is None or _HANDOFF_SESSION.get("recovering"):
                 raise HandoffConflictError("handoff is already in progress")
             pending = cast("HandoffChild", child)
+            _HANDOFF_SESSION["recovering"] = True
         elif state != "idle" or _HANDOFF_SESSION.get("outcome") == "finalized":
             raise HandoffConflictError("handoff is already in progress")
         if pending is None:
             _begin_preparing(expected, timeout_seconds, lease_seconds)
     if pending is not None:
-        discard_preparation(pending)
+        _recover_claimed(pending)
         with _HANDOFF_LOCK:
             _require_begin_in_time(accepted_at, timeout_seconds)
             if _HANDOFF_SESSION.get("state") != "idle":
@@ -433,7 +461,11 @@ def _wait_for_handoff_outcome(context: Context) -> tuple[object, object]:
         and isinstance(outcome_ready, threading.Event)
         and not outcome_ready.is_set()
     ):
-        outcome_ready.wait(timeout=2 * timeout + 2 * HANDOFF_CHILD_EXIT_TIMEOUT_SECONDS)
+        outcome_ready.wait(
+            timeout=2 * timeout
+            + 2 * HANDOFF_CHILD_EXIT_TIMEOUT_SECONDS
+            + HANDOFF_OUTCOME_WAIT_MARGIN_SECONDS
+        )
     with _HANDOFF_LOCK:
         outcome = _HANDOFF_SESSION.get("outcome")
         deadline = _HANDOFF_SESSION.get("drain_deadline")
