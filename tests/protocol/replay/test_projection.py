@@ -268,6 +268,21 @@ def test_replay_projection_returns_structured_metrics() -> None:
     assert "private" not in result.diagnostic()
 
 
+def test_projection_result_reports_whether_the_original_carried_prompt_cache_key() -> None:
+    items = [{"type": "message", "role": "user", "content": "hello"}]
+    with_key = rewrite.sanitize_responses_body(
+        json.dumps({"input": items, "prompt_cache_key": "stale-key"}).encode()
+    )
+    without_key = rewrite.sanitize_responses_body(
+        json.dumps({"input": items, "store": False}).encode()
+    )
+
+    assert with_key.status == "projected"
+    assert with_key.prompt_cache_key_removed is True
+    assert without_key.status == "clean"
+    assert without_key.prompt_cache_key_removed is False
+
+
 class DegradedAgentProjectionContracts:
     _HEADER = '{"type":"agent_message","author":"/root","recipient":"/root/reviewer"}'
     _MARKER = "[opaque provider content omitted: not portable across providers]"

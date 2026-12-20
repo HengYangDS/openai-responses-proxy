@@ -107,6 +107,7 @@ def compact_request(
     budget: int,
     *,
     input_dependencies: item_policy.InputDependencies | None = None,
+    prompt_cache_key_removed: bool | None = None,
 ) -> Recovery:
     """Remove old input while retaining current instructions and tool dependencies."""
     bounded_budget = _budget(raw, budget)
@@ -116,11 +117,12 @@ def compact_request(
         return None, None
     payload, input_items, turn = request
     dependencies = portable.input_dependencies if input_dependencies is None else input_dependencies
-    try:
-        original: object = json.loads(raw)
-    except TypeError, ValueError, RecursionError:
-        original = None
-    prompt_cache_key_removed = isinstance(original, dict) and "prompt_cache_key" in original
+    if prompt_cache_key_removed is None:
+        try:
+            original: object = json.loads(raw)
+        except TypeError, ValueError, RecursionError:
+            original = None
+        prompt_cache_key_removed = isinstance(original, dict) and "prompt_cache_key" in original
 
     smallest = None
     for start in range(1, turn.latest_user + 1):
@@ -130,6 +132,8 @@ def compact_request(
             if index >= start or index in turn.retained or index in dependencies.required
         ]
         if not dependencies.allows(set(indices)):
+            continue
+        if len(indices) >= len(input_items):
             continue
         retained = [input_items[index] for index in indices]
         candidate = dict(payload)
@@ -167,13 +171,17 @@ def recover_dialogue(
     budget: int,
     *,
     input_dependencies: item_policy.InputDependencies | None = None,
+    prompt_cache_key_removed: bool | None = None,
 ) -> Recovery:
     """Apply the shared current-turn recovery within the execution-failure budget."""
     bounded_budget = _budget(raw, budget)
     if bounded_budget is None:
         return None, None
     recovery, metrics = input_recovery.build_recovery(
-        raw, bounded_budget, input_dependencies=input_dependencies
+        raw,
+        bounded_budget,
+        input_dependencies=input_dependencies,
+        prompt_cache_key_removed=prompt_cache_key_removed,
     )
     if recovery is None or metrics is None:
         return None, None

@@ -119,6 +119,7 @@ class Exchange:
     input_dependencies: item_policy.InputDependencies = field(
         default_factory=item_policy.InputDependencies
     )
+    prompt_cache_key_removed: bool = False
     deadline: float = field(default_factory=lambda: time.monotonic() + UPSTREAM_TIMEOUT)
 
     def upstream(
@@ -263,6 +264,7 @@ def _recover_input_variant(exchange: Exchange) -> bool:
         exchange.attempt_body,
         RESPONSE_FAILED_COMPACTION_BUDGET,
         input_dependencies=exchange.input_dependencies,
+        prompt_cache_key_removed=exchange.prompt_cache_key_removed,
     )
     if recovery is None or metrics is None:
         return False
@@ -289,6 +291,7 @@ def _recover_response_failed(exchange: Exchange, status_code: int, disposition: 
             exchange.attempt_body,
             RESPONSE_FAILED_COMPACTION_BUDGET,
             input_dependencies=exchange.input_dependencies,
+            prompt_cache_key_removed=exchange.prompt_cache_key_removed,
         )
         if compact is not None and metrics is not None:
             telemetry.record_counter("response_failed_compaction_attempts")
@@ -315,6 +318,7 @@ def _recover_response_failed(exchange: Exchange, status_code: int, disposition: 
         exchange.attempt_body,
         RESPONSE_FAILED_COMPACTION_BUDGET,
         input_dependencies=exchange.input_dependencies,
+        prompt_cache_key_removed=exchange.prompt_cache_key_removed,
     )
     if recovery is None or metrics is None:
         return False
@@ -339,6 +343,7 @@ def _recover_capacity(exchange: Exchange) -> bool:
         exchange.attempt_body,
         RESPONSE_FAILED_COMPACTION_BUDGET,
         input_dependencies=exchange.input_dependencies,
+        prompt_cache_key_removed=exchange.prompt_cache_key_removed,
     )
     if compact is None or metrics is None:
         exchange.log("input_capacity_recovery_declined", "reason=required_input_retained ")
@@ -410,9 +415,8 @@ def _http_error(exchange: Exchange, error: urllib.error.HTTPError, attempt: int)
         return "terminal"
     finally:
         error.close()
-    portable = execution_recovery.retry_disposition(status_code, payload)
+    disposition = execution_recovery.retry_disposition(status_code, payload)
     rate_limited = status_code == HTTPStatus.TOO_MANY_REQUESTS
-    disposition = portable
     exact = input_recovery.is_exact_validation_error(status_code, payload)
     classification = telemetry.classify_upstream_failure(
         status_code, payload, disposition, exact=exact
@@ -438,7 +442,7 @@ def _http_error(exchange: Exchange, error: urllib.error.HTTPError, attempt: int)
         exchange.log("input_capacity_recovery_rejected", f"upstream_status={status_code} ")
         downstream.relay_error(exchange.handler, status_code, headers, payload)
         return "terminal"
-    if portable == "capacity":
+    if disposition == "capacity":
         if _recover_capacity(exchange):
             return "retry"
         telemetry.record_failure("input_capacity_recovery_declined")
@@ -452,7 +456,7 @@ def _http_error(exchange: Exchange, error: urllib.error.HTTPError, attempt: int)
         return "retry"
     if _recover_response_failed(exchange, status_code, disposition):
         return "retry"
-    if status_code == HTTPStatus.BAD_REQUEST and portable == "full":
+    if status_code == HTTPStatus.BAD_REQUEST and disposition == "full":
         _exhaust_response_failed(exchange)
         return "terminal"
     retry_ceiling = 1 if disposition == "once" else _MAX_ATTEMPTS - 1

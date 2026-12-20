@@ -314,6 +314,7 @@ def relay(handler: BaseHTTPRequestHandler, method: str) -> None:
         body,
         target,
         input_dependencies=projection.input_dependencies,
+        prompt_cache_key_removed=projection.prompt_cache_key_removed,
     )
     exchange.log("responses_admitted", f"active={admission.admit_response()} ")
     try:

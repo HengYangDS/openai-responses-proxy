@@ -402,6 +402,8 @@ class TestProxyTransport(LoopbackTransportFixture):
 
         assert received[0] == rewrite.sanitize_responses_body(body).body
         assert len(received) == 3
+        assert re.search(r"event=response_failed_compact_recovery .*cache_key_removed=True", logs)
+        assert re.search(r"event=response_failed_dialogue_recovery .*cache_key_removed=True", logs)
         recovery = json.loads(received[2])
         assert "prompt_cache_key" not in recovery
         assert recovery["input"] == [

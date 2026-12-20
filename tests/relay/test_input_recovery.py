@@ -237,6 +237,7 @@ class TestInputRecovery(InputTransportFixture):
             f"bytes={len(received[0])}->{len(recovery)} "
             "retained_messages=2 dropped_input_items=1 "
         ) in logs
+        assert re.search(r"event=input_variant_dialogue_recovery .*cache_key_removed=True", logs)
         recovered = json.loads(recovery)
         assert recovered["store"] is False
         assert recovered["instructions"] == "top-level-current-policy"

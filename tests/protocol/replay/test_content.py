@@ -320,6 +320,8 @@ class ProviderPortableRequestEdgeTests:
             ),
             ([{"type": "input_text", "text": "", "extra": True}], False),
             ([{"type": "input_text"}], False),
+            ([1], False),
+            ([None], False),
         ],
     )
     def test_empty_text_content_requires_only_valid_empty_text_blocks(
