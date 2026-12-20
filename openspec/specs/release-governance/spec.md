@@ -675,6 +675,15 @@ published have passed.
 - **WHEN** a Forge's CI runs for every ref the landing published have passed
 - **THEN** the landing SHALL be counted complete on that Forge, whatever the other Forge's state.
 
+#### Scenario: A hosted job was never acquired
+
+- **WHEN** a hosted job failed or was cancelled because no runner acquired it
+- **AND** every other failed or cancelled job of that attempt is the same
+- **THEN** the guide treats the cancellation as an infrastructure fact rather
+  than a verdict on the change
+- **AND** the run is reported to the owner and rerun only after the owner's
+  agreement.
+
 ### Requirement: Every declared peer carries one complete signed bundle
 
 Each declared publication peer SHALL publish and re-download the one complete

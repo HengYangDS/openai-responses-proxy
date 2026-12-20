@@ -27,6 +27,13 @@ bounded result rather than an independent carrier.
 - **THEN** it is retained by OpenSpec archive, decision record, Changelog, or Git history
 - **AND** it never becomes current acceptance authority.
 
+#### Scenario: A whole-repository review is kept
+
+- **WHEN** a whole-repository review writes its output
+- **THEN** the output lives under ignored `build/evidence/<review>-<yyyymmdd>/`,
+  one directory per review
+- **AND** it is a local review record, not current acceptance authority.
+
 ### Requirement: Forge comparison has one semantic owner
 
 Cross-Forge source and release comparison SHALL remain a transient publication
