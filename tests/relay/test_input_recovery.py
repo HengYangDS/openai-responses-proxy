@@ -39,7 +39,10 @@ def _await_released_log(timeout: float = 5.0) -> str:
     path = Path(operational_log.LOG_PATH)
     deadline = time.monotonic() + timeout
     while True:
-        logs = path.read_text(encoding="utf-8")
+        try:
+            logs = path.read_text(encoding="utf-8")
+        except FileNotFoundError:
+            logs = ""
         if "event=responses_released" in logs:
             return logs
         if time.monotonic() >= deadline:
