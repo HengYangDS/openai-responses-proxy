@@ -1,0 +1,118 @@
+# Design
+
+## Context
+
+The release, release-asset and performance Nox sessions build a native candidate
+and read the caller's first positional argument as the output directory
+(`noxfile.py::_verify_native_candidate`, `performance`,
+`tools/release/construction.py::pack`). `_verify_native_candidate` already
+restricts `posargs[1:]` to one optional `--basetemp=<path>` but never checks
+`posargs[0]`, so a pytest option given first is taken as a path and the
+acceptance run proceeds without it.
+
+Repository fixtures share process state. `tests/forge/workflows/fixtures.py`
+defines `WorkflowLoader(yaml.SafeLoader)` with no attribute of its own and
+writes into `WorkflowLoader.yaml_implicit_resolvers`, which resolves to the
+base class dictionary. `tests/quality/fixtures.py::git` runs `git -C <temp>`
+with `isolated_config_environment()`, which sets only
+`GIT_CONFIG_GLOBAL`/`GIT_CONFIG_NOSYSTEM` and keeps inherited `GIT_DIR`,
+`GIT_WORK_TREE` and `GIT_INDEX_FILE`; Git lets those variables override `-C`.
+`tools/git_environment.py` is the one owner of Git subprocess environments and
+already strips `GIT_*` for the immutable remote proof.
+
+## Goals / Non-Goals
+
+- Goal: a native builder never mistakes an option for its output directory; a
+  fixture's YAML or Git isolation never leaks into the process or the host's
+  named repository; dead fixture code is removed; the Forge guide and evidence
+  policy state the recorded rules.
+- Non-goal: changing the Nox session names, the accepted argument set beyond
+  refusing an option-like first argument, the product code, the publication
+  evaluator, or the untracked session helper scripts.
+
+## Decisions
+
+### D1 — Native builder sessions refuse an option-like output directory (`noxfile.py`)
+
+- One module-level helper checks `session.posargs` and calls `session.error`
+  with the accepted form when the first positional argument starts with `-`.
+  `_verify_native_candidate` and `performance` both call it before
+  `_build_native_candidate`, so no build starts and no directory is created.
+- The existing check on `posargs[1:]` stays in `_verify_native_candidate`; the
+  accepted set is unchanged: one output directory and one optional
+  `--basetemp=<path>`.
+- The same defect class in `performance` is fixed in the same Change because
+  the rule requires correcting every instance of its kind, not only the one
+  the scan named.
+
+### D2 — Workflow loader owns its resolver mapping (`tests/forge/workflows/fixtures.py`)
+
+- `WorkflowLoader.yaml_implicit_resolvers` is assigned a new dict built from
+  `yaml.SafeLoader.yaml_implicit_resolvers` with the bool resolvers removed.
+  `yaml.SafeLoader` and later `yaml.safe_load` calls keep boolean parsing.
+- Test: after `_load_yaml` reads a workflow, `yaml.safe_load("flag: true")`
+  returns `True`.
+
+### D3 — One Git environment without inherited state (`tools/git_environment.py`)
+
+- `isolated_repository_environment(overrides=None)` returns the host
+  environment minus every `GIT_*` key, plus `_CONFIG_ISOLATION`, plus optional
+  overrides. `immutable_remote_proof_environment()` is that function plus
+  `_IMMUTABLE_REMOTE_PROOF`, so the two isolation policies share one source.
+- `tests/quality/fixtures.py::git` uses `isolated_repository_environment()`.
+  `tests/quality/repository/test_imports.py` records the quality fixture as a
+  consumer of that function in the same contract that already names the
+  isolated-config and immutable-proof consumers.
+- Test: with `GIT_DIR`, `GIT_WORK_TREE` and `GIT_INDEX_FILE` set to another
+  repository and its index, `git(tmp_repo, "commit", ...)` commits in the
+  temporary repository and leaves the named repository and index unchanged.
+
+### D4 — Dead fixture code is removed
+
+- `tests/quality/fixtures.py::load` and its `importlib.util`, `sys` and
+  `ModuleType` imports are deleted; no caller exists.
+- `tests/release/publication/fixtures.py` drops the `if "items" in forge`
+  branch; `tools/release/publication/verification.py::_evaluation_evidence`
+  reads only `repository`, `assets`, `ci` and `release`, and the existing
+  deep-freeze test still passes.
+
+### D5 — Unacquired hosted job reruns need the owner's agreement (`docs/guides/forge-operations.md`)
+
+- The `## Runners` paragraph keeps the observation (about 15 minutes, the
+  annotation, `macos-latest` capacity) and the distinction between an
+  unacquired job and a verdict. It replaces "repeated on the same condition"
+  with: report the unacquired run to the owner and rerun with
+  `gh run rerun <run> --failed` only after their agreement.
+- Basis: the 2026-12-17 retrospective recorded five cancellations and the
+  correction that a retry waits for the owner's agreement.
+
+### D6 — Whole-repository review output has one owner (`docs/governance/evidence-policy.md`)
+
+- The `## Storage and retention` table gains one row: whole-repository review
+  output lives in ignored `build/evidence/<review>-<yyyymmdd>/`, one directory
+  per review; it is a local review record, not current acceptance authority,
+  and is removed once its findings are answered.
+- Existing examples: `build/evidence/ocr-scan-20261217/` and
+  `build/evidence/retrospective-20261217/`.
+
+### D7 — Session helper scripts
+
+- `land.sh` (checks `.ethos/release.toml` for a declared GitLab peer and skips
+  the GitLab dev ticket when absent) and `queue-prove.sh` (mode 755) live under
+  the ignored `build/runtime/work/issuer-boundary-design/scripts/`. They were
+  read on 2026-12-21 and already follow the one-peer policy and the executable
+  bit; no tracked file changes.
+
+## Risks / Trade-offs
+
+- Refusing an option-like first argument changes the failure from a silently
+  wrong acceptance run to an immediate session error; any caller that passed
+  an option first was already misusing the session.
+- Stripping `GIT_*` from fixture Git could affect a test that deliberately set
+  one; the quality inventory and orchestration tests exercise the fixture with
+  no such variable and are rerun after the change.
+
+## Migration Plan
+
+No state, release or service is migrated. Each edit is independent and
+reversible by reverting its file.
