@@ -64,6 +64,8 @@ projection owns what portable message, tool-output and ciphertext content is acc
   drops no input item is not a recovery, however small the re-serialization is.
 - Keep `len(recovery) > budget or len(recovery) >= len(raw)` as the size bound. Declining before
   serialization also avoids calling `dependencies.retain` for a declined recovery.
+- Two existing current-turn tests asserted an accepted recovery that dropped no input item; they
+  now include a dropped item, and a declined case covers the no-drop boundary.
 
 ## Risks / Trade-offs
 

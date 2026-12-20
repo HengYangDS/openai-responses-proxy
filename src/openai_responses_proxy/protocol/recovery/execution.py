@@ -116,6 +116,11 @@ def compact_request(
         return None, None
     payload, input_items, turn = request
     dependencies = portable.input_dependencies if input_dependencies is None else input_dependencies
+    try:
+        original: object = json.loads(raw)
+    except TypeError, ValueError, RecursionError:
+        original = None
+    prompt_cache_key_removed = isinstance(original, dict) and "prompt_cache_key" in original
 
     smallest = None
     for start in range(1, turn.latest_user + 1):
@@ -129,9 +134,10 @@ def compact_request(
         retained = [input_items[index] for index in indices]
         candidate = dict(payload)
         candidate["input"] = retained
-        candidate["store"] = False
-        candidate.pop("prompt_cache_key", None)
-        compact = json.dumps(candidate, separators=(",", ":")).encode("utf-8")
+        try:
+            compact = json.dumps(candidate, ensure_ascii=False, separators=(",", ":")).encode()
+        except TypeError, ValueError, RecursionError, UnicodeError:
+            continue
         compact = sanitize_responses_body(compact).body
         if compact is None:
             continue
@@ -141,7 +147,7 @@ def compact_request(
             "compact_bytes": len(compact),
             "removed_inputs": len(input_items) - len(retained),
             "retained_inputs": len(retained),
-            "prompt_cache_key_removed": "prompt_cache_key" in payload,
+            "prompt_cache_key_removed": prompt_cache_key_removed,
         }
         if len(compact) <= bounded_budget:
             dependencies.retain(indices)

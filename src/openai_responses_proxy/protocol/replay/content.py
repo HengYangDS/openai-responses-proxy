@@ -74,6 +74,25 @@ def _text_block_value(typed: JsonObject, block_type: object) -> str:
     return text
 
 
+def is_empty_text_content(value: object) -> bool:
+    """Return whether content is a non-empty list of valid empty text blocks."""
+    if not isinstance(value, list) or not value:
+        return False
+    for block in value:
+        if not isinstance(block, dict):
+            return False
+        typed = cast("JsonObject", block)
+        block_type = typed.get("type")
+        if block_type not in ("input_text", "output_text"):
+            return False
+        try:
+            if _text_block_value(typed, block_type) != "":
+                return False
+        except ProjectionRejectedError:
+            return False
+    return True
+
+
 def project_input_content(
     value: object,
     *,
@@ -99,7 +118,7 @@ def project_input_content(
     blocks = cast("list[object]", value)
 
     projected: list[JsonObject] = []
-    changed = False
+    changed = bool(root_ciphertext)
     encrypted = root_ciphertext
     local_images = 0
     for block in blocks:
@@ -137,15 +156,13 @@ def project_input_content(
             reject("unknown_content_type")
 
     markers = 0
-    only_empty_text = projected and all(
-        block.get("type") == "input_text" and block.get("text") == "" for block in projected
-    )
+    only_empty_text = is_empty_text_content(projected)
     if encrypted and encrypted_marker and (not projected or only_empty_text):
         projected.clear()
         projected.append({"type": "input_text", "text": OPAQUE_CONTENT_MARKER})
         markers = 1
         changed = True
-    if not projected:
+    if not projected or (only_empty_text and not markers):
         reject("empty_portable_content")
     return projected, changed, encrypted, markers, local_images
 
@@ -162,7 +179,7 @@ def project_assistant_text(
             if root_ciphertext and encrypted_marker:
                 text = value if value.endswith("\n") else value + "\n"
                 return text + OPAQUE_CONTENT_MARKER, True, root_ciphertext, 1
-            return value, False, root_ciphertext, 0
+            return value, bool(root_ciphertext), root_ciphertext, 0
         if root_ciphertext and encrypted_marker:
             return OPAQUE_CONTENT_MARKER, True, root_ciphertext, 1
         reject("empty_text_content")

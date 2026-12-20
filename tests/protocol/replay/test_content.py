@@ -302,3 +302,72 @@ class ProviderPortableRequestEdgeTests:
         assert obj["input"][1]["output"] == [
             {"type": "input_image", "image_url": "https://example.test/valid.png"}
         ]
+
+    @pytest.mark.parametrize(
+        ("value", "expected"),
+        [
+            ([{"type": "input_text", "text": ""}], True),
+            ([{"type": "output_text", "text": ""}, {"type": "input_text", "text": ""}], True),
+            ([], False),
+            ("", False),
+            ([{"type": "input_text", "text": "visible"}], False),
+            (
+                [
+                    {"type": "input_text", "text": ""},
+                    {"type": "input_image", "image_url": "https://example.test/image.png"},
+                ],
+                False,
+            ),
+            ([{"type": "input_text", "text": "", "extra": True}], False),
+            ([{"type": "input_text"}], False),
+        ],
+    )
+    def test_empty_text_content_requires_only_valid_empty_text_blocks(
+        self, value: object, *, expected: bool
+    ) -> None:
+        assert portable_content.is_empty_text_content(value) is expected
+
+    @pytest.mark.parametrize("role", ["system", "developer", "user"])
+    def test_rejects_a_message_of_only_empty_text_blocks(self, role: str) -> None:
+        projection = rewrite.sanitize_responses_body(
+            _body(
+                {
+                    "input": [
+                        {
+                            "type": "message",
+                            "role": role,
+                            "content": [{"type": "input_text", "text": ""}],
+                        }
+                    ]
+                }
+            )
+        )
+
+        assert projection.body is None
+        assert projection.diagnostic() == "rejected empty_portable_content"
+
+    def test_root_ciphertext_replaces_only_empty_text_content(self) -> None:
+        projected = portable_content.project_input_content(
+            [{"type": "input_text", "text": ""}],
+            allow_images=True,
+            encrypted_marker=True,
+            root_ciphertext=1,
+        )
+
+        assert projected == (
+            [{"type": "input_text", "text": portable_content.OPAQUE_CONTENT_MARKER}],
+            True,
+            1,
+            1,
+            0,
+        )
+
+    def test_root_ciphertext_marks_content_changed_on_both_paths(self) -> None:
+        blocks = [{"type": "input_text", "text": "visible"}]
+
+        assert portable_content.project_input_content(
+            blocks, allow_images=True, encrypted_marker=False, root_ciphertext=1
+        ) == (blocks, True, 1, 0, 0)
+        assert portable_content.project_assistant_text(
+            "visible", encrypted_marker=False, root_ciphertext=1
+        ) == ("visible", True, 1, 0)
