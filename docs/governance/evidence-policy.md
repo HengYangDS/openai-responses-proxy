@@ -63,6 +63,7 @@ Paths below are relative to the active worktree unless a tool selects them.
 | Temporary downloads, extraction, and test scratch   | One private directory per operation under `.cache/tmp/` or the tool-owned Nox session `tmp/`; reclaim on success, failure, or interruption |
 | Dependency caches                                   | The package manager's cache; shared only where the tool supports it                                                                        |
 | ETHOS evidence and coordination                     | The current command's native artifact reference; ETHOS owns its Git-common-dir storage and retention                                       |
+| Whole-repository review output                      | Ignored `build/evidence/<review>-<yyyymmdd>/`, one directory per review; a local review record, not current acceptance authority; remove once its findings are answered |
 | Published evidence                                  | The exact source revision's CI artifacts and release assets; local-only work retains required native evidence without depending on a Forge |
 
 Operating-system temporary storage remains suitable when a tool needs it, but
