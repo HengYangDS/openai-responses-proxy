@@ -88,7 +88,8 @@ handoff identity. Logs pass through `relay/operational_log.py` into
   that matches no request-changing recovery relays terminal after one attempt.
 - `_transport_error` compares the stage-adjusted count `attempt - exchange.response_failed_stages`
   with `_MAX_ATTEMPTS - 1`, mirroring `_http_error`; the retry line names
-  `attempt=<used+1>/<ceiling>`.
+  `attempt=<used+1>/<ceiling>`. Both retry paths index `_BACKOFFS` by that same stage-adjusted
+  count.
 - `accepted_recovery` returns without recording when `used_input_variant_dialogue` is set: the
   input-variant acceptance is recorded once by `input_variant_accepted` when the client
   receives the response, so a compaction stage that ran earlier is not credited as accepted.
@@ -107,8 +108,9 @@ handoff identity. Logs pass through `relay/operational_log.py` into
 ### D10 — Log redaction, file opening and dead path fallback (`runtime/bounded_log.py`, `relay/operational_log.py`)
 
 - The credential pattern accepts an optional closing quote after the key, an optional opening
-  quote before the value, an optional `Basic` or `Bearer` scheme word, and a quoted value with
-  spaces, in addition to the existing unquoted forms.
+  quote before the value, an optional `Basic` or `Bearer` scheme word, and a value quoted with
+  matching `"..."` or `'...'` containing spaces or the other quote kind, in addition to the
+  existing unquoted forms.
 - `append` opens the log with `os.open(path, O_WRONLY | O_CREAT | O_APPEND | O_NOFOLLOW, 0o600)`
   (using `getattr(os, "O_NOFOLLOW", 0)` where the platform lacks it, as `owned_files` does),
   tightens the opened descriptor with `os.fchmod(fd, 0o600)`, and wraps it with `os.fdopen`.
@@ -143,4 +145,14 @@ handoff identity. Logs pass through `relay/operational_log.py` into
 
 ## Review outcome
 
-Pending.
+An independent reviewer, given the change commit and a separate checkout, requested changes:
+the D8 regression test asserted log and counter names that do not exist, so it could not catch
+a regression; both retry paths still indexed `_BACKOFFS` by the raw attempt; an
+`IncompleteRead` partial tail was processed on the following clean EOF; the redaction pattern
+stopped at the other quote kind inside a quoted value; and the resolver `resolved`/`failed`
+counters and the relay-level 400 `invalid_payload` single attempt had no focused test. All are
+answered in code and tests: the test asserts the real names
+(`event=response_failed_compact_recovery_accepted`, `response_failed_compaction_accepted`),
+both retry paths index the backoff by the stage-adjusted count, a tail is processed only when
+`upstream_detail == "eof"`, the quoted value branches match their own quote kind, and the two
+missing tests were added.

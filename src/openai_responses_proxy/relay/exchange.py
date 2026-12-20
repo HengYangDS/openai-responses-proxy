@@ -462,7 +462,7 @@ def _http_error(exchange: Exchange, error: urllib.error.HTTPError, attempt: int)
     transient_retries_used = attempt - exchange.response_failed_stages
     retryable = disposition and status_code != HTTPStatus.BAD_REQUEST
     if retryable and transient_retries_used < retry_ceiling:
-        delay = _BACKOFFS[min(attempt, len(_BACKOFFS) - 1)]
+        delay = _BACKOFFS[min(transient_retries_used, len(_BACKOFFS) - 1)]
         exchange.log(
             "upstream_retry",
             f"status={status_code} disposition={disposition} "
@@ -520,7 +520,7 @@ def _transport_error(exchange: Exchange, error: Exception, attempt: int) -> str:
             f"attempt={transient_retries_used + 1}/{_MAX_ATTEMPTS - 1} "
             f"{operational_log.safe_exception_context(error)} ",
         )
-        exchange.pause(_BACKOFFS[min(attempt, len(_BACKOFFS) - 1)])
+        exchange.pause(_BACKOFFS[min(transient_retries_used, len(_BACKOFFS) - 1)])
         return "retry"
     _transport_exhausted(exchange, f"{operational_log.safe_exception_context(error)} ")
     return "terminal"
