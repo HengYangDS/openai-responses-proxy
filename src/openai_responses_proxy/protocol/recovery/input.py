@@ -143,6 +143,7 @@ def build_recovery(
     budget: int,
     *,
     input_dependencies: item_policy.InputDependencies | None = None,
+    prompt_cache_key_removed: bool | None = None,
 ) -> tuple[bytes | None, RecoveryMetrics | None]:
     """Keep admitted current-turn semantics in one strictly smaller request."""
     if isinstance(budget, bool) or budget <= 0:
@@ -154,6 +155,11 @@ def build_recovery(
     payload = _load_json(portable.body)
     if not isinstance(original, dict) or not isinstance(payload, dict):
         return None, None
+    removed_cache_key = (
+        "prompt_cache_key" in original
+        if prompt_cache_key_removed is None
+        else prompt_cache_key_removed
+    )
     original_items = original.get("input")
     input_items = payload.get("input")
     if not isinstance(original_items, list) or not isinstance(input_items, list):
@@ -183,7 +189,7 @@ def build_recovery(
         recovery_bytes=len(recovery),
         retained_messages=sum(item.get("type") == "message" for item in dialogue),
         dropped_input_items=len(original_items) - len(dialogue),
-        prompt_cache_key_removed="prompt_cache_key" in original,
+        prompt_cache_key_removed=removed_cache_key,
     )
 
 

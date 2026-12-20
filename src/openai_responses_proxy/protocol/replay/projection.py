@@ -48,6 +48,7 @@ class ProjectionResult:
     status: str
     metrics: ProjectionMetrics = ProjectionMetrics()
     reason: str | None = None
+    prompt_cache_key_removed: bool = False
     input_dependencies: item_policy.InputDependencies = dataclass_field(
         default_factory=item_policy.InputDependencies, repr=False, compare=False
     )
@@ -95,6 +96,7 @@ def sanitize_responses_body(
     if not isinstance(payload, dict):
         return ProjectionResult(None, "rejected", reason="request_not_object")
 
+    prompt_cache_key_removed = "prompt_cache_key" in payload
     candidate = cast("JsonObject", dict(payload))
     store_normalized = candidate.get("store") is not False
     candidate["store"] = False
@@ -147,7 +149,12 @@ def sanitize_responses_body(
         or candidate != payload
     )
     if not changed:
-        return ProjectionResult(raw, "clean", input_dependencies=input_dependencies)
+        return ProjectionResult(
+            raw,
+            "clean",
+            prompt_cache_key_removed=prompt_cache_key_removed,
+            input_dependencies=input_dependencies,
+        )
     try:
         encoded = json.dumps(
             candidate, ensure_ascii=False, separators=(",", ":"), allow_nan=False
@@ -171,5 +178,6 @@ def sanitize_responses_body(
             store_normalized=store_normalized,
             include_trimmed=include_trimmed,
         ),
+        prompt_cache_key_removed=prompt_cache_key_removed,
         input_dependencies=input_dependencies,
     )

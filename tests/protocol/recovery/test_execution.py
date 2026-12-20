@@ -322,6 +322,54 @@ class ResponseFailedContracts:
                 assert dialogue_metrics is not None
                 assert dialogue_metrics["prompt_cache_key_removed"] is expected
 
+    def test_response_failed_compaction_declines_a_body_that_drops_no_input_item(self) -> None:
+        items: list[object] = [_message("developer", "策略"), _message("user", "当前请求")]
+        bodies = (
+            json.dumps({"input": items}, indent=2).encode(),
+            json.dumps({"input": items}, ensure_ascii=True, separators=(",", ":")).encode(),
+        )
+        for body in bodies:
+            compact, metrics = execution_recovery.compact_request(body, COMPACTION_BUDGET)
+            assert compact is None
+            assert metrics is None
+
+    def test_response_failed_compaction_still_recovers_when_an_old_item_is_dropped(self) -> None:
+        body = json.dumps(
+            {"input": [_message("user", "old context"), _message("user", "当前请求")]},
+            ensure_ascii=True,
+            separators=(",", ":"),
+        ).encode()
+
+        compact, metrics = execution_recovery.compact_request(body, COMPACTION_BUDGET)
+
+        assert compact is not None
+        assert metrics is not None
+        assert metrics["removed_inputs"] == 1
+
+    def test_recovery_metrics_accept_cache_key_removal_from_the_projection(self) -> None:
+        items: list[object] = [_message("user", "old" * 500), _message("user", "current request")]
+        raw = _body(items, prompt_cache_key="stale-key")
+        sanitized = projection.sanitize_responses_body(raw).body
+        assert sanitized is not None
+
+        compact, compact_metrics = execution_recovery.compact_request(
+            sanitized, COMPACTION_BUDGET, prompt_cache_key_removed=True
+        )
+        assert compact is not None
+        assert compact_metrics is not None
+        assert compact_metrics["prompt_cache_key_removed"] is True
+
+        dialogue, dialogue_metrics = execution_recovery.recover_dialogue(
+            sanitized, COMPACTION_BUDGET, prompt_cache_key_removed=True
+        )
+        assert dialogue is not None
+        assert dialogue_metrics is not None
+        assert dialogue_metrics["prompt_cache_key_removed"] is True
+
+        _compact, default_metrics = execution_recovery.compact_request(sanitized, COMPACTION_BUDGET)
+        assert default_metrics is not None
+        assert default_metrics["prompt_cache_key_removed"] is False
+
     def test_response_failed_compaction_uses_smallest_safe_retention_when_budget_is_impossible(
         self,
     ) -> None:
