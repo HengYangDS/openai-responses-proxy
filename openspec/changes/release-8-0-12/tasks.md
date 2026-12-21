@@ -42,12 +42,19 @@
 
 ## 3. Publish and verify
 
-- [ ] 3.1 Bind `v8.0.12` to the accepted head with `ethos land --release` and
+- [x] 3.1 Bind `v8.0.12` to the accepted head with `ethos land --release` and
       publish the tag to GitHub (D5, D6). Done when GitHub holds the tag and its
-      tag run passes.
-- [ ] 3.2 Build the bundle from the tag run, create the GitHub Release with the
+      tag run passes. `v8.0.12` is the signed annotated tag object `10938de5` on
+      `d5d4b6bd`; GitHub reads back the same object, and tag run 50721833244
+      completed success. The supply was re-read before this landing at
+      2026-12-21T03:47:17Z: 0 moves due, 7 held, 46 rows (D4).
+- [x] 3.2 Build the bundle from the tag run, create the GitHub Release with the
       `github` command, and read it back with `verify --json`. Done when it
-      prints `"verified":true`.
+      prints `"verified":true`. `bundle` verified 6 files in
+      `build/artifacts/8.0.12-d5d4b6bd`, `github` created Release 490673635 with
+      6 assets, and `verify --json` printed `"verified":true` with
+      `"signature_verified":true` (root
+      `build/ethos/proxy-358ac825/verify-v8.0.12.json`).
 
 The archive is a lifecycle step this file does not record as a task: a Change
 never records its own archive, landing or lane retirement as a completed task
