@@ -2,22 +2,22 @@
 
 ## 1. Record the release
 
-- [ ] 1.1 Open `## [8.0.12] - 2026-12-21` under an empty `## [Unreleased]` in
+- [x] 1.1 Open `## [8.0.12] - 2026-12-21` under an empty `## [Unreleased]` in
       `CHANGELOG.md`, stating what the thirteen Changes since 8.0.11 changed and
       what the supply refresh held; set `VERSION` to 8.0.12. Done when
       `tools.release.metadata --prepare-release` accepts `VERSION` 8.0.12.
-- [ ] 1.2 Take the reader's moves at the release head (D2). Done when
+- [x] 1.2 Take the reader's moves at the release head (D2). Done when
       `mise run supply` reports no move due and the locks moved nothing.
-- [ ] 1.3 Rewrite the reading with `mise run supply:write` (D4). Done when the
+- [x] 1.3 Rewrite the reading with `mise run supply:write` (D4). Done when the
       reading names the versions the tree holds and `tools.quality.supply check`
       exits zero.
-- [ ] 1.4 Run the predecessor fixture's admission against the published 8.0.11
+- [x] 1.4 Run the predecessor fixture's admission against the published 8.0.11
       asset (D3). Done when it prints `admitted predecessor 8.0.11 < 8.0.12;
 executable present: True` and the two anchor comparisons are recorded.
 
 ## 2. Verify
 
-- [ ] 2.1 Run `tools.release.metadata --prepare-release`, `nox -s governance`,
+- [x] 2.1 Run `tools.release.metadata --prepare-release`, `nox -s governance`,
       `ruff format --check`, `openspec validate --all --strict`, and
       `mise run quick`. Done when each exits zero.
 - [ ] 2.2 Read one independent review of the whole Change by a fresh session
