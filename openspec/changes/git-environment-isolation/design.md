@@ -68,9 +68,10 @@ The isolated environment drops every `GIT_*` variable, including transport and p
 (`GIT_SSH_COMMAND`, `GIT_SSH`, `GIT_TERMINAL_PROMPT`). For the read-only parity audit
 (`tools/forge/audit.py`) this means an SSH peer authenticates through `~/.ssh/config` or the
 agent, the same rule `docs/guides/forge-operations.md` already states for the verifier; a
-`GIT_SSH_COMMAND` export no longer applies. The parity-audit section states this. `gh` and
-`python` subprocesses started by `tools/release/publication/github/publish.py` likewise lose
-inherited `GIT_*` variables and keep all other environment (for example `GH_TOKEN`).
+`GIT_SSH_COMMAND` export no longer applies, while a checkout-local `core.sshCommand` still does.
+The parity-audit section states this. The subprocesses started through `_run` and `_output` in
+`tools/release/publication/github/publish.py` likewise lose inherited `GIT_*` variables and keep
+all other environment (for example `GH_TOKEN`); the `hosted.api_json` calls are unchanged.
 
 ## Risks / Trade-offs
 

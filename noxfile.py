@@ -27,14 +27,12 @@ def _load_repository_module(name: str, relative: str) -> ModuleType:
     spec = importlib.machinery.ModuleSpec(loader.name, loader, origin=loader.path)
     spec.has_location = True
     module = importlib.util.module_from_spec(spec)
-    added = str(ROOT) not in sys.path
-    if added:
-        sys.path.insert(0, str(ROOT))
+    original_path = sys.path[:]
+    sys.path.insert(0, str(ROOT))
     try:
         loader.exec_module(module)
     finally:
-        if added:
-            sys.path.remove(str(ROOT))
+        sys.path[:] = original_path
     return module
 
 
