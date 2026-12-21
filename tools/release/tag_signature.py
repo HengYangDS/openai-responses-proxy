@@ -8,6 +8,7 @@ from pathlib import Path
 
 from cyclopts import App
 
+from openai_responses_proxy.cli import presentation
 from tools.release import identity
 
 
@@ -53,9 +54,9 @@ def _command(repository: Path, tag: str, anchor: Path) -> None:
     try:
         verify(repository.resolve(), tag, anchor)
     except TagSignatureError as error:
-        print(str(error), file=sys.stderr)
+        presentation.write_stderr(f"{error}\n")
         raise SystemExit(1) from error
-    print(f"product release tag signature: OK ({tag})")
+    presentation.emit_line(f"product release tag signature: OK ({tag})")
 
 
 def main(argv: tuple[str, ...] | None = None) -> None:

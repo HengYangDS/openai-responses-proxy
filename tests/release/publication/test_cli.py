@@ -78,7 +78,9 @@ class PublicationProofCliContracts:
             )
 
         assert failure.value.code == 1
-        assert '"reasons":["github.hosted_evidence_invalid"]' in capsys.readouterr().out
+        output = capsys.readouterr().out
+        assert json.loads(output)["reasons"] == ["github.hosted_evidence_invalid"]
+        assert output.startswith('{\n  "forges"')
 
     def test_cli_invalid_tag_fails_without_echoing_secret_environment(self) -> None:
         completed = subprocess.run(

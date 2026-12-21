@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import importlib.metadata
-import json
 import sys
 from collections.abc import Mapping
 from collections.abc import Sequence
@@ -140,7 +139,7 @@ def _progress_argument(arguments: Mapping[str, object]) -> bool:
 
 def _announce_wait(seconds: float) -> None:
     """Tell a person on standard error that ``recover`` waits, before it falls silent."""
-    print(presentation.pending_handoff_wait(seconds), file=sys.stderr, flush=True)
+    presentation.write_stderr(f"{presentation.pending_handoff_wait(seconds)}\n")
 
 
 @overload
@@ -337,31 +336,28 @@ def _doctor(evidence: Mapping[str, object]) -> DoctorReport:
 def _render(result: outcome.PublicOutcome, *, as_json: bool) -> None:
     if isinstance(result, outcome.Failure):
         if as_json:
-            print(
-                json.dumps(
+            presentation.write_stderr(
+                presentation.render_document(
                     {
                         "error": {
                             "code": result.code,
                             "message": result.problem,
                             "next": result.next_command,
                         }
-                    },
-                    sort_keys=True,
-                ),
-                file=sys.stderr,
+                    }
+                )
             )
         else:
-            print(
-                presentation.error(result.problem, next_command=result.next_command),
-                file=sys.stderr,
+            presentation.write_stderr(
+                f"{presentation.error(result.problem, next_command=result.next_command)}\n"
             )
         return
     if as_json:
-        print(json.dumps({**result.evidence, "next": result.next_command}, sort_keys=True))
+        presentation.emit_document({**result.evidence, "next": result.next_command})
         return
     rendered = presentation.render(result.command, result.evidence)
     if rendered:
-        print(rendered)
+        presentation.emit_line(rendered)
 
 
 def _error(

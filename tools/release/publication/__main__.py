@@ -2,22 +2,27 @@
 
 from __future__ import annotations
 
-import json
 import os
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import Annotated
+from typing import cast
 
 from cyclopts import App
 from cyclopts import Parameter
 
 from openai_responses_proxy import json_value
 from openai_responses_proxy import product_identity
+from openai_responses_proxy.cli import presentation
 from openai_responses_proxy.lifecycle.records import is_version
 from tools.release import identity
 from tools.release.publication import verification
 from tools.release.publication.github import observe as github_observer
 from tools.release.publication.github import publish as github
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
 
 class PublicationError(RuntimeError):
@@ -44,7 +49,7 @@ def _github(
         source=assets,
         workspace=workspace,
     )
-    print(f"GitHub release {state}: {tag}")
+    presentation.emit_line(f"GitHub release {state}: {tag}")
 
 
 def _bundle(*, repository: str, tag: str, commit_oid: str, output: Path) -> None:
@@ -56,7 +61,7 @@ def _bundle(*, repository: str, tag: str, commit_oid: str, output: Path) -> None
         trust=os.environ.get("RELEASE_ASSET_TRUST", ""),
         output=output,
     )
-    print(f"release bundle verified: {len(digests)} files in {output}")
+    presentation.emit_line(f"release bundle verified: {len(digests)} files in {output}")
 
 
 def _verify(
@@ -84,9 +89,10 @@ def _verify(
             "forges": {},
         }
     if as_json:
-        print(json.dumps(json_value.thaw_value(result), sort_keys=True, separators=(",", ":")))
+        presentation.emit_document(cast("Mapping[str, object]", json_value.thaw_value(result)))
     else:
-        print(f"publication proof: {'VERIFIED' if result['verified'] else 'UNVERIFIED'}")
+        verdict = "VERIFIED" if result["verified"] else "UNVERIFIED"
+        presentation.emit_line(f"publication proof: {verdict}")
     if not result["verified"]:
         raise SystemExit(1)
 
@@ -120,7 +126,7 @@ def _predecessor(
     tag = github_observer.published_predecessor(repository=repository, version=version)
     with github_environment.open("a", encoding="utf-8", newline="\n") as environment:
         environment.write(f"{product_identity.environment_name('PREVIOUS_RELEASE_TAG')}={tag}\n")
-    print(tag)
+    presentation.emit_line(tag)
 
 
 def _app() -> App:
@@ -148,10 +154,10 @@ def main(argv: tuple[str, ...] | None = None) -> None:
         PublicationError,
         ValueError,
     ) as error:
-        print(str(error), file=sys.stderr)
+        presentation.write_stderr(f"{error}\n")
         raise SystemExit(1) from None
     except Exception as error:
-        print(str(error), file=sys.stderr)
+        presentation.write_stderr(f"{error}\n")
         raise SystemExit(2) from error
 
 

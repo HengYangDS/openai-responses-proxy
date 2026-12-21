@@ -17,6 +17,8 @@ from coverage import Coverage
 from cyclopts import App
 from cyclopts import Parameter
 
+from openai_responses_proxy.cli import presentation
+
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
@@ -253,12 +255,7 @@ def _command(
             raise ValueError(f"{option} must declare source roots")
         sources.extend(PurePosixPath(str(item)).name for item in configured)
     gaps, source_report = source_gaps(files, tuple(sources), floor)
-    print(
-        json.dumps(
-            {"ok": not gaps, "gaps": gaps, "sources": source_report, **totals},
-            sort_keys=True,
-        )
-    )
+    presentation.emit_document({"ok": not gaps, "gaps": gaps, "sources": source_report, **totals})
     return 0 if not gaps else 1
 
 

@@ -16,6 +16,7 @@ from cyclopts import App
 from cyclopts import Parameter
 
 from openai_responses_proxy import product_identity
+from openai_responses_proxy.cli import presentation
 from openai_responses_proxy.lifecycle.records import is_version
 from tools.quality.python_matrix import supported_requirement
 from tools.release import identity
@@ -428,7 +429,7 @@ def _command(
             raise SystemExit(str(exc)) from exc
         if version not in {released for released, _ in releases}:
             raise SystemExit(f"CHANGELOG.md lacks dated release heading ## [{version}]")
-    print(f"release and governance metadata: {version} OK")
+    presentation.emit_line(f"release and governance metadata: {version} OK")
 
 
 def main(argv: tuple[str, ...] | None = None) -> None:
