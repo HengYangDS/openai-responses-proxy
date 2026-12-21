@@ -301,17 +301,18 @@ separately and never as another installer dependency. See
 
 ## Whole-repository review
 
-Before the first release that raises the minor version of `VERSION` since the
-last whole-repository review, and whenever the owner asks, run both read-only
-reviews over the repository at the release candidate commit:
+Run both read-only reviews before every release that raises the major or minor
+version of `VERSION`, over the head the release is built from, and whenever the
+owner asks:
 
 - the ponytail audit (`ponytail-audit` procedure) for bugs, risk, scale and
   code that should not exist;
 - open-code-review for line-level findings, with the archive excluded.
 
-Run the scan with:
+Run the scan with open-code-review installed on the host (`ocr --version` names
+it):
 
-```
+```bash
 ocr scan --exclude 'openspec/changes/archive/**' --format json --audience agent --timeout 120 -o build/evidence/<review>-<yyyymmdd>/scan.json
 ```
 
@@ -322,7 +323,7 @@ Neither tool changes code. Write the output under
 `build/evidence/<review>-<yyyymmdd>/`; its retention is the "Whole-repository
 review output" row of [the evidence policy](docs/governance/evidence-policy.md).
 Answer every finding in a Change: a diagnosed gap is fixed there with a focused
-test, a finding that is declined becomes a decision with its reason in that
-Change's design, and a wrong finding is withdrawn with its evidence. The
-release Change that the review precedes names the review and where its findings
-were answered.
+test, a declined finding becomes a decision with its reason in that Change's
+design, and a wrong finding is withdrawn with its evidence in that same design.
+The release Change that the review precedes names the review and where its
+findings were answered in its proposal.
