@@ -18,6 +18,7 @@ from tools.quality.repository import __main__ as repository_audit
 from tools.quality.repository.names import semantic_name_gaps
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
     from pathlib import Path
 
 
@@ -107,10 +108,15 @@ class TestOwnedInventory:
             original_run = subprocess.run
 
             def inventory(
-                command: tuple[str, ...], *, cwd: Path, check: bool, capture_output: bool
+                command: tuple[str, ...],
+                *,
+                cwd: Path,
+                check: bool,
+                capture_output: bool,
+                env: Mapping[str, str] | None = None,
             ) -> subprocess.CompletedProcess[bytes]:
                 completed = original_run(
-                    command, cwd=cwd, check=check, capture_output=capture_output
+                    command, cwd=cwd, check=check, capture_output=capture_output, env=env
                 )
                 tag = b"? " if "-t" in command else b""
                 return subprocess.CompletedProcess(

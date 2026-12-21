@@ -13,6 +13,7 @@ import subprocess
 import pytest
 
 from tests.quality.fixtures import ROOT
+from tools.git_environment import isolated_repository_environment
 
 # The subprocess calls that accept text=True or universal_newlines=True.
 TEXT_CALLS = frozenset({"run", "Popen", "check_output", "check_call", "call"})
@@ -44,6 +45,7 @@ def _tracked_python() -> list[str]:
     completed = subprocess.run(
         ("git", "ls-files", "-z", "--", "src/*.py", "tools/*.py", "tests/*.py", "noxfile.py"),
         cwd=ROOT,
+        env=isolated_repository_environment(),
         stdin=subprocess.DEVNULL,
         capture_output=True,
         timeout=30,

@@ -13,6 +13,7 @@ from typing import cast
 import pytest
 
 from tools.git_environment import immutable_remote_proof_environment
+from tools.git_environment import isolated_repository_environment
 from tools.release.publication import git
 
 if TYPE_CHECKING:
@@ -48,19 +49,34 @@ class GitPublicationContracts:
                 self.repo,
             ],
             check=True,
+            env=isolated_repository_environment(),
         )
         subprocess.run(
             ["git", "-C", self.repo, "config", "core.hooksPath", "/dev/null"],
             check=True,
+            env=isolated_repository_environment(),
         )
-        subprocess.run(["git", "-C", self.repo, "config", "user.name", "Release Test"], check=True)
+        subprocess.run(
+            ["git", "-C", self.repo, "config", "user.name", "Release Test"],
+            check=True,
+            env=isolated_repository_environment(),
+        )
         subprocess.run(
             ["git", "-C", self.repo, "config", "user.email", "release@example.test"],
             check=True,
+            env=isolated_repository_environment(),
         )
         (self.repo / "VERSION").write_text("1.2.3\n", encoding="utf-8")
-        subprocess.run(["git", "-C", self.repo, "add", "VERSION"], check=True)
-        subprocess.run(["git", "-C", self.repo, "commit", "-qm", "release"], check=True)
+        subprocess.run(
+            ["git", "-C", self.repo, "add", "VERSION"],
+            check=True,
+            env=isolated_repository_environment(),
+        )
+        subprocess.run(
+            ["git", "-C", self.repo, "commit", "-qm", "release"],
+            check=True,
+            env=isolated_repository_environment(),
+        )
         subprocess.run(
             [
                 "git",
@@ -80,8 +96,13 @@ class GitPublicationContracts:
                 "OpenAI Responses Proxy v1.2.3",
             ],
             check=True,
+            env=isolated_repository_environment(),
         )
-        subprocess.run(["git", "init", "-q", "--bare", self.remote], check=True)
+        subprocess.run(
+            ["git", "init", "-q", "--bare", self.remote],
+            check=True,
+            env=isolated_repository_environment(),
+        )
         subprocess.run(
             [
                 "git",
@@ -94,6 +115,7 @@ class GitPublicationContracts:
                 "refs/tags/v1.2.3",
             ],
             check=True,
+            env=isolated_repository_environment(),
         )
 
     def teardown_method(self) -> None:
@@ -110,10 +132,15 @@ class GitPublicationContracts:
         assert len(cast("str", evidence["tree_oid"])) == 40
 
     def test_rejects_lightweight_tag_and_wrong_anchor(self) -> None:
-        subprocess.run(["git", "-C", self.repo, "tag", "v1.2.4"], check=True)
+        subprocess.run(
+            ["git", "-C", self.repo, "tag", "v1.2.4"],
+            check=True,
+            env=isolated_repository_environment(),
+        )
         subprocess.run(
             ["git", "-C", self.repo, "push", "-q", self.remote, "refs/tags/v1.2.4"],
             check=True,
+            env=isolated_repository_environment(),
         )
         with pytest.raises(git.GitProofError):
             git.collect(

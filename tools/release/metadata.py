@@ -18,6 +18,7 @@ from cyclopts import Parameter
 from openai_responses_proxy import product_identity
 from openai_responses_proxy.cli import presentation
 from openai_responses_proxy.lifecycle.records import is_version
+from tools.git_environment import isolated_repository_environment
 from tools.quality.python_matrix import supported_requirement
 from tools.release import identity
 
@@ -172,7 +173,13 @@ def _validate_changelog_section(lines: list[str], version: str) -> None:
 
 
 def _git(*args: str) -> str:
-    return subprocess.check_output(["git", *args], cwd=ROOT, text=True, encoding="utf-8").strip()
+    return subprocess.check_output(
+        ["git", *args],
+        cwd=ROOT,
+        env=isolated_repository_environment(),
+        text=True,
+        encoding="utf-8",
+    ).strip()
 
 
 def check_changelog_provenance(

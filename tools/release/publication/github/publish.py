@@ -10,6 +10,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from openai_responses_proxy import product_identity
+from tools.git_environment import isolated_repository_environment
 from tools.release import identity
 from tools.release import tag_signature
 from tools.release.artifact import assembly
@@ -292,7 +293,13 @@ def _api_mapping(command: Sequence[str]) -> Mapping[str, object]:
 
 def _run(command: Sequence[str], unavailable: str, *, cwd: Path | None = None) -> None:
     try:
-        subprocess.run(command, cwd=cwd, check=True, capture_output=True)
+        subprocess.run(
+            command,
+            cwd=cwd,
+            env=isolated_repository_environment(),
+            check=True,
+            capture_output=True,
+        )
     except (OSError, subprocess.CalledProcessError) as error:
         raise GitHubPublishError(unavailable) from error
 
@@ -300,7 +307,12 @@ def _run(command: Sequence[str], unavailable: str, *, cwd: Path | None = None) -
 def _output(command: Sequence[str]) -> str:
     try:
         return subprocess.run(
-            command, check=True, capture_output=True, text=True, encoding="utf-8"
+            command,
+            env=isolated_repository_environment(),
+            check=True,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
         ).stdout.strip()
     except (OSError, subprocess.CalledProcessError) as error:
         raise GitHubPublishError("GitHub release Git identity is unavailable") from error

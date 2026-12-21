@@ -19,6 +19,7 @@ from typing import TypedDict
 from cyclopts import App
 
 from openai_responses_proxy.cli import presentation
+from tools.git_environment import isolated_repository_environment
 from tools.quality.python_matrix import supported_requirement
 from tools.quality.repository.names import semantic_name_gaps
 from tools.quality.repository.topology import architecture_gaps
@@ -113,6 +114,7 @@ def _index_entries(root: Path) -> tuple[dict[str, str], list[str]]:
                 "-z",
             ],
             capture_output=True,
+            env=isolated_repository_environment(),
             check=False,
         )
     except OSError as exc:

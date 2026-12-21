@@ -22,12 +22,19 @@ ROOT = Path(__file__).parent.resolve()
 
 
 def _load_repository_module(name: str, relative: str) -> ModuleType:
-    """Load repository orchestration without an ambient import search path."""
+    """Load repository orchestration with the repository root importable for its tools package."""
     loader = importlib.machinery.SourceFileLoader(name, str(ROOT / relative))
     spec = importlib.machinery.ModuleSpec(loader.name, loader, origin=loader.path)
     spec.has_location = True
     module = importlib.util.module_from_spec(spec)
-    loader.exec_module(module)
+    added = str(ROOT) not in sys.path
+    if added:
+        sys.path.insert(0, str(ROOT))
+    try:
+        loader.exec_module(module)
+    finally:
+        if added:
+            sys.path.remove(str(ROOT))
     return module
 
 
