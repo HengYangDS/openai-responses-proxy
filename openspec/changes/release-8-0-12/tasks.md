@@ -31,9 +31,14 @@
       `--prepare-release` OK; governance passed in 26 s; ruff format under
       `.config/checks/ruff/ruff.toml` reported 364 files formatted; OpenSpec 10
       passed; `mise run quick` passed 652 tests in 35.41 s.
-- [ ] 2.2 Read one independent review of the whole Change by a fresh session
+- [x] 2.2 Read one independent review of the whole Change by a fresh session
       that has not seen it, and answer every finding in code or in `design.md`.
-      Done when the reviewer reports no unresolved finding.
+      Done when the reviewer reports no unresolved finding — the fresh reviewer
+      at `49e52c44` returned `change-required` with eleven findings (four
+      Important, seven Minor); the answers are in `design.md` and the tree, and
+      on `de83e00b` the same reviewer returned `approve-with-minor` (nine
+      resolved, finding 10 answered with the `relay/sse.py:399` evidence, three
+      wording corrections in `0ba3529c`).
 
 ## 3. Publish and verify
 
