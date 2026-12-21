@@ -280,7 +280,11 @@ mise exec --locked -- uv run --locked --no-sync python -m tools.forge.audit \
 
 Each `--peer` names one configured Git remote, not a Forge type. Omit the option
 for local-only verification; an unselected peer is not contacted. Persistent branch roles come from the original `ethos lane status` projection,
-not a second parser or a retired workspace declaration.
+not a second parser or a retired workspace declaration. The audit runs its Git subprocesses with
+`isolated_repository_environment` in [`tools/git_environment.py`](../../tools/git_environment.py):
+no inherited `GIT_*` variable reaches them, so a Git hook's `GIT_DIR` cannot redirect them, and
+`GIT_SSH_COMMAND`, `GIT_SSH`, `GIT_TERMINAL_PROMPT` and `core.sshCommand` do not apply; an SSH
+peer authenticates through `~/.ssh/config` or its agent.
 
 | Compared          | Required result                                        |
 | ----------------- | ------------------------------------------------------ |

@@ -71,6 +71,19 @@ def test_historical_checkout_ignores_descendant_and_sibling_tags(
     metadata.check_active_release_train("1.0.0", releases)
 
 
+def test_historical_checkout_ignores_inherited_git_state(
+    release_history: Callable[..., str], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A Git hook's inherited GIT_* state cannot redirect release provenance."""
+    decoy = tmp_path / "decoy"
+    decoy.mkdir()
+    monkeypatch.setenv("GIT_DIR", str(decoy / ".git"))
+    monkeypatch.setenv("GIT_WORK_TREE", str(decoy))
+    monkeypatch.setenv("GIT_INDEX_FILE", str(decoy / ".git" / "index"))
+    assert "v1.0.0" in release_history("tag", "--list")
+    assert metadata.known_release_versions() == ["1.0.0", "0.9.0"]
+
+
 def test_historical_checkout_still_rejects_a_missing_product_tag(
     release_history: Callable[..., str],
 ) -> None:

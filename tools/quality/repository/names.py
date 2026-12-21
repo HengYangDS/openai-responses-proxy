@@ -7,6 +7,8 @@ import subprocess
 from pathlib import Path
 from pathlib import PurePosixPath
 
+from tools.git_environment import isolated_repository_environment
+
 _NATIVE_NAMES = frozenset({"AGENTS.md", "CHANGELOG.md", "CONTRIBUTING.md", "README.md"})
 _OPEN_SPEC_CARRIERS = frozenset({"design.md", "proposal.md", "spec.md", "tasks.md"})
 _PYINSTALLER_HOOK_ROOT = PurePosixPath("tools/release/hooks")
@@ -24,6 +26,7 @@ def semantic_name_gaps(root: Path) -> list[str]:
     output = subprocess.run(
         ["git", "-C", str(root), "--git-dir=.git", "--work-tree=.", "ls-files", "-z"],
         capture_output=True,
+        env=isolated_repository_environment(),
         check=True,
     ).stdout
     gaps: list[str] = []

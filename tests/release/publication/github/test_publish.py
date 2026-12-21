@@ -8,6 +8,7 @@ from typing import Literal
 
 import pytest
 
+from tools.git_environment import isolated_repository_environment
 from tools.release.publication.github import publish
 
 if TYPE_CHECKING:
@@ -23,13 +24,18 @@ def _git(repository: Path, *arguments: str) -> str:
         capture_output=True,
         text=True,
         encoding="utf-8",
+        env=isolated_repository_environment(),
     )
     return completed.stdout.strip()
 
 
 def _release_checkout(tmp_path: Path) -> tuple[Path, str]:
     repository = tmp_path / "repository"
-    subprocess.run(("git", "init", "-q", "-b", "dev", str(repository)), check=True)
+    subprocess.run(
+        ("git", "init", "-q", "-b", "dev", str(repository)),
+        check=True,
+        env=isolated_repository_environment(),
+    )
     _git(repository, "config", "core.hooksPath", "/dev/null")
     _git(repository, "config", "user.name", "Release Test")
     _git(repository, "config", "user.email", "release@example.test")
@@ -177,6 +183,7 @@ def test_publish_owns_download_validation_creation_and_byte_parity(
         "github_observer",
         "hosted",
         "identity",
+        "isolated_repository_environment",
         "preflight",
         "product_identity",
         "publish",

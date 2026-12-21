@@ -15,6 +15,7 @@ from cyclopts import Parameter
 
 from openai_responses_proxy.cli import presentation
 from tools.ci.project import model_inputs
+from tools.git_environment import isolated_repository_environment
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -49,6 +50,7 @@ def _tracked_current(suffixes: tuple[str, ...]) -> tuple[str, ...]:
             *(f"*{suffix}" for suffix in suffixes),
         ),
         cwd=ROOT,
+        env=isolated_repository_environment(),
         check=True,
         capture_output=True,
     )

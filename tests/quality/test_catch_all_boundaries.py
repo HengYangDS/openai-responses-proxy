@@ -11,6 +11,7 @@ import tokenize
 import pytest
 
 from tests.quality.fixtures import ROOT
+from tools.git_environment import isolated_repository_environment
 from tools.quality import responsibilities
 
 BROAD = frozenset({"BaseException", "Exception"})
@@ -70,6 +71,7 @@ def _tracked_python() -> list[str]:
     completed = subprocess.run(
         ("git", "ls-files", "-z", "--", "*.py"),
         cwd=ROOT,
+        env=isolated_repository_environment(),
         stdin=subprocess.DEVNULL,
         capture_output=True,
         timeout=30,

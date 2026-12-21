@@ -12,6 +12,7 @@ from typing import Final
 from openai_responses_proxy import product_identity
 from openai_responses_proxy.lifecycle.records import is_version
 from openai_responses_proxy.lifecycle.records import version_key
+from tools.git_environment import isolated_repository_environment
 from tools.release import identity
 from tools.release.artifact import assembly
 from tools.release.artifact import format as release_assets
@@ -64,6 +65,7 @@ def published_predecessor(*, repository: str, version: str, root: Path = ROOT) -
         result = subprocess.run(
             ("git", "merge-base", "--is-ancestor", f"refs/tags/{tag}^{{commit}}", "HEAD"),
             cwd=root,
+            env=isolated_repository_environment(),
             check=False,
             capture_output=True,
             text=True,

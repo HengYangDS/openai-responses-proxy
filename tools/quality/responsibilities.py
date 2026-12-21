@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 from typing import TypedDict
 
 from openai_responses_proxy.cli import presentation
+from tools.git_environment import isolated_repository_environment
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -65,6 +66,7 @@ def _tracked_paths(root: Path) -> tuple[str, ...]:
             "--exclude-standard",
         ),
         cwd=root,
+        env=isolated_repository_environment(),
         check=True,
         capture_output=True,
     )

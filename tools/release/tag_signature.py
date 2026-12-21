@@ -9,6 +9,7 @@ from pathlib import Path
 from cyclopts import App
 
 from openai_responses_proxy.cli import presentation
+from tools.git_environment import isolated_repository_environment
 from tools.release import identity
 
 
@@ -27,6 +28,7 @@ def verify(repository: Path, tag: str, anchor: Path) -> None:
             ("git", "-C", str(repository), "rev-parse", "--verify", f"refs/tags/{tag}"),
             check=True,
             capture_output=True,
+            env=isolated_repository_environment(),
         )
         subprocess.run(
             (
@@ -44,6 +46,7 @@ def verify(repository: Path, tag: str, anchor: Path) -> None:
             ),
             check=True,
             capture_output=True,
+            env=isolated_repository_environment(),
         )
     except (OSError, subprocess.CalledProcessError) as error:
         raise TagSignatureError("product release tag signature is invalid") from error

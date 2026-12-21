@@ -11,6 +11,8 @@ from typing import Annotated
 from cyclopts import App
 from cyclopts import Parameter
 
+from tools.git_environment import isolated_repository_environment
+
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_POLICY = ROOT / ".config/checks/text-layout/policy.toml"
 
@@ -20,6 +22,7 @@ def _tracked(root: Path) -> tuple[str, ...]:
         ["git", "-C", str(root), "--git-dir=.git", "--work-tree=.", "ls-files", "-z"],
         check=True,
         capture_output=True,
+        env=isolated_repository_environment(),
     )
     return tuple(sorted(path.decode() for path in completed.stdout.split(b"\0") if path))
 

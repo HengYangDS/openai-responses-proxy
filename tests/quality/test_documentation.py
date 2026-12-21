@@ -9,6 +9,7 @@ from urllib.parse import urlsplit
 from rich.markdown import Markdown
 
 from tests.quality.fixtures import ROOT
+from tools.git_environment import isolated_repository_environment
 
 
 def test_canonical_documents_are_reachable_from_the_documentation_index() -> None:
@@ -16,6 +17,7 @@ def test_canonical_documents_are_reachable_from_the_documentation_index() -> Non
     selected = subprocess.run(
         ("git", "ls-files", "docs/*.md", "README.md", "CONTRIBUTING.md"),
         cwd=ROOT,
+        env=isolated_repository_environment(),
         stdin=subprocess.DEVNULL,
         capture_output=True,
         text=True,

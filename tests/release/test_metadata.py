@@ -14,6 +14,7 @@ from typing import Literal
 import pytest
 
 from openai_responses_proxy.lifecycle import records
+from tools.git_environment import isolated_repository_environment
 from tools.quality.python_matrix import supported_requirement
 from tools.release import identity
 from tools.release import metadata
@@ -30,6 +31,7 @@ def _run(*args: str, cwd: Path = ROOT) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         args,
         cwd=cwd,
+        env=isolated_repository_environment(),
         capture_output=True,
         text=True,
         encoding="utf-8",

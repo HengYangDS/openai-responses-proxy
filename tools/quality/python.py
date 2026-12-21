@@ -11,6 +11,7 @@ from urllib.parse import unquote
 from urllib.parse import urlsplit
 
 from openai_responses_proxy.serving.digest import is_sha256
+from tools.git_environment import isolated_repository_environment
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -42,7 +43,7 @@ def source_manifest(root: Path) -> dict[str, str]:
         text=True,
         encoding="utf-8",
         timeout=30,
-        env={name: value for name, value in os.environ.items() if not name.startswith("GIT_")},
+        env=isolated_repository_environment(),
     )
     paths = tuple(root / path for path in result.stdout.split("\0") if path)
     if not paths or any(path.is_symlink() or not path.is_file() for path in paths):
@@ -78,7 +79,7 @@ def static(session: nox.Session, *, environment: Mapping[str, str], minimum_pyth
         ".",
         env=environment,
     )
-    session.run("python", "tools/quality/text_layout.py", env=environment)
+    session.run("python", "-m", "tools.quality.text_layout", env=environment)
     session.run("python", "-m", "tools.quality.responsibilities", env=environment, silent=True)
     session.run("python", "-m", "tools.quality.hard_coding", env=environment, silent=True)
     session.run("python", "-m", "tools.quality.repository", env=environment)
