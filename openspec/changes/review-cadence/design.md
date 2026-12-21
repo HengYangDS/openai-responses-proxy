@@ -7,57 +7,86 @@ the whole-repository review by ponytail and open-code-review is to repeat. The
 owner asked for it. The review of 2026-12-17 ran both tools as read-only
 reports over the repository at one commit and fed plan P0–P7.
 
-The storage rule already exists: the "Whole-repository review output" row of
-`docs/governance/evidence-policy.md` owns `build/evidence/<review>-<yyyymmdd>/`,
-one directory per review, removed once its findings are answered.
 `CONTRIBUTING.md` owns the per-Change review checklist and the release steps;
-it states no whole-repository review.
+it states no whole-repository review. The storage rule for the review's output
+already exists in `docs/governance/evidence-policy.md` (the "Whole-repository
+review output" row).
 
 ## Goals / Non-Goals
 
-**Goals:** one short section states when the whole-repository review is due,
-which two tools run and the scan command, where the output goes, and how each
-finding is answered.
+**Goals:** one short section states when the review runs, which two tools run
+with the scan command, where the output goes, and how each finding is answered.
 
 **Non-Goals:** a scheduled task, a hook, a check, a new ledger of past reviews,
 or a change to the independent review that every code Change already gets.
 
 ## Decisions
 
-### D1. Due before the release that raises the minor version
+### D1. One review before every release that raises the major or minor version
 
-The review runs before the first release that raises the minor version of
-`VERSION` since the previous review. `VERSION` and the release Changes are the
-existing record: the release Change that a review precedes names the review and
-where its findings were answered, so the next one finds whether one has run
-since the last minor release. The owner can also ask for one at any time.
+Each release that raises the major or minor version of `VERSION` is preceded by
+one whole-repository review over the head the release is built from; the owner
+can also ask for one at any time. The release Change's proposal names the
+review and where its findings were answered, so the previous such release
+Change is where a reader sees the last review.
 
-### D2. Two read-only tools, with the scan command
+### D2. Two read-only tools
 
-- The ponytail audit (the installed `ponytail-audit` procedure): a
-  whole-repository report read at the release candidate commit.
-- open-code-review, run with:
-
-  `ocr scan --exclude 'openspec/changes/archive/**' --format json --audience agent --timeout 120 -o build/evidence/<review>-<yyyymmdd>/scan.json`
-
-The 2026-12-17 scan ended `aborted` without writing `scan.json`; its comments
-were saved in the same directory. The note says so.
-
-Neither tool changes code.
+The ponytail audit (the installed `ponytail-audit` procedure) gives a
+whole-repository report; open-code-review gives line-level findings with
+`openspec/changes/archive/**` excluded. `CONTRIBUTING.md` owns the exact
+`ocr scan` command and the note that a scan can end `aborted` without writing
+`scan.json`, keeping its comments in the same directory instead. Neither tool
+changes code.
 
 ### D3. Findings are answered in Changes; the evidence policy owns storage
 
 Each finding is answered the way the 12-17 findings were: a diagnosed gap is
-fixed in a Change with a focused test, and a finding that is declined is
-recorded as a decision with its reason in that Change's design; a wrong finding
-is withdrawn with its evidence. The section names
-`build/evidence/<review>-<yyyymmdd>/` as the output directory and points to the
-evidence policy for its retention, without restating that rule.
+fixed in a Change with a focused test, a declined finding becomes a decision
+with its reason in that Change's design, and a wrong finding is withdrawn with
+its evidence in that same design. The section names the output directory and
+points to the evidence policy row for its retention without restating that rule.
 
 ## Risks / Trade-offs
 
-- A review costs hours (the 12-17 ponytail pass and the ocr scan, which ran 44
-  minutes before it aborted). Keying it to the minor version keeps the cost off
-  patch releases; the owner can ask sooner.
-- `ocr scan` flags belong to the installed tool; if they change, the command in
-  `CONTRIBUTING.md` fails visibly and is corrected in the Change that meets it.
+- A review takes time: the 2026-12-17 ocr scan ran 44 minutes and ended
+  `aborted`; the ponytail pass's time was not measured. One review per major or
+  minor release keeps that cost off patch releases; the owner can ask sooner.
+- open-code-review is a host tool that no repository declaration installs, and
+  its `ocr scan` flags belong to the installed version; if they change, the
+  command in `CONTRIBUTING.md` fails visibly and is corrected in the Change that
+  meets it.
+
+## Review outcome
+
+Independent review of `b1c460de..84c3acd` by a fresh read-only reviewer on a
+`/tmp` clone returned `request-changes` with two Important and eight Minor
+findings. All ten are answered in this answering commit:
+
+- **Important — the proposal said no supply change while the diff moves the
+  lock and the reading.** The proposal names the close supply refresh in What
+  Changes and Impact, marks the Change not breaking and names what is out of
+  scope.
+- **Important — "the last whole-repository review" had no lookup.** D1 and the
+  section now say one review precedes every release that raises the major or
+  minor version, and the release Change's proposal names it; the previous such
+  release Change is where a reader sees the last one.
+- **Minor — a major release lowers the minor component.** All three places say
+  major or minor.
+- **Minor — "release candidate commit" is not a repository term.** All three
+  places say the head the release is built from.
+- **Minor — a withdrawn finding named no owner.** It is withdrawn with its
+  evidence in the design of the Change that answered it.
+- **Minor — task 1.1 was unticked while met, and task 2.1 named a session by
+  description.** Task 1.1 is ticked with `a9597317`; task 2.1 names
+  `nox -s governance`.
+- **Minor — the fence was bare.** The section uses a `bash` fence like the
+  other shell fences in `CONTRIBUTING.md`.
+- **Minor — "a review costs hours" had no measurement.** The risk cites the
+  measured 44-minute `ocr scan` and says the ponytail pass's time was not
+  measured.
+- **Minor — the design repeated the command and the evidence-policy row.** D2
+  and D3 now point to their owners instead of copying them.
+- **Minor — the command depends on an unpinned host tool.** The section says
+  open-code-review is installed on the host and `ocr --version` names it; the
+  risk records that dependency.

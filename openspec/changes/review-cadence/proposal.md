@@ -17,9 +17,14 @@ whole-repository review. The owner asked for the note.
 ## What Changes
 
 - `CONTRIBUTING.md` gains a short "Whole-repository review" section: when a
-  review is due, the two tools and the command for the scan, where the output is
-  stored, and that each finding is answered in a Change or recorded as a
-  decision with its reason.
+  review runs, the two tools and the command for the scan, where the output is
+  stored, and how each finding is answered in a Change.
+- Close supply refresh, as the release-and-change policy requires of every
+  Change: `uv.lock` moves `argcomplete` 3.9.1 to 3.9.3 and
+  `docs/evidence/supply-reading.json` is rewritten.
+
+Not breaking. Out of scope: a scheduled task, a hook or a check, a new ledger
+of past reviews, and any change to the independent review each code Change gets.
 
 ## Capabilities
 
@@ -34,5 +39,5 @@ practice and changes no specification requirement.
 
 ## Impact
 
-`CONTRIBUTING.md` only. No product code, test, configuration, dependency or
-supply change.
+`CONTRIBUTING.md`, `uv.lock` and `docs/evidence/supply-reading.json`. No
+product code, test or configuration change.
