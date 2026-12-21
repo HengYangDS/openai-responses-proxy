@@ -8,6 +8,8 @@ bundle and would never become another install source.
 
 ## [Unreleased]
 
+## [8.0.12] - 2026-12-21
+
 ### Added
 
 - Continue a Codex thread after an upstream refuses its encrypted delegation. A request that carries an encrypted
@@ -20,6 +22,72 @@ bundle and would never become another install source.
   transcript. The refusal is classified as `provider_bound_encrypted_content` on both the HTTP and the stream path,
   and the new `provider_bound_content_recovery_attempts` and `provider_bound_content_recovery_accepted` counters and
   log events count each attempt and each accepted degraded response.
+- Runtime status (`/healthz`) reports the resolver state: threads started, thread limit, pending lookups, and
+  resolved and failed lookups.
+
+### Changed
+
+- Remove the `"once"` retry disposition: a 400 `invalid_payload` now relays as a terminal failure like any other
+  unmatched 400. Transport retries compare the stage-adjusted attempt count, and an input-variant acceptance is no
+  longer recorded as compaction acceptance.
+- `CONTRIBUTING.md` states the whole-repository review cadence: before every release that raises the major or minor
+  version of `VERSION`, the ponytail audit and open-code-review run over the head the release is built from, and
+  each finding is answered in a Change. The evidence policy names ignored `build/evidence/<review>-<yyyymmdd>/` as
+  the owner of that output.
+- Take the supply the age admits at this release's head: the reading of 2026-12-21T01:00:50Z reported no move due.
+  Still held: uv 0.14.0, CUE 0.18.1, Renovate 45.44.5, Mise 2026.12.14, Node 26.15.1, `jdx/mise-action` 5.6.2 and
+  `HengYangDS/ethos`, which publishes no stable release.
+
+### Fixed
+
+- Admit a payload path only when it is a canonical relative path under `bin/`. Any archive member with `.`, `..`,
+  an empty segment, a backslash, a leading `/` or a Windows drive is refused by the candidate check, the archive
+  inventory check, manifest validation and the serving-digest check.
+- Terminate any retained listener child that is still running before the watchdog spawns a new one, so at most one
+  listener child is alive at a time.
+- Recognise a blank line made of `\r` alone as an SSE event boundary, in addition to `\n\n` and `\r\n\r\n`.
+- Answer the handoff control endpoint with HTTP 400 to a zero or missing `Content-Length`, and with HTTP 413 only to
+  a body over the control limit.
+- Report one named `InstallError` at every lifecycle boundary instead of a raw operating-system, decode, type or
+  subprocess failure: candidate read-back, release archive extraction, payload purge, manifest verification,
+  journal checks, handoff metadata, owned-file paths, temporary-file scans, command projection and restoration,
+  and the native supervision calls. `status` and `installed_names` report an `invalid` state for a corrupt
+  generation selector; a failed link projection restores the prior link; signature verification hashes the trust
+  anchor from the same bytes it gives `ssh-keygen`.
+- Separate exit proof from liveness. An unreadable process, or a process inventory that cannot be read, raises
+  `InstallError` instead of counting as exited or as no process; waiting for the serving runtime requires the
+  verified listener PID and its captured executable generation; rollback verifies the running successor before
+  writing a journal; every native supervision and signature subprocess call has a bounded timeout.
+- Transaction recovery gates the downgrade and replay refusal on the control generation the selection names,
+  treats a vanished retained predecessor as none, names both commit and rollback failure when both fail, and
+  requires a strict release version and a sha256 receipt digest before writing a purge journal.
+- Protocol recovery and compaction: `compact_request` keeps non-ASCII text unescaped, declines a candidate whose
+  serialization raises, and reports `prompt_cache_key_removed` from the original request; empty text content has
+  one definition on input and output; an empty `encrypted_content` string is refused as
+  `invalid_encrypted_content`; a recovery that drops no input item is declined before the byte-length check.
+- Relay: a platform whose response socket exposes no timeout raises `ReadTimeoutUnavailableError` instead of
+  silently not applying the deadline; the blocked classification decodes the 400 error object and requires
+  `code == "invalid_prompt"` with a `Request blocked.` message; leading zeros are stripped and port digits bounded
+  before `int()`; a deadline before response headers answers with the catalog 504 failure and each truncation path
+  is logged with a bounded reason; a framing rejection is counted and logged before the client write; the SSE tail
+  is processed only at clean EOF and forwarded with its terminator; empty or relative XDG and log path overrides
+  fall back to the defaults; a failed server start releases the upstream server and restores module state.
+- Redaction covers scheme-prefixed credentials and quoted keys and values; the operational log is opened without
+  following symbolic links and with mode 0600.
+- Serving runtime: stopping a handoff child signals its process group and returns exit only when the launcher and
+  the bound runtime process are both gone; a finalized retiring parent refuses a second handoff with
+  `handoff_in_progress`; an unconfirmed abort is finished by a later `prepare`; a commit thread that cannot start
+  aborts the prepared child, returns the session to `idle` and answers `503 handoff_prepare_failed`; an idle
+  kept-alive connection times out after a bounded wait and closes quietly; the selector requires an integer
+  `schema_version` and digest encode failures raise `PayloadDigestError`.
+- Release and quality tooling: native builder sessions refuse a first positional argument that begins with `-`;
+  the workflow YAML loader installs its own resolver mapping; quality Git fixtures run without inherited `GIT_*`
+  state; the Forge guide requires the owner's agreement before rerunning a run whose jobs were all unacquired.
+
+### Removed
+
+- `Exchange.is_responses` is removed: every exchange is a Responses exchange and the recovery paths it gated are
+  unconditional.
 
 ## [8.0.11] - 2026-12-16
 
