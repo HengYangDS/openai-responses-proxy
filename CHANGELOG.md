@@ -32,11 +32,17 @@ bundle and would never become another install source.
   longer recorded as compaction acceptance.
 - `CONTRIBUTING.md` states the whole-repository review cadence: before every release that raises the major or minor
   version of `VERSION`, the ponytail audit and open-code-review run over the head the release is built from, and
-  each finding is answered in a Change. The evidence policy names ignored `build/evidence/<review>-<yyyymmdd>/` as
-  the owner of that output.
+  each finding is answered in a Change.
 - Take the supply the age admits at this release's head: the reading of 2026-12-21T01:00:50Z reported no move due.
-  Still held: uv 0.14.0, CUE 0.18.1, Renovate 45.44.5, Mise 2026.12.14, Node 26.15.1, `jdx/mise-action` 5.6.2 and
-  `HengYangDS/ethos`, which publishes no stable release.
+  The Changes since 8.0.11 moved `cyclopts` to 5.8.1 and `filelock` to 4.7.0, which are frozen into the native asset,
+  `ruff` to 0.17.8 and `ty` to 1.5.0, the `python:3.14.11-bookworm` release image to digest `sha256:e49d39ab…`, uv's
+  lock `argcomplete` 3.9.3, `markdown-it-py` 4.4.0, `platformdirs` 4.16.0, `python-discovery` 1.9.15 and `virtualenv`
+  21.19.0, which come in through Nox and do not ship, and npm's lock `brace-expansion` 5.1.6. Held by
+  `.config/checks/supply/policy.toml` until a toolchain Change admits them: uv 0.14.0, CUE 0.18.1, Renovate 45.44.5,
+  Mise 2026.12.14, Node 26.15.1 and `jdx/mise-action` 5.6.2; `HengYangDS/ethos` publishes no stable release.
+- The release policy's supply section names `.config/checks/supply/policy.toml` `[hold]`: a held pin records its
+  admitted release and reason in the reading instead of a move, and removing its entry lets it move at the next
+  refresh.
 
 ### Fixed
 
@@ -51,8 +57,8 @@ bundle and would never become another install source.
 - Report one named `InstallError` at every lifecycle boundary instead of a raw operating-system, decode, type or
   subprocess failure: candidate read-back, release archive extraction, payload purge, manifest verification,
   journal checks, handoff metadata, owned-file paths, temporary-file scans, command projection and restoration,
-  and the native supervision calls. `status` and `installed_names` report an `invalid` state for a corrupt
-  generation selector; a failed link projection restores the prior link; signature verification hashes the trust
+  and the native supervision calls. `status` reports an `invalid` state for a corrupt generation selector and
+  `installed_names` returns false; a failed link projection restores the prior link; signature verification hashes the trust
   anchor from the same bytes it gives `ssh-keygen`.
 - Separate exit proof from liveness. An unreadable process, or a process inventory that cannot be read, raises
   `InstallError` instead of counting as exited or as no process; waiting for the serving runtime requires the
@@ -70,7 +76,8 @@ bundle and would never become another install source.
   `code == "invalid_prompt"` with a `Request blocked.` message; leading zeros are stripped and port digits bounded
   before `int()`; a deadline before response headers answers with the catalog 504 failure and each truncation path
   is logged with a bounded reason; a framing rejection is counted and logged before the client write; the SSE tail
-  is processed only at clean EOF and forwarded with its terminator; empty or relative XDG and log path overrides
+  is processed only at clean EOF and forwarded with its terminator; a generic stream read failure is named
+  `read_error`, reported as `stream_read_error`; empty or relative XDG and log path overrides
   fall back to the defaults; a failed server start releases the upstream server and restores module state.
 - Redaction covers scheme-prefixed credentials and quoted keys and values; the operational log is opened without
   following symbolic links and with mode 0600.
@@ -82,7 +89,8 @@ bundle and would never become another install source.
   `schema_version` and digest encode failures raise `PayloadDigestError`.
 - Release and quality tooling: native builder sessions refuse a first positional argument that begins with `-`;
   the workflow YAML loader installs its own resolver mapping; quality Git fixtures run without inherited `GIT_*`
-  state; the Forge guide requires the owner's agreement before rerunning a run whose jobs were all unacquired.
+  state; the Forge guide requires the owner's agreement before rerunning a run whose jobs were all unacquired; the
+  evidence policy names ignored `build/evidence/<review>-<yyyymmdd>/` as the owner of whole-repository review output.
 
 ### Removed
 

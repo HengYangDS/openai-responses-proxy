@@ -193,7 +193,9 @@ Forge-discovered Renovate configuration.
 `mise run supply` reads those declarations from the files that own them and reports what has passed the
 age plus Renovate's 30-minute buffer; `mise run supply:write` records the reading in
 `docs/evidence/supply-reading.json`, and a repository check fails while that reading is absent, names
-another version of a declared pin, records a move it did not apply, or predates an active Change.
+another version of a declared pin, records a move it did not apply, or predates an active Change. A pin that
+`.config/checks/supply/policy.toml` `[hold]` keeps in place records its admitted release and reason in the reading
+instead of a move; removing its entry lets it move at the next refresh.
 
 Every change refreshes the supply at its close, whether or not a maintenance
 run preceded it: before it is archived, its lane reads every declared input
