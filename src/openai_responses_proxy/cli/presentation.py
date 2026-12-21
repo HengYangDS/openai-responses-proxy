@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+import sys
 import unicodedata
 from collections.abc import Iterable
 from collections.abc import Mapping
@@ -12,6 +14,36 @@ from openai_responses_proxy.cli import outcome
 _LABEL_WIDTH = 12
 _COLUMN_GAP = 2
 _RULE = "-" * 40
+_INDENT = 2
+
+
+def write_stdout(text: str) -> None:
+    """Write text to standard output and flush it."""
+    stream = sys.stdout
+    stream.write(text)
+    stream.flush()
+
+
+def write_stderr(text: str) -> None:
+    """Write text to standard error and flush it."""
+    stream = sys.stderr
+    stream.write(text)
+    stream.flush()
+
+
+def emit_line(text: str) -> None:
+    """Write one line to standard output."""
+    write_stdout(f"{text}\n")
+
+
+def render_document(document: Mapping[str, object]) -> str:
+    """Render one machine document: two-space indent, sorted keys, one trailing newline."""
+    return json.dumps(dict(document), indent=_INDENT, sort_keys=True) + "\n"
+
+
+def emit_document(document: Mapping[str, object]) -> None:
+    """Write one machine document to standard output."""
+    write_stdout(render_document(document))
 
 
 def _width(value: str) -> int:

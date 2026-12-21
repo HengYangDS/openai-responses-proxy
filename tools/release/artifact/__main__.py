@@ -10,6 +10,7 @@ from typing import Annotated
 from cyclopts import App
 from cyclopts import Parameter
 
+from openai_responses_proxy.cli import presentation
 from tools.release.artifact import assembly
 from tools.release.artifact import bundle
 from tools.release.artifact import format as assets
@@ -32,13 +33,13 @@ def _assemble(
         )
     else:
         release = assembly.assemble(inputs, output)
-    print(f"assembled release assets: {len(release)} files")
+    presentation.emit_line(f"assembled release assets: {len(release)} files")
 
 
 def _verify(*, assets: Path) -> None:
     """Authenticate the complete release using the explicit release trust input."""
     digests = assembly.verify(assets, trust=os.environ.get("RELEASE_ASSET_TRUST", ""))
-    print(f"verified release assets: {len(digests)} files")
+    presentation.emit_line(f"verified release assets: {len(digests)} files")
 
 
 def main(argv: tuple[str, ...] | None = None) -> None:
@@ -52,7 +53,7 @@ def main(argv: tuple[str, ...] | None = None) -> None:
     try:
         app(tuple(sys.argv[1:] if argv is None else argv))
     except (assets.AssetError, signing.SignatureError) as error:
-        print(str(error), file=sys.stderr)
+        presentation.write_stderr(f"{error}\n")
         raise SystemExit(1) from None
 
 

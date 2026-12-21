@@ -9,6 +9,7 @@ import tarfile
 from pathlib import Path
 
 from openai_responses_proxy import product_identity
+from openai_responses_proxy.cli import presentation
 from tools.release.artifact import format as assets
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -111,7 +112,9 @@ def pack(*, bundle: Path, platform: str, output: Path) -> None:
         (platform,),
         require_signature=False,
     )
-    print(f"release assets: {archive_name} {manifest_name} {assets.CHECKSUM_NAME} OK")
+    presentation.emit_line(
+        f"release assets: {archive_name} {manifest_name} {assets.CHECKSUM_NAME} OK"
+    )
 
 
 def materialize(*, source: Path, output: Path) -> None:
@@ -136,4 +139,4 @@ def materialize(*, source: Path, output: Path) -> None:
         for member in archive_input.getmembers():
             member.name = member.name.removeprefix(prefix)
             archive_input.extract(member, output, filter="data")
-    print("candidate native assets: verified and materialized")
+    presentation.emit_line("candidate native assets: verified and materialized")

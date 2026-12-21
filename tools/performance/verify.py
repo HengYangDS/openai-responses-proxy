@@ -13,6 +13,7 @@ from pathlib import Path
 import pyperf
 from cyclopts import App
 
+from openai_responses_proxy.cli import presentation
 from openai_responses_proxy.serving import identity
 from tools.performance import payload as performance_payload
 
@@ -173,7 +174,7 @@ def main(argv: tuple[str, ...] | None = None) -> None:
             tuple(sys.argv[1:] if argv is None else argv)
         )
     except (OSError, KeyError, TypeError, ValueError, PerformanceError) as error:
-        print(str(error), file=sys.stderr)
+        presentation.write_stderr(f"{error}\n")
         raise SystemExit(1) from None
 
 

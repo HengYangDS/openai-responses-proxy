@@ -13,6 +13,7 @@ from typing import Annotated
 from cyclopts import App
 from cyclopts import Parameter
 
+from openai_responses_proxy.cli import presentation
 from tools.ci.project import model_inputs
 
 if TYPE_CHECKING:
@@ -248,7 +249,7 @@ def main(argv: Iterable[str] = ()) -> None:
     try:
         App(default_command=_command, help=__doc__, result_action="return_value")(tuple(argv))
     except GovernanceError as error:
-        print(error, file=sys.stderr)
+        presentation.write_stderr(f"{error}\n")
         raise SystemExit(1) from None
 
 

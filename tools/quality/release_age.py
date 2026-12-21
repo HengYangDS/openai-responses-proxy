@@ -16,6 +16,8 @@ from typing import NamedTuple
 from cyclopts import App
 from cyclopts import Parameter
 
+from openai_responses_proxy.cli import presentation
+
 if TYPE_CHECKING:
     from collections.abc import Callable
     from collections.abc import Iterable
@@ -263,7 +265,7 @@ def _command(*, fix: Annotated[bool, Parameter(name="--fix", negative=False)] = 
     """Check that every resolver holds the declared release age and no other rule, or fill it."""
     if fix:
         for path in fill(ROOT):
-            sys.stdout.write(f"release age filled: {path}\n")
+            presentation.emit_line(f"release age filled: {path}")
         return
     filled, others = _survey(ROOT)
     differing = [f"release_age_differs:{','.join(filled)}: run `mise run fix`"] if filled else []
@@ -276,7 +278,7 @@ def main(argv: Iterable[str] = ()) -> None:
     try:
         App(default_command=_command, help=__doc__, result_action="return_value")(tuple(argv))
     except ReleaseAgeError as error:
-        sys.stderr.write(f"{error}\n")
+        presentation.write_stderr(f"{error}\n")
         raise SystemExit(1) from None
 
 

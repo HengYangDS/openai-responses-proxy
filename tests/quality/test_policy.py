@@ -323,20 +323,20 @@ def test_runtime_dependencies_are_exactly_pinned() -> None:
 
 
 def test_repository_cli_is_quiet_on_success_and_diagnostic_on_failure(
-    mocker: MockerFixture,
+    mocker: MockerFixture, capsys: pytest.CaptureFixture[str]
 ) -> None:
     mocker.patch.object(repository_audit, "audit", return_value={"ok": True, "gaps": []})
-    output = mocker.patch("builtins.print")
     repository_audit.main()
-    output.assert_not_called()
+    assert capsys.readouterr() == ("", "")
 
     mocker.patch.object(
         repository_audit, "audit", return_value={"ok": False, "gaps": ["invalid_contract"]}
     )
-    output.reset_mock()
     with pytest.raises(SystemExit):
         repository_audit.main()
-    output.assert_called_once()
+    output = capsys.readouterr().out
+    assert json.loads(output) == {"ok": False, "gaps": ["invalid_contract"]}
+    assert output == '{\n  "gaps": [\n    "invalid_contract"\n  ],\n  "ok": false\n}\n'
 
 
 def test_ignore_policy_excludes_generated_state_not_authored_configuration(tmp_path: Path) -> None:

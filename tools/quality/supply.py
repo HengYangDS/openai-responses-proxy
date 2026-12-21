@@ -23,6 +23,7 @@ from typing import cast
 
 from cyclopts import App
 
+from openai_responses_proxy.cli import presentation
 from tools.quality import supply_sources as sources
 from tools.quality.supply_sources import GITHUB_TOOLS
 from tools.quality.supply_sources import when
@@ -330,23 +331,23 @@ def gaps(root: Path = ROOT, recorded: dict[str, object] | None = None) -> tuple[
 def _report(rows: Iterable[dict[str, object]]) -> None:
     for row in rows:
         if row.get("move") and row.get("current"):
-            sys.stdout.write(
+            presentation.emit_line(
                 f"MOVE  {row.get('pin')}  {row.get('current')} -> {row.get('admitted')}"
-                f"  ({row.get('source')})\n"
+                f"  ({row.get('source')})"
             )
         elif row.get("move"):
             moves = row.get("lock_moves")
             count = len(moves) if isinstance(moves, list) else 0
-            sys.stdout.write(
-                f"MOVE  {row.get('pin')}  {count} lock entr(y/ies)  ({row.get('source')})\n"
+            presentation.emit_line(
+                f"MOVE  {row.get('pin')}  {count} lock entr(y/ies)  ({row.get('source')})"
             )
         elif row.get("hold"):
-            sys.stdout.write(
+            presentation.emit_line(
                 f"HOLD  {row.get('pin')}  {row.get('current')}"
-                f" (admitted {row.get('admitted')})  {row.get('hold')}\n"
+                f" (admitted {row.get('admitted')})  {row.get('hold')}"
             )
         elif row.get("error"):
-            sys.stdout.write(f"ERROR {row.get('pin')}  {row.get('error')}\n")
+            presentation.emit_line(f"ERROR {row.get('pin')}  {row.get('error')}")
 
 
 def report(root: Path = ROOT) -> int:
@@ -356,9 +357,9 @@ def report(root: Path = ROOT) -> int:
     if not isinstance(rows, list):
         raise SupplyError("supply_reading_rows")
     _report(rows)
-    sys.stdout.write(
+    presentation.emit_line(
         f"{recorded['moves']} move(s) due, {recorded['held']} held, {len(rows)} rows"
-        f" read at {recorded['read_at']}\n"
+        f" read at {recorded['read_at']}"
     )
     return 1 if recorded["moves"] else 0
 
@@ -376,7 +377,7 @@ def write(root: Path = ROOT) -> int:
     # json.dumps(indent=2): three landings wrote indent=1 and reformatted it by hand. The output is
     # compared with the formatter's in tests/quality/test_supply.py.
     target.write_text(json.dumps(recorded, indent=2) + "\n", encoding="utf-8")
-    sys.stdout.write(f"recorded {len(rows)} rows to {READING} at {recorded['read_at']}\n")
+    presentation.emit_line(f"recorded {len(rows)} rows to {READING} at {recorded['read_at']}")
     return 1 if recorded["moves"] else 0
 
 
@@ -384,7 +385,7 @@ def check(root: Path = ROOT) -> int:
     """Answer offline whether the recorded reading still holds; nonzero on any gap."""
     found = gaps(root)
     for gap in found:
-        sys.stdout.write(f"{gap}\n")
+        presentation.emit_line(gap)
     return 1 if found else 0
 
 

@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import shutil
 import subprocess
-import sys
 import tomllib
 from pathlib import Path
 
+from openai_responses_proxy.cli import presentation
 from tools.quality.release_age import DECLARATION
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -61,7 +61,7 @@ def main() -> None:
     try:
         audit(ROOT)
     except NpmSupplyError as error:
-        sys.stderr.write(f"{error}\n")
+        presentation.write_stderr(f"{error}\n")
         raise SystemExit(1) from None
 
 

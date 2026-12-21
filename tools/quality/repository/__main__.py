@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import ast
-import json
 import os
 import subprocess
 import sys
@@ -19,6 +18,7 @@ from typing import TypedDict
 
 from cyclopts import App
 
+from openai_responses_proxy.cli import presentation
 from tools.quality.python_matrix import supported_requirement
 from tools.quality.repository.names import semantic_name_gaps
 from tools.quality.repository.topology import architecture_gaps
@@ -407,7 +407,7 @@ def _command() -> None:
     """Audit the repository quietly, emitting diagnostics only for gaps."""
     report = audit()
     if not report["ok"]:
-        print(json.dumps(report, sort_keys=True))
+        presentation.emit_document(report)
         raise SystemExit(1)
 
 

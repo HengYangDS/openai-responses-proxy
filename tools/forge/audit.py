@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 import subprocess
 import sys
 import tempfile
@@ -13,6 +12,7 @@ from cyclopts import App
 from cyclopts import Parameter
 
 from openai_responses_proxy import product_identity
+from openai_responses_proxy.cli import presentation
 from tools.git_environment import isolated_config_environment
 from tools.governance import observation
 
@@ -289,11 +289,15 @@ def _command(
     except (RuntimeError, TypeError) as error:
         raise SystemExit(f"ERROR: {error}") from error
     if as_json:
-        print(json.dumps(evidence, sort_keys=True))
+        presentation.emit_document(evidence)
     else:
-        print(f"commit objects: {'identical' if evidence['branch_object_parity'] else 'different'}")
-        print(f"tag objects: {'identical' if evidence['tag_object_parity'] else 'different'}")
-        print(f"housekeeping: {'OK' if evidence['ok'] else 'FAILED'}")
+        presentation.emit_line(
+            f"commit objects: {'identical' if evidence['branch_object_parity'] else 'different'}"
+        )
+        presentation.emit_line(
+            f"tag objects: {'identical' if evidence['tag_object_parity'] else 'different'}"
+        )
+        presentation.emit_line(f"housekeeping: {'OK' if evidence['ok'] else 'FAILED'}")
     if not evidence["ok"]:
         raise SystemExit(1)
 

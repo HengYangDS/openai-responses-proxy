@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import ast
-import json
 import sys
 import tomllib
 from pathlib import Path
 from typing import TYPE_CHECKING
 from typing import TypedDict
+
+from openai_responses_proxy.cli import presentation
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -265,7 +266,7 @@ def main(argv: Iterable[str] = ()) -> None:
     if tuple(argv):
         raise SystemExit("hard-coding audit accepts no arguments")
     report = audit()
-    print(json.dumps(report, indent=2, sort_keys=True))
+    presentation.emit_document(report)
     if not report["ok"]:
         raise SystemExit(1)
 
