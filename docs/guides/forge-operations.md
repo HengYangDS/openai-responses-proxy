@@ -283,8 +283,9 @@ for local-only verification; an unselected peer is not contacted. Persistent bra
 not a second parser or a retired workspace declaration. The audit runs its Git subprocesses with
 `isolated_repository_environment` in [`tools/git_environment.py`](../../tools/git_environment.py):
 no inherited `GIT_*` variable reaches them, so a Git hook's `GIT_DIR` cannot redirect them, and
-`GIT_SSH_COMMAND`, `GIT_SSH`, `GIT_TERMINAL_PROMPT` and `core.sshCommand` do not apply; an SSH
-peer authenticates through `~/.ssh/config` or its agent.
+`GIT_SSH_COMMAND`, `GIT_SSH` and `GIT_TERMINAL_PROMPT` do not apply; global and system Git
+configuration is disabled while a `core.sshCommand` in the checkout's own configuration still
+applies. An SSH peer authenticates through `~/.ssh/config` or its agent.
 
 | Compared          | Required result                                        |
 | ----------------- | ------------------------------------------------------ |
