@@ -11,9 +11,9 @@ whole-repository review cadence. `VERSION` still names 8.0.11, and `CHANGELOG.md
 names a release that does not exist until it is published.
 
 The supply reader at the release head reports no move due and seven held at
-2026-12-21T01:00:50Z: six mise-managed pins held by
-`.config/checks/supply/policy.toml` until a toolchain Change admits them, and
-`HengYangDS/ethos`, which publishes no stable release.
+2026-12-21T01:00:50Z: six pins held by `.config/checks/supply/policy.toml`
+until a toolchain Change admits them, and `HengYangDS/ethos`, which publishes
+no stable release.
 
 ## What Changes
 

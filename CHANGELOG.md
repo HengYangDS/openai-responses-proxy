@@ -35,11 +35,12 @@ bundle and would never become another install source.
   each finding is answered in a Change.
 - Take the supply the age admits at this release's head: the reading of 2026-12-21T01:00:50Z reported no move due.
   The Changes since 8.0.11 moved `cyclopts` to 5.8.1 and `filelock` to 4.7.0, which are frozen into the native asset,
-  `ruff` to 0.17.8 and `ty` to 1.5.0, the `python:3.14.11-bookworm` release image to digest `sha256:e49d39ab…`, uv's
-  lock `argcomplete` 3.9.3, `markdown-it-py` 4.4.0, `platformdirs` 4.16.0, `python-discovery` 1.9.15 and `virtualenv`
-  21.19.0, which come in through Nox and do not ship, and npm's lock `brace-expansion` 5.1.6. Held by
-  `.config/checks/supply/policy.toml` until a toolchain Change admits them: uv 0.14.0, CUE 0.18.1, Renovate 45.44.5,
-  Mise 2026.12.14, Node 26.15.1 and `jdx/mise-action` 5.6.2; `HengYangDS/ethos` publishes no stable release.
+  `markdown-it-py` to 4.4.0, which Rich carries and the asset bundles, `ruff` to 0.17.8 and `ty` to 1.5.0, the
+  `python:3.14.11-bookworm` release image to digest `sha256:e49d39ab…`, uv's lock `argcomplete` 3.9.3,
+  `platformdirs` 4.16.0, `python-discovery` 1.9.15 and `virtualenv` 21.19.0, which come in through Nox and do not
+  ship, and npm's lock `brace-expansion` 5.1.6. Held by `.config/checks/supply/policy.toml` until a toolchain Change
+  admits them: uv 0.14.0, CUE 0.18.1, Renovate 45.44.0, Mise 2026.12.14, Node 26.15.1 and `jdx/mise-action` 5.6.2;
+  `HengYangDS/ethos` publishes no stable release.
 - The release policy's supply section names `.config/checks/supply/policy.toml` `[hold]`: a held pin records its
   admitted release and reason in the reading instead of a move, and removing its entry lets it move at the next
   refresh.

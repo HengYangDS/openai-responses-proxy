@@ -17,11 +17,13 @@ since the tag:
 `CHANGELOG.md` holds their reader-facing record under `## [8.0.12] - 2026-12-21`.
 The supply reading of 2026-12-21T01:00:50Z reports 0 moves due and 7 held. Six
 are held by `.config/checks/supply/policy.toml` `[hold]`: uv 0.14.0, CUE 0.18.1,
-Renovate 45.44.5, Mise 2026.12.14, Node 26.15.1 and `jdx/mise-action` 5.6.2. Each
-reason says the host-managed mise or GitHub Actions pin moves with the toolchain
-Change; the entry was added on 2026-12-18 by the relay Change and its text still
-names a relay Change, and the same rule holds at a release Change. The seventh,
-`HengYangDS/ethos`, publishes no stable release.
+Renovate 45.44.0, Mise 2026.12.14, Node 26.15.1 and `jdx/mise-action` 5.6.2. Each
+reason says the admitted release moves with the toolchain Change rather than
+this Change; the entry was added on 2026-12-18 by the relay Change and its text
+still names a relay Change, and the same rule holds at a release Change (the
+reason for `jdx/mise` calls it a GitHub Actions pin, though its source is
+`toolchains.cue` `miseVersion`). The seventh, `HengYangDS/ethos`, publishes no
+stable release.
 
 ## Goals / Non-Goals
 
@@ -143,3 +145,18 @@ answered here or in the tree:
 11. The review-cadence Changelog entry attributed the evidence-policy
     `build/evidence` row to review-cadence, though `supply-ci-engineering` added
     it. Answered: the sentence moved to that Change's entry.
+
+On `de83e00b` the same reviewer re-checked the eleven findings and returned
+`approve-with-minor`: nine resolved, and three wording corrections remained,
+answered as follows:
+
+- Renovate's admitted release is 45.44.0 (45.44.5 is `newest`), and
+  `jdx/mise-action` is a GitHub Actions pin while the other five held pins are
+  mise-managed. Both are corrected in the Changelog, the proposal and this
+  Context.
+- `markdown-it-py` comes through `rich` and is bundled into the native asset,
+  not through Nox. The Changelog sentence now says so.
+- Finding 10's `stream_read_error` does not appear as a literal string because
+  `relay/sse.py:399` records the failure as `record_failure(f"stream_{detail}")`
+  with `detail = "read_error"`; the name is `stream_read_error` at runtime, so
+  the Changelog wording stands.
