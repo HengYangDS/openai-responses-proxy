@@ -36,8 +36,12 @@ The gap list at `6b498dd9` names 21 gaps in 16 files:
 
 - The ETHOS source gap scan reports no `screen-output` and no `structured-logging` gap for this
   repository.
-- One module, `openai_responses_proxy.cli.presentation`, owns every write to standard output and
-  standard error in the product command and in the repository tools.
+- One module, `openai_responses_proxy.cli.presentation`, owns the screen output and concise
+  error lines of the product command and of the repository tools. Two other stream users are
+  outside this Change and were not reported gaps: `relay/operational_log.py` mirrors the daemon's
+  operational log to standard error as a running service, and
+  `serving/handoff/transaction.py` writes the handoff child's control channel on
+  `sys.stdout.buffer`; neither is command screen output.
 - Every JSON document the touched commands print on standard output is one two-space-indented
   JSON object with a trailing newline; its keys, key order and values stay as they are.
 - The human output, exit codes and command grammar stay as they are.
@@ -70,7 +74,9 @@ the only human renderer of the public command result. It gains:
 The tools import the product's presentation module as they already import other product owners
 (`openai_responses_proxy.json_value`, `product_identity`, `lifecycle.records`); the repository
 tool source root may depend on product contracts, and the tool domains stay acyclic. No new
-package, root module or policy entry is needed.
+package, root module or policy entry is needed. The daemon's operational-log mirror and the
+handoff child's control channel keep their own streams: they are service internals, not the
+command's screen surface.
 
 ### D2. Standard error lines stay one concise text line through `write_stderr`
 

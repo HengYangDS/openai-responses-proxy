@@ -204,7 +204,7 @@ Then publish that bundle with the `github` command. It first requires the
 peer's tag CI to have passed its required jobs on the commit and writes nothing
 otherwise; a CI that is still running is refused, not awaited. Publication is
 complete only when `verify`, above, exits 0, printing
-`publication proof: VERIFIED`, or `"verified":true` with `--json`. Read the
+`publication proof: VERIFIED`, or a JSON document whose `"verified"` is `true` with `--json`. Read the
 Release back with `verify`, then install the platform asset as the
 [README](../../README.md#install) describes and read
 `openai-responses-proxy status --json`.
