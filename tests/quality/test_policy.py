@@ -13,7 +13,7 @@ import pytest
 
 from tests.quality.fixtures import ROOT
 from tests.quality.fixtures import git as _git
-from tools.git_environment import isolated_config_environment
+from tools.git_environment import isolated_repository_environment
 from tools.quality.repository import __main__ as repository_audit
 
 if TYPE_CHECKING:
@@ -340,7 +340,7 @@ def test_repository_cli_is_quiet_on_success_and_diagnostic_on_failure(
 
 
 def test_ignore_policy_excludes_generated_state_not_authored_configuration(tmp_path: Path) -> None:
-    environment = isolated_config_environment()
+    environment = isolated_repository_environment()
     subprocess.run(["git", "init", "-q", str(tmp_path)], env=environment, check=True)
     (tmp_path / ".gitignore").write_bytes((ROOT / ".gitignore").read_bytes())
     generated = (

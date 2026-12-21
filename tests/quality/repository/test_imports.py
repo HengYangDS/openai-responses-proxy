@@ -51,25 +51,30 @@ class TestImportIntegrity:
 
     def test_git_subprocess_isolation_has_one_semantic_owner(self) -> None:
         owner = ROOT / "tools/git_environment.py"
-        isolated_config_consumers = (
-            ROOT / "tools/forge/audit.py",
-            ROOT / "tests/forge/test_audit.py",
-        )
-        isolated_repository_consumers = (ROOT / "tests/quality/fixtures.py",)
-        immutable_proof_consumers = (ROOT / "tools/release/publication/git.py",)
+        consumers = {
+            "isolated_repository_environment": {
+                "tools/forge/audit.py",
+                "tests/forge/test_audit.py",
+                "tests/forge/workflows/test_release.py",
+                "tests/quality/fixtures.py",
+                "tests/quality/test_policy.py",
+                "tests/release/history/test_provenance.py",
+            },
+            "immutable_remote_proof_environment": {
+                "tools/release/publication/git.py",
+                "tests/release/publication/test_git.py",
+            },
+        }
+        found: dict[str, set[str]] = {}
+        for root in (ROOT / "src", ROOT / "tools", ROOT / "tests"):
+            for path in root.rglob("*.py"):
+                tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+                for node in ast.walk(tree):
+                    if isinstance(node, ast.ImportFrom) and node.module == "tools.git_environment":
+                        relative = path.relative_to(ROOT).as_posix()
+                        for alias in node.names:
+                            found.setdefault(alias.name, set()).add(relative)
 
         assert owner.is_file()
         assert owner.read_text(encoding="utf-8").count("GIT_CONFIG_NOSYSTEM") == 1
-        for consumer in isolated_config_consumers:
-            source = consumer.read_text(encoding="utf-8")
-            assert "from tools.git_environment import isolated_config_environment" in source
-            assert "GIT_CONFIG_NOSYSTEM" not in source
-            assert "GIT_CONFIG_GLOBAL" not in source
-        for consumer in isolated_repository_consumers:
-            source = consumer.read_text(encoding="utf-8")
-            assert "from tools.git_environment import isolated_repository_environment" in source
-        for consumer in immutable_proof_consumers:
-            source = consumer.read_text(encoding="utf-8")
-            assert "from tools.git_environment import immutable_remote_proof_environment" in source
-            assert "GIT_CONFIG_NOSYSTEM" not in source
-            assert "GIT_CONFIG_GLOBAL" not in source
+        assert found == consumers

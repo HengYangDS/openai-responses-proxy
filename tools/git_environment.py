@@ -21,16 +21,6 @@ _IMMUTABLE_REMOTE_PROOF = {
 }
 
 
-def isolated_config_environment(
-    overrides: Mapping[str, str] | None = None,
-) -> dict[str, str]:
-    """Return the host environment without personal Git configuration."""
-    environment = os.environ | _CONFIG_ISOLATION
-    if overrides is not None:
-        environment.update(overrides)
-    return environment
-
-
 def isolated_repository_environment(
     overrides: Mapping[str, str] | None = None,
 ) -> dict[str, str]:
