@@ -90,3 +90,8 @@ findings. All ten are answered in this answering commit:
 - **Minor — the command depends on an unpinned host tool.** The section says
   open-code-review is installed on the host and `ocr --version` names it; the
   risk records that dependency.
+
+Re-check of `84c3acd..5a5a6dc` by the same reviewer: all ten findings
+resolved, no new Critical or Important issue, one optional Minor that
+`CONTRIBUTING.md` did not point a reader to the previous release Change's
+proposal. Applied in `d9c90bc`; verdict `approve-with-minor`.
