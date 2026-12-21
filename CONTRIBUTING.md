@@ -326,4 +326,5 @@ Answer every finding in a Change: a diagnosed gap is fixed there with a focused
 test, a declined finding becomes a decision with its reason in that Change's
 design, and a wrong finding is withdrawn with its evidence in that same design.
 The release Change that the review precedes names the review and where its
-findings were answered in its proposal.
+findings were answered in its proposal; the previous such release Change's
+proposal names the last review.
