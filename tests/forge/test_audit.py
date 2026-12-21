@@ -16,7 +16,7 @@ from tools.forge.audit import branches_for_audit
 from tools.forge.audit import exact_branch_parity
 from tools.forge.audit import exact_tag_parity
 from tools.forge.audit import remote_branch_oids
-from tools.git_environment import isolated_config_environment
+from tools.git_environment import isolated_repository_environment
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -39,7 +39,7 @@ def run(*args: str, cwd: Path) -> subprocess.CompletedProcess[str]:
     result = subprocess.run(
         args,
         cwd=cwd,
-        env=isolated_config_environment(),
+        env=isolated_repository_environment(),
         text=True,
         encoding="utf-8",
         capture_output=True,
@@ -172,6 +172,39 @@ class TestForgeAuditContracts:
             "main": oid,
             "dev": oid,
         }
+
+    def test_audit_command_ignores_inherited_git_state(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        named = tmp_path / "named"
+        named.mkdir()
+        run("git", "init", "-q", str(named), cwd=tmp_path)
+        (named / "named.txt").write_text("named\n", encoding="utf-8")
+        run("git", "-C", str(named), "add", "named.txt", cwd=tmp_path)
+        run(
+            "git",
+            "-C",
+            str(named),
+            "-c",
+            "user.name=Named",
+            "-c",
+            "user.email=named@example.test",
+            "commit",
+            "-q",
+            "-m",
+            "named",
+            cwd=tmp_path,
+        )
+        fixture = tmp_path / "fixture"
+        fixture.mkdir()
+        run("git", "init", "-q", str(fixture), cwd=tmp_path)
+        (fixture / "fixture.txt").write_text("fixture\n", encoding="utf-8")
+        run("git", "-C", str(fixture), "add", "fixture.txt", cwd=tmp_path)
+        monkeypatch.setenv("GIT_DIR", str(named / ".git"))
+        monkeypatch.setenv("GIT_WORK_TREE", str(named))
+        monkeypatch.setenv("GIT_INDEX_FILE", str(named / ".git" / "index"))
+
+        assert audit.output("git", "ls-files", cwd=fixture) == "fixture.txt"
 
 
 @pytest.mark.parametrize("peers", [(), ("origin",), ("github",), ("origin", "github")])

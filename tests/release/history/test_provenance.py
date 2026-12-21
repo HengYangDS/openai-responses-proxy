@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from tools.git_environment import isolated_config_environment
+from tools.git_environment import isolated_repository_environment
 from tools.release import metadata
 
 if TYPE_CHECKING:
@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 @pytest.fixture
 def release_history(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Callable[..., str]:
     """Retain descendant and sibling tags while selecting the first release."""
-    environment = isolated_config_environment()
+    environment = isolated_repository_environment()
 
     def git(*arguments: str) -> str:
         return subprocess.check_output(

@@ -13,7 +13,7 @@ from cyclopts import Parameter
 
 from openai_responses_proxy import product_identity
 from openai_responses_proxy.cli import presentation
-from tools.git_environment import isolated_config_environment
+from tools.git_environment import isolated_repository_environment
 from tools.governance import observation
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -24,7 +24,7 @@ def command(*args: str, cwd: Path = ROOT, check: bool = True) -> subprocess.Comp
     result = subprocess.run(
         args,
         cwd=cwd,
-        env=isolated_config_environment(),
+        env=isolated_repository_environment(),
         text=True,
         encoding="utf-8",
         capture_output=True,

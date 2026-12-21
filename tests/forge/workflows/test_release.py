@@ -13,7 +13,7 @@ from tests.forge.workflows.fixtures import _string
 from tests.forge.workflows.fixtures import _strings
 from tests.quality.fixtures import ROOT
 from tests.quality.fixtures import git
-from tools.git_environment import isolated_config_environment
+from tools.git_environment import isolated_repository_environment
 from tools.quality.python import source_manifest
 from tools.release.publication.github import observe as github_observer
 
@@ -113,7 +113,7 @@ def test_linux_release_source_preserves_tracked_package_inventory(
         subprocess.run(
             command,
             cwd=checkout,
-            env=isolated_config_environment({"GITHUB_WORKSPACE": str(checkout)}),
+            env=isolated_repository_environment({"GITHUB_WORKSPACE": str(checkout)}),
             stdin=subprocess.DEVNULL,
             capture_output=True,
             check=True,
