@@ -72,7 +72,8 @@ None. No bound capability spec owns screen output; the Change sets `skip_specs: 
 - `tools/release/publication/__main__.py`
 - `tools/release/tag_signature.py`
 - `tools/performance/verify.py`
-- Tests: `tests/cli/presentation/test_screen_surface.py`, `tests/release/publication/test_cli.py`.
+- Tests: `tests/cli/presentation/test_screen_surface.py`, `tests/release/publication/test_cli.py`,
+  `tests/quality/test_policy.py`.
 - Acceptance: the writer and CLI tests, the quality, forge, release and performance suites, the
   ETHOS source gap scan reporting `total 0`, then the Change's full proof and hosted CI. This
   Change states no release, installation or runtime-acceptance claim.

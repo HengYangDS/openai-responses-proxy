@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import json
 import re
 import sys
@@ -23,6 +24,7 @@ _SCREEN_FORMS = {
     "stdout write": re.compile(r"\bsys\.stdout\.(?:buffer\.)?write\s*\("),
     "stderr write": re.compile(r"\bsys\.stderr\.(?:buffer\.)?write\s*\("),
 }
+_SCREEN_WRITERS = frozenset({"emit_line", "write_stdout", "write_stderr"})
 
 
 def _source_files() -> list[Path]:
@@ -32,6 +34,31 @@ def _source_files() -> list[Path]:
         for path in sorted(root.rglob("*.py"))
         if not path.name.startswith("test_") and path.name != "conftest.py"
     ]
+
+
+def _callee_name(node: ast.expr) -> str:
+    if isinstance(node, ast.Name):
+        return node.id
+    if isinstance(node, ast.Attribute):
+        return node.attr
+    return ""
+
+
+def _compact_json_screen_offenders(source: str, filename: str = "<memory>") -> list[str]:
+    """Return every screen-writer call that writes a compact ``json.dumps`` document."""
+    offenders: list[str] = []
+    for node in ast.walk(ast.parse(source, filename=filename)):
+        if not isinstance(node, ast.Call) or _callee_name(node.func) not in _SCREEN_WRITERS:
+            continue
+        for argument in node.args:
+            if not isinstance(argument, ast.Call) or _callee_name(argument.func) != "dumps":
+                continue
+            owner = argument.func.value if isinstance(argument.func, ast.Attribute) else None
+            if not (isinstance(owner, ast.Name) and owner.id == "json"):
+                continue
+            if not any(keyword.arg == "indent" for keyword in argument.keywords):
+                offenders.append(f"{filename}:{argument.lineno}")
+    return offenders
 
 
 def test_write_stdout_and_write_stderr_write_and_flush_the_current_stream(
@@ -116,13 +143,22 @@ def test_cli_failure_json_on_stderr_is_one_indented_error_document(
     )
 
 
+def test_compact_json_written_to_a_screen_writer_is_refused() -> None:
+    offending = "presentation.emit_line(json.dumps(report, sort_keys=True))\n"
+    allowed = "presentation.write_stdout(json.dumps(report, indent=2, sort_keys=True) + '\\n')\n"
+    assert _compact_json_screen_offenders(offending) == ["<memory>:1"]
+    assert _compact_json_screen_offenders(allowed) == []
+
+
 def test_product_and_tool_sources_never_write_the_screen_directly() -> None:
     offenders = []
     for path in _source_files():
         text = path.read_text(encoding="utf-8")
+        relative = path.relative_to(_ROOT).as_posix()
         pattern_name = [name for name, pattern in _SCREEN_FORMS.items() if pattern.search(text)]
         if pattern_name:
-            offenders.append(f"{path.relative_to(_ROOT).as_posix()}: {', '.join(pattern_name)}")
+            offenders.append(f"{relative}: {', '.join(pattern_name)}")
+        offenders.extend(_compact_json_screen_offenders(text, relative))
     assert offenders == []
 
 

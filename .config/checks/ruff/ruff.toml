@@ -69,9 +69,8 @@ ignore = [
 [lint.per-file-ignores]
 # PyInstaller loads its hook files by path from this hooks directory; it is not a package.
 "tools/release/hooks/*" = ["INP001"]
-# The CLI writes the program's output, and its service roles import their modules only after
-# runtime activation.
-"src/openai_responses_proxy/cli/application.py" = ["T201", "PLC0415"]
+# The CLI's service roles import their modules only after runtime activation.
+"src/openai_responses_proxy/cli/application.py" = ["PLC0415"]
 # No module ignores BLE001. Each broad except clause carries "# noqa: BLE001 <role>", naming
 # a catch-all boundary that the responsibility map declares with its recovery, and
 # tests/quality/test_catch_all_boundaries.py refuses any other.
@@ -80,28 +79,20 @@ ignore = [
 "src/openai_responses_proxy/lifecycle/supervision/native_service.py" = ["PLC0415"]
 # The release verifier reads InstallationContext's field types with typing.get_type_hints.
 "src/openai_responses_proxy/lifecycle/context.py" = ["TC001", "TC002", "TC003"]
-# These modules write their program's output, and Cyclopts reads their command annotations
-# at run time.
-"tools/performance/verify.py" = ["T201", "TC003"]
+# Cyclopts reads the command annotations at run time.
+"tools/performance/verify.py" = ["TC003"]
 # GitHub reads workflows as YAML 1.2, where the on key is a string; this SafeLoader subclass
 # only drops the YAML 1.1 booleans that yaml.safe_load would apply to that key.
 "tests/forge/workflows/fixtures.py" = ["S506"]
 # Carrier snapshots compare exact link targets, and Path.readlink normalizes them (t/ to t).
 "tests/lifecycle/transaction/fixtures.py" = ["PTH115"]
-# Each of these modules writes its program's output.
-"tools/forge/audit.py" = ["T201"]
-"tools/quality/branch_coverage.py" = ["T201"]
-"tools/quality/hard_coding.py" = ["T201"]
-"tools/release/artifact/__main__.py" = ["T201"]
-"tools/release/artifact/bundle.py" = ["T201"]
-"tools/release/publication/__main__.py" = ["T201"]
-# These modules write their program's output, and Cyclopts reads tag_signature's command
-# annotations at run time. Each also starts a development tool, for the reason below.
-"tools/quality/governance.py" = ["T201", "S607"]
-"tools/quality/repository/__main__.py" = ["T201", "S607"]
-"tools/quality/responsibilities.py" = ["T201", "S607"]
-"tools/release/metadata.py" = ["T201", "S607"]
-"tools/release/tag_signature.py" = ["T201", "TC003", "S607"]
+# Cyclopts reads tag_signature's command annotations at run time. Each of these modules also
+# starts a development tool, for the reason below.
+"tools/quality/governance.py" = ["S607"]
+"tools/quality/repository/__main__.py" = ["S607"]
+"tools/quality/responsibilities.py" = ["S607"]
+"tools/release/metadata.py" = ["S607"]
+"tools/release/tag_signature.py" = ["TC003", "S607"]
 # S607: these repository tools and tests run on maintainer and CI hosts and resolve Git,
 # OpenSSH, the Mise tools and the other development tools they start from that host's PATH by
 # design.
