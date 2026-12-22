@@ -26,12 +26,14 @@
 - [x] 2.1 Re-record the supply reading and apply every move it names, as the
       release age admits them. Done when `mise run supply:write` reports no
       unapplied move and each move is named in this task. The reading of
-      2026-12-22T15:40:31Z records 46 rows and names no move; six toolchain
-      pins are held (node 26.15.1, uv 0.14.0, cue 0.18.1, Renovate 45.46.0,
-      mise-action 5.6.2, mise 2026.12.14).
+      2026-12-22T15:40:31Z records 46 rows and names no move; its `held`
+      count is 8: six policy-held toolchain pins (node 26.15.1, uv 0.14.0,
+      cue 0.18.1, Renovate 45.46.0, mise-action 5.6.2, mise 2026.12.14),
+      `@fission-ai/openspec` 2.4.2 still younger than the age, and
+      `HengYangDS/ethos`, which publishes no stable release.
 - [x] 2.2 Record the Change in `## [Unreleased]` of `CHANGELOG.md`. Done when it
-      names the pin move and the screen declaration, and every release still
-      younger than the age. `06ac159c` adds the entry and the reading.
+      names the pin move, the screen declaration, and the owner's waiver of the
+      release age for this pin. `06ac159c` adds the entry and the reading.
 
 ## 3. Verify
 
@@ -39,7 +41,7 @@
       planning head. Done when `.venv/bin/python -m tools.quality.governance`,
       `ruff` and `openspec validate --all --strict` each exit 0 and the receipts
       are named here. On `06ac159c`: governance exits 0 with `"ok": true`;
-      ruff 0.17.7 reports all checks passed and 366 files already formatted;
+      ruff 0.17.8 reports all checks passed and 366 files already formatted;
       OpenSpec reports 10 passed, 0 failed.
 - [ ] 3.2 Read one independent review of the whole Change by a fresh session
       that has not seen it, and answer it. Done when every finding is answered

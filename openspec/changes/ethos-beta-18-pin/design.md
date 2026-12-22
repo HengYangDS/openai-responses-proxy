@@ -2,13 +2,13 @@
 
 ## Context
 
-| Fact            | Value                                      | Read                                                        |
-| --------------- | ------------------------------------------ | ----------------------------------------------------------- |
-| Release         | `v0.2.0-beta.18`, tag at `75c0a7de`        | local `git show v0.2.0-beta.18`, 2026-12-22 19:02 CST       |
-| Published       | 2026-12-22T13:51:32Z                       | `gh release view v0.2.0-beta.18`, 2026-12-22 22:0x CST      |
-| Age admits at   | 2026-12-23T14:21:32Z                       | 24 h from publication plus 30 min                           |
-| Pinned now      | `0.2.0-beta.15`                            | `.config/mise/config.toml:55`                               |
-| Paradigm report | `pass`, `required_gaps` empty; 19 reported | `ethos status --json` in the lane under beta.18, 2026-12-22 |
+| Fact            | Value                                      | Read                                                           |
+| --------------- | ------------------------------------------ | -------------------------------------------------------------- |
+| Release         | `v0.2.0-beta.18`, tag at `75c0a7de`        | local `git show v0.2.0-beta.18`, 2026-12-22 19:02 CST          |
+| Published       | 2026-12-22T13:51:32Z                       | `gh release view v0.2.0-beta.18`, re-read 2026-12-23 00:02 CST |
+| Age admits at   | 2026-12-23T14:21:32Z                       | 24 h from publication plus 30 min                              |
+| Pinned now      | `0.2.0-beta.18`                            | `.config/mise/config.toml:55` at `06ac159c`                    |
+| Paradigm report | `pass`, `required_gaps` empty; 19 reported | `ethos status --json` in the lane under beta.18, 2026-12-22    |
 
 ## Goals / Non-Goals
 
@@ -39,9 +39,11 @@ asset's digest, and `ethos status` in the lane reports 0.2.0-beta.18.
 
 **D3 — The profile names the module that writes the screen.** `.ethos/profile.toml`
 gains `[screen] modules = ["src/openai_responses_proxy/cli/presentation.py"]`.
-The `screen-surface` Change routed every screen write through that module, so
-it is the one tracked module that owns the product's standard output and
-standard error. Done when `ethos status --json` under beta.18 reports no
+The `screen-surface` Change routed the commands' screen output through that
+module. Two other tracked modules write streams directly and are not command
+screen output, as `screen-surface` recorded: the stderr mirror in
+`relay/operational_log.py` and the handoff control channel in
+`serving/handoff/transaction.py`. Done when `ethos status --json` under beta.18 reports no
 `repository_paradigm_screen_output` or `repository_paradigm_structured_logging`
 gap and no unused-entry gap in `.ethos/profile.toml`.
 
@@ -50,7 +52,7 @@ gap and no unused-entry gap in `.ethos/profile.toml`.
 `positive-contract` test files, six decision records with `document-metadata-keys`
 and `decision-record-form`, one `pipeline-proof` and one `release-age`. They
 block nothing and predate this pin move; they are outside its scope. The
-`[screen]` report names no file: the tree writes no screen output outside
+`[screen]` report names no file: the tree has no command screen output outside
 `presentation.py`, and the declaration D3 adds names a tracked path, so no
 unused-entry gap is reported. The next proof is the check: if another obligation
 appears as required, this record is corrected.
