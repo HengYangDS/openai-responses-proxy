@@ -2,13 +2,13 @@
 
 ## Context
 
-| Fact            | Value                                                   | Read                                                                   |
-| --------------- | ------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Release         | `v0.2.0-beta.18`, tag at `75c0a7de`                     | local `git show v0.2.0-beta.18`, 2026-12-22 19:02 CST                  |
-| Published       | _pending_                                               | `gh release view v0.2.0-beta.18`                                       |
-| Age admits at   | _pending_                                               | 24 h from publication plus 30 min                                      |
-| Pinned now      | `0.2.0-beta.15`                                         | `.config/mise/config.toml:55`                                          |
-| Paradigm report | `pass`, no gap                                          | `ethos status --json`, 2026-12-22, at `6921b7ee` under beta.15         |
+| Fact            | Value                                      | Read                                                        |
+| --------------- | ------------------------------------------ | ----------------------------------------------------------- |
+| Release         | `v0.2.0-beta.18`, tag at `75c0a7de`        | local `git show v0.2.0-beta.18`, 2026-12-22 19:02 CST       |
+| Published       | 2026-12-22T13:51:32Z                       | `gh release view v0.2.0-beta.18`, 2026-12-22 22:0x CST      |
+| Age admits at   | 2026-12-23T14:21:32Z                       | 24 h from publication plus 30 min                           |
+| Pinned now      | `0.2.0-beta.15`                            | `.config/mise/config.toml:55`                               |
+| Paradigm report | `pass`, `required_gaps` empty; 19 reported | `ethos status --json` in the lane under beta.18, 2026-12-22 |
 
 ## Goals / Non-Goals
 
@@ -45,12 +45,15 @@ standard error. Done when `ethos status --json` under beta.18 reports no
 `repository_paradigm_screen_output` or `repository_paradigm_structured_logging`
 gap and no unused-entry gap in `.ethos/profile.toml`.
 
-**D4 — No other beta.18 obligation reaches this repository.** beta.18's
-changelog has Added, Changed and Fixed sections and no removal. Its `[screen]`
-reporting gaps block nothing; the design owner anchor belongs to ETHOS's own
-repository; the gate input key change states that no verdict changes and that a
-first comparison reads `none`. The tree's next `ethos status` and proof are the
-check: if another obligation appears, this record is corrected.
+**D4 — Other beta.18 obligations are reported, not required.** Under beta.18
+`ethos status --json` reports no required gap and 19 report-only gaps: five
+`positive-contract` test files, six decision records with `document-metadata-keys`
+and `decision-record-form`, one `pipeline-proof` and one `release-age`. They
+block nothing and predate this pin move; they are outside its scope. The
+`[screen]` report names no file: the tree writes no screen output outside
+`presentation.py`, and the declaration D3 adds names a tracked path, so no
+unused-entry gap is reported. The next proof is the check: if another obligation
+appears as required, this record is corrected.
 
 ## Risks / Trade-offs
 

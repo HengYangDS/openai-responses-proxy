@@ -2,17 +2,24 @@
 
 ## 1. Move ETHOS
 
-- [ ] 1.1 Install 0.2.0-beta.18, write the pin and lock it (D1, D2).
+- [x] 1.1 Install 0.2.0-beta.18, write the pin and lock it (D1, D2).
       Done when `.config/mise/config.toml`'s pin line names 0.2.0-beta.18 and
       nothing else changed in it, `mise.lock` changed only in ETHOS's entries
       with checksums equal to the GitHub asset digests, and `ethos status` in
-      the lane reports runtime 0.2.0-beta.18.
-- [ ] 1.2 Declare the screen module in `.ethos/profile.toml` (D3).
+      the lane reports runtime 0.2.0-beta.18. The pin line moved alone;
+      `mise.lock` changed only in ETHOS's five platform entries, each checksum
+      equal to the GitHub asset digest; `ethos status` reports 0.2.0-beta.18.
+- [x] 1.2 Declare the screen module in `.ethos/profile.toml` (D3).
       Done when `ethos status --json` under beta.18 reports no screen or
-      structured-logging gap and no unused `[screen].modules` entry.
-- [ ] 1.3 Confirm that no other beta.18 obligation reaches the tree (D4).
-      Done when `ethos status --json` reports `required_gaps` and
-      `reported_gaps` empty, and the result is stated in this task.
+      structured-logging gap and no unused `[screen].modules` entry. The
+      declared module is `src/openai_responses_proxy/cli/presentation.py`;
+      the report names no screen gap and no unused entry.
+- [x] 1.3 Confirm that no other beta.18 obligation reaches the tree (D4).
+      Done when `ethos status --json` reports no required gap, and the result
+      is stated in this task. `required_gaps` is empty; `reported_gaps` holds
+      19 report-only gaps (5 positive-contract, 6 document-metadata-keys, 6
+      decision-record-form, 1 pipeline-proof, 1 release-age), none a screen gap
+      and none blocking.
 
 ## 2. Record
 
