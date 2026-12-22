@@ -50,6 +50,5 @@
       and 7 Minor (stale context rows, a placeholder read time, an incomplete
       task sentence, the `held` count, an overstated screen-writer claim and
       CHANGELOG wording); all are answered in `9a0f933d`.
-- [ ] 3.3 Run `mise run check` on the head this record closes, and the ETHOS
-      full proof of the archived head, each under its own host ticket. Done
-      when the check exits 0 and this task names its head and counts.
+      The full proof, the archive and the landing are lifecycle steps this file does not record as
+      tasks (CONTRIBUTING, "A source-only Change closes in one order").
