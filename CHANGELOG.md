@@ -8,6 +8,14 @@ bundle and would never become another install source.
 
 ## [Unreleased]
 
+### Changed
+
+- Move ETHOS to 0.2.0-beta.18, the first release that reports screen writes outside the `[screen] modules` declared
+  in `.ethos/profile.toml`. The profile declares `src/openai_responses_proxy/cli/presentation.py`, the module the
+  `screen-surface` Change routed every screen write through; the report names no screen gap. ETHOS's own pin moves by
+  its own rule, and the owner waived the 24-hour release age for this pin. The other beta.18 reporting obligations
+  (19 report-only gaps) block nothing and stay outside this Change.
+
 ## [8.0.12] - 2026-12-21
 
 ### Added

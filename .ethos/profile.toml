@@ -115,3 +115,6 @@ sessions = ["coverage-3.14"]
 python = "3.14"
 configuration = ".config/checks/pytest/pytest.toml"
 dependency_groups = ["quality"]
+
+[screen]
+modules = ["src/openai_responses_proxy/cli/presentation.py"]
