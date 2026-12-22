@@ -40,12 +40,16 @@
 - [x] 3.1 Run the repository's governance and specification gates on the final
       planning head. Done when `.venv/bin/python -m tools.quality.governance`,
       `ruff` and `openspec validate --all --strict` each exit 0 and the receipts
-      are named here. On `06ac159c`: governance exits 0 with `"ok": true`;
-      ruff 0.17.8 reports all checks passed and 366 files already formatted;
-      OpenSpec reports 10 passed, 0 failed.
-- [ ] 3.2 Read one independent review of the whole Change by a fresh session
+      are named here. On `9a0f933d` (after the review answers): governance
+      exits 0 with `"ok": true`; ruff 0.17.8 reports all checks passed and 366
+      files already formatted; OpenSpec reports 10 passed, 0 failed.
+- [x] 3.2 Read one independent review of the whole Change by a fresh session
       that has not seen it, and answer it. Done when every finding is answered
-      in code or in `design.md`.
+      in code or in `design.md`. The reviewer read `6921b7ee..a28e8ad9` and found
+      1 Important (task 3.1 named ruff 0.17.7; the pinned version is 0.17.8)
+      and 7 Minor (stale context rows, a placeholder read time, an incomplete
+      task sentence, the `held` count, an overstated screen-writer claim and
+      CHANGELOG wording); all are answered in `9a0f933d`.
 - [ ] 3.3 Run `mise run check` on the head this record closes, and the ETHOS
       full proof of the archived head, each under its own host ticket. Done
       when the check exits 0 and this task names its head and counts.
