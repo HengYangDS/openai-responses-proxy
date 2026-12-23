@@ -101,14 +101,17 @@ def _extracted(policy: Mapping[str, object]) -> list[tuple[str, dict[str, str]]]
     return found
 
 
+REFUSED_PROPOSAL_OWNERS = ("renovate", "dependabot")
+
+
 def test_no_forge_discovers_a_second_proposal_owner() -> None:
     assert [name for name in DISCOVERED if (ROOT / name).exists()] == []
-    assert "renovate" not in json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
+    package = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
+    assert [owner for owner in REFUSED_PROPOSAL_OWNERS if owner in package] == []
     workflows = sorted((ROOT / ".github/workflows").glob("*.yml"))
     for projection in workflows:
         text = projection.read_text(encoding="utf-8").lower()
-        assert "renovate" not in text, projection.name
-        assert "dependabot" not in text, projection.name
+        assert [owner for owner in REFUSED_PROPOSAL_OWNERS if owner in text] == [], projection.name
 
 
 def test_proposals_serialize_on_one_branch_line() -> None:

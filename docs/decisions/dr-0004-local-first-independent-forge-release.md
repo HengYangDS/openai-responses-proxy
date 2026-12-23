@@ -1,16 +1,15 @@
 ---
 subject: openai-responses-proxy:decision-0004-local-first-independent-forge-release
 role: decision
+state: canonical
 decision_id: DR-0004
 decision_status: accepted
-state: canonical
+date: 2026-08-07
 relations:
   part_of: README.md
 ---
 
 # DR-0004: Publish One Signed Product Bundle through Independent Forges
-
-- Date: 2026-08-07
 
 ## Context
 

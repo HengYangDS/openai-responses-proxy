@@ -1,16 +1,15 @@
 ---
 subject: openai-responses-proxy:decision-0005-single-native-payload-lifecycle
 role: decision
+state: canonical
 decision_id: DR-0005
 decision_status: accepted
-state: canonical
+date: 2026-08-07
 relations:
   part_of: README.md
 ---
 
 # DR-0005: Maintain One Native Payload and Lifecycle Model
-
-- Date: 2026-08-07
 
 ## Context
 

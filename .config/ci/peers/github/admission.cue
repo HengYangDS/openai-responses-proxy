@@ -17,6 +17,7 @@ import (
 	"native-linux",
 	"native-linux-lifecycle",
 	"release-compatibility",
+	"repository-proof",
 ]
 
 #BranchAdmissionRules: [{

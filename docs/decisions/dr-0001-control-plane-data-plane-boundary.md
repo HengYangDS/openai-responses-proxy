@@ -1,16 +1,16 @@
 ---
 subject: openai-responses-proxy:decision-0001-control-plane-data-plane-boundary
 role: decision
+state: canonical
 decision_id: DR-0001
 decision_status: accepted
-state: canonical
+date: 2026-07-14
 relations:
   part_of: README.md
 ---
 
 # DR-0001: Keep Control Plane Separate from Proxy Data Plane
 
-- Date: 2026-07-14
 - Last amended: 2026-11-27
 
 ## Context

@@ -257,6 +257,42 @@ _sourceJobs: {
 			}
 		}]
 	}
+	"repository-proof": {
+		name:              "Repository proof"
+		if:                #Conditions.productProof
+		"runs-on":         #Platforms.linux.github
+		"timeout-minutes": 30
+		env: MISE_ENABLE_TOOLS: "\(#Toolchains.quality),\(#Toolchains.ethos)"
+		steps: [{
+			uses: #Toolchains.githubActions.checkout
+			with: {
+				"fetch-depth": 0
+				"fetch-tags":  true
+				ref:           #Conditions.productSHA
+			}
+		}, {
+			uses: #Toolchains.githubActions.python
+			with: "python-version-file": ".config/mise/python-release"
+		}, {
+			#UvSetup
+		}, {
+			uses: #Toolchains.githubActions.mise
+			with: {
+				version: #Toolchains.miseVersion
+				install: true
+				cache:   true
+			}
+		}, {
+			name: "Install and audit locked Node repository tools"
+			run:  "npm ci --ignore-scripts"
+		}, {
+			name: "Install the complete locked tool environment"
+			run:  "uv sync --locked --all-groups"
+		}, {
+			name: "Run the ETHOS repository proof"
+			run:  "mise exec --locked -- ethos prove --host --execute --full --json"
+		}]
+	}
 }
 
 // The runner user is not root, so each package-manager call carries sudo.

@@ -14,8 +14,13 @@ bundle and would never become another install source.
   in `.ethos/profile.toml`. The profile declares `src/openai_responses_proxy/cli/presentation.py`, the module that
   renders the commands' screen output; the stderr mirror in `relay/operational_log.py` and the handoff control
   channel in `serving/handoff/transaction.py` are not command screen output. The report names no screen gap. The
-  owner waived the 24-hour release age for this pin; the release age itself is unchanged. Nineteen report-only
-  paradigm gaps remain, none blocking and none from this pin move.
+  owner waived the 24-hour release age for this pin; the release age itself is unchanged. The nineteen
+  report-only paradigm gaps that report names are answered in the next entry.
+- Answer the nineteen report-only paradigm gaps ETHOS 0.2.0-beta.18 reports. The six decision records write
+  their front matter in the paradigm order and carry the day as `date:`. Five test files state their checks as
+  positive contracts or declared refused-input sets. The GitHub pipeline gains a `repository-proof` job that
+  runs the ETHOS full proof and joins the branch-proof requirement list. npm's release age is also declared in
+  the Mise environment, where npm reads it before its configuration files.
 
 ## [8.0.12] - 2026-12-21
 
