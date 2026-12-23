@@ -47,8 +47,14 @@
       quality, forge and CI tests report 811 passed; the two tests marked
       `native_observer` need ETHOS's own gate environment and run in the full
       proof.
-- [ ] 3.4 Read one independent review of the whole Change by a fresh session and
+- [x] 3.4 Read one independent review of the whole Change by a fresh session and
       answer it. Done when every finding is answered in code or in `design.md`.
+      The reviewer read `b6993dc0..7e026637` and found 1 Important (the policy and
+      the specification still kept ETHOS's pin outside the refresh) and 6 Minor.
+      `feaa7347` answers the Important one, the wording, the test of publication time,
+      the recorded exemption and the credit for `chardet`. The other forms Mise
+      accepts are answered in D1, and the limit of the version key is stated in
+      the code.
 
 The full proof, the archive and the landing are lifecycle steps this file does not record as
 tasks (CONTRIBUTING, "A source-only Change closes in one order").
