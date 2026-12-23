@@ -331,8 +331,8 @@ release history, and previously published provenance SHALL NOT be rewritten.
 
 The repository SHALL declare its release age once, in whole hours, as the release-age setting of its tracked tool
 configuration. Its fix command SHALL fill the dependency proposal policy's age and each package manager's own age
-setting from that declaration, and its check SHALL fail while one of them differs or another setting holds or
-admits releases. A lock that a package manager checks against its age SHALL be refreshed in the change that changes
+setting from that declaration, and its check SHALL fail while one of them differs or a setting this
+specification does not admit holds or admits releases. A lock that a package manager checks against its age SHALL be refreshed in the change that changes
 the age.
 
 #### Scenario: The declared age changes
@@ -526,13 +526,14 @@ configuration schema declares.
 ### Requirement: Dependency updates follow release age and kind
 
 The policy SHALL declare one release age, in hours, for every update it
-proposes; only a security fix skips it. Only minor and patch updates of stable
+proposes; only a security fix or an exempt pin skips it. Only minor and patch updates of stable
 dependencies MAY merge automatically; toolchains, Actions, images, pre-1.0 and
 major versions SHALL need deliberate admission.
 
 Every Change SHALL read its declared supply inputs before it is archived and
-move each pin to its newest stable release that has passed the release age,
-under the rules above, and refresh uv's and npm's locks at that age.
+move each pin to its
+newest admitted stable release under the rules above, and refresh uv's and npm's
+locks at the release age.
 
 #### Scenario: The release age changes
 
@@ -580,7 +581,8 @@ under the rules above, and refresh uv's and npm's locks at that age.
   archive it
 - **THEN** its lane reads every declared supply input and each input's newest
   stable release, and moves each pin to its newest stable release that has
-  passed the release age, under the rules on kind above
+  passed the release age or that its exemption admits, under the rules on kind
+  above
 - **AND** it refreshes uv's and npm's locks in the repository's environment,
   which is what makes each read its declared age, and reads the diff for
   removals as well as moves
@@ -592,8 +594,7 @@ under the rules above, and refresh uv's and npm's locks at that age.
   declared pin, its version and its release time, and the age it applied
 - **AND** the archived head carries those moves, so its proof covers them
 - **AND** a newer release still inside the age stays where it is and the next
-  Change's refresh reads it again, and an input that moves by its own rule
-  stays outside the refresh.
+  Change's refresh reads it again.
 
 #### Scenario: A datasource dates a release by a day
 
@@ -817,3 +818,21 @@ SHALL read the tag's CI records once and SHALL NOT wait for a running CI.
   directory
 - **AND** an existing output path, including one that appears during
   acquisition, SHALL fail without being changed.
+
+### Requirement: A release-age exemption is declared by name
+
+The tracked tool configuration's own exemption list SHALL be the one declaration of the pins that skip the release
+age for any release, and it SHALL name ETHOS alone; a security fix keeps its own exemption. The supply reading SHALL
+follow that list and record the names it applied, and a repository check SHALL fail while the list names another set
+or the recorded names differ from it.
+
+#### Scenario: An exempt pin has a new stable release
+
+- **WHEN** the exemption list names a pin and its publisher releases a stable version
+- **THEN** the supply reading SHALL admit that release from its publication, whatever the declared age
+- **AND** every pin that the list does not name SHALL stay held for the declared age.
+
+#### Scenario: A pre-release is pinned when its stable release appears
+
+- **WHEN** a pin names a pre-release and the stable release of the same version is admitted
+- **THEN** the supply reading SHALL name the stable release as the pin's move.
