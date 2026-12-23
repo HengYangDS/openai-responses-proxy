@@ -24,4 +24,4 @@ None.
 
 ## Impact
 
-The change affects the replay projection, its semantic message adapter, its tests, and the provider-portable specification. The existing oversized input module is split at the message/sequence ownership boundary so each Python module stays within the repository code-size contract. It does not alter Codex history, the installed proxy, client configuration, credentials, release assets, or the running service.
+The change affects the replay projection, its tests, the provider-portable specification and the changelog. It does not alter Codex history, the installed proxy, client configuration, credentials, release assets, or the running service.

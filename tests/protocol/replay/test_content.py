@@ -371,7 +371,7 @@ class ProviderPortableRequestEdgeTests:
         assert projection.body is not None
         assert json.loads(projection.body)["input"] == kept
         assert projection.metrics is not None
-        assert projection.metrics.changed_items == 2
+        assert (projection.metrics.changed_items, projection.metrics.item_ids) == (2, 2)
 
     @pytest.mark.parametrize(
         ("content", "reason"),
