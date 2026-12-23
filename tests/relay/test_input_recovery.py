@@ -496,7 +496,16 @@ class TestInputRecovery(InputTransportFixture):
         assert json.loads(received[1])["input"] == [assistant, current]
         assert json.loads(received[2])["input"] == [current]
         logs = capsys.readouterr().err
-        assert "event=response_failed_compact_recovery_accepted" not in logs
+        assert sorted(set(re.findall(r"event=([a-z_]+)", logs))) == [
+            "input_variant_dialogue_recovery",
+            "input_variant_dialogue_recovery_accepted",
+            "input_variant_validation_error",
+            "json_terminal",
+            "request_sanitized",
+            "response_failed_compact_recovery",
+            "responses_admitted",
+            "responses_released",
+        ]
         assert (
             f"event=input_variant_dialogue_recovery_accepted upstream={origin} "
             f"bytes={len(received[1])}->{len(received[2])} "

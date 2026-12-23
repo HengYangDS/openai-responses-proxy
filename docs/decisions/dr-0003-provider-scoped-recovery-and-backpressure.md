@@ -1,16 +1,16 @@
 ---
 subject: openai-responses-proxy:decision-0003-provider-scoped-recovery-and-backpressure
 role: decision
+state: canonical
 decision_id: DR-0003
 decision_status: accepted
-state: canonical
+date: 2026-08-07
 relations:
   part_of: README.md
 ---
 
 # DR-0003: Isolate Recovery and Backpressure by Upstream Origin
 
-- Date: 2026-08-07
 - Last amended: 2026-11-27
 
 ## Context

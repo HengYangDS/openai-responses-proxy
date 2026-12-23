@@ -116,8 +116,17 @@ def test_owner_modules_declare_only_their_own_imports() -> None:
         assert imports == names, relative
 
 
-def test_response_transport_has_no_listener_facade() -> None:
-    assert not (PACKAGE / "serving" / "responses.py").exists()
+def test_response_transport_owns_only_its_declared_modules() -> None:
+    assert sorted(path.name for path in (PACKAGE / "serving").glob("*.py")) == [
+        "__init__.py",
+        "control.py",
+        "digest.py",
+        "entrypoint.py",
+        "identity.py",
+        "inventory.py",
+        "roles.py",
+        "server.py",
+    ]
     for relative in ("relay/responses.py", "relay/exchange.py", "relay/downstream.py"):
         assert (PACKAGE / relative).is_file(), relative
 

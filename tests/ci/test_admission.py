@@ -25,6 +25,7 @@ PRODUCT_PROOF_JOBS = (
     "native-linux",
     "native-linux-lifecycle",
     "release-compatibility",
+    "repository-proof",
 )
 
 

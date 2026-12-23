@@ -76,6 +76,7 @@ NPM_CONFIG_REGISTRY = false
 npm_config_registry = false
 NPM_CONFIG_USERCONFIG = "{{ config_root }}/.config/npm/npmrc"
 NPM_CONFIG_GLOBALCONFIG = "/dev/null"
+npm_config_min_release_age = "1"
 
 [tasks.environment]
 description = "Refuse an environment that differs from uv.lock, before a developer task runs Python tools from it"

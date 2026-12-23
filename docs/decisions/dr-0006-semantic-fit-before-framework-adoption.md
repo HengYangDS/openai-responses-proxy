@@ -1,16 +1,15 @@
 ---
 subject: openai-responses-proxy:decision-0006-semantic-fit-before-framework-adoption
 role: decision
+state: canonical
 decision_id: DR-0006
 decision_status: accepted
-state: canonical
+date: 2026-08-22
 relations:
   part_of: README.md
 ---
 
 # DR-0006: Require Semantic Fit Before Framework Adoption
-
-- Date: 2026-08-22
 
 ## Context
 

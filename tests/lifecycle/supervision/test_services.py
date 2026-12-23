@@ -15,6 +15,7 @@ if TYPE_CHECKING:
 
 CONTEXT = platform_context()
 EXECUTABLE = CONTEXT.executable
+REFUSED_PRODUCT_CONFIGURATION = ("OPENAI_RESPONSES_PROXY_",)
 
 MACOS_CONTAINS = f"""<key>KeepAlive</key>
 <true/>
@@ -75,4 +76,4 @@ class TestServiceDefinitions:
         )
         for definition in definitions:
             with subtests.test(definition=definition[:40]):
-                assert "OPENAI_RESPONSES_PROXY_" not in definition
+                assert [name for name in REFUSED_PRODUCT_CONFIGURATION if name in definition] == []

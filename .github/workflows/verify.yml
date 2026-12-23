@@ -317,6 +317,39 @@ jobs:
     env:
       UV_CONFIG_FILE: .config/mise/uv.toml
       UV_NO_CONFIG: "false"
+  repository-proof:
+    name: Repository proof
+    if: (github.event_name == 'pull_request' && github.base_ref == 'dev') || (github.event_name == 'push' && github.ref == 'refs/heads/dev')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      MISE_ENABLE_TOOLS: python,uv,node,npm,cue,aqua:tamasfe/taplo,github:gitleaks/gitleaks,github:rhysd/actionlint,aqua:koalaman/shellcheck,github:lycheeverse/lychee,github:HengYangDS/ethos
+      UV_CONFIG_FILE: .config/mise/uv.toml
+      UV_NO_CONFIG: "false"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version-file: .config/mise/python-release
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        with:
+          cache-suffix: ${{ github.job }}-${{ strategy.job-index }}
+          version-file: .config/mise/uv.toml
+      - uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd
+        with:
+          version: 2026.12.9
+          install: true
+          cache: true
+      - name: Install and audit locked Node repository tools
+        run: npm ci --ignore-scripts
+      - name: Install the complete locked tool environment
+        run: uv sync --locked --all-groups
+      - name: Run the ETHOS repository proof
+        run: mise exec --locked -- ethos prove --host --execute --full --json
   native-assets:
     name: Native asset (${{ matrix.platform }})
     if: (github.event_name == 'pull_request' && github.base_ref == 'dev') || (github.event_name == 'push' && github.ref == 'refs/heads/dev') || (github.event_name == 'push' && github.ref_type == 'tag')
@@ -630,6 +663,7 @@ jobs:
       - native-linux
       - native-linux-lifecycle
       - release-compatibility
+      - repository-proof
       - accepted-source
       - promotion
     runs-on: ubuntu-24.04
@@ -644,7 +678,7 @@ jobs:
       - name: Reject missing branch proof
         env:
           NEEDS_JSON: ${{ toJSON(needs) }}
-          BRANCH_ADMISSION_RULES: '[{"when":{"GITHUB_EVENT_NAME":"pull_request","GITHUB_BASE_REF":"dev"},"jobs":["commit-admission","source-and-governance","python-matrix","python","python-quality","performance","native-assets","native-linux","native-linux-lifecycle","release-compatibility"]},{"when":{"GITHUB_EVENT_NAME":"pull_request","GITHUB_BASE_REF":"main"},"jobs":["commit-admission","promotion"]},{"when":{"GITHUB_EVENT_NAME":"push","GITHUB_REF":"refs/heads/dev"},"jobs":["commit-admission","source-and-governance","python-matrix","python","python-quality","performance","native-assets","native-linux","native-linux-lifecycle","release-compatibility","accepted-source"]},{"when":{"GITHUB_EVENT_NAME":"push","GITHUB_REF":"refs/heads/main"},"jobs":["commit-admission","accepted-source"]},{"when":{"GITHUB_EVENT_NAME":"push","GITHUB_REF_TYPE":"tag"},"jobs":[]},{"when":{"GITHUB_EVENT_NAME":"release"},"jobs":[]},{"when":{"GITHUB_EVENT_NAME":"workflow_dispatch"},"jobs":[]}]'
+          BRANCH_ADMISSION_RULES: '[{"when":{"GITHUB_EVENT_NAME":"pull_request","GITHUB_BASE_REF":"dev"},"jobs":["commit-admission","source-and-governance","python-matrix","python","python-quality","performance","native-assets","native-linux","native-linux-lifecycle","release-compatibility","repository-proof"]},{"when":{"GITHUB_EVENT_NAME":"pull_request","GITHUB_BASE_REF":"main"},"jobs":["commit-admission","promotion"]},{"when":{"GITHUB_EVENT_NAME":"push","GITHUB_REF":"refs/heads/dev"},"jobs":["commit-admission","source-and-governance","python-matrix","python","python-quality","performance","native-assets","native-linux","native-linux-lifecycle","release-compatibility","repository-proof","accepted-source"]},{"when":{"GITHUB_EVENT_NAME":"push","GITHUB_REF":"refs/heads/main"},"jobs":["commit-admission","accepted-source"]},{"when":{"GITHUB_EVENT_NAME":"push","GITHUB_REF_TYPE":"tag"},"jobs":[]},{"when":{"GITHUB_EVENT_NAME":"release"},"jobs":[]},{"when":{"GITHUB_EVENT_NAME":"workflow_dispatch"},"jobs":[]}]'
         run: python -m tools.ci.admission
     env:
       UV_CONFIG_FILE: .config/mise/uv.toml

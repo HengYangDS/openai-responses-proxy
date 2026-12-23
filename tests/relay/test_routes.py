@@ -339,7 +339,7 @@ class UpstreamRouteTests:
             error = json.loads(wire.partition(b"\r\n\r\n")[2])["error"]
             assert error["code"] == "request_body_rejected"
             assert error["reason"] == "request_body_too_large"
-            assert b"private-unread-content" not in wire
+            assert [item for item in (b"private-unread-content",) if item in wire] == []
             assert received == []
 
     @pytest.mark.parametrize("trickle", [False, True])
@@ -374,7 +374,7 @@ class UpstreamRouteTests:
                         error = json.loads(raw)["error"]
                         assert error["code"] == "request_body_rejected"
                         assert error["reason"] == "request_body_timeout"
-                        assert b"private-prefix" not in raw
+                        assert [item for item in (b"private-prefix",) if item in raw] == []
                 finally:
                     stopped.set()
                     worker.join(timeout=1)

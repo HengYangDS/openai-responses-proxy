@@ -56,6 +56,7 @@ githubVerify: {
 		"tag-metadata":                    _releaseJobs."tag-metadata"
 		"python-quality":                  _sourceJobs."python-quality"
 		performance:                       _sourceJobs.performance
+		"repository-proof":                _sourceJobs."repository-proof"
 		"native-assets":                   _nativeJobs."native-assets"
 		"native-linux":                    _nativeJobs."native-linux"
 		"native-linux-lifecycle":          _nativeJobs."native-linux-lifecycle"
