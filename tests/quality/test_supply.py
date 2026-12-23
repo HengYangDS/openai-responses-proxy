@@ -44,6 +44,7 @@ def _reading(root: Path, **changes: object) -> dict[str, object]:
         "schema_version": 1,
         "read_at": READ_AT,
         "age": str(supply.declared_age(root)),
+        "exempt": ", ".join(sorted(supply.exempt_pins(root))),
         "rows": [
             {"pin": declared.pin, "current": declared.current, "source": declared.source}
             for declared in supply.declarations(root)
@@ -210,12 +211,14 @@ def test_only_an_exempt_pin_is_taken_at_publication(
         '[tools]\n"github:HengYangDS/ethos" = "0.1.0"\n',
     )
     mise.write_text(text, encoding="utf-8")
-    young = dt.datetime.now(dt.UTC) - dt.timedelta(hours=1)
-    monkeypatch.setattr(supply.sources, "releases", lambda *_: {"99.0.0": young})
+    published_now = dt.datetime.now(dt.UTC)
+    monkeypatch.setattr(supply.sources, "releases", lambda *_: {"99.0.0": published_now})
     monkeypatch.setattr(supply.sources, "digest_rows", lambda *_: [])
     monkeypatch.setattr(supply.sources, "lock_rows", lambda *_: [])
-    rows = supply.reading(root)["rows"]
+    recorded = supply.reading(root)
+    rows = recorded["rows"]
     assert isinstance(rows, list)
+    assert recorded["exempt"] == "HengYangDS/ethos"
     assert [row["pin"] for row in rows if row["move"]] == ["HengYangDS/ethos"]
     assert [row["pin"] for row in rows if row["held"]] == [
         "alpha",
@@ -323,6 +326,12 @@ def test_a_reading_of_another_age_is_named(tmp_path: Path) -> None:
     recorded["age"] = "1 day"
     (gap,) = supply.gaps(root, recorded)
     assert gap.startswith("supply_reading_age:1 day!=")
+
+
+def test_a_reading_of_another_exemption_is_named(tmp_path: Path) -> None:
+    root = _root(tmp_path)
+    recorded = _reading(root, exempt="HengYangDS/ethos")
+    assert supply.gaps(root, recorded) == ("supply_reading_exempt:HengYangDS/ethos!=",)
 
 
 def test_a_reading_without_rows_is_named(tmp_path: Path) -> None:

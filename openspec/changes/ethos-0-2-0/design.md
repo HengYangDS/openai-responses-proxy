@@ -28,7 +28,10 @@ of its own. Two alternatives were refused: another waiver, because the next
 release asks the same question again, and an entry in
 `.config/checks/supply/policy.toml`, because that would be a second list beside
 the one that Mise and ETHOS read. A repository test compares the list with its
-complete accepted set, so adding a name is a reviewed change. Done when the
+complete accepted set, so adding a name is a reviewed change. That comparison is
+also what refuses the other forms Mise accepts, a wildcard or a short name, which
+the reading does not expand. The reading records the names it applied, and the
+offline check compares them with the list as it compares the age. Done when the
 supply reading admits the newest stable ETHOS release at publication and holds
 every other pin for the declared age.
 

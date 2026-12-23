@@ -33,10 +33,11 @@
 
 - [x] 3.1 Record the supply reading and apply every move it names. Done when
       `mise run supply:write` reports no unapplied move.
-      The reading of 2026-12-23T11:47:31Z records 46 rows and no move. It admits
-      ETHOS 0.2.0 at publication. OpenSpec moved to 2.4.2, with `skills` 1.10.1
-      and `chardet` 2.2.1 in its lock entry; npm names the same advisories before
-      and after that move. Six toolchain pins stay under their declared holds.
+      The reading of 2026-12-23T12:02:47Z records 46 rows, no move and ETHOS as the
+      exempt pin, admitted at 0.2.0. OpenSpec moved to 2.4.2 with the `skills`
+      1.10.1 it requires, and the lock refresh moved `chardet` to 2.2.1; npm names
+      the same advisories before and after. Six toolchain pins stay under their
+      declared holds.
 - [x] 3.2 Record the Change in `## [Unreleased]` of `CHANGELOG.md`. Done when it
       names the pin move, the exemption and the ordering fix.
       `55141490` completes the entries.

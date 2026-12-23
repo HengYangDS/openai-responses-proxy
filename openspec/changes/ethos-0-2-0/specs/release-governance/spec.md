@@ -3,8 +3,9 @@
 ### Requirement: A release-age exemption is declared by name
 
 The tracked tool configuration's own exemption list SHALL be the one declaration of the pins that skip the release
-age, and it SHALL name ETHOS alone. The supply reading SHALL follow that list and hold no name of its own, and a
-repository test SHALL fail while the list names another set.
+age for any release, and it SHALL name ETHOS alone; a security fix keeps its own exemption. The supply reading SHALL
+follow that list and record the names it applied, and a repository check SHALL fail while the list names another set
+or the recorded names differ from it.
 
 #### Scenario: An exempt pin has a new stable release
 
@@ -23,8 +24,8 @@ repository test SHALL fail while the list names another set.
 
 The repository SHALL declare its release age once, in whole hours, as the release-age setting of its tracked tool
 configuration. Its fix command SHALL fill the dependency proposal policy's age and each package manager's own age
-setting from that declaration, and its check SHALL fail while one of them differs or a setting other than the
-exemption list holds or admits releases. A lock that a package manager checks against its age SHALL be refreshed in the change that changes
+setting from that declaration, and its check SHALL fail while one of them differs or a setting this
+specification does not admit holds or admits releases. A lock that a package manager checks against its age SHALL be refreshed in the change that changes
 the age.
 
 #### Scenario: The declared age changes
@@ -137,8 +138,7 @@ locks at the release age.
   declared pin, its version and its release time, and the age it applied
 - **AND** the archived head carries those moves, so its proof covers them
 - **AND** a newer release still inside the age stays where it is and the next
-  Change's refresh reads it again, and an input that moves by its own rule
-  stays outside the refresh.
+  Change's refresh reads it again.
 
 #### Scenario: A datasource dates a release by a day
 
