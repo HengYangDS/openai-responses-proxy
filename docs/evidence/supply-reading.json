@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "read_at": "2026-12-22T15:40:31.689776+00:00",
+  "read_at": "2026-12-23T11:47:31.243396+00:00",
   "age": "1 day, 0:30:00",
   "rows": [
     {
@@ -20,10 +20,10 @@
       "source": "pyproject.toml [project]",
       "admitted": "5.8.1",
       "admitted_at": "2026-12-18T21:30:06.021018+00:00",
-      "newest": "5.8.1",
-      "newest_at": "2026-12-18T21:30:06.021018+00:00",
+      "newest": "5.9.0",
+      "newest_at": "2026-12-23T02:04:39.227829+00:00",
       "move": false,
-      "held": false
+      "held": true
     },
     {
       "pin": "filelock",
@@ -225,14 +225,14 @@
     },
     {
       "pin": "@fission-ai/openspec",
-      "current": "2.4.1",
+      "current": "2.4.2",
       "source": "package.json",
-      "admitted": "2.4.1",
-      "admitted_at": "2026-12-12T21:06:54.590000+00:00",
+      "admitted": "2.4.2",
+      "admitted_at": "2026-12-21T18:38:36.312000+00:00",
       "newest": "2.4.2",
       "newest_at": "2026-12-21T18:38:36.312000+00:00",
       "move": false,
-      "held": true
+      "held": false
     },
     {
       "pin": "prettier",
@@ -360,22 +360,23 @@
     },
     {
       "pin": "HengYangDS/ethos",
-      "current": "0.2.0-beta.18",
+      "current": "0.2.0",
       "source": "mise github:HengYangDS/ethos",
-      "admitted": null,
-      "newest": null,
+      "admitted": "0.2.0",
+      "admitted_at": "2026-12-23T05:15:52+00:00",
+      "newest": "0.2.0",
+      "newest_at": "2026-12-23T05:15:52+00:00",
       "move": false,
-      "held": true,
-      "note": "no stable release read"
+      "held": false
     },
     {
       "pin": "renovatebot/renovate",
       "current": "45.38.0",
       "source": "mise vars.renovate_image",
-      "admitted": "45.46.0",
-      "admitted_at": "2026-12-21T14:20:51+00:00",
-      "newest": "45.49.0",
-      "newest_at": "2026-12-22T14:54:18+00:00",
+      "admitted": "45.48.3",
+      "admitted_at": "2026-12-22T10:13:57+00:00",
+      "newest": "45.49.6",
+      "newest_at": "2026-12-23T06:53:44+00:00",
       "move": false,
       "held": true,
       "hold": "host-managed mise pin; admitted release moves with the toolchain Change, not this relay Change"
@@ -451,8 +452,8 @@
       "pin": "jdx/mise",
       "current": "2026.12.9",
       "source": "toolchains.cue miseVersion",
-      "admitted": "2026.12.14",
-      "admitted_at": "2026-12-19T21:33:57+00:00",
+      "admitted": "2026.12.15",
+      "admitted_at": "2026-12-21T21:12:11+00:00",
       "newest": "2026.12.15",
       "newest_at": "2026-12-21T21:12:11+00:00",
       "move": false,
@@ -506,5 +507,5 @@
     }
   ],
   "moves": 0,
-  "held": 8
+  "held": 7
 }
