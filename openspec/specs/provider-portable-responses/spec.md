@@ -230,11 +230,17 @@ block SHALL be omitted as non-semantic history rather than forwarded or rejected
 - **THEN** the proxy omits that non-semantic item before upstream I/O
 - **AND** preserves every later provider-portable item in order.
 
+#### Scenario: A single empty developer placeholder is omitted
+
+- **WHEN** a developer message contains exactly one valid empty `input_text` block
+- **THEN** the proxy omits that non-semantic item before upstream I/O
+- **AND** preserves every later provider-portable item in order.
+
 #### Scenario: Empty ordinary dialogue remains invalid
 
-- **WHEN** a system, developer, user, or synthesized dialogue message contains
+- **WHEN** a system, user, or synthesized dialogue message contains
   no portable text, including a list of only empty text blocks, or an assistant
-  message has any other empty shape
+  message has any other empty shape, or a developer message has any other empty shape
 - **THEN** the proxy rejects the shape locally
 - **AND** neither the empty-tool-result nor placeholder exception applies.
 

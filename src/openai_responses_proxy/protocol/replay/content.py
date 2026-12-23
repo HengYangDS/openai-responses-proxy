@@ -239,3 +239,19 @@ def empty_assistant_placeholder(value: object) -> bool:
         return _text_block_value(typed, "output_text") == ""
     except ProjectionRejectedError:
         return False
+
+
+def empty_developer_placeholder(value: object) -> bool:
+    """Return whether content is one valid, empty developer placeholder."""
+    if not isinstance(value, list) or len(value) != 1:
+        return False
+    block = value[0]
+    if not isinstance(block, dict):
+        return False
+    typed = cast("JsonObject", block)
+    if typed.get("type") != "input_text":
+        return False
+    try:
+        return _text_block_value(typed, "input_text") == ""
+    except ProjectionRejectedError:
+        return False

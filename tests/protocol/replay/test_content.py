@@ -329,7 +329,7 @@ class ProviderPortableRequestEdgeTests:
     ) -> None:
         assert portable_content.is_empty_text_content(value) is expected
 
-    @pytest.mark.parametrize("role", ["system", "developer", "user"])
+    @pytest.mark.parametrize("role", ["system", "user"])
     def test_rejects_a_message_of_only_empty_text_blocks(self, role: str) -> None:
         projection = rewrite.sanitize_responses_body(
             _body(
@@ -339,6 +339,57 @@ class ProviderPortableRequestEdgeTests:
                             "type": "message",
                             "role": role,
                             "content": [{"type": "input_text", "text": ""}],
+                        }
+                    ]
+                }
+            )
+        )
+
+        assert projection.body is None
+        assert projection.diagnostic() == "rejected empty_portable_content"
+
+    def test_omits_a_single_empty_developer_placeholder(self) -> None:
+        projection = rewrite.sanitize_responses_body(
+            _body(
+                {
+                    "input": [
+                        {
+                            "type": "message",
+                            "role": "developer",
+                            "content": [{"type": "input_text", "text": ""}],
+                        },
+                        {
+                            "type": "message",
+                            "role": "user",
+                            "content": [{"type": "input_text", "text": "keep"}],
+                        },
+                    ]
+                }
+            )
+        )
+
+        assert projection.body is not None
+        assert json.loads(projection.body)["input"] == [
+            {
+                "type": "message",
+                "role": "user",
+                "content": [{"type": "input_text", "text": "keep"}],
+            }
+        ]
+        assert projection.metrics.changed_items == 1
+
+    def test_rejects_empty_developer_placeholder_with_extra_block(self) -> None:
+        projection = rewrite.sanitize_responses_body(
+            _body(
+                {
+                    "input": [
+                        {
+                            "type": "message",
+                            "role": "developer",
+                            "content": [
+                                {"type": "input_text", "text": ""},
+                                {"type": "input_text", "text": ""},
+                            ],
                         }
                     ]
                 }
