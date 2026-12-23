@@ -69,6 +69,7 @@ def bare(version: str) -> str:
 
 def key(version: str) -> tuple[tuple[int, ...], bool]:
     """A version's place among releases: its numbers, a pre-release below its release."""
+    # shortcut: reads SemVer pins only; widen when a pin takes a PEP 440 suffix such as 1.0rc1.
     numbers, _, pre_release = version.partition("-")
     return tuple(int(part) for part in numbers.split(".")), not pre_release
 
@@ -187,7 +188,7 @@ def _row(
 ) -> dict[str, object]:
     stable = {version: at for version, at in releases.items() if _STABLE.match(version)}
     if not stable:
-        # A pin whose releases are all pre-releases, such as ETHOS, moves by its own rule.
+        # A pin whose releases are all pre-releases has no stable release to move to.
         return {
             "pin": pin,
             "current": current,
@@ -258,6 +259,7 @@ def reading(root: Path = ROOT) -> dict[str, object]:
         "schema_version": SCHEMA_VERSION,
         "read_at": now.isoformat(),
         "age": str(age),
+        "exempt": ", ".join(sorted(exempt)),
         "rows": rows,
         "moves": sum(1 for row in rows if row.get("move")),
         "held": sum(1 for row in rows if row.get("held")),
@@ -286,6 +288,9 @@ def gaps(root: Path = ROOT, recorded: dict[str, object] | None = None) -> tuple[
     expected = str(declared_age(root))
     if document.get("age") != expected:
         errors.append(f"supply_reading_age:{document.get('age')}!={expected}")
+    exempt = ", ".join(sorted(exempt_pins(root)))
+    if document.get("exempt") != exempt:
+        errors.append(f"supply_reading_exempt:{document.get('exempt')}!={exempt}")
     rows = document.get("rows")
     if not isinstance(rows, list):
         return (*errors, f"supply_reading_rows:{READING}")

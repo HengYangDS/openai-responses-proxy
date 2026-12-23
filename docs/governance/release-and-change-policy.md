@@ -165,7 +165,7 @@ Forge-discovered Renovate configuration.
   that one line and run `mise run fix`. npm counts whole days, so it holds a
   release for the days that cover the declared hours, and an age of zero
   leaves uv's and npm's lines out.
-- ETHOS alone skips the release age. Mise's own `minimum_release_age_excludes` in
+- Apart from a security fix, ETHOS alone skips the release age. Mise's own `minimum_release_age_excludes` in
   `.config/mise/config.toml` names it, and the supply reading follows that list.
   ETHOS sets no wait for its own releases, Renovate proposes no edit of its pin,
   and each move is a Change with a full proof. Another name in the list needs a
@@ -224,8 +224,8 @@ a security fix, so its diff is read for removals as well as moves. Mise's own
 outside this refresh. An input that the rule on kind above holds for deliberate
 admission is admitted by the change's own evidence. The archived head carries
 the moves, so its proof covers them. A newer release still inside the age waits
-for the next change's refresh, and an input that moves by its own rule, such as
-ETHOS's pin (`ethos lane repair-paradigm --pin`), stays outside the refresh.
+for the next change's refresh. ETHOS's pin moves in the same refresh, written by
+its own command, `ethos lane repair-paradigm --pin`.
 
 A maintenance run computes candidates against one selected Forge with
 Renovate's `--dry-run=full` and publishes nothing. The Work Lane owner admits

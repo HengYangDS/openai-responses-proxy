@@ -1,7 +1,8 @@
 {
   "schema_version": 1,
-  "read_at": "2026-12-23T11:47:31.243396+00:00",
+  "read_at": "2026-12-23T12:02:47.512641+00:00",
   "age": "1 day, 0:30:00",
+  "exempt": "HengYangDS/ethos",
   "rows": [
     {
       "pin": "certifi",

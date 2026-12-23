@@ -24,8 +24,8 @@ bundle and would never become another install source.
 - Move ETHOS to 0.2.0, its first stable release, and exempt ETHOS from the 24-hour release age: Mise's own
   `minimum_release_age_excludes` names it, and the supply reading follows that list. Every other pin keeps the
   age, and an ETHOS move no longer needs a waiver.
-- Refresh the supply at this close: OpenSpec 2.4.2, and the two packages its lock entry brings, `skills` 1.10.1 and
-  `chardet` 2.2.1.
+- Refresh the supply at this close: OpenSpec 2.4.2 with the `skills` 1.10.1 it requires, and `chardet` 2.2.1 from the
+  lock refresh.
 
 ### Fixed
 
