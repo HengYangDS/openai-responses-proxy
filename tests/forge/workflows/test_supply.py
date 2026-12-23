@@ -264,7 +264,10 @@ def test_commit_admission_runs_the_locked_ethos_release_on_the_github_peer() -> 
     assert admit.startswith(f"{ETHOS_RUN}hook commit-range ")
 
 
-def test_only_commit_admission_installs_ethos() -> None:
+ETHOS_JOBS = frozenset({"commit-admission", "repository-proof"})
+
+
+def test_only_proof_jobs_install_ethos() -> None:
     """Every other Mise job enables a declared tool set without ETHOS, so none downloads it."""
     tools = tomllib.loads((ROOT / ".config/mise/config.toml").read_text())["tools"].keys()
     enabled: dict[str, str] = {}
@@ -276,7 +279,7 @@ def test_only_commit_admission_installs_ethos() -> None:
                 assert "MISE_ENABLE_TOOLS" not in _mapping(step.get("env", {})), name
                 if _string(step.get("uses", "")).startswith(_MISE_ACTION):
                     arguments = _string(_mapping(step["with"]).get("install_args", ""))
-                    assert (ETHOS in arguments.split()) == (name == "commit-admission"), name
+                    assert (ETHOS in arguments.split()) == (name in ETHOS_JOBS), name
             if any("mise " in _string(step.get("run", "")) for step in steps) or any(
                 _string(step.get("uses", "")).startswith(_MISE_ACTION) for step in steps
             ):
@@ -285,7 +288,7 @@ def test_only_commit_admission_installs_ethos() -> None:
     for name, selection in enabled.items():
         selected = set(selection.split(","))
         assert selected <= tools, name
-        assert (ETHOS in selected) == (name == "commit-admission"), name
+        assert (ETHOS in selected) == (name in ETHOS_JOBS), name
 
 
 @pytest.mark.repository_toolchain

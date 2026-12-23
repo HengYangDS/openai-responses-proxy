@@ -103,6 +103,12 @@ def _given(hours: int) -> tuple[str | None, str | None]:
     return (f"{hours} hours", str(math.ceil(hours / HOURS_PER_DAY))) if hours else (None, None)
 
 
+def _mise_env(root: Path) -> object:
+    """What npm reads in the Mise environment when it runs under Mise."""
+    document = tomllib.loads((root / release_age.DECLARATION).read_text(encoding="utf-8"))
+    return document["env"].get("npm_config_min_release_age")
+
+
 def test_every_resolver_holds_the_declared_release_age() -> None:
     # The repository's own files: whatever age is declared, no file holds another.
     assert release_age.gaps() == ()
@@ -111,6 +117,7 @@ def test_every_resolver_holds_the_declared_release_age() -> None:
     assert renovate == f"{hours} hours"
     assert security == "0 hours"
     assert (uv, npm) == _given(hours)
+    assert _mise_env(ROOT) == npm
 
 
 @pytest.mark.parametrize("hours", [0, 1, 24, 25, 72])
@@ -122,7 +129,7 @@ def test_fill_follows_the_declaration(tmp_path: Path, hours: int) -> None:
             for line in (root / path).read_text(encoding="utf-8").splitlines()
             if not any(setting.line.fullmatch(line) for setting in release_age.SETTINGS)
         ]
-        for path in (RENOVATE, UV, NPM)
+        for path in (RENOVATE, UV, NPM, release_age.DECLARATION)
     }
 
     release_age.fill(root)
@@ -133,6 +140,7 @@ def test_fill_follows_the_declaration(tmp_path: Path, hours: int) -> None:
     assert security == "0 hours"
     # npm counts whole days, and an age of zero leaves uv's and npm's lines out.
     assert (uv, npm) == _given(hours)
+    assert _mise_env(root) == npm
     # Nothing else in a file moves, a second fill writes nothing, and the check passes.
     for path, lines in untouched.items():
         text = (root / path).read_text(encoding="utf-8")
@@ -210,6 +218,31 @@ def test_the_check_names_a_file_whose_age_differs(
     release_age.main(())
 
 
+def test_the_check_names_the_mise_environment_whose_age_differs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    root = _copy(tmp_path, '"48h"')
+    release_age.fill(root)
+    config = root / release_age.DECLARATION
+    config.write_text(
+        config.read_text(encoding="utf-8").replace(
+            'npm_config_min_release_age = "2"', 'npm_config_min_release_age = "1"'
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(release_age, "ROOT", root)
+
+    assert release_age.gaps(root) == (release_age.DECLARATION,)
+    with pytest.raises(SystemExit) as refused:
+        release_age.main(())
+    assert refused.value.code == 1
+    assert f"release_age_differs:{release_age.DECLARATION}" in capsys.readouterr().err
+
+    release_age.main(("--fix",))
+    assert release_age.gaps(root) == ()
+    assert _mise_env(root) == "2"
+
+
 def test_a_file_that_cannot_hold_the_age_is_refused_before_any_write(tmp_path: Path) -> None:
     root = _copy(tmp_path, '"24h"')
     policy = root / RENOVATE
@@ -242,7 +275,11 @@ def test_a_file_that_its_resolver_cannot_read_is_refused_by_name(
         target.write_bytes(content)
     before = _bytes(root)
 
-    refusal = re.escape(f"release_age_setting_unreadable:{setting.path}")
+    refusal = (
+        "release_age_undeclared"
+        if setting.path == release_age.DECLARATION
+        else re.escape(f"release_age_setting_unreadable:{setting.path}")
+    )
     with pytest.raises(release_age.ReleaseAgeError, match=refusal):
         release_age.gaps(root)
     with pytest.raises(release_age.ReleaseAgeError, match=refusal):
