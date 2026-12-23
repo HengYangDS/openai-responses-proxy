@@ -14,8 +14,9 @@ from openai_responses_proxy.protocol.replay.content import is_empty_text_content
 from openai_responses_proxy.protocol.replay.content import project_assistant_text
 from openai_responses_proxy.protocol.replay.content import project_input_content
 from openai_responses_proxy.protocol.replay.content import reject as _reject
-from openai_responses_proxy.protocol.replay.input_messages import _project_agent_message
-from openai_responses_proxy.protocol.replay.input_messages import _project_message
+from openai_responses_proxy.protocol.replay.content import reject_unknown_fields
+from openai_responses_proxy.protocol.replay.input_messages import project_agent_message
+from openai_responses_proxy.protocol.replay.input_messages import project_message
 
 type JsonObject = dict[str, object]
 
@@ -77,11 +78,6 @@ _FUNCTION_OUTPUT_FIELDS = _OUTPUT_FIELDS | {"namespace"}
 _TOOL_CATALOG_FIELDS = frozenset(("type", "id", "role", "tools"))
 
 
-def _unknown_fields(item: JsonObject, allowed: frozenset[str], reason: str) -> None:
-    if set(item) - allowed:
-        _reject(reason)
-
-
 def _valid_caller(value: object) -> bool:
     if value is None:
         return True
@@ -103,7 +99,7 @@ def _project_call(
     item: JsonObject, relationships: item_policy.ToolRelationships
 ) -> tuple[JsonObject, dict[str, int]]:
     item_type = cast("str", item.get("type"))
-    _unknown_fields(item, _CALL_FIELDS[item_type], "unknown_call_field")
+    reject_unknown_fields(item, _CALL_FIELDS[item_type], "unknown_call_field")
     call_id, name = item.get("call_id"), item.get("name")
     argument_field = _CALL_ARGUMENT_FIELD[item_type]
     argument = item.get(argument_field)
@@ -157,7 +153,7 @@ def _drop_local_tool_call(
             "internal_chat_message_metadata_passthrough",
         )
     )
-    _unknown_fields(item, allowed_fields, "unknown_local_shell_call_field")
+    reject_unknown_fields(item, allowed_fields, "unknown_local_shell_call_field")
     status, action = item.get("status"), item.get("action")
     if relationships.observe_item(item):
         _reject("invalid_call_id")
@@ -212,7 +208,7 @@ def _project_output(
     allowed_fields = (
         _FUNCTION_OUTPUT_FIELDS if item_type == "function_call_output" else _OUTPUT_FIELDS
     )
-    _unknown_fields(item, allowed_fields, "unknown_output_field")
+    reject_unknown_fields(item, allowed_fields, "unknown_output_field")
     call_id, caller = item.get("call_id"), item.get("caller")
     issue = relationships.observe_item(item)
     if issue:
@@ -308,7 +304,7 @@ def _project_detached_delivery(
 
 
 def _project_compaction_trigger(item: JsonObject) -> tuple[JsonObject, dict[str, int]]:
-    _unknown_fields(item, frozenset(("type",)), "unknown_compaction_trigger_field")
+    reject_unknown_fields(item, frozenset(("type",)), "unknown_compaction_trigger_field")
     return {"type": "compaction_trigger"}, {
         "changed": 0,
         "item_ids": 0,
@@ -320,7 +316,7 @@ def _project_compaction_trigger(item: JsonObject) -> tuple[JsonObject, dict[str,
 
 def _project_tool_catalog(item: JsonObject) -> tuple[JsonObject, dict[str, int]]:
     """Preserve the current turn's declared tools, not replay history."""
-    _unknown_fields(item, _TOOL_CATALOG_FIELDS, "unknown_additional_tools_field")
+    reject_unknown_fields(item, _TOOL_CATALOG_FIELDS, "unknown_additional_tools_field")
     role, tools = item.get("role"), item.get("tools")
     item_id = item.get("id")
     if (
@@ -388,9 +384,9 @@ def project_input(
             item_metrics = _drop_local_tool_call(item, relationships)
             projection = None, item_metrics
         elif strategy is item_policy.ProjectionStrategy.MESSAGE:
-            projection = _project_message(item)
+            projection = project_message(item)
         elif strategy is item_policy.ProjectionStrategy.AGENT_MESSAGE:
-            projection = _project_agent_message(item, degrade_encrypted=degrade_encrypted_agents)
+            projection = project_agent_message(item, degrade_encrypted=degrade_encrypted_agents)
         elif strategy is item_policy.ProjectionStrategy.CALL:
             projection = _project_call(item, relationships)
         elif (

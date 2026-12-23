@@ -18,7 +18,11 @@ See `proposal.md` for motivation. The existing projection already omits one vali
 
 ## Decisions
 
-Split the existing oversized replay input module at the message/agent adapter boundary into `input_messages.py` and the remaining sequence owner. Add an `empty_developer_placeholder` predicate in the message adapter beside the assistant predicate. The message projector omits only a matching `developer` item. The existing content validator continues to reject extra fields, invalid blocks, mixed content, user or system empty content, and a request that becomes empty after omission. A broader rule for multiple empty blocks was rejected because the captured evidence proves only the single-block shape. A re-export compatibility module was rejected because this repository requires concrete defining modules and the only callers are repository-owned.
+**D1 — One predicate names the placeholder of each role.** `is_empty_placeholder` in `content.py` reads one table, the role and the block type that forms its placeholder: `output_text` for assistant, `input_text` for developer. It reuses `is_empty_text_content` for what a valid empty block is. A second predicate beside the assistant's was refused because the two would repeat the same rule. Done when a developer placeholder is omitted, real instructions around it keep their order, and every other empty shape is refused with its own reason.
+
+**D2 — Only the reported shape is admitted.** A rule for several empty blocks, or for system and user messages, was refused: the reported history proves only the single developer block. A request that holds nothing but placeholders is still refused as `empty_portable_input`.
+
+**D3 — Message projection has its own module.** `input.py` held 553 effective lines against the 500 that the repository accepts, so the message and agent projections move to `input_messages.py` unchanged, and `input.py` keeps the sequence. Names used across modules are public, and the shared field check stands beside `reject` in `content.py`. A re-export was refused because the repository requires the defining module.
 
 ## Risks / Trade-offs
 
@@ -27,4 +31,4 @@ Split the existing oversized replay input module at the message/agent adapter bo
 
 ## Migration Plan
 
-Validate in this independent worktree only. Leave the current installed 8.0.12 proxy, loopback service, client history, and configuration unchanged. Revert the worktree files to the recorded preimage to roll back the local experiment.
+None. The installed proxy, its service, the client's history and its configuration stay as they are; a later product release carries the fix.
