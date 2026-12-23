@@ -75,7 +75,8 @@ def key(version: str) -> tuple[tuple[int, ...], bool]:
 
 
 def _settings(root: Path) -> dict[str, object]:
-    return tomllib.loads((root / DECLARATION).read_text(encoding="utf-8")).get("settings", {})
+    document = tomllib.loads((root / DECLARATION).read_text(encoding="utf-8"))
+    return cast("dict[str, object]", document.get("settings", {}))
 
 
 def declared_age(root: Path = ROOT) -> dt.timedelta:
