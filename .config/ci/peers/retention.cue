@@ -29,7 +29,7 @@ _ethosPrerequisiteRetention: {
 _retainedSteps: [
 	_ethosPrerequisiteRetention & {
 		file:   ".github/workflows/verify.yml"
-		jobs:   ["commit-admission"]
+		jobs:   ["commit-admission", "repository-proof"]
 		sha256: hex.Encode(digest.Sum256(_githubEthosPrerequisites))
 	},
 ]

@@ -2,7 +2,7 @@
 class = 'operating-system-glue'
 evidence = "GitHub job 150557896799 (ubuntu-24.04 20261129.29.1) failed at a full refresh on packages.microsoft.com, a source the job does not use, and job 150505380525 on the same image found all three installed; tests/forge/workflows/test_ethos_prerequisites.py runs the projection under the job's shell options."
 file = '.github/workflows/verify.yml'
-jobs = ['commit-admission']
+jobs = ['commit-admission', 'repository-proof']
 owner = '#EthosRelease.#linuxProvide in .config/ci/graph/proof.cue'
 platforms = ['linux']
 reason = "ETHOS's Linux release needs git, libatomic1, openssh-client beside its bundled runtime. On an image without package lists apt cannot install a missing package without first refreshing every source, so the step asks dpkg and refreshes and installs only what is missing."

@@ -19,6 +19,10 @@ import "strings"
 	compatibility: "python,uv"
 	quality:       "\(compatibility),node,npm,cue,aqua:tamasfe/taplo,github:gitleaks/gitleaks,github:rhysd/actionlint,aqua:koalaman/shellcheck,github:lycheeverse/lychee"
 	ethos:         "github:HengYangDS/ethos"
+	// The repository proof enables every quality tool and ETHOS. Its whitespace-separated form is
+	// the mise-action install selection, so the action cache keys this installed set apart.
+	proof:     "\(quality),\(ethos)"
+	proofArgs: strings.Join(strings.Split("\(quality),\(ethos)", ","), " ")
 }
 
 // Local Nox and hosted CI consume text projections of this one release runtime. The image reference is its only

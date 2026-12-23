@@ -19,8 +19,8 @@ bundle and would never become another install source.
 - Answer the nineteen report-only paradigm gaps ETHOS 0.2.0-beta.18 reports. The six decision records write
   their front matter in the paradigm order and carry the day as `date:`. Five test files state their checks as
   positive contracts or declared refused-input sets. The GitHub pipeline gains a `repository-proof` job that
-  runs the ETHOS full proof and joins the branch-proof requirement list. npm's release age is also declared in
-  the Mise environment, where npm reads it before its configuration files.
+  runs the ETHOS full proof and joins the branch-proof requirement list. npm's release age is filled in both the
+  Mise environment and its configuration file from the one declaration.
 
 ## [8.0.12] - 2026-12-21
 

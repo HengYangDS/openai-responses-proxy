@@ -32,6 +32,7 @@ _UV_AGE = "exclude-newer"
 # Beside its age, uv's top level may name single packages that a security fix needs younger.
 _UV_ADMITTED = frozenset({_UV_AGE, "exclude-newer-package"})
 _NPM_AGE = "min-release-age"
+_NPM_ENV_AGE = "npm_config_min_release_age"
 # npm's other rule over a release's time, which takes no release after a date.
 _NPM_BEFORE = "before"
 
@@ -65,6 +66,8 @@ class Setting:
     read: Callable[[str], Held]
     # A line that the file may lack is inserted at the top level; another is only replaced.
     inserted: bool
+    # The table whose lines hold the setting; None is the file's top level.
+    section: str | None = None
 
     def holds(self, held: Held, hours: int) -> bool:
         """Return whether a resolver reads the declared age, and zero for a security fix."""
@@ -109,6 +112,11 @@ def _uv(text: str) -> Held:
     return Held(document.get(_UV_AGE), other=tuple(_uv_others(document)))
 
 
+def _mise_npm(text: str) -> Held:
+    document = tomllib.loads(text)
+    return Held(_table(document.get("env")).get(_NPM_ENV_AGE))
+
+
 def _npm(text: str) -> Held:
     keys: list[tuple[str, str]] = []
     for line in _lines(text):
@@ -146,6 +154,17 @@ SETTINGS = (
         lambda hours: f"{hours} hours" if hours else None,
         _uv,
         inserted=True,
+    ),
+    # npm reads the Mise environment before its configuration files; it counts whole days, and an
+    # age of zero leaves the setting out.
+    Setting(
+        DECLARATION,
+        re.compile(rf"\s*{_NPM_ENV_AGE}\s*=.*"),
+        f'{_NPM_ENV_AGE} = "{{}}"'.format,
+        lambda hours: str(math.ceil(hours / _HOURS_PER_DAY)) if hours else None,
+        _mise_npm,
+        inserted=True,
+        section="env",
     ),
     # npm counts whole days, so part of a day holds a release for the whole day.
     Setting(
@@ -188,10 +207,23 @@ def _top_level(lines: list[str]) -> int:
     return next((index for index, line in enumerate(lines) if line.startswith("[")), len(lines))
 
 
+def _section(lines: list[str], name: str) -> range:
+    """The lines below the named table's header and above the next table."""
+    header = f"[{name}]"
+    if header not in lines:
+        return range(0)
+    start = lines.index(header) + 1
+    end = next(
+        (index for index in range(start, len(lines)) if lines[index].startswith("[")),
+        len(lines),
+    )
+    return range(start, end)
+
+
 def _own(setting: Setting, lines: list[str]) -> list[int]:
-    """Where the top level holds the setting's line."""
-    top_level = lines[: _top_level(lines)]
-    return [index for index, line in enumerate(top_level) if setting.line.fullmatch(line)]
+    """Where the setting's own table holds its line."""
+    span = range(_top_level(lines)) if setting.section is None else _section(lines, setting.section)
+    return [index for index in span if setting.line.fullmatch(lines[index])]
 
 
 def _held(setting: Setting, text: str) -> Held:
@@ -215,12 +247,25 @@ def _filled(text: str, setting: Setting, hours: int) -> str:
     own = _own(setting, lines)
     if own:
         lines[own[0] : own[0] + 1] = rendered
-    elif setting.inserted:
-        # Above the first table and its blank lines, where a key belongs to no table.
-        end = _top_level(lines)
-        while end and not lines[end - 1].strip():
-            end -= 1
-        lines[end:end] = rendered
+    elif rendered and setting.inserted:
+        if setting.section is None:
+            # Above the first table and its blank lines, where a key belongs to no table.
+            end = _top_level(lines)
+            while end and not lines[end - 1].strip():
+                end -= 1
+            lines[end:end] = rendered
+        else:
+            header = f"[{setting.section}]"
+            if header in lines:
+                span = _section(lines, setting.section)
+                end = span.stop
+                while end > span.start and not lines[end - 1].strip():
+                    end -= 1
+                lines[end:end] = rendered
+            else:
+                if lines and lines[-1].strip():
+                    lines.append("")
+                lines.extend([header, *rendered])
     filled = "".join(f"{line}\n" for line in lines)
     # A line can stand where its resolver does not read it; only the read value shows the age.
     if not setting.holds(_held(setting, filled), hours):

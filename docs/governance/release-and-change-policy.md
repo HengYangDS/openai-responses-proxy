@@ -157,12 +157,14 @@ Forge-discovered Renovate configuration.
 
 - The repository declares its release age once, in whole hours: Mise's own
   `minimum_release_age` in `.config/mise/config.toml`. `mise run fix` fills the
-  policy's root age, uv's `exclude-newer` and npm's `min-release-age` from it,
-  and refreshes `uv.lock`, which uv checks against its age; `mise run check`
-  fails while one of the three differs. To change the age, edit that one line
-  and run `mise run fix`. npm counts whole days, so it holds a release for the
-  days that cover the declared hours, and an age of zero leaves uv's and npm's
-  lines out.
+  policy's root age, uv's `exclude-newer`, npm's `min-release-age` in
+  `.config/npm/npmrc` and npm's `npm_config_min_release_age` in the Mise
+  `[env]` from it, and refreshes `uv.lock`, which uv checks against its age;
+  `mise run check` fails while one of them differs. Under Mise npm reads the
+  environment value before its configuration files. To change the age, edit
+  that one line and run `mise run fix`. npm counts whole days, so it holds a
+  release for the days that cover the declared hours, and an age of zero
+  leaves uv's and npm's lines out.
 - Above zero, Renovate adds its default buffer of 30 minutes, and a registry
   that publishes no release time, such as GitHub's container registry, leaves
   its releases held: a refresh takes one after reading its age from the

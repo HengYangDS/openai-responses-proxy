@@ -75,15 +75,15 @@ when the projected `.github/workflows/verify.yml` holds that job and run
 step, `python -m tools.ci.project` reports no drift, the CI tests pass, and
 the paradigm reports no `pipeline-proof` gap.
 
-**D4 — npm's release age is filled in the Mise environment.** Under Mise
+**D4 — Both npm carriers are filled from the one declaration.** Under Mise
 npm reads `npm_config_min_release_age` before every npm configuration file,
-and the paradigm compares that value in whole days. `ethos lane
-repair-paradigm --fill release-age` writes `npm_config_min_release_age =
-"1"` under `[env]` in `.config/mise/config.toml`, derived from the one
-declared `minimum_release_age = "24h"`. The repository's
-`tools.quality.release_age` keeps filling `.config/npm/npmrc` for npm run
-outside Mise from the same declaration; both values are derived from the
-single declaration and neither is edited by hand. Done when the paradigm
+and the paradigm compares that value in whole days. The library
+`tools.quality.release_age` reads, fills and checks both npm carriers from
+the declared `minimum_release_age = "24h"`: the `npm_config_min_release_age`
+line under `[env]` in `.config/mise/config.toml`, and `min-release-age` in
+`.config/npm/npmrc` for npm run outside Mise. The ETHOS fill repair wrote
+the Mise line once; `mise run fix` and `mise run check` maintain both from
+then on, and an age of zero removes both npm lines. Done when the paradigm
 reports no `release-age` gap and `tests/quality/test_release_age.py`
 passes.
 

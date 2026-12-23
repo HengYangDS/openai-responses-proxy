@@ -261,8 +261,8 @@ _sourceJobs: {
 		name:              "Repository proof"
 		if:                #Conditions.productProof
 		"runs-on":         #Platforms.linux.github
-		"timeout-minutes": 30
-		env: MISE_ENABLE_TOOLS: "\(#Toolchains.quality),\(#Toolchains.ethos)"
+		"timeout-minutes": 60
+		env: MISE_ENABLE_TOOLS: #Toolchains.proof
 		steps: [{
 			uses: #Toolchains.githubActions.checkout
 			with: {
@@ -278,10 +278,14 @@ _sourceJobs: {
 		}, {
 			uses: #Toolchains.githubActions.mise
 			with: {
-				version: #Toolchains.miseVersion
-				install: true
-				cache:   true
+				version:      #Toolchains.miseVersion
+				install:      true
+				cache:        true
+				install_args: #Toolchains.proofArgs
 			}
+		}, {
+			name: "Provide native ETHOS Linux prerequisites"
+			run:  _githubEthosPrerequisites
 		}, {
 			name: "Install and audit locked Node repository tools"
 			run:  "npm ci --ignore-scripts"
