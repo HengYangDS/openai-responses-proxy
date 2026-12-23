@@ -187,6 +187,45 @@ def test_a_pin_with_no_stable_release_is_held_not_moved() -> None:
     assert row["note"] == "no stable release read"
 
 
+def test_a_pre_release_pin_moves_to_its_stable_release() -> None:
+    row = supply._row(
+        pin="HengYangDS/ethos",
+        current="0.2.0-beta.18",
+        releases={"0.2.0": dt.datetime(2026, 12, 23, tzinfo=dt.UTC)},
+        source="mise github:HengYangDS/ethos",
+        age=dt.timedelta(0),
+        now=dt.datetime(2026, 12, 23, 1, tzinfo=dt.UTC),
+    )
+    assert (row["admitted"], row["move"], row["held"]) == ("0.2.0", True, False)
+
+
+def test_only_an_exempt_pin_is_taken_at_publication(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = _root(tmp_path)
+    mise = root / supply.DECLARATION
+    text = mise.read_text(encoding="utf-8").replace(
+        "[tools]\n",
+        'minimum_release_age_excludes = ["github:HengYangDS/ethos"]\n'
+        '[tools]\n"github:HengYangDS/ethos" = "0.1.0"\n',
+    )
+    mise.write_text(text, encoding="utf-8")
+    young = dt.datetime.now(dt.UTC) - dt.timedelta(hours=1)
+    monkeypatch.setattr(supply.sources, "releases", lambda *_: {"99.0.0": young})
+    monkeypatch.setattr(supply.sources, "digest_rows", lambda *_: [])
+    monkeypatch.setattr(supply.sources, "lock_rows", lambda *_: [])
+    rows = supply.reading(root)["rows"]
+    assert isinstance(rows, list)
+    assert [row["pin"] for row in rows if row["move"]] == ["HengYangDS/ethos"]
+    assert [row["pin"] for row in rows if row["held"]] == [
+        "alpha",
+        "beta",
+        "gamma",
+        "node",
+        "actions/checkout",
+    ]
+
+
 def _with_hold(root: Path, body: str) -> Path:
     """A root whose supply policy holds the pins the body names."""
     path = root / supply.HOLD_POLICY
