@@ -165,6 +165,11 @@ Forge-discovered Renovate configuration.
   that one line and run `mise run fix`. npm counts whole days, so it holds a
   release for the days that cover the declared hours, and an age of zero
   leaves uv's and npm's lines out.
+- ETHOS alone skips the release age. Mise's own `minimum_release_age_excludes` in
+  `.config/mise/config.toml` names it, and the supply reading follows that list.
+  ETHOS sets no wait for its own releases, Renovate proposes no edit of its pin,
+  and each move is a Change with a full proof. Another name in the list needs a
+  Change of its own; a repository test compares the list with its complete set.
 - Above zero, Renovate adds its default buffer of 30 minutes, and a registry
   that publishes no release time, such as GitHub's container registry, leaves
   its releases held: a refresh takes one after reading its age from the
@@ -203,7 +208,8 @@ Every change refreshes the supply at its close, whether or not a maintenance
 run preceded it: before it is archived, its lane reads every declared input
 from its declaration and each input's newest stable release, and moves each pin
 to its newest stable release that has passed the release age plus Renovate's
-30-minute buffer, so a hand refresh and a proposal agree on what has passed.
+30-minute buffer, so a hand refresh and a proposal agree on what has passed. An
+exempt pin moves to its newest stable release at publication.
 The lane then refreshes uv's and npm's locks in the repository's environment,
 `mise exec --locked -- uv lock --upgrade` and
 `mise exec --locked -- npm update --package-lock-only`, which is what makes each

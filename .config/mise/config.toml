@@ -10,6 +10,9 @@ locked = true
 # back. Mise itself applies the age only to a version that is neither exact nor locked, and every
 # tool below is exact and locked.
 minimum_release_age = "24h"
+# The pins that skip the age, the one list that Mise and the supply reading follow: ETHOS sets no
+# wait for its own releases, and its pin moves only through a Change with a full proof.
+minimum_release_age_excludes = ["github:HengYangDS/ethos"]
 not_found_system_fallback = false
 # Locked installs must not query Mise's optional version-index service.
 use_versions_host = false

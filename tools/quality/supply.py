@@ -67,18 +67,28 @@ def bare(version: str) -> str:
     return re.sub(r"^[^0-9]*", "", version.strip())
 
 
-def key(version: str) -> tuple[int, ...]:
-    """A version as the tuple that orders releases numerically."""
-    return tuple(int(part) for part in version.split("."))
+def key(version: str) -> tuple[tuple[int, ...], bool]:
+    """A version's place among releases: its numbers, a pre-release below its release."""
+    numbers, _, pre_release = version.partition("-")
+    return tuple(int(part) for part in numbers.split(".")), not pre_release
+
+
+def _settings(root: Path) -> dict[str, object]:
+    return tomllib.loads((root / DECLARATION).read_text(encoding="utf-8")).get("settings", {})
 
 
 def declared_age(root: Path = ROOT) -> dt.timedelta:
     """The age Mise declares plus Renovate's buffer: one declaration, in whole hours."""
-    settings = tomllib.loads((root / DECLARATION).read_text(encoding="utf-8")).get("settings", {})
-    match = _DECLARED_AGE.fullmatch(str(settings.get("minimum_release_age", "")))
+    match = _DECLARED_AGE.fullmatch(str(_settings(root).get("minimum_release_age", "")))
     if match is None:
         raise SupplyError(f"supply_age_not_declared:{DECLARATION}")
     return dt.timedelta(hours=int(match.group(1))) + _BUFFER
+
+
+def exempt_pins(root: Path = ROOT) -> frozenset[str]:
+    """The pins that Mise's own list takes at publication, whatever the declared age."""
+    names = _settings(root).get("minimum_release_age_excludes", [])
+    return frozenset(GITHUB_TOOLS.get(str(name), str(name)) for name in cast("list[object]", names))
 
 
 def declarations(root: Path = ROOT) -> list[Declared]:
@@ -216,6 +226,7 @@ def _apply_holds(rows: Iterable[dict[str, object]], held: dict[str, str]) -> Non
 def reading(root: Path = ROOT) -> dict[str, object]:
     """Read every declared input and return the reading, without writing it."""
     age, now = declared_age(root), dt.datetime.now(dt.UTC)
+    exempt = exempt_pins(root)
     rows: list[dict[str, object]] = []
     for declared in declarations(root):
         pin, version = declared.pin, declared.current
@@ -236,7 +247,7 @@ def reading(root: Path = ROOT) -> dict[str, object]:
                 current=version,
                 releases=releases,
                 source=declared.source,
-                age=age,
+                age=dt.timedelta(0) if pin in exempt else age,
                 now=now,
             )
         )

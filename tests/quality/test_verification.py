@@ -270,6 +270,8 @@ class TestVerificationContracts:
             "locked": True,
             # ETHOS's pin declares it: an install verifies the provenance that the lock records.
             "locked_verify_provenance": True,
+            # The pins that skip the release age, complete: the owner exempted ETHOS alone.
+            "minimum_release_age_excludes": ["github:HengYangDS/ethos"],
             "not_found_system_fallback": False,
             "use_versions_host": False,
         }

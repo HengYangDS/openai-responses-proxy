@@ -21,6 +21,14 @@ bundle and would never become another install source.
   positive contracts or declared refused-input sets. The GitHub pipeline gains a `repository-proof` job that
   runs the ETHOS full proof and joins the branch-proof requirement list. npm's release age is filled in both the
   Mise environment and its configuration file from the one declaration.
+- Move ETHOS to 0.2.0, its first stable release, and exempt ETHOS from the 24-hour release age: Mise's own
+  `minimum_release_age_excludes` names it, and the supply reading follows that list. Every other pin keeps the
+  age, and an ETHOS move no longer needs a waiver.
+
+### Fixed
+
+- The supply reading orders a pre-release pin below its stable release. It stopped with an error on a pin such as
+  `0.2.0-beta.18` as soon as a stable release had passed the age.
 
 ### Fixed
 
