@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import json
 
-from openai_responses_proxy.protocol.replay.content import empty_assistant_placeholder
-from openai_responses_proxy.protocol.replay.content import empty_developer_placeholder
+from openai_responses_proxy.protocol.replay.content import is_empty_placeholder
 from openai_responses_proxy.protocol.replay.content import project_assistant_text
 from openai_responses_proxy.protocol.replay.content import project_input_content
 from openai_responses_proxy.protocol.replay.content import reject as _reject
+from openai_responses_proxy.protocol.replay.content import reject_unknown_fields
 
 type JsonObject = dict[str, object]
 
@@ -43,13 +43,9 @@ _AGENT_FIELDS = frozenset(
 )
 
 
-def _unknown_fields(item: JsonObject, allowed: frozenset[str], reason: str) -> None:
-    if set(item) - allowed:
-        _reject(reason)
-
-
-def _project_message(item: JsonObject) -> tuple[JsonObject | None, dict[str, int]]:
-    _unknown_fields(item, _MESSAGE_FIELDS, "unknown_message_field")
+def project_message(item: JsonObject) -> tuple[JsonObject | None, dict[str, int]]:
+    """Project one message and its metrics, or omit it when it is an empty placeholder."""
+    reject_unknown_fields(item, _MESSAGE_FIELDS, "unknown_message_field")
     role = item.get("role")
     phase = item.get("phase")
     if not isinstance(role, str) or role not in _VALID_ROLES:
@@ -58,28 +54,20 @@ def _project_message(item: JsonObject) -> tuple[JsonObject | None, dict[str, int
         role != "assistant" or not isinstance(phase, str) or phase not in _VALID_PHASES
     ):
         _reject("invalid_message_phase")
+    if is_empty_placeholder(role, item.get("content")):
+        return None, {
+            "changed": 1,
+            "item_ids": int("id" in item),
+            "encrypted_blocks": 0,
+            "omission_markers": 0,
+            "local_image_items": 0,
+        }
     if role == "assistant":
-        if empty_assistant_placeholder(item.get("content")):
-            return None, {
-                "changed": 1,
-                "item_ids": int("id" in item),
-                "encrypted_blocks": 0,
-                "omission_markers": 0,
-                "local_image_items": 0,
-            }
         content, changed, encrypted, markers = project_assistant_text(
             item.get("content"), encrypted_marker=False
         )
         local_images = 0
     else:
-        if role == "developer" and empty_developer_placeholder(item.get("content")):
-            return None, {
-                "changed": 1,
-                "item_ids": int("id" in item),
-                "encrypted_blocks": 0,
-                "omission_markers": 0,
-                "local_image_items": 0,
-            }
         content, changed, encrypted, markers, local_images = project_input_content(
             item.get("content"), allow_images=True, encrypted_marker=False
         )
@@ -111,10 +99,11 @@ def _agent_ciphertext(item: JsonObject) -> int:
     return len(ciphertext)
 
 
-def _project_agent_message(
+def project_agent_message(
     item: JsonObject, *, degrade_encrypted: bool = False
 ) -> tuple[JsonObject, dict[str, int]]:
-    _unknown_fields(item, _AGENT_FIELDS, "unknown_agent_message_field")
+    """Project one agent message, in its native form while its ciphertext can be kept."""
+    reject_unknown_fields(item, _AGENT_FIELDS, "unknown_agent_message_field")
     author, recipient = item.get("author"), item.get("recipient")
     phase = item.get("phase", "commentary")
     if not all(isinstance(value, str) and value for value in (author, recipient)):

@@ -1,7 +1,14 @@
 # Tasks
 
-- [x] 1. Split message and agent projection ownership into `input_messages.py`, then add the narrow developer-placeholder predicate and projection branch.
-- [x] 2. Add omission and fail-closed regression tests.
-- [x] 3. Update the provider-portable specification.
-- [x] 4. Run focused tests (105 passed, 48 subtests), Ruff, and OpenSpec validation.
-- [x] 5. Run the repository quick gate and independent review before archive. Full proof remains a lifecycle step.
+## 1. Accept the placeholder
+
+- [x] 1.1 Omit a developer message of exactly one valid empty `input_text` block (D1, D2). Done when tests show the placeholder omitted, real instructions kept in order, and every other empty developer shape refused.
+- [x] 1.2 Move the message and agent projections to `input_messages.py` (D3). Done when both modules are within the code-size limit and the moved functions are unchanged.
+- [x] 1.3 State the behavior in the `provider-portable-responses` delta and `CHANGELOG.md`. Done when `openspec validate --all --strict` passes.
+
+## 2. Verify
+
+- [ ] 2.1 Run governance, ruff, `openspec validate --all --strict` and the protocol and relay tests on the final planning head. Done when each exits 0 and the paradigm reports no gap.
+- [ ] 2.2 Read one independent review of the whole Change by a fresh session and answer it. Done when every finding is answered in code or in `design.md`.
+
+The full proof, the archive and the landing are lifecycle steps this file does not record as tasks (CONTRIBUTING, "A source-only Change closes in one order").

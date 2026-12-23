@@ -348,56 +348,50 @@ class ProviderPortableRequestEdgeTests:
         assert projection.body is None
         assert projection.diagnostic() == "rejected empty_portable_content"
 
-    def test_omits_a_single_empty_developer_placeholder(self) -> None:
+    def test_omits_empty_developer_placeholders_and_keeps_instructions(self) -> None:
+        placeholder = {
+            "type": "message",
+            "id": "msg_empty",
+            "role": "developer",
+            "content": [{"type": "input_text", "text": ""}],
+        }
+        kept = [
+            {
+                "type": "message",
+                "role": role,
+                "content": [{"type": "input_text", "text": text}],
+            }
+            for role, text in (("developer", "real instruction"), ("user", "continue"))
+        ]
+
         projection = rewrite.sanitize_responses_body(
-            _body(
-                {
-                    "input": [
-                        {
-                            "type": "message",
-                            "role": "developer",
-                            "content": [{"type": "input_text", "text": ""}],
-                        },
-                        {
-                            "type": "message",
-                            "role": "user",
-                            "content": [{"type": "input_text", "text": "keep"}],
-                        },
-                    ]
-                }
-            )
+            _body({"input": [placeholder, kept[0], placeholder, kept[1]]})
         )
 
         assert projection.body is not None
-        assert json.loads(projection.body)["input"] == [
-            {
-                "type": "message",
-                "role": "user",
-                "content": [{"type": "input_text", "text": "keep"}],
-            }
-        ]
-        assert projection.metrics.changed_items == 1
+        assert json.loads(projection.body)["input"] == kept
+        assert projection.metrics is not None
+        assert projection.metrics.changed_items == 2
 
-    def test_rejects_empty_developer_placeholder_with_extra_block(self) -> None:
+    @pytest.mark.parametrize(
+        ("content", "reason"),
+        [
+            ([{"type": "input_text", "text": ""}] * 2, "empty_portable_content"),
+            ([{"type": "output_text", "text": ""}], "empty_portable_content"),
+            ([{"type": "input_text", "text": "", "extra": True}], "invalid_text_block"),
+            ([{"type": "input_text"}], "invalid_text_block"),
+            ([], "empty_portable_content"),
+            ("", "empty_text_content"),
+            ([{"type": "input_text", "text": ""}], "empty_portable_input"),
+        ],
+    )
+    def test_refuses_every_other_empty_developer_shape(self, content: object, reason: str) -> None:
         projection = rewrite.sanitize_responses_body(
-            _body(
-                {
-                    "input": [
-                        {
-                            "type": "message",
-                            "role": "developer",
-                            "content": [
-                                {"type": "input_text", "text": ""},
-                                {"type": "input_text", "text": ""},
-                            ],
-                        }
-                    ]
-                }
-            )
+            _body({"input": [{"type": "message", "role": "developer", "content": content}]})
         )
 
         assert projection.body is None
-        assert projection.diagnostic() == "rejected empty_portable_content"
+        assert projection.diagnostic() == f"rejected {reason}"
 
     def test_root_ciphertext_replaces_only_empty_text_content(self) -> None:
         projected = portable_content.project_input_content(

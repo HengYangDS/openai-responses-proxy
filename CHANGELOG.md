@@ -22,6 +22,13 @@ bundle and would never become another install source.
   runs the ETHOS full proof and joins the branch-proof requirement list. npm's release age is filled in both the
   Mise environment and its configuration file from the one declaration.
 
+### Fixed
+
+- Resume a conversation whose history holds an empty `developer` message. A `developer` message of exactly one valid
+  empty `input_text` block is omitted before the request is forwarded, as an empty assistant placeholder already was;
+  8.0.12 refuses the whole request with `empty_portable_content`. Every other empty message stays refused, and so
+  does a request that holds nothing but placeholders.
+
 ## [8.0.12] - 2026-12-21
 
 ### Added

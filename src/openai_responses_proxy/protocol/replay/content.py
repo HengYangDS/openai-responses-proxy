@@ -12,6 +12,9 @@ type JsonObject = dict[str, object]
 
 OPAQUE_CONTENT_MARKER = "[opaque provider content omitted: not portable across providers]"
 
+# The roles whose history can hold a placeholder without content, and the block that forms it.
+_PLACEHOLDER_BLOCKS = {"assistant": "output_text", "developer": "input_text"}
+
 
 class ProjectionRejectedError(ValueError):
     """A replay structure has no proved provider-portable representation."""
@@ -20,6 +23,12 @@ class ProjectionRejectedError(ValueError):
 def reject(reason: str) -> Never:
     """Reject one structure using its bounded diagnostic code."""
     raise ProjectionRejectedError(reason)
+
+
+def reject_unknown_fields(item: JsonObject, allowed: frozenset[str], reason: str) -> None:
+    """Reject an item that holds a field outside its declared set."""
+    if set(item) - allowed:
+        reject(reason)
 
 
 def _is_replayable_image_url(value: object) -> bool:
@@ -225,33 +234,8 @@ def project_assistant_text(
     return text, changed, encrypted, markers
 
 
-def empty_assistant_placeholder(value: object) -> bool:
-    """Return whether content is one valid, empty assistant placeholder."""
-    if not isinstance(value, list) or len(value) != 1:
-        return False
-    block = value[0]
-    if not isinstance(block, dict):
-        return False
-    typed = cast("JsonObject", block)
-    if typed.get("type") != "output_text":
-        return False
-    try:
-        return _text_block_value(typed, "output_text") == ""
-    except ProjectionRejectedError:
-        return False
-
-
-def empty_developer_placeholder(value: object) -> bool:
-    """Return whether content is one valid, empty developer placeholder."""
-    if not isinstance(value, list) or len(value) != 1:
-        return False
-    block = value[0]
-    if not isinstance(block, dict):
-        return False
-    typed = cast("JsonObject", block)
-    if typed.get("type") != "input_text":
-        return False
-    try:
-        return _text_block_value(typed, "input_text") == ""
-    except ProjectionRejectedError:
-        return False
+def is_empty_placeholder(role: str, value: object) -> bool:
+    """Return whether content is the one valid empty block a client leaves for this role."""
+    return is_empty_text_content(value) and [
+        block["type"] for block in cast("list[JsonObject]", value)
+    ] == [_PLACEHOLDER_BLOCKS.get(role)]
