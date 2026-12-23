@@ -29,6 +29,11 @@ developer's `input_text`, SHALL be omitted as non-semantic history.
 - **THEN** the proxy omits that non-semantic item before upstream I/O
 - **AND** preserves every later provider-portable item in order.
 
+#### Scenario: A request holds only placeholders
+
+- **WHEN** every input item of a request is an omitted placeholder
+- **THEN** the proxy rejects the request locally instead of forwarding an empty input.
+
 #### Scenario: Empty ordinary dialogue remains invalid
 
 - **WHEN** a system, user, or synthesized dialogue message contains no portable text, including a list of only empty text blocks, or an assistant message has any other empty shape, or a developer message has any other empty shape

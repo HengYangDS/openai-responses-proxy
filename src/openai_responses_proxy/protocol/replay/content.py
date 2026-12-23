@@ -25,12 +25,6 @@ def reject(reason: str) -> Never:
     raise ProjectionRejectedError(reason)
 
 
-def reject_unknown_fields(item: JsonObject, allowed: frozenset[str], reason: str) -> None:
-    """Reject an item that holds a field outside its declared set."""
-    if set(item) - allowed:
-        reject(reason)
-
-
 def _is_replayable_image_url(value: object) -> bool:
     if not isinstance(value, str) or not value or any(character.isspace() for character in value):
         return False

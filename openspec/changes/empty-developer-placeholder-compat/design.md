@@ -22,7 +22,7 @@ See `proposal.md` for motivation. The existing projection already omits one vali
 
 **D2 — Only the reported shape is admitted.** A rule for several empty blocks, or for system and user messages, was refused: the reported history proves only the single developer block. A request that holds nothing but placeholders is still refused as `empty_portable_input`.
 
-**D3 — Message projection has its own module.** `input.py` held 553 effective lines against the 500 that the repository accepts, so the message and agent projections move to `input_messages.py` unchanged, and `input.py` keeps the sequence. Names used across modules are public, and the shared field check stands beside `reject` in `content.py`. A re-export was refused because the repository requires the defining module.
+**D3 — The projection stays in `input.py`.** An earlier draft moved the message and agent projections to a module of their own. The independent review measured `input.py` at 490 effective lines with this change, within the 500 that the repository accepts, so the move served no need and was dropped.
 
 ## Risks / Trade-offs
 
