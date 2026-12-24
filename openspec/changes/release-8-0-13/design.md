@@ -2,7 +2,7 @@
 
 ## Context
 
-`v8.0.12` is `d5d4b6bd`; `dev` is `61805c08`. Five Changes landed on `dev` since the tag:
+`v8.0.12` is `d5d4b6bd`; `dev` is `61805c08`. Six Changes landed on `dev` since the tag:
 
 - `screen-surface` and `git-environment-isolation` (2026-12-21);
 - `ethos-beta-18-pin`, `ethos-beta-18-reported-gaps` (2026-12-22 and 2026-12-23);
