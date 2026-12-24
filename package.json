@@ -4,5 +4,8 @@
   "devDependencies": {
     "@fission-ai/openspec": "2.4.2",
     "prettier": "3.10.3"
+  },
+  "overrides": {
+    "skills": "1.12.2"
   }
 }
