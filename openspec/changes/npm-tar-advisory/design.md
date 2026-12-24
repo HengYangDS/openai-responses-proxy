@@ -13,7 +13,7 @@ Facts read on 2026-12-24 in the lane at `75a9addf`:
 | First `skills` on `tar` 8 | 1.11.0 (2026-12-14T05:33:37Z), `tar ^8.1.5`; latest 1.12.2 (2026-12-22T08:11:21Z) | registry `time`                                   |
 | `tar` releases            | 8.1.12 (2026-12-21T02:14:37Z); 8.2.0 (2026-12-23T19:39:02Z)                       | registry `time`                                   |
 | Release age               | 24 h, `.config/npm/npmrc` `min-release-age=1` day                                 | file                                              |
-| Node                      | `skills` 1.12.2 declares `>=22.20.0`, the same as 1.10.1; mise selects 26.15.1    | `skills/package.json`, `.config/mise/config.toml` |
+| Node                      | `skills` 1.12.2 declares `>=22.20.0`, the same as 1.10.1; mise selects 26.15.0    | `skills/package.json`, `.config/mise/config.toml` |
 
 At 2026-12-24T08:50Z `skills` 1.12.2 and `tar` 8.1.12 are both older than
 24 hours, so the age admits them without an exemption. `tar` 8.2.0 is younger
@@ -61,8 +61,21 @@ other package changes version.
 
 **D3 — The override is temporary.** When a release of `@fission-ai/openspec`
 declares `skills` 1.11.0 or later, the next Change that takes that release
-removes the `overrides` entry. This record is the exit condition; no scheduled
-task is created.
+removes the `overrides` entry. Owner: the Change that updates
+`@fission-ai/openspec`; next executable action: check
+`npm view @fission-ai/openspec dependencies.skills` at that Change; review date:
+2027-01-15, or earlier at that Change. This record is the exit condition; no
+scheduled task is created.
+
+**D4 — The close supply refresh runs in this Change.** Before archive the lane
+runs `mise exec --locked -- uv lock --upgrade` and `mise exec --locked -- npm
+update --package-lock-only` in the repository environment, reads what moved
+from each lock's diff, and rewrites the reading with `mise run supply:write`, as
+the release policy's close refresh requires. On 2026-12-24T09:35:19Z both locks
+moved nothing and the rewritten reading records 0 moves due, 6 held, 46 rows.
+`tar` 8.2.0 passes the age at 2026-12-24T20:09Z (24 hours plus the 30-minute
+buffer): a close before then keeps `tar` 8.1.12, and a close after it takes
+whatever the refresh then reports.
 
 ## Risks / Trade-offs
 

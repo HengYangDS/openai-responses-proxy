@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "read_at": "2026-12-24T04:04:24.848098+00:00",
+  "read_at": "2026-12-24T09:35:19.071238+00:00",
   "age": "1 day, 0:30:00",
   "exempt": "HengYangDS/ethos",
   "rows": [
@@ -374,10 +374,10 @@
       "pin": "renovatebot/renovate",
       "current": "45.38.0",
       "source": "mise vars.renovate_image",
-      "admitted": "45.49.4",
-      "admitted_at": "2026-12-23T01:48:26+00:00",
-      "newest": "45.50.1",
-      "newest_at": "2026-12-24T03:52:17+00:00",
+      "admitted": "45.49.6",
+      "admitted_at": "2026-12-23T06:53:44+00:00",
+      "newest": "45.50.2",
+      "newest_at": "2026-12-24T06:53:58+00:00",
       "move": false,
       "held": true,
       "hold": "host-managed mise pin; admitted release moves with the toolchain Change, not this relay Change"
@@ -476,10 +476,10 @@
       "pin": "library/python:3.14.11-bookworm (digest)",
       "source": "image digest",
       "digest_pinned": "e49d39abd1c4bea92dcd5ef3fc2d7af4428bddae392507ab0e9fcca47dbe50d4",
-      "digest_current": "e49d39abd1c4bea92dcd5ef3fc2d7af4428bddae392507ab0e9fcca47dbe50d4",
+      "digest_current": null,
       "move": false,
       "held": false,
-      "error": ""
+      "error": "<urlopen error timed out>"
     },
     {
       "pin": "renovatebot/renovate:45.38.0 (digest)",
@@ -496,7 +496,7 @@
       "lock_moves": [],
       "move": false,
       "held": false,
-      "error": ""
+      "error": "o solution found when resolving: `hatchling==1.33.0`\n  cause: Request failed after 3 retries in 48.2s\n  cause: Failed to fetch: https://pypi.org/simple/hatchling/\n  cause: error sending request for url (https://pypi.org/simple/hatchling/)\n  cause: client error (Connect)\n  cause: operation timed out\n"
     },
     {
       "pin": "package-lock.json",
