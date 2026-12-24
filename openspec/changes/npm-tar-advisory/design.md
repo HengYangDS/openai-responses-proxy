@@ -4,16 +4,16 @@
 
 Facts read on 2026-12-24 in the lane at `75a9addf`:
 
-| Fact | Value | Read |
-| --- | --- | --- |
-| Chain | `@fission-ai/openspec` 2.4.2 -> `skills` 1.10.1 -> `tar` ^7.5.22 -> 7.5.24 | `npm ls tar skills` |
-| Advisories | 3 high entries, 22 `tar` advisories; ranges `<8.0.0` and `<8.0.2` | `npm audit --json` |
-| First fixed `tar` | 8.0.2, published 2026-11-28T06:01:26Z | registry `time` |
-| OpenSpec | 2.4.2 is latest stable (2026-12-21T18:38:36Z); declares `skills` exactly `1.10.1` | `npm view`, `package-lock.json` |
-| First `skills` on `tar` 8 | 1.11.0 (2026-12-14T05:33:37Z), `tar ^8.1.5`; latest 1.12.2 (2026-12-22T08:11:21Z) | registry `time` |
-| `tar` releases | 8.1.12 (2026-12-21T02:14:37Z); 8.2.0 (2026-12-23T19:39:02Z) | registry `time` |
-| Release age | 24 h, `.config/npm/npmrc` `min-release-age=1` day | file |
-| Node | `skills` 1.12.2 declares `>=22.20.0`, the same as 1.10.1; mise selects 26.15.1 | `skills/package.json`, `.config/mise/config.toml` |
+| Fact                      | Value                                                                             | Read                                              |
+| ------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------- |
+| Chain                     | `@fission-ai/openspec` 2.4.2 -> `skills` 1.10.1 -> `tar` ^7.5.22 -> 7.5.24        | `npm ls tar skills`                               |
+| Advisories                | 3 high entries, 22 `tar` advisories; ranges `<8.0.0` and `<8.0.2`                 | `npm audit --json`                                |
+| First fixed `tar`         | 8.0.2, published 2026-11-28T06:01:26Z                                             | registry `time`                                   |
+| OpenSpec                  | 2.4.2 is latest stable (2026-12-21T18:38:36Z); declares `skills` exactly `1.10.1` | `npm view`, `package-lock.json`                   |
+| First `skills` on `tar` 8 | 1.11.0 (2026-12-14T05:33:37Z), `tar ^8.1.5`; latest 1.12.2 (2026-12-22T08:11:21Z) | registry `time`                                   |
+| `tar` releases            | 8.1.12 (2026-12-21T02:14:37Z); 8.2.0 (2026-12-23T19:39:02Z)                       | registry `time`                                   |
+| Release age               | 24 h, `.config/npm/npmrc` `min-release-age=1` day                                 | file                                              |
+| Node                      | `skills` 1.12.2 declares `>=22.20.0`, the same as 1.10.1; mise selects 26.15.1    | `skills/package.json`, `.config/mise/config.toml` |
 
 At 2026-12-24T08:50Z `skills` 1.12.2 and `tar` 8.1.12 are both older than
 24 hours, so the age admits them without an exemption. `tar` 8.2.0 is younger
