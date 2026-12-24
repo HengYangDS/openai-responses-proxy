@@ -9,8 +9,8 @@
 - `empty-developer-placeholder-compat` and `ethos-0-2-0` (2026-12-23).
 
 `CHANGELOG.md` holds their reader-facing record under `## [8.0.13] - 2026-12-24`. The supply reading at the release
-head reports one move due, `pygments` 2.21.0 to 2.21.1 in `uv.lock`, and seven held: six by the `[hold]` table and
-`@fission-ai/openspec` no longer among them.
+head reported one move due, `pygments` 2.21.0 to 2.21.1 in `uv.lock`; after the lock refresh it records seven held:
+six by the `[hold]` table, and `cyclopts` 5.8.1, whose newer release is still inside the age.
 
 ## Goals / Non-Goals
 
