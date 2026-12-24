@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "read_at": "2026-12-23T12:02:47.512641+00:00",
+  "read_at": "2026-12-24T01:45:44.193708+00:00",
   "age": "1 day, 0:30:00",
   "exempt": "HengYangDS/ethos",
   "rows": [
@@ -374,10 +374,10 @@
       "pin": "renovatebot/renovate",
       "current": "45.38.0",
       "source": "mise vars.renovate_image",
-      "admitted": "45.48.3",
-      "admitted_at": "2026-12-22T10:13:57+00:00",
-      "newest": "45.49.6",
-      "newest_at": "2026-12-23T06:53:44+00:00",
+      "admitted": "45.49.3",
+      "admitted_at": "2026-12-22T21:48:09+00:00",
+      "newest": "45.50.0",
+      "newest_at": "2026-12-24T01:09:26+00:00",
       "move": false,
       "held": true,
       "hold": "host-managed mise pin; admitted release moves with the toolchain Change, not this relay Change"
@@ -421,8 +421,8 @@
       "source": "toolchains.cue githubActions",
       "admitted": "5.6.2",
       "admitted_at": "2026-12-16T04:37:46+00:00",
-      "newest": "5.6.2",
-      "newest_at": "2026-12-16T04:37:46+00:00",
+      "newest": "5.7.0",
+      "newest_at": "2026-12-23T23:46:29+00:00",
       "move": false,
       "held": true,
       "hold": "host-managed GitHub Actions pin; admitted release moves with the toolchain Change, not this relay Change"
@@ -455,8 +455,8 @@
       "source": "toolchains.cue miseVersion",
       "admitted": "2026.12.15",
       "admitted_at": "2026-12-21T21:12:11+00:00",
-      "newest": "2026.12.15",
-      "newest_at": "2026-12-21T21:12:11+00:00",
+      "newest": "2026.12.16",
+      "newest_at": "2026-12-23T18:13:07+00:00",
       "move": false,
       "held": true,
       "hold": "host-managed GitHub Actions pin; admitted release moves with the toolchain Change, not this relay Change"
