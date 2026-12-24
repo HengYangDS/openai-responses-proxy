@@ -8,6 +8,8 @@ bundle and would never become another install source.
 
 ## [Unreleased]
 
+## [8.0.13] - 2026-12-24
+
 ### Changed
 
 - Move ETHOS to 0.2.0-beta.18, the first release that reports screen writes outside the `[screen] modules` declared
@@ -26,9 +28,17 @@ bundle and would never become another install source.
   age, and an ETHOS move no longer needs a waiver.
 - Refresh the supply at this close: OpenSpec 2.4.2 with the `skills` 1.10.1 it requires, and `chardet` 2.2.1 from the
   lock refresh.
+- Send every command's screen output and diagnostics through `cli/presentation.py`. A machine document is
+  written as a two-space-indented JSON object with sorted keys and one trailing newline, so `status --json` and the
+  other commands print an indented document instead of one line; human output, JSON keys, values and exit codes
+  are unchanged.
+- Refresh the supply at this close: pygments 2.21.1 in `uv.lock`.
 
 ### Fixed
 
+- Run every repository Git subprocess with an isolated environment, so an inherited `GIT_DIR`, `GIT_WORK_TREE`
+  or `GIT_INDEX_FILE` can no longer point a tool at another repository. The read-only parity audit, the governance
+  checks and the release tools all use the one helper.
 - The supply reading orders a pre-release pin below its stable release. It stopped with an error on a pin such as
   `0.2.0-beta.18` as soon as a stable release had passed the age.
 - Resume a conversation whose history holds an empty `developer` message. A `developer` message of exactly one valid
