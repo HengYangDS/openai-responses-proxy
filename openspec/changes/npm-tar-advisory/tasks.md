@@ -18,9 +18,15 @@
       `skills` 1.12.2 and `tar` 8.1.12.
 - [x] 1.3 Record the change under `## [Unreleased]` in `CHANGELOG.md`, and
       state that `mise run supply` reports no move due. Done when governance and
-      the prose gate pass. The entry sits under `### Fixed`; `mise run supply`
+      the prose gate pass. The entry sits under `### Security`; `mise run supply`
       reports 0 moves due, 6 held, 46 rows (2026-12-24T08:54:53Z); governance
       exits 0.
+- [x] 1.4 Refresh the supply at this close and rewrite the reading (D4). Done
+      when `uv lock --upgrade` and `npm update --package-lock-only` moved
+      nothing, `mise run supply:write` wrote a reading after the Change's
+      creation, and `mise run supply` reports no move due. Both locks moved
+      nothing; the reading of 2026-12-24T09:35:19Z holds 46 rows with 0 moves
+      due and 6 held; the re-read at 09:44:17Z reports 0 moves due.
 
 ## 2. Verify
 
@@ -28,8 +34,13 @@
       and `mise run supply`. Done when each exits zero. OpenSpec 10 passed;
       governance 0; quick 660 passed, 26 deselected, 7 subtests passed; supply
       0 moves due.
-- [ ] 2.2 Read one independent review of the whole Change by a fresh session
+- [x] 2.2 Read one independent review of the whole Change by a fresh session
       that has not seen it, and answer every finding in code or in
-      `design.md`. Done when every finding is answered.
+      `design.md`. Done when every finding is answered. A fresh reviewer read
+      `75a9addf..5fc5a930` and found one Important and three Minor: the close
+      supply refresh was missing from the plan (answered in 1.4 and D4), Node
+      was written 26.15.1 instead of 26.15.0 (context corrected), the changelog
+      bullet belongs under `### Security` (moved), and D3 lacked an owner and
+      review date (named).
 - [ ] 2.3 Pass the ETHOS full proof under a host ticket. Done when the proof of
       the lane head passes.
