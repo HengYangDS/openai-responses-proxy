@@ -43,5 +43,6 @@
       was written 26.15.1 instead of 26.15.0 (context corrected), the changelog
       bullet belongs under `### Security` (moved), and D3 lacked an owner and
       review date (named).
-- [ ] 2.3 Pass the ETHOS full proof under a host ticket. Done when the proof of
-      the lane head passes.
+- [x] 2.3 Pass the ETHOS full proof under a host ticket. Done when the proof of
+      the lane head passes. The proof of `6d5107d7` passed under one host
+      ticket: 10 gates, verdict pass, attestation `cb8fe3dd`.
