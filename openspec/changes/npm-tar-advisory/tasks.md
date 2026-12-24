@@ -25,8 +25,9 @@
       when `uv lock --upgrade` and `npm update --package-lock-only` moved
       nothing, `mise run supply:write` wrote a reading after the Change's
       creation, and `mise run supply` reports no move due. Both locks moved
-      nothing; the reading of 2026-12-24T09:35:19Z holds 46 rows with 0 moves
-      due and 6 held; the re-read at 09:44:17Z reports 0 moves due.
+      nothing; the reading of 2026-12-24T11:38:17Z holds 46 rows with 0 moves
+      due and 6 held and no row error; the offline supply check and the re-read
+      exit zero.
 
 ## 2. Verify
 

@@ -71,8 +71,9 @@ scheduled task is created.
 runs `mise exec --locked -- uv lock --upgrade` and `mise exec --locked -- npm
 update --package-lock-only` in the repository environment, reads what moved
 from each lock's diff, and rewrites the reading with `mise run supply:write`, as
-the release policy's close refresh requires. On 2026-12-24T09:35:19Z both locks
-moved nothing and the rewritten reading records 0 moves due, 6 held, 46 rows.
+the release policy's close refresh requires. On 2026-12-24T11:38:17Z both locks
+moved nothing and the rewritten reading records 0 moves due, 6 held, 46 rows,
+with the image digest equal to its pinned value.
 `tar` 8.2.0 passes the age at 2026-12-24T20:09Z (24 hours plus the 30-minute
 buffer): a close before then keeps `tar` 8.1.12, and a close after it takes
 whatever the refresh then reports.
