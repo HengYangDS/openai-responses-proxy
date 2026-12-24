@@ -25,10 +25,16 @@
 
 ## 3. Publish and verify
 
-- [ ] 3.1 Bind `v8.0.13` to the accepted head with `ethos land --release` and publish the tag to GitHub (D5). Done
-      when GitHub holds the tag and its tag run passes.
-- [ ] 3.2 Build the bundle from the tag run, create the GitHub Release with the `github` command, and read it back
-      with `verify --json`. Done when it prints `"verified":true`.
+- [x] 3.1 Bind `v8.0.13` to the accepted head with `ethos land --release` and publish the tag to GitHub (D5). Done
+      when GitHub holds the tag and its tag run passes. The supply was re-read before this landing at
+      2026-12-24T06:44:09Z: 0 moves due, 6 held; the due `cyclopts` 5.9.0 move was taken in `c075faf` and the reading
+      rewritten at 2026-12-24T04:04:24Z. `ethos land --release --apply --authorize` on `c075faf` printed `pass
+      released`; `v8.0.13` is signed annotated tag object `93596ad9` on `c075faf`; GitHub holds the tag and tag
+      Verify run 51533306275 completed success.
+- [x] 3.2 Build the bundle from the tag run, create the GitHub Release with the `github` command, and read it back
+      with `verify --json`. Done when it prints `"verified":true`. `bundle` verified 6 files into
+      `build/artifacts/8.0.13-c075faf6`; `github` created the Release (non-draft, non-prerelease, 6 assets);
+      `verify --json` printed `"verified":true` with `github` in `forges` (`build/ethos/proxy-358ac825/verify-v8.0.13.json`).
 
 The archive is a lifecycle step this file does not record as a task (CONTRIBUTING), and the release policy orders
 the tag before the archive (D5).
