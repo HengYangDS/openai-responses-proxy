@@ -17,8 +17,11 @@
 - [x] 2.1 Run `tools.release.metadata --prepare-release`, governance, `ruff format --check`,
       `openspec validate --all --strict`, and `mise run quick`. Done when each exits zero on the final planning
       head. On `966367a3`'s tree: metadata OK; governance, ruff check and format, ty and Prettier exit 0; OpenSpec 10 passed; `mise run quick` 660 passed, 26 deselected, 7 subtests passed.
-- [ ] 2.2 Read one independent review of the whole Change by a fresh session that has not seen it, and answer
-      every finding in code or in `design.md`. Done when every finding is answered.
+- [x] 2.2 Read one independent review of the whole Change by a fresh session that has not seen it, and answer
+      every finding in code or in `design.md`. Done when every finding is answered. The reviewer read
+      `61805c08..90ae6789` and found one Minor: the design's Context counted five Changes where six landed since the
+      tag. Corrected here; nothing else was found, and the changelog entries, supply reading and mature pygments
+      move were checked against the tree and the registries.
 
 ## 3. Publish and verify
 
