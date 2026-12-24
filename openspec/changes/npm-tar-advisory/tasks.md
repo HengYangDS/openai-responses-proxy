@@ -2,23 +2,32 @@
 
 ## 1. Apply the override
 
-- [ ] 1.1 Override `skills` to 1.12.2 in `package.json` and resolve
+- [x] 1.1 Override `skills` to 1.12.2 in `package.json` and resolve
       `package-lock.json` with the selected npm, scripts ignored (D1, D2). Done
       when the lock resolves `skills` 1.12.2 and `tar` 8.1.12, no `tar` below
       8.0.2 remains, no other package version changes, and `npm audit --json`
-      reports zero vulnerabilities.
-- [ ] 1.2 Accept the lock with `mise run bootstrap`: `npm ci --ignore-scripts`
+      reports zero vulnerabilities. `68192380`: overrides pins `skills` 1.12.2;
+      the lock changed only `skills` and `tar`, and removed five packages
+      (`@isaacs/fs-minipass`, `chownr`, `minipass`, `minizlib`, `yallist`);
+      `npm audit` reports total 0.
+- [x] 1.2 Accept the lock with `mise run bootstrap`: `npm ci --ignore-scripts`
       and `npm audit signatures` pass, and `openspec validate --all --strict`
       and `openspec list` run from the lane's installed tree. Done when each
-      exits zero.
-- [ ] 1.3 Record the change under `## [Unreleased]` in `CHANGELOG.md`, and
+      exits zero. Bootstrap rc=0; `openspec validate --all --strict` passed 10
+      of 10 items; `openspec list` named the change; the installed tree holds
+      `skills` 1.12.2 and `tar` 8.1.12.
+- [x] 1.3 Record the change under `## [Unreleased]` in `CHANGELOG.md`, and
       state that `mise run supply` reports no move due. Done when governance and
-      the prose gate pass.
+      the prose gate pass. The entry sits under `### Fixed`; `mise run supply`
+      reports 0 moves due, 6 held, 46 rows (2026-12-24T08:54:53Z); governance
+      exits 0.
 
 ## 2. Verify
 
-- [ ] 2.1 Run `openspec validate --all --strict`, governance, `mise run quick`
-      and `mise run supply`. Done when each exits zero.
+- [x] 2.1 Run `openspec validate --all --strict`, governance, `mise run quick`
+      and `mise run supply`. Done when each exits zero. OpenSpec 10 passed;
+      governance 0; quick 660 passed, 26 deselected, 7 subtests passed; supply
+      0 moves due.
 - [ ] 2.2 Read one independent review of the whole Change by a fresh session
       that has not seen it, and answer every finding in code or in
       `design.md`. Done when every finding is answered.
