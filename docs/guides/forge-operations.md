@@ -317,12 +317,13 @@ acquired by Runner of type hosted even after multiple attempts"; `macos-latest`
 jobs have met it under GitHub's macOS arm64 capacity constraints. The
 cancellation is no verdict on the change, but `Branch proof` then fails and
 keeps `Admission` from passing. When every other failed or cancelled job of
-the attempt is such an unacquired job, report the run to the owner and rerun
-them with `gh run rerun <run> --failed`, which also reruns cancelled jobs and
-their dependents, and read `Admission` again. Under the owner's standing
-agreement of 2026-12-24 this rerun needs no new agreement: report each rerun
-to the owner, leave at least 30 minutes between reruns, and stop the reruns
-when any failed or cancelled job of the attempt is a job a runner took. A job
-that a runner took, one with steps, is a verdict whether it failed or was
-cancelled by its own `timeout-minutes`, and so is a run that a person
-cancelled; none of these is a reason to bypass `Admission`.
+the attempt is such an unacquired job, the owner's standing agreement of
+2026-12-24, given for a landing and its publications until they are done,
+lets the guide rerun them with `gh run rerun <run> --failed` without asking
+again for each rerun: report the run and each rerun to the owner and leave at
+least 30 minutes between reruns. `gh run rerun <run> --failed` also reruns
+cancelled jobs and their dependents, and `Admission` is read again; a rerun
+can meet the same limit. A job that a runner took, one with steps, is a
+verdict whether it failed or was cancelled by its own `timeout-minutes`, and
+so is a run that a person cancelled; a verdict ends the reruns, and none of
+these is a reason to bypass `Admission`.

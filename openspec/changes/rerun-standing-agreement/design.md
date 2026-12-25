@@ -11,7 +11,7 @@ Facts read on 2026-12-25 in the lane at `66893702`:
 | Rule origin                  | `supply-ci-engineering` D5, 2026-12-20, after the 2026-12-17 retrospective recorded five cancellations                                            | `openspec/changes/archive/2026-12-20-supply-ci-engineering/design.md`    |
 | Owner instruction 2026-12-23 | at most 3 reruns per run, 30 minutes apart, for the compat and 0.2.0 landings and their publications                                              | progress record                                                          |
 | Owner instruction 2026-12-24 | 「现在起自动重跑，直到合并发布完成」: read as no deadline and no count; only runs that lacked a runner, 30 minutes apart; any other failure stops | progress record                                                          |
-| Owner instruction 2026-12-25 | accepted writing the standing agreement into the guide (「按照你认为的最佳方式推进」)                                                             | this session                                                             |
+| Owner instruction 2026-12-25 | 「你的建议是什么」「按照你认为的最佳方式推进」: read as accepting the recommendation to write the standing agreement into the guide               | this session                                                             |
 | Session helper               | `after-run.sh` sleeps 1800 s between reruns and treats only an unacquired-only failure as rerunnable; any other failure exits                     | ignored `build/runtime/work/issuer-boundary-design/scripts/after-run.sh` |
 
 ## Goals / Non-Goals
@@ -32,11 +32,12 @@ documents.** The spec scenario's last bullet and the guide's `## Runners`
 paragraph change together. The condition that selects the run stays as it is:
 every failed or cancelled job of the attempt is an unacquired hosted job,
 recognised by the period annotation. Under the owner's standing agreement of
-2026-12-24 the guide reports the run to the owner and reruns the unacquired
-jobs with `gh run rerun <run> --failed` without asking again for each rerun;
-the run and each rerun are reported, later reruns wait at least 30 minutes
-after the previous attempt, and a job a runner took ends the reruns as a
-verdict.
+2026-12-24, given for a landing and its publications until they are done, the
+guide reports the run and each rerun to the owner and reruns the unacquired
+jobs with `gh run rerun <run> --failed` without asking again for each rerun,
+with at least 30 minutes between reruns; a job a runner took ends the reruns
+as a verdict. The spec states the agreement without its date; the guide names
+it and its scope.
 
 **D2 — No count or deadline in the standing agreement.** The owner's
 instruction of 2026-12-24 named no count and no deadline; an earlier explicit
@@ -49,8 +50,9 @@ job a runner took, with steps, is a verdict whether it failed or was cancelled
 by its own `timeout-minutes`, and so is a run that a person cancelled; a
 verdict ends the reruns and none of these is a reason to bypass `Admission`.
 A failure on an external network error, such as run 51660602713 attempt 2's
-`gh release download` timing out on the GitHub API, remains a verdict that
-still needs the owner's agreement to rerun; this Change does not broaden it.
+`gh release download` timing out on the GitHub API, remains a verdict; this
+Change does not rerun it under the standing agreement and does not broaden the
+guide beyond its verdict sentence.
 
 **D4 — Where the record lives.** The guide states the rule and its date; the
 owner's words and the shortage it answers stay in this design and in the

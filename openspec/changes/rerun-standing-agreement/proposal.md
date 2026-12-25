@@ -9,17 +9,18 @@ no runner acquired, and the same agreement for every later rerun. Between
 class of failure recur in this repository: PR 318, PR 319-321, PR 322-325 and
 the `dev` pushes each met it. Every rerun stopped and waited for the owner's
 word. On 2026-12-24 the owner gave a standing instruction, auto-rerun until
-merged and published; on 2026-12-25 the owner accepted writing that standing
-agreement into the guide.
+merged and published; on 2026-12-25 the owner said 「按照你认为的最佳方式推进」,
+read as accepting the recommendation to write that standing agreement into the
+guide.
 
 ## What Changes
 
 - `docs/guides/forge-operations.md` (`## Runners`): a run whose every failed or
   cancelled job is an unacquired hosted job is rerun under the owner's standing
-  agreement of 2026-12-24, without asking again for each rerun: the run and
-  each rerun are reported to the owner, later reruns wait at least 30 minutes
-  after the previous attempt, and any job a runner took ends the reruns as a
-  verdict.
+  agreement of 2026-12-24, given for a landing and its publications until they
+  are done, without asking again for each rerun: the run and each rerun are
+  reported to the owner, with at least 30 minutes between reruns, and any job a
+  runner took ends the reruns as a verdict.
 - `openspec/specs/release-governance/spec.md`: the `A hosted job was never
 acquired` scenario states the same rule.
 - `CHANGELOG.md` records the change under `## [Unreleased]`.
