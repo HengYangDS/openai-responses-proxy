@@ -17,7 +17,7 @@ bundle and would never become another install source.
 ### Security
 
 - Clear the high npm advisories in `tar` that `@fission-ai/openspec` 2.4.2 reaches through `skills` 1.10.1: an
-  `overrides` entry pins `skills` to 1.12.2, which declares `tar` `^8.1.5`, and the lock resolves `tar` 8.1.12.
+  `overrides` entry pins `skills` to 1.12.2, which declares `tar` `^8.1.5`, and the lock resolves `tar` 8.2.0.
   `npm audit` reports no vulnerability. The override is removed when an OpenSpec release declares `skills` 1.11.0
   or later.
 

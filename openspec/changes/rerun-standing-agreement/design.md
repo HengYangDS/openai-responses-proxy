@@ -59,6 +59,16 @@ owner's words and the shortage it answers stay in this design and in the
 progress record. The `CHANGELOG.md` entry sits under `## [Unreleased]` in
 `### Changed`.
 
+**D5 — The close supply refresh runs in this Change.** Before archive the lane
+runs `mise exec --locked -- uv lock --upgrade` and `mise exec --locked -- npm
+update --package-lock-only`, reads what moved from each lock's own diff, and
+rewrites the reading with `mise run supply:write`, as the release policy's close
+refresh requires. At 2026-12-25T04:43:05Z the refresh moved `python-discovery`
+1.9.15 -> 1.9.16 in `uv.lock` and `tar` 8.1.12 -> 8.2.0 in `package-lock.json`
+(the age had admitted both); the rewritten reading records 0 moves due, 8 held,
+46 rows. `tar` 8.2.0 stays within `skills` 1.12.2's `^8.1.5`; the `npm audit`
+total stays 0.
+
 ## Risks / Trade-offs
 
 - [an unbounded rerun loop while the shortage lasts] → each rerun is reported to
