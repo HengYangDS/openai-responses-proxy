@@ -10,4 +10,4 @@
 ## 2. Verify
 
 - [x] 2.1 Read one independent review of the whole Change by a fresh session that has not seen it, and answer every finding in the documents. A fresh reviewer read `66893702..6702c59a` and found one Important (the guide and spec stated the agreement without scope or end; the design's 12-25 owner words read as acceptance) and six Minor (spec verb and missing rerun report, guide ordering of the agreement, redundant stop clause, D3 claim, CHANGELOG omitting the run report); answered in `3470bef`.
-- [ ] 2.2 Pass the ETHOS full proof under a host ticket. Done when the proof of the lane head passes.
+- [x] 2.2 Pass the ETHOS full proof under a host ticket. Done when the proof of the lane head passes. The proof of `4f07653` passed under one host ticket: 10 gates, verdict pass proven, attestation `ec3369ef84606bcb6ac9729c3172c5db0a003f541f7d47c07c478275e6c7c9b6`; admitted 05:17:33Z, released 05:21:44Z.
