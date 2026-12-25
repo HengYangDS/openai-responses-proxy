@@ -10,6 +10,7 @@ bundle and would never become another install source.
 
 ### Changed
 
+- Move the runtime dependency `cyclopts` to 5.10.0; it is frozen into the native asset.
 - The Forge guide reruns a run whose failed or cancelled jobs were all hosted jobs that no runner acquired
   under the owner's standing agreement of 2026-12-24: the run and each rerun are reported to the owner, with at
   least 30 minutes between reruns, and a job a runner took ends the reruns as a verdict.
