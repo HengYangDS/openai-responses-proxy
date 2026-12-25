@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "read_at": "2026-12-24T11:38:17.324302+00:00",
+  "read_at": "2026-12-25T04:43:05.124850+00:00",
   "age": "1 day, 0:30:00",
   "exempt": "HengYangDS/ethos",
   "rows": [
@@ -21,10 +21,10 @@
       "source": "pyproject.toml [project]",
       "admitted": "5.9.0",
       "admitted_at": "2026-12-23T02:04:39.227829+00:00",
-      "newest": "5.9.0",
-      "newest_at": "2026-12-23T02:04:39.227829+00:00",
+      "newest": "5.10.0",
+      "newest_at": "2026-12-24T21:03:41.460348+00:00",
       "move": false,
-      "held": false
+      "held": true
     },
     {
       "pin": "filelock",
@@ -98,10 +98,10 @@
       "source": "pyproject.toml [quality]",
       "admitted": "2026.10.20",
       "admitted_at": "2026-10-20T22:07:42.255451+00:00",
-      "newest": "2026.10.20",
-      "newest_at": "2026-10-20T22:07:42.255451+00:00",
+      "newest": "2026.12.24",
+      "newest_at": "2026-12-25T04:33:15.538619+00:00",
       "move": false,
-      "held": false
+      "held": true
     },
     {
       "pin": "pyflakes",
@@ -374,10 +374,10 @@
       "pin": "renovatebot/renovate",
       "current": "45.38.0",
       "source": "mise vars.renovate_image",
-      "admitted": "45.49.6",
-      "admitted_at": "2026-12-23T06:53:44+00:00",
-      "newest": "45.50.3",
-      "newest_at": "2026-12-24T10:51:25+00:00",
+      "admitted": "45.50.1",
+      "admitted_at": "2026-12-24T03:52:17+00:00",
+      "newest": "45.51.3",
+      "newest_at": "2026-12-25T01:56:56+00:00",
       "move": false,
       "held": true,
       "hold": "host-managed mise pin; admitted release moves with the toolchain Change, not this relay Change"
@@ -419,8 +419,8 @@
       "pin": "jdx/mise-action",
       "current": "5.6.1",
       "source": "toolchains.cue githubActions",
-      "admitted": "5.6.2",
-      "admitted_at": "2026-12-16T04:37:46+00:00",
+      "admitted": "5.7.0",
+      "admitted_at": "2026-12-23T23:46:29+00:00",
       "newest": "5.7.0",
       "newest_at": "2026-12-23T23:46:29+00:00",
       "move": false,
@@ -453,10 +453,10 @@
       "pin": "jdx/mise",
       "current": "2026.12.9",
       "source": "toolchains.cue miseVersion",
-      "admitted": "2026.12.15",
-      "admitted_at": "2026-12-21T21:12:11+00:00",
-      "newest": "2026.12.16",
-      "newest_at": "2026-12-23T18:13:07+00:00",
+      "admitted": "2026.12.16",
+      "admitted_at": "2026-12-23T18:13:07+00:00",
+      "newest": "2026.12.17",
+      "newest_at": "2026-12-24T22:37:48+00:00",
       "move": false,
       "held": true,
       "hold": "host-managed GitHub Actions pin; admitted release moves with the toolchain Change, not this relay Change"
@@ -508,5 +508,5 @@
     }
   ],
   "moves": 0,
-  "held": 6
+  "held": 8
 }
