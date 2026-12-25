@@ -49,7 +49,7 @@ job a runner took, with steps, is a verdict whether it failed or was cancelled
 by its own `timeout-minutes`, and so is a run that a person cancelled; a
 verdict ends the reruns and none of these is a reason to bypass `Admission`.
 A failure on an external network error, such as run 51660602713 attempt 2's
-`gh release download` timing out on api.github.com, remains a verdict that
+`gh release download` timing out on the GitHub API, remains a verdict that
 still needs the owner's agreement to rerun; this Change does not broaden it.
 
 **D4 — Where the record lives.** The guide states the rule and its date; the
