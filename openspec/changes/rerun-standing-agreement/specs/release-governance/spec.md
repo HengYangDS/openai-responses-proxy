@@ -22,7 +22,8 @@ published have passed.
 - **AND** every other failed or cancelled job of that attempt is the same
 - **THEN** the guide treats the cancellation as an infrastructure fact rather
   than a verdict on the change
-- **AND** under the owner's standing agreement the guide reports the run to the
-  owner and reruns the unacquired jobs without asking again for each rerun,
-  later reruns at least 30 minutes after the previous attempt
+- **AND** under the owner's standing agreement for a landing and its
+  publications the guide reports the run and each rerun to the owner and
+  reruns the unacquired jobs without asking again for each rerun, with at
+  least 30 minutes between reruns
 - **AND** a job a runner took ends the reruns as a verdict.

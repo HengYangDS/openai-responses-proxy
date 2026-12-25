@@ -11,8 +11,8 @@ bundle and would never become another install source.
 ### Changed
 
 - The Forge guide reruns a run whose failed or cancelled jobs were all hosted jobs that no runner acquired
-  under the owner's standing agreement of 2026-12-24: each rerun is reported to the owner, later reruns wait
-  at least 30 minutes after the previous attempt, and a job a runner took ends the reruns as a verdict.
+  under the owner's standing agreement of 2026-12-24: the run and each rerun are reported to the owner, with at
+  least 30 minutes between reruns, and a job a runner took ends the reruns as a verdict.
 
 ### Security
 
