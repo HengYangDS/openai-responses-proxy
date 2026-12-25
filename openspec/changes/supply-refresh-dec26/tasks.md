@@ -9,3 +9,4 @@
 ## 2. Verify
 
 - [x] 2.1 Run governance, `ruff`, `ruff format --check` and `openspec validate --all --strict`, then `mise run quick` — on `b0c990d1`: governance rc=0, ruff check and format passed, OpenSpec 10 passed, `mise run quick` 660 passed / 26 deselected / 7 subtests passed.
+- [x] 2.2 Take one independent review of the whole Change and answer its findings (design Review) — one review: 2 Important, 3 Minor, all answered in design Review.
