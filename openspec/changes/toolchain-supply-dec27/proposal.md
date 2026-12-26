@@ -2,9 +2,11 @@
 
 ## Why
 
-The supply report of 2026-12-26T23:23:06Z (46 rows, 0 moves due, 6 held) shows
-one host-managed pin standing behind its admitted release:
-`renovatebot/renovate` 45.52.0, admitted 45.53.0. The other five held pins
+The supply report of 2026-12-26T23:23:06Z (conversation record; 46 rows, 0 moves
+due, 6 held) showed one host-managed pin standing behind its admitted release:
+`renovatebot/renovate` 45.52.0, admitted 45.53.0. The committed reading of
+2026-12-26T23:31:25Z after the move records 0 moves and 6 held with current
+equal to admitted for all six. The other five held pins
 equal their admitted releases. Under C-48 and the `[hold]` policy the Renovate
 image moves with a toolchain Change, not with a relay Change.
 
