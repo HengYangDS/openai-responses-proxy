@@ -75,9 +75,9 @@ jobs:
         with:
           cache-suffix: ${{ github.job }}-${{ strategy.job-index }}
           version-file: .config/mise/uv.toml
-      - uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd
+      - uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28
         with:
-          version: 2026.12.9
+          version: 2026.12.18
           install: true
           cache: true
       - name: Install and audit locked Node repository tools
@@ -104,9 +104,9 @@ jobs:
           fetch-depth: 0
           fetch-tags: true
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
-      - uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd
+      - uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28
         with:
-          version: 2026.12.9
+          version: 2026.12.18
           install: true
           cache: true
           install_args: github:HengYangDS/ethos
@@ -240,9 +240,9 @@ jobs:
         with:
           cache-suffix: ${{ github.job }}-${{ strategy.job-index }}
           version-file: .config/mise/uv.toml
-      - uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd
+      - uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28
         with:
-          version: 2026.12.9
+          version: 2026.12.18
           install: true
           cache: true
       - name: Install and audit locked Node repository tools
@@ -280,9 +280,9 @@ jobs:
         with:
           cache-suffix: ${{ github.job }}-${{ strategy.job-index }}
           version-file: .config/mise/uv.toml
-      - uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd
+      - uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28
         with:
-          version: 2026.12.9
+          version: 2026.12.18
           install: true
           cache: true
       - name: Verify lint, format, types, structure, docstrings, and product branch coverage
@@ -339,9 +339,9 @@ jobs:
         with:
           cache-suffix: ${{ github.job }}-${{ strategy.job-index }}
           version-file: .config/mise/uv.toml
-      - uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd
+      - uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28
         with:
-          version: 2026.12.9
+          version: 2026.12.18
           install: true
           cache: true
           install_args: python uv node npm cue aqua:tamasfe/taplo github:gitleaks/gitleaks github:rhysd/actionlint aqua:koalaman/shellcheck github:lycheeverse/lychee github:HengYangDS/ethos
