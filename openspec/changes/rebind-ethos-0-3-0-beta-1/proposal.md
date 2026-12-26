@@ -11,7 +11,7 @@ repository pins ETHOS 0.2.0.
 ## What Changes
 
 - Move `"github:HengYangDS/ethos"` in `.config/mise/config.toml` from 0.2.0 to 0.3.0-beta.1 and regenerate
-  `.config/mise/mise.lock` with native `mise lock`.
+  `.config/mise/mise.lock` with native `mise lock --upgrade`.
 - Apply the paradigm repair (`ethos lane repair-paradigm --apply`) so `openspec/config.yaml` carries the new
   shared design rule on derived measures and protected outcomes.
 - Rebind the repository runtime to 0.3.0-beta.1 through `ethos hook install`.
@@ -39,5 +39,6 @@ None. The toolchain specification names the product and how its version is decla
 
 ## Impact
 
-`.config/mise/config.toml`, `.config/mise/mise.lock`, `openspec/config.yaml`, `package-lock.json`,
-`docs/evidence/supply-reading.json`, `CHANGELOG.md`.
+`.config/mise/config.toml`, `.config/mise/mise.lock`, `openspec/config.yaml`, `pyproject.toml`, `uv.lock`,
+`package-lock.json`, `tests/quality/orchestration/conftest.py`, `docs/evidence/supply-reading.json`,
+`CHANGELOG.md`.
