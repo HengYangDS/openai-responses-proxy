@@ -8,14 +8,14 @@ Change. The committed reading of 2026-12-26T05:55:03Z and the pre-move
 conversation read of 2026-12-26T08:56:48Z report 0 moves due and 6 held across
 46 rows.
 
-| Pin                  | Now           | Admissible                  | Source                                 | Ships                                  |
-| -------------------- | ------------- | --------------------------- | -------------------------------------- | -------------------------------------- |
-| node                 | 26.15.0       | 26.15.1 (12-17T00:00Z)      | `.config/mise/config.toml [tools]`     | yes, local toolchain and CI            |
-| uv                   | 0.13.15       | 0.14.0 (12-17T22:56Z)       | `config.toml`, `.config/mise/uv.toml`  | yes, local toolchain and CI            |
-| cue                  | 0.18.0        | 0.18.1 (12-16T14:12Z)       | `config.toml [tools]`                  | yes, quality tool                      |
-| renovate             | 45.38.0       | 45.51.3 (12-25T01:56Z)      | `config.toml [vars] renovate_image`    | yes, Renovate runner image             |
-| jdx/mise-action      | 5.6.1         | 5.7.0 (12-23T23:46Z)        | `toolchains.cue githubActions.mise`    | yes, CI setup step                     |
-| jdx/mise             | 2026.12.9     | 2026.12.17 (12-24T22:37Z)   | `toolchains.cue miseVersion`           | yes, mise release CI installs          |
+| Pin             | Now       | Admissible                | Source                                | Ships                         |
+| --------------- | --------- | ------------------------- | ------------------------------------- | ----------------------------- |
+| node            | 26.15.0   | 26.15.1 (12-17T00:00Z)    | `.config/mise/config.toml [tools]`    | yes, local toolchain and CI   |
+| uv              | 0.13.15   | 0.14.0 (12-17T22:56Z)     | `config.toml`, `.config/mise/uv.toml` | yes, local toolchain and CI   |
+| cue             | 0.18.0    | 0.18.1 (12-16T14:12Z)     | `config.toml [tools]`                 | yes, quality tool             |
+| renovate        | 45.38.0   | 45.51.3 (12-25T01:56Z)    | `config.toml [vars] renovate_image`   | yes, Renovate runner image    |
+| jdx/mise-action | 5.6.1     | 5.7.0 (12-23T23:46Z)      | `toolchains.cue githubActions.mise`   | yes, CI setup step            |
+| jdx/mise        | 2026.12.9 | 2026.12.17 (12-24T22:37Z) | `toolchains.cue miseVersion`          | yes, mise release CI installs |
 
 Renovate 45.54.2 (released 2026-12-26T03:55Z) and mise 2026.12.18 (released
 2026-12-25T10:46Z) are newer than the admitted releases and stay out.
