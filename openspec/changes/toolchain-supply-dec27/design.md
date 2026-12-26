@@ -5,9 +5,9 @@
 The supply report of 2026-12-26T23:23:06Z reads 46 rows with 0 moves due and 6
 held. Five held pins equal their admitted releases; one does not:
 
-| Pin      | Now    | Admissible               | Source                              | Ships                  |
-| -------- | ------ | ------------------------ | ----------------------------------- | ---------------------- |
-| renovate | 45.52.0 | 45.53.0                  | `config.toml [vars] renovate_image` | yes, Renovate runner   |
+| Pin      | Now     | Admissible | Source                              | Ships                |
+| -------- | ------- | ---------- | ----------------------------------- | -------------------- |
+| renovate | 45.52.0 | 45.53.0    | `config.toml [vars] renovate_image` | yes, Renovate runner |
 
 ## Goals / Non-Goals
 
