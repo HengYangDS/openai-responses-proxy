@@ -42,6 +42,9 @@ successor receipt; `ethos status --json` reads 0.3.0-beta.1.
 `nox` moves to 2026.12.24 in `pyproject.toml [quality]` with uv's lock refreshed; `npm update --package-lock-only`
 under the declared age takes the npm lock move; `mise run supply:write` records the reading.
 
+`nox` 2026.12.24 builds `create_tmp` from `runner.start_dir`; the mocked runner in
+`tests/quality/orchestration/conftest.py` sets that to `tmp_path`, as the native runner does.
+
 ## Risks / Trade-offs
 
 - [a pre-release ETHOS breaks a repository check] -> the full proof runs on the moved pin; rollback is reverting

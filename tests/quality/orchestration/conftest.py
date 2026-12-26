@@ -28,6 +28,7 @@ def orchestration_session(tmp_path: Path, mocker: MockerFixture) -> Session:
         error_on_external_run=True,
         no_dependencies=False,
     )
+    runner.start_dir = str(tmp_path)
     runner.envdir = str(tmp_path / "session")
     runner.venv = VirtualEnv(runner.envdir, interpreter=sys.executable, venv_backend="uv")
     runner.posargs = [str(tmp_path / "assets")]
