@@ -10,4 +10,4 @@
 ## 2. Verify
 
 - [x] 2.1 Run `mise run bootstrap`, `uv sync --locked --check --all-groups`, governance, `ruff`, `ruff format --check`, `openspec validate --all --strict` and `mise run quick` — on `2e5cea53`: `mise run bootstrap` rc=0 under uv 0.14.0, governance rc=0 (38s), quality rc=0, OpenSpec 10 passed, `mise run quick` 660 passed / 26 deselected / 7 subtests passed; the review's test fix and the Renovate 45.52.0 move were re-verified on the following commit.
-- [ ] 2.2 Take one independent review of the whole Change and answer its findings (design Review).
+- [x] 2.2 Take one independent review of the whole Change and answer its findings (design Review) — one review: 2 Important, 3 Minor, all answered in design Review; the answers landed in `42e587b1`, where governance rc=0, quality rc=0, OpenSpec 10 passed and `mise run quick` 660 passed / 26 deselected / 7 subtests passed.
