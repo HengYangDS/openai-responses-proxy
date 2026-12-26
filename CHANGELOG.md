@@ -12,7 +12,8 @@ bundle and would never become another install source.
 
 - Move the ETHOS pin to 0.3.0-beta.1, the first 0.3.0 pre-release, and take its shared design rule on
   derived measures and protected outcomes into `openspec/config.yaml`; the runtime rebinds to 0.3.0-beta.1.
-- Refresh the declared supply at this Change's close: `tar` to 8.2.1 and `chardet` to 2.2.2.
+- Refresh the declared supply at this Change's close: `nox` to 2026.12.24, `tar` to 8.2.1 and `chardet` to
+  2.2.2.
 - Move the runtime dependency `cyclopts` to 5.10.0; it is frozen into the native asset.
 - The Forge guide reruns a run whose failed or cancelled jobs were all hosted jobs that no runner acquired
   under the owner's standing agreement of 2026-12-24: the run and each rerun are reported to the owner, with at
