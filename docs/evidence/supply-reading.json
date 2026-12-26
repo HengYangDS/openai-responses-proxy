@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "read_at": "2026-12-25T21:46:01.986473+00:00",
+  "read_at": "2026-12-26T05:55:03.489125+00:00",
   "age": "1 day, 0:30:00",
   "exempt": "HengYangDS/ethos",
   "rows": [
@@ -94,14 +94,14 @@
     },
     {
       "pin": "nox",
-      "current": "2026.10.20",
+      "current": "2026.12.24",
       "source": "pyproject.toml [quality]",
-      "admitted": "2026.10.20",
-      "admitted_at": "2026-10-20T22:07:42.255451+00:00",
+      "admitted": "2026.12.24",
+      "admitted_at": "2026-12-25T04:33:15.538619+00:00",
       "newest": "2026.12.24",
       "newest_at": "2026-12-25T04:33:15.538619+00:00",
       "move": false,
-      "held": true
+      "held": false
     },
     {
       "pin": "pyflakes",
@@ -361,7 +361,7 @@
     },
     {
       "pin": "HengYangDS/ethos",
-      "current": "0.2.0",
+      "current": "0.3.0-beta.1",
       "source": "mise github:HengYangDS/ethos",
       "admitted": "0.2.0",
       "admitted_at": "2026-12-23T05:15:52+00:00",
@@ -374,10 +374,10 @@
       "pin": "renovatebot/renovate",
       "current": "45.38.0",
       "source": "mise vars.renovate_image",
-      "admitted": "45.51.1",
-      "admitted_at": "2026-12-24T18:59:18+00:00",
-      "newest": "45.53.0",
-      "newest_at": "2026-12-25T13:53:53+00:00",
+      "admitted": "45.51.3",
+      "admitted_at": "2026-12-25T01:56:56+00:00",
+      "newest": "45.54.2",
+      "newest_at": "2026-12-26T03:55:12+00:00",
       "move": false,
       "held": true,
       "hold": "host-managed mise pin; admitted release moves with the toolchain Change, not this relay Change"
@@ -453,8 +453,8 @@
       "pin": "jdx/mise",
       "current": "2026.12.9",
       "source": "toolchains.cue miseVersion",
-      "admitted": "2026.12.16",
-      "admitted_at": "2026-12-23T18:13:07+00:00",
+      "admitted": "2026.12.17",
+      "admitted_at": "2026-12-24T22:37:48+00:00",
       "newest": "2026.12.18",
       "newest_at": "2026-12-25T10:46:39+00:00",
       "move": false,
@@ -508,5 +508,5 @@
     }
   ],
   "moves": 0,
-  "held": 7
+  "held": 6
 }
