@@ -10,6 +10,8 @@ bundle and would never become another install source.
 
 ### Changed
 
+- Move the host-managed toolchain pins to their admitted releases: `node` 26.15.1, `uv` 0.14.0, `cue`
+  0.18.1, the Renovate image 45.51.3, `jdx/mise-action` v5.7.0 and `jdx/mise` 2026.12.17.
 - Move the ETHOS pin to 0.3.0-beta.1, the first 0.3.0 pre-release, and take its shared design rule on
   derived measures and protected outcomes into `openspec/config.yaml`; the runtime rebinds to 0.3.0-beta.1.
 - Refresh the declared supply at this Change's close: `nox` to 2026.12.24, `tar` to 8.2.1 and `chardet` to
