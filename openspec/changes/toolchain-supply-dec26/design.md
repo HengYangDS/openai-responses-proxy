@@ -81,4 +81,26 @@ carries them.
 
 ## Review
 
-Pending: one independent review of the whole Change before archive.
+One independent review of the whole Change, by a fresh session that had not seen
+it, answered with two Important findings and three Minor, each answered:
+
+1. `tests/forge/workflows/test_supply.py` still asserted `miseVersion` 2026.12.9
+   for the commit-admission job. It now asserts 2026.12.18, and the flagged test
+   files pass (27 passed).
+2. The reading written after the moves (10:45:47Z) recorded Renovate's admitted
+   release as 45.52.0 while the pin stood at 45.51.3. The pin and its digest
+   moved to 45.52.0; the next reading (11:25:44Z) recorded mise's admitted
+   release as 2026.12.18, so `miseVersion`, the projection and the test moved to
+   2026.12.18. The reading of 11:31:21Z has current equal to admitted for all
+   six pins.
+3. The newest releases named in the proposal and design came from different
+   readings; the text now names the reading each value comes from.
+4. The comment in `tests/forge/test_dependency_proposals.py` cited Renovate's
+   schema 45.38.0; it now says 45.52.0.
+5. The uv risk mitigation named `mise run bootstrap` and
+   `uv sync --locked --check --all-groups`, which no task recorded; task 2.1
+   records both runs.
+
+Checked and correct: the six declarations, `mise.lock` across its platforms,
+the five `jdx/mise-action` uses in the projection, the digest and commit sha,
+the reading's counts, `skip_specs`, the task statuses and the changelog entry.
