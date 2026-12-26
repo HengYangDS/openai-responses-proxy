@@ -17,6 +17,8 @@ repository pins ETHOS 0.2.0.
 - Rebind the repository runtime to 0.3.0-beta.1 through `ethos hook install`.
 - Refresh the supply at this Change's close: `nox` to 2026.12.24 in `pyproject.toml [quality]`, and the npm
   lock move the reader admits (`tar` 8.2.1, `chardet` 2.2.2); rewrite the reading.
+- The `nox` 2026.12.24 upgrade moves `create_tmp` onto `runner.start_dir`; the orchestration test fixture
+  gives its mocked runner a real `start_dir`.
 - Record the moves under `Unreleased` in `CHANGELOG.md`.
 
 **BREAKING**: none.
