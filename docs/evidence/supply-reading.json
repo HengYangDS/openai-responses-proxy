@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "read_at": "2026-12-26T10:45:47.172694+00:00",
+  "read_at": "2026-12-26T11:31:21.335282+00:00",
   "age": "1 day, 0:30:00",
   "exempt": "HengYangDS/ethos",
   "rows": [
@@ -372,7 +372,7 @@
     },
     {
       "pin": "renovatebot/renovate",
-      "current": "45.51.3",
+      "current": "45.52.0",
       "source": "mise vars.renovate_image",
       "admitted": "45.52.0",
       "admitted_at": "2026-12-25T08:49:22+00:00",
@@ -451,10 +451,10 @@
     },
     {
       "pin": "jdx/mise",
-      "current": "2026.12.17",
+      "current": "2026.12.18",
       "source": "toolchains.cue miseVersion",
-      "admitted": "2026.12.17",
-      "admitted_at": "2026-12-24T22:37:48+00:00",
+      "admitted": "2026.12.18",
+      "admitted_at": "2026-12-25T10:46:39+00:00",
       "newest": "2026.12.19",
       "newest_at": "2026-12-26T10:46:17+00:00",
       "move": false,
@@ -482,10 +482,10 @@
       "error": ""
     },
     {
-      "pin": "renovatebot/renovate:45.51.3 (digest)",
+      "pin": "renovatebot/renovate:45.52.0 (digest)",
       "source": "image digest",
-      "digest_pinned": "076da48788ecb91a399721106282a453fbf6d4b1013730e3f88ed3bcf1a6f27e",
-      "digest_current": "076da48788ecb91a399721106282a453fbf6d4b1013730e3f88ed3bcf1a6f27e",
+      "digest_pinned": "3d0dc5c3bd2a87dec65df7c7077b3f11d4218454db54036dedbbb47f5ec552d9",
+      "digest_current": "3d0dc5c3bd2a87dec65df7c7077b3f11d4218454db54036dedbbb47f5ec552d9",
       "move": false,
       "held": false,
       "error": ""

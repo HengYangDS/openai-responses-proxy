@@ -131,7 +131,7 @@ def test_proposal_commits_follow_the_commit_policy() -> None:
     assert policy["semanticCommitScope"] in workspace["commit_policy"]["scopes"]
 
 
-# Renovate's configuration schema (45.38.0) types these options as booleans and
+# Renovate's configuration schema (45.52.0) types these options as booleans and
 # `dependencyDashboard` as an object whose `enabled` flag is a boolean; any other value
 # fails the whole policy at configuration validation, so their shape is pinned here.
 _BOOLEAN_OPTIONS = (

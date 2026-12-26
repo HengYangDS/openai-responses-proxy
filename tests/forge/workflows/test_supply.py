@@ -247,7 +247,7 @@ def test_commit_admission_runs_the_locked_ethos_release_on_the_github_peer() -> 
     mise = steps[uses.index("jdx/mise-action")]
     options = _mapping(mise["with"])
     assert options == {
-        "version": "2026.12.9",
+        "version": "2026.12.18",
         "install": "true",
         "cache": "true",
         "install_args": ETHOS,

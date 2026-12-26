@@ -13,12 +13,17 @@ conversation read of 2026-12-26T08:56:48Z report 0 moves due and 6 held across
 | node            | 26.15.0   | 26.15.1 (12-17T00:00Z)    | `.config/mise/config.toml [tools]`    | yes, local toolchain and CI   |
 | uv              | 0.13.15   | 0.14.0 (12-17T22:56Z)     | `config.toml`, `.config/mise/uv.toml` | yes, local toolchain and CI   |
 | cue             | 0.18.0    | 0.18.1 (12-16T14:12Z)     | `config.toml [tools]`                 | yes, quality tool             |
-| renovate        | 45.38.0   | 45.51.3 (12-25T01:56Z)    | `config.toml [vars] renovate_image`   | yes, Renovate runner image    |
+| renovate        | 45.38.0   | 45.52.0 (12-25T08:49Z)    | `config.toml [vars] renovate_image`   | yes, Renovate runner image    |
 | jdx/mise-action | 5.6.1     | 5.7.0 (12-23T23:46Z)      | `toolchains.cue githubActions.mise`   | yes, CI setup step            |
-| jdx/mise        | 2026.12.9 | 2026.12.17 (12-24T22:37Z) | `toolchains.cue miseVersion`          | yes, mise release CI installs |
+| jdx/mise        | 2026.12.9 | 2026.12.18 (12-25T10:46Z) | `toolchains.cue miseVersion`          | yes, mise release CI installs |
 
-Renovate 45.54.2 (released 2026-12-26T03:55Z) and mise 2026.12.18 (released
-2026-12-25T10:46Z) are newer than the admitted releases and stay out.
+The pre-move read admitted Renovate 45.51.3 (12-25T01:56Z) and mise 2026.12.17
+(12-24T22:37Z). The readings written after the moves (2026-12-26T10:45:47Z and
+11:25:44Z) recorded Renovate's admitted release as 45.52.0 (12-25T08:49Z) and
+mise's as 2026.12.18 (12-25T10:46Z); their pins, the Renovate digest and the CI
+projection moved to those releases. The newest releases the reading names,
+Renovate 45.54.4 (2026-12-26T07:49Z) and mise 2026.12.19 (2026-12-26T10:46Z),
+stay out.
 
 ## Goals / Non-Goals
 
@@ -26,8 +31,8 @@ Renovate 45.54.2 (released 2026-12-26T03:55Z) and mise 2026.12.18 (released
 lock and CI projections from those declarations, and leave the reading recorded
 and the tree's checks green.
 
-**Non-Goals:** any pin the reading does not admit (Renovate 45.54.2, mise
-2026.12.18); removing the `[hold]` policy entries; a Python or ETHOS move.
+**Non-Goals:** any pin the reading does not admit (Renovate 45.54.4, mise
+2026.12.19); removing the `[hold]` policy entries; a Python or ETHOS move.
 
 ## Decisions
 
@@ -44,8 +49,8 @@ image lives in `[vars] renovate_image` with its digest; the CI action commit
 and `miseVersion` live in `.config/ci/graph/toolchains.cue`. The new action
 commit is the v5.7.0 tag commit `c722c743dbd892aaee8cd40b27c07c71f159aa28`
 (read from `git ls-remote`), and the new image digest is
-`sha256:076da48788ecb91a399721106282a453fbf6d4b1013730e3f88ed3bcf1a6f27e`
-(read from the ghcr registry manifest of tag 45.51.3).
+`sha256:3d0dc5c3bd2a87dec65df7c7077b3f11d4218454db54036dedbbb47f5ec552d9`
+(read from the ghcr registry manifest of tag 45.52.0).
 
 ### D3. Lock and projections are regenerated, not edited
 
@@ -69,7 +74,7 @@ carries them.
 - [a minor uv move changes behaviour of locked commands] → `mise run bootstrap`,
   `uv sync --locked --check --all-groups` and `mise run quick` run on the moved
   toolchain before archive; rollback is reverting the declarations and lock.
-- [mise 2026.12.17 changes mise's own behaviour] → the same checks run under it,
+- [mise 2026.12.18 changes mise's own behaviour] → the same checks run under it,
   and the ETHOS proof installs with it.
 - [a new image digest drifts from the tag] → the reading records the digest row
   and the next refresh reports a move if the tag resolves elsewhere.
