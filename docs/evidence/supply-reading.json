@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "read_at": "2026-12-26T11:31:21.335282+00:00",
+  "read_at": "2026-12-26T23:31:25.824598+00:00",
   "age": "1 day, 0:30:00",
   "exempt": "HengYangDS/ethos",
   "rows": [
@@ -372,12 +372,12 @@
     },
     {
       "pin": "renovatebot/renovate",
-      "current": "45.52.0",
+      "current": "45.53.0",
       "source": "mise vars.renovate_image",
-      "admitted": "45.52.0",
-      "admitted_at": "2026-12-25T08:49:22+00:00",
-      "newest": "45.54.4",
-      "newest_at": "2026-12-26T07:49:18+00:00",
+      "admitted": "45.53.0",
+      "admitted_at": "2026-12-25T13:53:53+00:00",
+      "newest": "45.55.0",
+      "newest_at": "2026-12-26T20:31:11+00:00",
       "move": false,
       "held": true,
       "hold": "host-managed mise pin; admitted release moves with the toolchain Change, not this relay Change"
@@ -421,8 +421,8 @@
       "source": "toolchains.cue githubActions",
       "admitted": "5.7.0",
       "admitted_at": "2026-12-23T23:46:29+00:00",
-      "newest": "5.7.0",
-      "newest_at": "2026-12-23T23:46:29+00:00",
+      "newest": "5.7.1",
+      "newest_at": "2026-12-26T15:59:21+00:00",
       "move": false,
       "held": true,
       "hold": "host-managed GitHub Actions pin; admitted release moves with the toolchain Change, not this relay Change"
@@ -482,10 +482,10 @@
       "error": ""
     },
     {
-      "pin": "renovatebot/renovate:45.52.0 (digest)",
+      "pin": "renovatebot/renovate:45.53.0 (digest)",
       "source": "image digest",
-      "digest_pinned": "3d0dc5c3bd2a87dec65df7c7077b3f11d4218454db54036dedbbb47f5ec552d9",
-      "digest_current": "3d0dc5c3bd2a87dec65df7c7077b3f11d4218454db54036dedbbb47f5ec552d9",
+      "digest_pinned": "f547723781f99f299128c8797ac3fb903648c98892f0e69e34c04c6c73a4b872",
+      "digest_current": "f547723781f99f299128c8797ac3fb903648c98892f0e69e34c04c6c73a4b872",
       "move": false,
       "held": false,
       "error": ""
