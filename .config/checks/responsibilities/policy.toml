@@ -629,6 +629,11 @@ description = "A listener handoff transaction and its abort."
 recovery = "Any failure before FINALIZE rolls the transaction back, and the parent logs the failure's class."
 
 [[catch_all_boundaries]]
+id = "handoff-outcome"
+description = "The controller's handoff request and its resolution after a controller failure."
+recovery = "Any request failure is resolved from runtime evidence: a finalized successor, an unknown outcome for the caller to raise, or the original failure."
+
+[[catch_all_boundaries]]
 id = "health-retry"
 description = "The successor health probe."
 recovery = "Any failed observation is retried until the probe's deadline, as the runtime-upgrade specification requires."
