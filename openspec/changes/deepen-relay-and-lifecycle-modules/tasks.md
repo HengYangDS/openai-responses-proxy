@@ -19,5 +19,5 @@
 
 ## 4. Verify
 
-- [ ] 4.1 Run governance, `openspec validate --all --strict` and `mise run quick` — `quick` 660 passed / 26 deselected / 7 subtests on `71c13a0f`; OpenSpec 10 passed.
+- [x] 4.1 Run governance, `openspec validate --all --strict` and `mise run quick` — `quick` 660 passed / 26 deselected / 7 subtests on `71c13a0f`; OpenSpec 10 passed; governance and quality rc=0 on `8d3d71da`.
 - [ ] 4.2 Take one independent review of the whole Change and answer its findings (design Review).
