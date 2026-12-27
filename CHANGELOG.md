@@ -10,6 +10,8 @@ bundle and would never become another install source.
 
 ### Changed
 
+- Move the ETHOS pin to 0.3.0-beta.2 (`rebind-ethos-0-3-0-beta-2`), the release with the
+  pre-push hook fix and the transform repair; the runtime rebinds to 0.3.0-beta.2.
 - Move the host-managed toolchain pins to their admitted releases: `node` 26.15.1, `uv` 0.14.0, `cue`
   0.18.1, the Renovate image 45.53.0, `jdx/mise-action` v5.7.0 and `jdx/mise` 2026.12.18.
 - Move the ETHOS pin to 0.3.0-beta.1, the first 0.3.0 pre-release, and take its shared design rule on
