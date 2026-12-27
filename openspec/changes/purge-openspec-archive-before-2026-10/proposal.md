@@ -10,7 +10,7 @@ Changes dated before 2026-10-01 and keep only those from 2026-10-01 onward. This
 
 - Delete the 184 archived Change directories dated 2026-07-30 to 2026-09-04 under
   `openspec/changes/archive/`.
-- Keep every archived Change dated 2026-10-01 or later (102 directories).
+- Keep every archived Change dated 2026-10-01 or later (104 directories).
 
 **BREAKING**: none to the product. The removed records stay in Git history. Files outside the
 archive that cite a removed archived path are left as they are unless a gate requires a change.
