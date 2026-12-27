@@ -137,8 +137,24 @@ class Exchange(Protocol):
 
     handler: BaseHTTPRequestHandler
     request_id: int
-    used_input_variant_dialogue: bool
     deadline: float
+
+    @property
+    def used_input_variant_dialogue(self) -> bool:
+        """Return whether the exchange spent its one input-variant dialogue retry."""
+        ...
+
+    def can_reopen(self) -> bool:
+        """Return whether the exchange admits one more upstream attempt before content."""
+        ...
+
+    def send_stream_headers(self, response: UpstreamResponse) -> None:
+        """Send the relayed stream headers of one upstream response."""
+        ...
+
+    def relay_degraded_http_error(self, error: urllib.error.HTTPError) -> None:
+        """Relay an HTTP error raised by the degraded-attempt reopen before a stream."""
+        ...
 
     def upstream(
         self, body: bytes | None = None, *, deadline: float | None = None

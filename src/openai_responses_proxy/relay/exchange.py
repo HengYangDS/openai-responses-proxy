@@ -99,13 +99,8 @@ class Exchange:
     url: str
     headers: dict[str, str]
     target: addressing.Target
-    recovery: recovery_state.RecoverySession | None = None
+    recovery: recovery_state.RecoverySession = field(default_factory=recovery_state.RecoverySession)
     deadline: float = field(default_factory=lambda: time.monotonic() + UPSTREAM_TIMEOUT)
-
-    def __post_init__(self) -> None:
-        """Give the exchange a recovery session over its body when none is given."""
-        if self.recovery is None:
-            self.recovery = recovery_state.RecoverySession(self.body)
 
     @property
     def attempt_body(self) -> bytes:
