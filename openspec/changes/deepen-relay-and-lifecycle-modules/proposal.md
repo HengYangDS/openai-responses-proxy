@@ -30,7 +30,7 @@ callbacks:
   recovery decisions; `Exchange` holds one and delegates to it.
 - `serving/payload_manifest.py` (new): one manifest parser and verifier,
   `load(root, require_receipt_file=...)`, raising `ManifestError(kind,
-  detail)`; `lifecycle.projection.verify_payload_manifest` and
+detail)`; `lifecycle.projection.verify_payload_manifest` and
   `serving.identity` map its kinds to their own messages.
 - `lifecycle/deployment/handoff.py`: `request_settled(...)` returns a
   `HandoffSettlement` (acknowledged result, recovered runtime, failure,
