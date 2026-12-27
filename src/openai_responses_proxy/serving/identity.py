@@ -181,6 +181,7 @@ _MANIFEST_MESSAGES: dict[payload_manifest.ManifestFailure, str] = {
     "unavailable": "installed payload manifest is unavailable",
     "schema": "installed manifest schema mismatch",
     "incomplete": "installed manifest is incomplete",
+    "path": "installed inventory does not match the executable platform",
     "file_set": "installed inventory does not match the executable platform",
     "serving_file_set": "serving digest mismatch",
     "digest_format": "installed payload digest mismatch",

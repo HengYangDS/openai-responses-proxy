@@ -187,6 +187,7 @@ _MANIFEST_FAILURES: dict[payload_manifest.ManifestFailure, str] = {
     "unavailable": "installed payload manifest is unavailable",
     "schema": "manifest schema is unsupported",
     "incomplete": "manifest is incomplete",
+    "path": "{detail}",
     "file_set": "manifest file set mismatch",
     "serving_file_set": "manifest serving file set mismatch",
     "digest_format": "invalid digest: {detail}",

@@ -4,11 +4,18 @@ from __future__ import annotations
 
 import json
 import urllib.error
+from email.message import Message
 from typing import TYPE_CHECKING
 
 import pytest
 
+from openai_responses_proxy.relay import addressing
+from openai_responses_proxy.relay import downstream
+from openai_responses_proxy.relay import exchange as upstream_exchange
+from openai_responses_proxy.relay import operational_log
+from openai_responses_proxy.relay import recovery as upstream_recovery
 from openai_responses_proxy.relay import sse
+from openai_responses_proxy.relay import upstream as upstream_transport
 from tests.relay.fixtures import EXACT_ERROR
 from tests.relay.fixtures import DirectResponse
 from tests.relay.fixtures import FakeExchange
@@ -18,6 +25,8 @@ from tests.relay.fixtures import request
 from tests.relay.fixtures import running_proxy
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
     from pytest_mock import MockerFixture
 
 
@@ -240,6 +249,61 @@ class ProviderBoundStreamRecoveryContracts(InputTransportFixture):
         assert classifications["provider_bound_encrypted_content"] == 2
         assert counters["provider_bound_content_recovery_attempts"] == 1
         assert counters["provider_bound_content_recovery_accepted"] == 0
+
+    def test_degraded_reopen_http_error_logs_the_relayed_status(
+        self, tmp_path: Path, *, mocker: MockerFixture
+    ) -> None:
+        log_path = tmp_path / "proxy.log"
+        mocker.patch.object(operational_log, "LOG_PATH", str(log_path))
+        mocker.patch.object(operational_log.sys.stderr, "write")
+        refused = {"status": 200, "payload": self._CREATED + self._REFUSAL}
+
+        with running_proxy([refused, (400, self._ENCRYPTED_REJECTION)]) as (port, _received):
+            operational_log.LOG_PATH = str(log_path)
+            with pytest.raises(urllib.error.HTTPError) as raised:
+                request(port, self._request_body())
+            with raised.value:
+                assert raised.value.code == 400
+
+        text = log_path.read_text(encoding="utf-8")
+        events = [
+            line for line in text.splitlines() if "event=sse_degraded_reopen_http_error" in line
+        ]
+        assert len(events) == 1
+        assert "status=400" in events[0]
+        assert f"bytes={len(self._ENCRYPTED_REJECTION)}" in events[0]
+        assert "task-payload" not in text
+
+    def test_unreadable_degraded_reopen_error_body_closes_the_connection(
+        self, *, mocker: MockerFixture
+    ) -> None:
+        handler = MemoryHandler()
+        exchange = upstream_exchange.Exchange(
+            handler,
+            "POST",
+            1,
+            b"{}",
+            "https://upstream.test/v1/responses",
+            {},
+            target=addressing.Target(
+                "https://upstream.test/v1", "responses", "https://upstream.test/v1/responses"
+            ),
+            recovery=upstream_recovery.RecoverySession(b"{}"),
+        )
+        logger = mocker.patch.object(operational_log, "log")
+        mocker.patch.object(upstream_transport, "read_body", side_effect=OSError("private"))
+        relayed = mocker.patch.object(downstream, "relay_error")
+        error = urllib.error.HTTPError(
+            "https://upstream.test/v1/responses", 400, "Bad Request", Message(), None
+        )
+
+        exchange.relay_degraded_http_error(error)
+
+        assert handler.close_connection
+        relayed.assert_not_called()
+        message = logger.call_args.args[0]
+        assert "event=sse_degraded_reopen_error_body_unreadable" in message
+        assert "private" not in message
 
     def test_degraded_stream_refused_again_is_not_counted_accepted(self) -> None:
         request_body = self._request_body()

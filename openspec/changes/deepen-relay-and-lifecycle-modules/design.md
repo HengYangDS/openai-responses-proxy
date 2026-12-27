@@ -95,4 +95,28 @@ in `.config/checks/responsibilities/policy.toml`.
 
 ## Review
 
-Pending.
+One independent review of the whole Change, by a fresh session that had not seen
+it, answered with no Important finding and six Minor, each answered:
+
+1. Projection's failure strings drifted from base for three malformed manifests.
+   `serving/payload_manifest.py` now raises `schema` for a non-object JSON
+   manifest, `digest_format` for a non-string `files` entry, and a new `path`
+   kind carrying base's canonical-path message; the file loop, the serving file
+   set comparison and the length checks follow base's order and rules again.
+   `lifecycle/projection.py` and `serving/identity.py` map `path`; three
+   malformed cases are added to `tests/lifecycle/test_integrity.py`.
+2. `PayloadManifest.serving_files` had no reader; the field is dropped.
+3. `relay/responses.py` reached `RecoverySession` through `exchange`'s
+   `recovery_state` alias; it now imports `relay.recovery` directly.
+4. The proposal named `lifecycle/deployment/handoff.py` for `request_settled`;
+   corrected to `lifecycle/deployment/handoff_request.py`.
+5. The degraded-reopen HTTP-error relay had no test of its log events;
+   `tests/relay/sse/test_provider_bound_recovery.py` now asserts
+   `sse_degraded_reopen_http_error` over the proxy and the unreadable-body
+   branch of `Exchange.relay_degraded_http_error`.
+6. `tests/relay/sse/test_framing.py` lost its query-redaction assertion; the
+   handler path carries the query again.
+
+Checked and correct: relay, recovery, manifest and handoff behaviour matches
+base condition for condition; D1–D5 and the task statuses match the code; the
+`handoff-outcome` boundary matches its one `noqa` marker.

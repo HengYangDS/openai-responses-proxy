@@ -14,6 +14,7 @@ from openai_responses_proxy.relay import cooldown
 from openai_responses_proxy.relay import downstream
 from openai_responses_proxy.relay import exchange as upstream_exchange
 from openai_responses_proxy.relay import operational_log
+from openai_responses_proxy.relay import recovery as upstream_recovery
 from openai_responses_proxy.relay import telemetry
 from openai_responses_proxy.relay.upstream import ExchangeDeadlineError
 from openai_responses_proxy.relay.upstream import header_value
@@ -320,7 +321,7 @@ def relay(handler: BaseHTTPRequestHandler, method: str) -> None:
         target.url,
         headers,
         target,
-        recovery=upstream_exchange.recovery_state.RecoverySession(
+        recovery=upstream_recovery.RecoverySession(
             body,
             input_dependencies=projection.input_dependencies,
             prompt_cache_key_removed=projection.prompt_cache_key_removed,

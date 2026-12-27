@@ -318,6 +318,34 @@ class TestPayloadValidation:
                 assert not ok
                 assert message in detail
 
+        ctx, path, _ = installed()
+        path.write_text("[]", encoding="utf-8")
+        assert payload_projection.verify_payload_manifest(ctx) == (
+            False,
+            "manifest schema is unsupported",
+        )
+
+        malformed = [
+            (
+                lambda manifest: manifest["files"].update({inventory.EXECUTABLE: 7}),
+                f"invalid digest: {inventory.EXECUTABLE}",
+            ),
+            (
+                lambda manifest: manifest["files"].update({"../escape": "0" * 64}),
+                "installed payload path is not canonical: '../escape'",
+            ),
+            (
+                lambda manifest: manifest["serving_files"].update({"../escape": "0" * 64}),
+                "manifest serving file set mismatch",
+            ),
+        ]
+        for mutate, message in malformed:
+            ctx, path, manifest = installed()
+            mutate(manifest)
+            path.write_text(json.dumps(manifest), encoding="utf-8")
+            with subtests.test(message=message):
+                assert payload_projection.verify_payload_manifest(ctx) == (False, message)
+
         ctx, _, _ = installed()
         Path(ctx.executable).unlink()
         ok, detail = payload_projection.verify_payload_manifest(ctx)

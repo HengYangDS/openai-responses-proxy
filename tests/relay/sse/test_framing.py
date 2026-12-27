@@ -355,7 +355,7 @@ class TestSseFraming(InputTransportFixture):
             expected_reason = "unknown"
         logger = mocker.patch.object(operational_log, "log")
         reopen = mocker.Mock()
-        handler = MemoryHandler(path="/https/api.example.com/v1/responses")
+        handler = MemoryHandler(path="/https/api.example.com/v1/responses?prompt=private-query")
         result = sse.relay(
             FakeExchange(handler, 40032, reopen=reopen, send_headers=lambda _stream: None),
             DirectResponse(content + rejected),

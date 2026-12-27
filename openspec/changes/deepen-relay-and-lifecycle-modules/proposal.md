@@ -32,7 +32,7 @@ callbacks:
   `load(root, require_receipt_file=...)`, raising `ManifestError(kind,
 detail)`; `lifecycle.projection.verify_payload_manifest` and
   `serving.identity` map its kinds to their own messages.
-- `lifecycle/deployment/handoff.py`: `request_settled(...)` returns a
+- `lifecycle/deployment/handoff_request.py`: `request_settled(...)` returns a
   `HandoffSettlement` (acknowledged result, recovered runtime, failure,
   unresolved) for both controller callers; `apply.request_handoff` and
   `control.reload` branch on the settlement only.
