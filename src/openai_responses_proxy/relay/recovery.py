@@ -28,7 +28,7 @@ Log = Callable[[str, str], None]
 class RecoverySession:
     """One exchange's attempt body and bounded recovery state."""
 
-    attempt_body: bytes
+    attempt_body: bytes = b""
     input_dependencies: item_policy.InputDependencies = field(
         default_factory=item_policy.InputDependencies
     )

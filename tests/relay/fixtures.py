@@ -33,6 +33,8 @@ from openai_responses_proxy.serving import entrypoint as proxy
 if TYPE_CHECKING:
     from collections.abc import Generator
 
+    from openai_responses_proxy.relay.upstream import UpstreamResponse
+
 ScriptedResponse = tuple[int, bytes] | Mapping[str, object]
 
 # The port of the scripted upstream that serve_proxy started last; direct tests with no
@@ -530,12 +532,12 @@ class FakeExchange:
 
     def __init__(
         self,
-        handler: MemoryHandler,
+        handler: BaseHTTPRequestHandler,
         request_id: int = 1,
         *,
-        reopen: Callable[[float], object] | None = None,
+        reopen: Callable[[float], UpstreamResponse] | None = None,
         degrade: Callable[[], bool] | None = None,
-        send_headers: Callable[[object], None] | None = None,
+        send_headers: Callable[[UpstreamResponse], None] | None = None,
         accepted: Callable[[], None] | None = None,
         deadline: float = float("inf"),
         relay_http_error: Callable[[urllib.error.HTTPError], None] | None = None,
@@ -550,36 +552,51 @@ class FakeExchange:
         self.accepted = accepted
         self.relay_http_error = relay_http_error
         self.degraded = False
+        self.used_input_variant_dialogue = False
 
     def can_reopen(self) -> bool:
+        """Return whether a reopen step is scripted."""
         return self.reopen is not None
 
-    def upstream(self, body: bytes | None = None, *, deadline: float | None = None) -> object:
+    def upstream(
+        self, body: bytes | None = None, *, deadline: float | None = None
+    ) -> UpstreamResponse:
+        """Return the scripted reopened stream."""
         del body
         assert self.reopen is not None
         return self.reopen(deadline if deadline is not None else self.deadline)
 
     def log(self, event: str, detail: str = "") -> None:
+        """Accept one request event."""
         del event, detail
 
     def prepare_provider_bound_degradation(self) -> bool:
+        """Offer a degraded attempt when the test scripted one."""
         return self.degrade is not None
 
     def apply_provider_bound_degradation(self) -> bool:
+        """Apply the scripted degraded attempt."""
         assert self.degrade is not None
         self.degraded = self.degrade()
         return self.degraded
 
     def input_variant_accepted(self) -> None:
+        """Forward the accepted record to the scripted callback."""
         if self.accepted is not None:
             self.accepted()
 
-    def provider_bound_accepted(self) -> None:
-        pass
+    def input_variant_exhausted(self, detail: str) -> None:
+        """Accept the exhausted input-variant record."""
+        del detail
 
-    def send_stream_headers(self, response: object) -> None:
+    def provider_bound_accepted(self) -> None:
+        """Accept the degraded attempt."""
+
+    def send_stream_headers(self, response: UpstreamResponse) -> None:
+        """Forward the stream headers to the scripted callback."""
         self.send_headers(response)
 
     def relay_degraded_http_error(self, error: urllib.error.HTTPError) -> None:
+        """Forward the degraded-reopen HTTP error to the scripted callback."""
         if self.relay_http_error is not None:
             self.relay_http_error(error)
