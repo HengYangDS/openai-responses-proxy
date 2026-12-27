@@ -26,14 +26,17 @@ seam coherent and lets one proof cover it.
 
 ### D2. `sse.relay` takes the exchange, not five callbacks
 
-`sse.relay(exchange, response)` accepts a `StreamExchange` protocol defined
-in `relay/sse.py`: `handler`, `request_id`, `deadline`,
-`used_input_variant_dialogue`, `upstream`, `prepare_provider_bound_degradation`,
-`apply_provider_bound_degradation`, `input_variant_accepted`,
-`provider_bound_accepted`, `send_stream_headers` and `log`. The degraded-reopen
-HTTP-error relay moves into `sse.py` as a private function. The real
-`Exchange` gains `send_stream_headers(response)`. `downstream.relay_sse`
-keeps its signature and the post-result decisions.
+`relay/stream_exchange.py` defines the `StreamExchange` protocol the relay
+accepts (`handler`, `request_id`, `deadline`, `can_reopen`, `upstream`,
+`log`, `prepare_provider_bound_degradation`, `apply_provider_bound_degradation`,
+`input_variant_accepted`, `provider_bound_accepted`, `send_stream_headers`,
+`relay_degraded_http_error`) and the `stream_recovery(exchange)` step builder
+that derives reopen, degradation, accepted recording and the degraded-reopen
+HTTP-error relay from the exchange. `sse.relay(exchange, response)` uses that
+builder; the five callbacks and the ten-argument signature are gone. The real
+`Exchange` gains `can_reopen`, `send_stream_headers(response)` and
+`relay_degraded_http_error(error)`; `downstream.Exchange` declares them.
+`downstream.relay_sse` keeps its signature and the post-result decisions.
 
 ### D3. Recovery attempt state lives in `RecoverySession`
 
@@ -41,7 +44,8 @@ keeps its signature and the post-result decisions.
 input dependencies, prompt-cache-key flag, stage counter, metrics, used flags
 and the prepared provider-bound body. Its methods own the bounded recovery
 decisions and accepted/exhausted records; each takes the exchange's `log`
-callable. The stage and slot limits move to `recovery.py`. `Exchange` holds
+callable. The stage and slot limits live in `recovery.py` and `exchange.py`
+reads them there at call time. `Exchange` holds a non-optional
 `recovery: RecoverySession` and keeps thin delegating methods for the
 downstream protocol.
 
@@ -54,15 +58,23 @@ to its existing message and `(False, message)`; `serving.identity` maps each
 kind to its existing `ValueError` message. File digests are checked against
 `root`; the serving set must equal the file set, satisfy
 `REQUIRED_RUNTIME_FILES` and `is_runtime_file`, and match the aggregate.
+`freeze_loaded_payload` now checks the same current-schema manifest as
+`committed_payload`, so a manifest missing its schema, files or serving set
+is refused rather than partially read.
 
-### D5. One controller-side handoff request in `handoff.request_settled`
+### D5. One controller-side handoff request in `handoff_request.py`
 
-`handoff.request_settled(ctx, expected, *, source_listener, source_runtime,
-runtime_reader, timeout_seconds)` performs `request` and, on any failure,
-`resolve_after_controller_failure`, catching `OSError` and `RuntimeError` as
-unknown. It returns `HandoffSettlement(acknowledged, recovered_runtime,
-failure, unresolved)`. `apply.request_handoff` and `control.reload` branch on
-the settlement and raise their own errors and messages.
+`lifecycle/deployment/handoff_request.py` defines
+`request_settled(ctx, expected, *, source_listener, source_runtime,
+runtime_reader, timeout_seconds, validate=None)`: it performs
+`handoff.request` and, on any failure of the request or of `validate`, calls
+`handoff.resolve_after_controller_failure`, catching `OSError` and
+`RuntimeError` as unknown. It returns `HandoffSettlement(acknowledged,
+recovered_runtime, failure, unresolved)`. `apply.request_handoff` passes
+`_successor_runtime` as `validate`; `apply.request_handoff` and
+`control.reload` branch on the settlement and raise their own errors and
+messages. The handler is declared as the `handoff-outcome` catch-all boundary
+in `.config/checks/responsibilities/policy.toml`.
 
 ## Risks / Trade-offs
 
@@ -74,6 +86,12 @@ the settlement and raise their own errors and messages.
 - [a widened resolver catch in apply] → the resolver now treats any
   `RuntimeError` as unknown; the resolver raises only `OSError` and
   `InstallError`, and `InstallError` is a `RuntimeError`.
+- [a stricter freeze of an older manifest] → a manifest without the current
+  schema or file set is refused; production manifests carry both, and the
+  identity fixture now carries them too.
+- [a new module file under the size hook] → `stream_exchange.py` and
+  `handoff_request.py` keep `sse.py` and `handoff.py` under the code-size
+  limit; both new files are small and named for their concept.
 
 ## Review
 
