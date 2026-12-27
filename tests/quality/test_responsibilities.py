@@ -324,7 +324,7 @@ class TestResponsibilityMap:
 
         assert report["errors"] == []
         assert report["ok"] is True
-        assert len(report["assignments"]) > 1000
+        assert len(report["assignments"]) == len(responsibilities._tracked_paths(ROOT))
 
     def test_responsibility_map_rejects_missing_concern_rationale(self, tmp_path: Path) -> None:
         source = (ROOT / ".config/checks/responsibilities/policy.toml").read_text(encoding="utf-8")
