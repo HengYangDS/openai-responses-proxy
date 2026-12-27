@@ -19,6 +19,7 @@ ManifestFailure = Literal[
     "unavailable",
     "schema",
     "incomplete",
+    "path",
     "file_set",
     "serving_file_set",
     "digest_format",
@@ -48,7 +49,6 @@ class PayloadManifest:
 
     release: str
     files: dict[str, str]
-    serving_files: dict[str, str]
     serving_payload_sha256: str
     release_receipt_sha256: str
     manifest_sha256: str
@@ -61,31 +61,35 @@ def load(root: Path, *, require_receipt_file: bool) -> PayloadManifest:
         value: object = json.loads(path.read_bytes().decode("utf-8"))
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         raise ManifestError("unavailable") from exc
-    if not isinstance(value, dict) or not all(isinstance(key, str) for key in value):
-        raise ManifestError("incomplete")
+    if not isinstance(value, dict):
+        raise ManifestError("schema")
     if value.get("schema_version") != inventory.MANIFEST_SCHEMA_VERSION:
         raise ManifestError("schema")
     release = value.get("release")
+    files = value.get("files")
+    serving_files = value.get("serving_files")
     aggregate = value.get("serving_payload_sha256")
     receipt_digest = value.get("release_receipt_sha256")
     if (
         not isinstance(release, str)
         or not release
+        or not isinstance(files, dict)
+        or not files
+        or not isinstance(serving_files, dict)
+        or not serving_files
         or not isinstance(aggregate, str)
         or not isinstance(receipt_digest, str)
     ):
         raise ManifestError("incomplete")
-    files = _digests(value.get("files"), "files")
-    serving_files = _digests(value.get("serving_files"), "serving_files")
-    paths = set(files)
-    if not inventory.REQUIRED_RUNTIME_FILES.issubset(paths) or any(
-        not inventory.is_runtime_file(relative) for relative in paths
+    declared = _declared_paths(files)
+    if not inventory.REQUIRED_RUNTIME_FILES.issubset(declared) or any(
+        not inventory.is_runtime_file(relative) for relative in declared
     ):
         raise ManifestError("file_set")
-    if set(serving_files) != paths:
+    if sorted(serving_files) != sorted(declared):
         raise ManifestError("serving_file_set")
     for relative, expected in files.items():
-        if not digest.is_sha256(expected):
+        if not isinstance(expected, str) or len(expected) != digest.SHA256_HEX_LENGTH:
             raise ManifestError("digest_format", relative)
         try:
             actual = digest.sha256_file(root.joinpath(*relative.split("/")))
@@ -94,7 +98,7 @@ def load(root: Path, *, require_receipt_file: bool) -> PayloadManifest:
         if actual != expected:
             raise ManifestError("hash_mismatch", relative)
     for relative, expected in serving_files.items():
-        if files[relative] != expected:
+        if files.get(relative) != expected:
             raise ManifestError("serving_digest", relative)
     try:
         actual_aggregate = inventory.validated_serving_payload_sha256(serving_files)
@@ -102,7 +106,7 @@ def load(root: Path, *, require_receipt_file: bool) -> PayloadManifest:
         raise ManifestError("aggregate", str(exc)) from exc
     if aggregate != actual_aggregate:
         raise ManifestError("aggregate")
-    if not digest.is_sha256(receipt_digest):
+    if len(receipt_digest) != digest.SHA256_HEX_LENGTH:
         raise ManifestError("receipt_digest")
     if require_receipt_file:
         try:
@@ -118,23 +122,26 @@ def load(root: Path, *, require_receipt_file: bool) -> PayloadManifest:
     return PayloadManifest(
         release=release,
         files=files,
-        serving_files=serving_files,
         serving_payload_sha256=aggregate,
         release_receipt_sha256=receipt_digest,
         manifest_sha256=manifest_sha256,
     )
 
 
-def _digests(value: object, field: str) -> dict[str, str]:
-    if not isinstance(value, dict) or not value:
-        raise ManifestError("incomplete", field)
-    result: dict[str, str] = {}
-    for relative, expected in value.items():
+def _declared_paths(files: dict[str, object]) -> set[str]:
+    paths: set[str] = set()
+    for relative in files:
         canonical = _canonical(relative)
-        if canonical is None or not isinstance(expected, str):
-            raise ManifestError("incomplete", field)
-        result[canonical] = expected
-    return result
+        if canonical is None:
+            raise ManifestError("path", _path_message(relative))
+        paths.add(canonical)
+    return paths
+
+
+def _path_message(value: object) -> str:
+    if not isinstance(value, str) or not value:
+        return "installed payload path must be a non-empty string"
+    return f"installed payload path is not canonical: {value!r}"
 
 
 def _canonical(value: object) -> str | None:
