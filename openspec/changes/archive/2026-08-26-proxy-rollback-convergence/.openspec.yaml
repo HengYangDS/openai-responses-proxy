@@ -1,3 +1,0 @@
-schema: spec-driven
-created: 2026-08-25
-goal: Make rollback success coincide with one sole finalized successor listener.
