@@ -11,6 +11,7 @@ import pytest
 from openai_responses_proxy.relay import sse
 from tests.relay.fixtures import EXACT_ERROR
 from tests.relay.fixtures import DirectResponse
+from tests.relay.fixtures import FakeExchange
 from tests.relay.fixtures import InputTransportFixture
 from tests.relay.fixtures import MemoryHandler
 from tests.relay.fixtures import request
@@ -74,12 +75,10 @@ class ProviderBoundStreamRecoveryContracts(InputTransportFixture):
         mocker.patch.object(sse.time, "monotonic", return_value=100.0)
 
         result = sse.relay(
-            handler,
+            FakeExchange(
+                handler, 1, reopen=reopen, degrade=degrade, deadline=100.0 + sse.UPSTREAM_TIMEOUT
+            ),
             DirectResponse(self._CREATED + self._REFUSAL),
-            "/v1/responses",
-            1,
-            reopen=reopen,
-            degrade=degrade,
         )
 
         assert result["attempts"] == 2
@@ -100,12 +99,10 @@ class ProviderBoundStreamRecoveryContracts(InputTransportFixture):
         mocker.patch.object(sse.time, "monotonic", return_value=100.0)
 
         result = sse.relay(
-            handler,
+            FakeExchange(
+                handler, 1, reopen=reopen, degrade=degrade, deadline=100.0 + sse.UPSTREAM_TIMEOUT
+            ),
             DirectResponse(self._CREATED + self._FAILED_REFUSAL),
-            "/v1/responses",
-            1,
-            reopen=reopen,
-            degrade=degrade,
         )
 
         assert result["attempts"] == 2
@@ -124,12 +121,10 @@ class ProviderBoundStreamRecoveryContracts(InputTransportFixture):
         written = b'data: {"type":"response.output_text.delta","delta":"hi"}\n\n'
 
         result = sse.relay(
-            handler,
+            FakeExchange(
+                handler, 1, reopen=reopen, degrade=degrade, deadline=100.0 + sse.UPSTREAM_TIMEOUT
+            ),
             DirectResponse(written + self._REFUSAL),
-            "/v1/responses",
-            1,
-            reopen=reopen,
-            degrade=degrade,
         )
 
         assert result["attempts"] == 1
@@ -151,12 +146,10 @@ class ProviderBoundStreamRecoveryContracts(InputTransportFixture):
         mocker.patch.object(sse.time, "monotonic", return_value=100.0)
 
         result = sse.relay(
-            handler,
+            FakeExchange(
+                handler, 1, reopen=reopen, degrade=degrade, deadline=100.0 + sse.UPSTREAM_TIMEOUT
+            ),
             DirectResponse(self._CREATED + self._REFUSAL),
-            "/v1/responses",
-            1,
-            reopen=reopen,
-            degrade=degrade,
         )
 
         assert result["attempts"] == 2
@@ -216,12 +209,10 @@ class ProviderBoundStreamRecoveryContracts(InputTransportFixture):
         mocker.patch.object(sse.time, "monotonic", return_value=100.0)
 
         result = sse.relay(
-            handler,
+            FakeExchange(
+                handler, 1, reopen=reopen, degrade=degrade, deadline=100.0 + sse.UPSTREAM_TIMEOUT
+            ),
             DirectResponse(failed),
-            "/v1/responses",
-            1,
-            reopen=reopen,
-            degrade=degrade,
         )
 
         assert result["attempts"] == 3
@@ -277,12 +268,10 @@ class ProviderBoundStreamRecoveryContracts(InputTransportFixture):
         mocker.patch.object(sse.time, "monotonic", return_value=100.0)
 
         result = sse.relay(
-            handler,
+            FakeExchange(
+                handler, 1, reopen=reopen, degrade=degrade, deadline=100.0 + sse.UPSTREAM_TIMEOUT
+            ),
             DirectResponse(self._CREATED + self._REFUSAL),
-            "/v1/responses",
-            1,
-            reopen=reopen,
-            degrade=degrade,
         )
 
         assert result["pre_content_exhausted"]
@@ -305,10 +294,11 @@ class ProviderBoundStreamRecoveryContracts(InputTransportFixture):
                 "provider_bound_refusal": True,
             },
         )
-        mocker.patch.object(sse.time, "monotonic", side_effect=[0.0, sse.UPSTREAM_TIMEOUT])
+        mocker.patch.object(sse.time, "monotonic", side_effect=[sse.UPSTREAM_TIMEOUT])
 
         result = sse.relay(
-            handler, DirectResponse(), "/v1/responses", 1, reopen=reopen, degrade=degrade
+            FakeExchange(handler, 1, reopen=reopen, degrade=degrade, deadline=sse.UPSTREAM_TIMEOUT),
+            DirectResponse(),
         )
 
         stream = result["result"]

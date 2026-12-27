@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from openai_responses_proxy.relay import exchange as upstream_exchange
+from openai_responses_proxy.relay import recovery as upstream_recovery
 from openai_responses_proxy.relay import sse
 from openai_responses_proxy.relay import upstream as upstream_transport
 from tests.relay.fixtures import EXACT_ERROR
@@ -66,10 +67,10 @@ def _stream(*reads: bytes | BaseException) -> DirectResponse:
 def _one_attempt(mocker: MockerFixture) -> None:
     """Leave the exchange one attempt, which a recovery then spends."""
     mocker.patch.object(upstream_exchange, "_MAX_ATTEMPTS", 1)
-    mocker.patch.object(upstream_exchange, "RESPONSE_FAILED_MAX_STAGES", 0)
-    mocker.patch.object(upstream_exchange, "RESPONSE_FAILED_DIALOGUE_SLOTS", 0)
-    mocker.patch.object(upstream_exchange, "INPUT_VARIANT_DIALOGUE_SLOTS", 0)
-    mocker.patch.object(upstream_exchange, "PROVIDER_BOUND_DEGRADATION_SLOTS", 0)
+    mocker.patch.object(upstream_recovery, "RESPONSE_FAILED_MAX_STAGES", 0)
+    mocker.patch.object(upstream_recovery, "RESPONSE_FAILED_DIALOGUE_SLOTS", 0)
+    mocker.patch.object(upstream_recovery, "INPUT_VARIANT_DIALOGUE_SLOTS", 0)
+    mocker.patch.object(upstream_recovery, "PROVIDER_BOUND_DEGRADATION_SLOTS", 0)
 
 
 def _small_stream_buffer(mocker: MockerFixture) -> None:

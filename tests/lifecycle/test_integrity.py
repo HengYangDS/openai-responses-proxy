@@ -326,9 +326,9 @@ class TestPayloadValidation:
 
         ctx, _, _ = installed()
         invalid_aggregate = mocker.patch.object(
-            payload_projection,
-            "manifest_serving_payload_sha256",
-            side_effect=errors.InstallError("invalid serving payload digest"),
+            inventory,
+            "validated_serving_payload_sha256",
+            side_effect=payload_digest.PayloadDigestError("invalid serving payload digest"),
         )
         ok, detail = payload_projection.verify_payload_manifest(ctx)
         assert not ok

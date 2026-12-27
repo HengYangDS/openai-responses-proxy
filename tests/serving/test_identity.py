@@ -264,7 +264,9 @@ def test_loaded_identity_accepts_only_exact_native_projection(subtests: pytest.S
             for relative in inventory.REQUIRED_RUNTIME_FILES
         }
         manifest = {
+            "schema_version": inventory.MANIFEST_SCHEMA_VERSION,
             "release": "1.2.3",
+            "files": files,
             "release_receipt_sha256": "a" * 64,
             "serving_files": files,
             "serving_payload_sha256": inventory.validated_serving_payload_sha256(files),

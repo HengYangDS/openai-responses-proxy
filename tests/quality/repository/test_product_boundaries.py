@@ -124,6 +124,7 @@ def test_response_transport_owns_only_its_declared_modules() -> None:
         "entrypoint.py",
         "identity.py",
         "inventory.py",
+        "payload_manifest.py",
         "roles.py",
         "server.py",
     ]

@@ -19,6 +19,7 @@ from openai_responses_proxy.relay import admission
 from openai_responses_proxy.relay import cooldown
 from openai_responses_proxy.relay import downstream
 from openai_responses_proxy.relay import exchange as upstream_exchange
+from openai_responses_proxy.relay import recovery as upstream_recovery
 from openai_responses_proxy.relay import responses
 from openai_responses_proxy.relay import telemetry
 from openai_responses_proxy.runtime import config
@@ -160,11 +161,12 @@ class TestTransportFailures(InputTransportFixture):
     def test_response_failed_recovery_stops_after_dialogue_and_transport_retries(
         self, *, mocker: MockerFixture
     ) -> None:
-        exchange = mocker.Mock(
-            response_failed_stages=upstream_exchange.RESPONSE_FAILED_MAX_STAGES,
+        session = upstream_recovery.RecoverySession(
+            b"{}",
+            response_failed_stages=upstream_recovery.RESPONSE_FAILED_MAX_STAGES,
             used_response_failed_dialogue=True,
         )
-        assert not upstream_exchange._recover_response_failed(exchange, 400, "full")
+        assert not session.recover_response_failed(400, "full", lambda *_: None)
 
         handler = MemoryHandler(json.dumps({"input": []}).encode())
         exchange = upstream_exchange.Exchange(
@@ -174,10 +176,10 @@ class TestTransportFailures(InputTransportFixture):
             b"{}",
             "https://upstream.test/v1/responses",
             {},
-            attempt_body=b"{}",
             target=addressing.Target(
                 "https://upstream.test/v1", "responses", "https://upstream.test/v1/responses"
             ),
+            recovery=upstream_recovery.RecoverySession(b"{}"),
         )
         mocker.patch.object(upstream_exchange, "_transport_error", return_value="retry")
         mocker.patch.object(
@@ -186,9 +188,9 @@ class TestTransportFailures(InputTransportFixture):
             side_effect=OSError("retry"),
         )
         mocker.patch.object(upstream_exchange, "_MAX_ATTEMPTS", 1)
-        mocker.patch.object(upstream_exchange, "RESPONSE_FAILED_MAX_STAGES", 0)
-        mocker.patch.object(upstream_exchange, "RESPONSE_FAILED_DIALOGUE_SLOTS", 0)
-        mocker.patch.object(upstream_exchange, "INPUT_VARIANT_DIALOGUE_SLOTS", 0)
+        mocker.patch.object(upstream_recovery, "RESPONSE_FAILED_MAX_STAGES", 0)
+        mocker.patch.object(upstream_recovery, "RESPONSE_FAILED_DIALOGUE_SLOTS", 0)
+        mocker.patch.object(upstream_recovery, "INPUT_VARIANT_DIALOGUE_SLOTS", 0)
         assert upstream_exchange.open_upstream(exchange) is None
 
     def test_responses_relay_dispatches_non_responses_body_and_empty_note(

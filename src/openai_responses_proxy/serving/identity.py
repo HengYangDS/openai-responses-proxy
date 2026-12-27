@@ -7,10 +7,10 @@ import re
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 from typing import TypeGuard
-from typing import cast
 
 from openai_responses_proxy.serving import digest
 from openai_responses_proxy.serving import inventory
+from openai_responses_proxy.serving import payload_manifest
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -69,9 +69,7 @@ def freeze_loaded_payload(executable: Path) -> LoadedPayloadIdentity | None:
     """Validate and freeze the manifest-owned files loaded by this process."""
     try:
         root = _runtime_root(executable)
-        manifest = _read_manifest(root / inventory.MANIFEST_FILENAME)
-        aggregate = _verify_runtime_files(root, _digest_mapping(manifest, "serving_files"))
-        return _identity(root, manifest, aggregate, require_receipt_file=False)
+        return _identity(root, _loaded_manifest(root, require_receipt_file=False))
     except (
         IndexError,
         OSError,
@@ -148,10 +146,7 @@ def committed_payload(executable: Path) -> LoadedPayloadIdentity | None:
     """Return the complete successor identity currently committed on disk."""
     try:
         root = _runtime_root(executable)
-        manifest = _read_manifest(root / inventory.MANIFEST_FILENAME)
-        files = _serving_files(manifest)
-        aggregate = _verify_runtime_files(root, files)
-        return _identity(root, manifest, aggregate, require_receipt_file=True)
+        return _identity(root, _loaded_manifest(root, require_receipt_file=True))
     except (
         IndexError,
         KeyError,
@@ -174,16 +169,6 @@ def is_earlier_payload_shape(executable: Path) -> bool:
     return type(schema) is int and 0 < schema < inventory.MANIFEST_SCHEMA_VERSION
 
 
-def _serving_files(manifest: Mapping[str, object]) -> dict[str, str]:
-    """Return the digests of a current-schema manifest whose files are all serving files."""
-    if manifest.get("schema_version") != inventory.MANIFEST_SCHEMA_VERSION:
-        raise ValueError("installed manifest schema mismatch")
-    files = _digest_mapping(manifest, "files")
-    if _digest_mapping(manifest, "serving_files") != files:
-        raise ValueError("serving digest mismatch")
-    return files
-
-
 def _runtime_root(executable: Path) -> Path:
     resolved = executable.resolve(strict=True)
     root = resolved.parents[1]
@@ -192,53 +177,39 @@ def _runtime_root(executable: Path) -> Path:
     return root
 
 
-def _digest_mapping(manifest: Mapping[str, object], field: str) -> dict[str, str]:
-    value = manifest.get(field)
-    if not isinstance(value, dict) or any(
-        not isinstance(path, str) or not isinstance(expected, str)
-        for path, expected in value.items()
-    ):
-        raise ValueError(f"installed manifest {field} mapping is invalid")
-    return cast("dict[str, str]", value)
+_MANIFEST_MESSAGES: dict[payload_manifest.ManifestFailure, str] = {
+    "unavailable": "installed payload manifest is unavailable",
+    "schema": "installed manifest schema mismatch",
+    "incomplete": "installed manifest is incomplete",
+    "file_set": "installed inventory does not match the executable platform",
+    "serving_file_set": "serving digest mismatch",
+    "digest_format": "installed payload digest mismatch",
+    "file_unavailable": "installed payload file is unavailable",
+    "hash_mismatch": "installed payload digest mismatch",
+    "serving_digest": "serving digest mismatch",
+    "aggregate": "installed successor identity mismatch",
+    "receipt_digest": "installed successor identity mismatch",
+    "receipt_unavailable": "installed release receipt is unavailable",
+    "receipt_mismatch": "installed successor identity mismatch",
+}
 
 
-def _verify_runtime_files(root: Path, expected: Mapping[str, str]) -> str:
-    paths = set(expected)
-    if not inventory.REQUIRED_RUNTIME_FILES.issubset(paths) or any(
-        not inventory.is_runtime_file(path) for path in paths
-    ):
-        raise ValueError("installed inventory does not match the executable platform")
-    aggregate = inventory.validated_serving_payload_sha256(expected)
-    if any(digest.sha256_file(root / path) != value for path, value in expected.items()):
-        raise ValueError("installed payload digest mismatch")
-    return aggregate
+def _loaded_manifest(root: Path, *, require_receipt_file: bool) -> payload_manifest.PayloadManifest:
+    try:
+        return payload_manifest.load(root, require_receipt_file=require_receipt_file)
+    except payload_manifest.ManifestError as exc:
+        message = _MANIFEST_MESSAGES[exc.kind]
+        if exc.kind == "file_unavailable" and exc.detail:
+            message = f"{message}: {exc.detail}"
+        raise ValueError(message) from exc
 
 
-def _identity(
-    root: Path,
-    manifest: Mapping[str, object],
-    aggregate: str,
-    *,
-    require_receipt_file: bool,
-) -> LoadedPayloadIdentity:
-    receipt = manifest.get("release_receipt_sha256")
-    release = manifest.get("release")
-    if (
-        not isinstance(release, str)
-        or not release
-        or manifest.get("serving_payload_sha256") != aggregate
-        or not digest.is_sha256(receipt)
-        or (
-            require_receipt_file
-            and digest.sha256_file(root / inventory.RELEASE_RECEIPT_FILENAME) != receipt
-        )
-    ):
-        raise ValueError("installed successor identity mismatch")
+def _identity(root: Path, manifest: payload_manifest.PayloadManifest) -> LoadedPayloadIdentity:
     return LoadedPayloadIdentity(
-        release,
-        aggregate,
-        receipt,
-        digest.sha256_file(root / inventory.MANIFEST_FILENAME),
+        manifest.release,
+        manifest.serving_payload_sha256,
+        manifest.release_receipt_sha256,
+        manifest.manifest_sha256,
         root,
     )
 

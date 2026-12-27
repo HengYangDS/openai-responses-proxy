@@ -12,8 +12,8 @@ from typing import cast
 import pytest
 
 from openai_responses_proxy.protocol.replay import projection as rewrite
-from openai_responses_proxy.relay import exchange as upstream_exchange
 from openai_responses_proxy.relay import operational_log
+from openai_responses_proxy.relay import recovery as upstream_recovery
 from openai_responses_proxy.relay import telemetry
 from openai_responses_proxy.serving import entrypoint as proxy
 from tests.relay.fixtures import LoopbackTransportFixture
@@ -420,7 +420,7 @@ class TestProxyTransport(LoopbackTransportFixture):
             },
             separators=(",", ":"),
         ).encode()
-        mocker.patch.object(upstream_exchange, "RESPONSE_FAILED_MAX_STAGES", 1)
+        mocker.patch.object(upstream_recovery, "RESPONSE_FAILED_MAX_STAGES", 1)
         log = mocker.patch.object(operational_log, "log")
 
         with (
@@ -495,7 +495,7 @@ class TestProxyTransport(LoopbackTransportFixture):
             },
             separators=(",", ":"),
         ).encode()
-        mocker.patch.object(upstream_exchange, "RESPONSE_FAILED_MAX_STAGES", 0)
+        mocker.patch.object(upstream_recovery, "RESPONSE_FAILED_MAX_STAGES", 0)
 
         with running_proxy([(400, response_failed), (400, response_failed)]) as (
             port,

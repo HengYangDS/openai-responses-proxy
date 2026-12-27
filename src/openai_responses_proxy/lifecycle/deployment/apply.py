@@ -13,6 +13,7 @@ from openai_responses_proxy.lifecycle import generation
 from openai_responses_proxy.lifecycle import rollback as payload_rollback
 from openai_responses_proxy.lifecycle import runtime_spec
 from openai_responses_proxy.lifecycle.deployment import handoff
+from openai_responses_proxy.lifecycle.deployment import handoff_request
 from openai_responses_proxy.lifecycle.deployment import strategy
 from openai_responses_proxy.lifecycle.supervision import process
 from openai_responses_proxy.lifecycle.transaction import execution as transaction
@@ -429,39 +430,26 @@ def request_handoff(
     timeout_seconds: float,
 ) -> dict[str, object]:
     """Request handoff and resolve controller failure from runtime evidence."""
-    lease_seconds = handoff.predecessor_lease_seconds(ctx, timeout_seconds)
-    try:
-        result = handoff.request(
-            ctx,
-            dict(expected),
-            runtime_reader=runtime_reader,
-            timeout_seconds=timeout_seconds,
-            lease_seconds=lease_seconds,
-            source_listener=source_listener,
-            source_runtime=current,
-        )
-        return _successor_runtime(result)
-    except BaseException as error:
-        try:
-            resolution, runtime = handoff.resolve_after_controller_failure(
-                ctx,
-                current,
-                dict(expected),
-                failure=error,
-                runtime_reader=runtime_reader,
-                timeout_seconds=timeout_seconds,
-                lease_seconds=lease_seconds,
-                source_listener=source_listener,
-            )
-        except OSError, errors.InstallError:
-            resolution, runtime = "unknown", None
-        if resolution == "finalized" and runtime is not None:
-            return runtime
-        if resolution == "unknown":
-            raise UnknownDeploymentOutcome(
-                "handoff outcome is unconfirmed; transaction preserved for recovery"
-            ) from error
-        raise
+    settled = handoff_request.request_settled(
+        ctx,
+        dict(expected),
+        source_listener=source_listener,
+        source_runtime=current,
+        runtime_reader=runtime_reader,
+        timeout_seconds=timeout_seconds,
+        validate=_successor_runtime,
+    )
+    if settled.recovered_runtime is not None:
+        return settled.recovered_runtime
+    if settled.unresolved:
+        raise UnknownDeploymentOutcome(
+            "handoff outcome is unconfirmed; transaction preserved for recovery"
+        ) from settled.failure
+    if settled.failure is not None:
+        raise settled.failure
+    if settled.acknowledged is None:
+        raise errors.InstallError("handoff did not return successor runtime proof")
+    return settled.acknowledged
 
 
 def wait_for_serving_runtime(
