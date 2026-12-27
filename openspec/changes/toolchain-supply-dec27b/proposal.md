@@ -2,12 +2,13 @@
 
 ## Why
 
-The supply report of 2026-12-27T15:34:15Z (conversation record; 46 rows, 0 moves
-due, 7 held) showed two host-managed pins standing behind their admitted
-releases: `renovatebot/renovate` 45.53.0, admitted 45.54.6, and `jdx/mise`
-2026.12.18, admitted 2026.12.19. The other five held pins equal their admitted
-releases. Under C-48 and the `[hold]` policy these pins move with a toolchain
-Change, not with a relay Change.
+The supply report of 2026-12-27T15:34:15Z (conversation record) showed two
+host-managed pins standing behind their admitted releases. The committed reading
+of 2026-12-27T15:52:46Z records `renovatebot/renovate` 45.54.6 and `jdx/mise`
+2026.12.19 with current equal to admitted, 0 moves, 7 held and 46 rows; the
+other five held pins also equal their admitted releases. Under C-48 and the
+`[hold]` policy these pins move with a toolchain Change, not with a relay
+Change.
 
 ## What Changes
 
