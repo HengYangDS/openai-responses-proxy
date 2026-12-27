@@ -15,6 +15,7 @@ import pytest
 
 from openai_responses_proxy.relay import addressing
 from openai_responses_proxy.relay import exchange as upstream_exchange
+from openai_responses_proxy.relay import recovery as upstream_recovery
 from openai_responses_proxy.relay import responses
 from openai_responses_proxy.relay import sse
 from openai_responses_proxy.relay import upstream as upstream_transport
@@ -230,10 +231,10 @@ class TestRequestIsSentAtMostOnce(InputTransportFixture):
             body=b'{"input":"current"}',
             url="https://upstream.invalid/v1/responses",
             headers={},
-            attempt_body=b'{"input":"current"}',
             target=addressing.Target(
                 "https://upstream.invalid/v1", "responses", "https://upstream.invalid/v1/responses"
             ),
+            recovery=upstream_recovery.RecoverySession(b'{"input":"current"}'),
         )
         error = upstream_transport.UpstreamOutcomeUnknownError()
         assert upstream_exchange._transport_error(exchange, error, attempt) == "terminal"

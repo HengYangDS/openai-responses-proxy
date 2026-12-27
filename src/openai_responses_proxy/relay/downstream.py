@@ -222,7 +222,8 @@ def relay_error(
     handler.wfile.write(payload)
 
 
-def _send_stream_headers(handler: BaseHTTPRequestHandler, response: UpstreamResponse) -> None:
+def send_stream_headers(handler: BaseHTTPRequestHandler, response: UpstreamResponse) -> None:
+    """Send the relayed fields of one upstream stream with chunked framing."""
     _send_relayed_fields(handler, response.status, response.headers)
     handler.send_header("Transfer-Encoding", "chunked")
     handler.end_headers()
@@ -230,58 +231,8 @@ def _send_stream_headers(handler: BaseHTTPRequestHandler, response: UpstreamResp
 
 def relay_sse(exchange: Exchange, response: UpstreamResponse) -> None:
     """Relay one Responses SSE stream with bounded pre-content recovery."""
-    degraded_in_stream = False
-
-    def reopen(deadline: float) -> UpstreamResponse:
-        return exchange.upstream(deadline=deadline)
-
-    def degrade() -> bool:
-        nonlocal degraded_in_stream
-        degraded_in_stream = exchange.apply_provider_bound_degradation()
-        return degraded_in_stream
-
-    def accepted() -> None:
-        exchange.input_variant_accepted()
-        if degraded_in_stream:
-            exchange.provider_bound_accepted()
-
-    def relay_http_error(error: urllib.error.HTTPError) -> None:
-        """Relay an HTTP error raised by the degraded-attempt reopen before a stream."""
-        try:
-            payload = upstream_transport.read_body(
-                cast("UpstreamResponse", error), exchange.deadline, MAX_RESPONSES_JSON_BYTES
-            )
-            status_code, headers = error.code, error.headers
-        except Exception:  # noqa: BLE001 upstream-outcome
-            exchange.handler.close_connection = True
-            exchange.log("sse_degraded_reopen_error_body_unreadable")
-            return
-        finally:
-            error.close()
-        classification = telemetry.classify_upstream_failure(status_code, payload, "", exact=False)
-        telemetry.record_upstream_classification(classification)
-        relay_error(exchange.handler, status_code, headers, payload)
-        exchange.log(
-            "sse_degraded_reopen_http_error",
-            f"status={status_code} bytes={len(payload)} ",
-        )
-
-    will_degrade = (
-        not exchange.used_input_variant_dialogue and exchange.prepare_provider_bound_degradation()
-    )
     try:
-        result = sse.relay(
-            exchange.handler,
-            response,
-            exchange.handler.path,
-            exchange.request_id,
-            reopen=None if exchange.used_input_variant_dialogue else reopen,
-            degrade=degrade if will_degrade else None,
-            send_headers=lambda delivered: _send_stream_headers(exchange.handler, delivered),
-            accepted=accepted,
-            deadline=exchange.deadline,
-            relay_http_error=relay_http_error if will_degrade else None,
-        )
+        result = sse.relay(exchange, response)
         stream = result["result"]
         if result.get("http_relayed") is True:
             return
@@ -416,7 +367,7 @@ def relay_readonly_body(
             handler.end_headers()
             committed = True
             return
-        _send_stream_headers(handler, response)
+        send_stream_headers(handler, response)
         committed = True
         while True:
             chunk, terminal = _read_chunk(response, deadline, min(8192, remaining_bytes + 1))

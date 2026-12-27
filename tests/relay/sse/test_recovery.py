@@ -20,6 +20,7 @@ from openai_responses_proxy.relay import telemetry
 from openai_responses_proxy.relay import upstream as upstream_transport
 from tests.relay.fixtures import EXACT_ERROR
 from tests.relay.fixtures import DirectResponse
+from tests.relay.fixtures import FakeExchange
 from tests.relay.fixtures import InputTransportFixture
 from tests.relay.fixtures import MemoryHandler
 from tests.relay.fixtures import request
@@ -50,7 +51,8 @@ class TestSseRecovery(InputTransportFixture):
         mocker.patch.object(sse.time, "monotonic", return_value=100.0)
 
         result = sse.relay(
-            handler, DirectResponse(failed), "/https/api.example.com/v1/responses", 1, reopen=reopen
+            FakeExchange(handler, 1, reopen=reopen, deadline=100.0 + sse.UPSTREAM_TIMEOUT),
+            DirectResponse(failed),
         )
 
         assert result["attempts"] == 2
@@ -77,7 +79,8 @@ class TestSseRecovery(InputTransportFixture):
         reopen = mocker.Mock()
 
         result = sse.relay(
-            handler, DirectResponse(raw), "/https/api.example.com/v1/responses", 1, reopen=reopen
+            FakeExchange(handler, 1, reopen=reopen),
+            DirectResponse(raw),
         )
 
         assert result["attempts"] == 1
@@ -103,7 +106,8 @@ class TestSseRecovery(InputTransportFixture):
         reopen = mocker.Mock()
 
         result = sse.relay(
-            handler, DirectResponse(raw), "/https/api.example.com/v1/responses", 1, reopen=reopen
+            FakeExchange(handler, 1, reopen=reopen),
+            DirectResponse(raw),
         )
 
         assert result["attempts"] == 1
@@ -120,7 +124,8 @@ class TestSseRecovery(InputTransportFixture):
         mocker.patch.object(sse.time, "sleep", return_value=None)
 
         result = sse.relay(
-            handler, DirectResponse(raw), "/https/api.example.com/v1/responses", 1, reopen=reopen
+            FakeExchange(handler, 1, reopen=reopen),
+            DirectResponse(raw),
         )
 
         assert result["attempts"] == 1
@@ -154,11 +159,8 @@ class TestSseRecovery(InputTransportFixture):
         )
 
         sse.relay(
-            MemoryHandler(),
+            FakeExchange(MemoryHandler(), 7, reopen=reopen),
             DirectResponse(raw),
-            "/https/api.example.com/v1/responses",
-            7,
-            reopen=reopen,
         )
 
         logs = Path(operational_log.LOG_PATH).read_text(encoding="utf-8")
@@ -184,12 +186,11 @@ class TestSseRecovery(InputTransportFixture):
             },
         )
         sleep = mocker.patch.object(sse.time, "sleep", return_value=None)
-        mocker.patch.object(
-            sse.time, "monotonic", side_effect=[0.0] + [sse.UPSTREAM_TIMEOUT - 0.1] * 20
-        )
+        mocker.patch.object(sse.time, "monotonic", side_effect=[sse.UPSTREAM_TIMEOUT - 0.1] * 20)
 
         result = sse.relay(
-            handler, DirectResponse(), "/https/api.example.com/v1/responses", 1, reopen=reopen
+            FakeExchange(handler, 1, reopen=reopen, deadline=sse.UPSTREAM_TIMEOUT),
+            DirectResponse(),
         )
 
         assert result["attempts"] == 1
@@ -218,7 +219,8 @@ class TestSseRecovery(InputTransportFixture):
         sleep = mocker.patch.object(sse.time, "sleep", return_value=None)
 
         result = sse.relay(
-            handler, DirectResponse(), "/https/api.example.com/v1/responses", 1, reopen=reopen
+            FakeExchange(handler, 1, reopen=reopen),
+            DirectResponse(),
         )
 
         assert result["outcome_unknown"]
@@ -237,11 +239,8 @@ class TestSseRecovery(InputTransportFixture):
         mocker.patch.object(sse.time, "sleep", return_value=None)
 
         result = sse.relay(
-            MemoryHandler(),
+            FakeExchange(MemoryHandler(), 1, reopen=reopen),
             DirectResponse(failed),
-            "/https/api.example.com/v1/responses",
-            1,
-            reopen=reopen,
         )
 
         reopen.assert_called_once()
@@ -258,7 +257,8 @@ class TestSseRecovery(InputTransportFixture):
         mocker.patch.object(sse.time, "sleep", return_value=None)
 
         result = sse.relay(
-            handler, DirectResponse(raw), "/https/api.example.com/v1/responses", 1, reopen=reopen
+            FakeExchange(handler, 1, reopen=reopen),
+            DirectResponse(raw),
         )
 
         assert result["pre_content_exhausted"]
@@ -346,11 +346,8 @@ class TestSseRecovery(InputTransportFixture):
         handler = MemoryHandler()
         mocker.patch.object(sse.time, "sleep", return_value=None)
         result = sse.relay(
-            handler,
+            FakeExchange(handler, 1, reopen=mocker.Mock(side_effect=OSError("private"))),
             failed,
-            "/v1/responses",
-            1,
-            reopen=mocker.Mock(side_effect=OSError("private")),
         )
         assert result["pre_content_exhausted"]
         assert result["attempts"] == 2
@@ -360,11 +357,8 @@ class TestSseRecovery(InputTransportFixture):
         cooldown.reset_for_test()
         handler = MemoryHandler()
         result = sse.relay(
-            handler,
+            FakeExchange(handler, 2, send_headers=lambda _stream: None),
             DirectResponse(b'data: {"type": "response.incomplete"}\n\n'),
-            "/v1/responses",
-            2,
-            send_headers=lambda _stream: None,
         )
         assert not result["pre_content_exhausted"]
         assert handler.output().endswith(b"0\r\n\r\n")
@@ -394,11 +388,8 @@ class TestSseRecovery(InputTransportFixture):
         )
         mocker.patch.object(sse.time, "monotonic", side_effect=[0.0, sse.UPSTREAM_TIMEOUT])
         result = sse.relay(
-            handler,
+            FakeExchange(handler, 2, reopen=mocker.Mock(), deadline=sse.UPSTREAM_TIMEOUT),
             DirectResponse(b""),
-            "/v1/responses",
-            2,
-            reopen=mocker.Mock(),
         )
         assert result["attempts"] == 1
 

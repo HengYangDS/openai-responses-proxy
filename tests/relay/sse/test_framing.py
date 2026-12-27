@@ -21,6 +21,7 @@ from openai_responses_proxy.relay import operational_log
 from openai_responses_proxy.relay import sse
 from openai_responses_proxy.relay import telemetry
 from tests.relay.fixtures import DirectResponse
+from tests.relay.fixtures import FakeExchange
 from tests.relay.fixtures import InputTransportFixture
 from tests.relay.fixtures import MemoryHandler
 from tests.relay.fixtures import request
@@ -142,7 +143,10 @@ class TestSseFraming(InputTransportFixture):
         close = mocker.spy(upstream, "close")
         handler = MemoryHandler()
 
-        result = sse.relay(handler, upstream, "/v1/responses", 1)
+        result = sse.relay(
+            FakeExchange(handler, 1),
+            upstream,
+        )
 
         read.assert_called_once_with(8192)
         close.assert_called_once_with()
@@ -163,7 +167,10 @@ class TestSseFraming(InputTransportFixture):
         reopen = mocker.Mock()
 
         with pytest.raises(failure):
-            sse.relay(handler, upstream, "/v1/responses", 1, reopen=reopen)
+            sse.relay(
+                FakeExchange(handler, 1, reopen=reopen),
+                upstream,
+            )
 
         close.assert_called_once_with()
         reopen.assert_not_called()
@@ -175,11 +182,12 @@ class TestSseFraming(InputTransportFixture):
         upstream = DirectResponse(content, b'data: {"type":\n\n')
         close = mocker.spy(upstream, "close")
         handler = MemoryHandler()
-        exchange = mocker.Mock(
-            handler=handler,
-            request_id=1,
-            used_input_variant_dialogue=False,
-            deadline=float("inf"),
+        reopen = mocker.Mock()
+        exchange = FakeExchange(
+            handler,
+            1,
+            reopen=reopen,
+            send_headers=lambda r: downstream.send_stream_headers(handler, r),
         )
 
         downstream.relay_sse(exchange, upstream)
@@ -190,7 +198,7 @@ class TestSseFraming(InputTransportFixture):
         assert b"stream_projection_failed" not in handler.output()
         assert not handler.output().endswith(b"0\r\n\r\n")
         close.assert_called_once_with()
-        exchange.upstream.assert_not_called()
+        reopen.assert_not_called()
 
     def test_direct_sse_reader_covers_sanitization_and_failure_details(self) -> None:
         encrypted = (
@@ -268,11 +276,8 @@ class TestSseFraming(InputTransportFixture):
         )
         handler = MemoryHandler()
         result = sse.relay(
-            handler,
+            FakeExchange(handler, 1, send_headers=lambda _stream: None),
             DirectResponse(plaintext + encrypted),
-            "/https/api.example.com/v1/responses",
-            1,
-            send_headers=lambda _stream: None,
         )
 
         assert not result["pre_content_exhausted"]
@@ -320,11 +325,8 @@ class TestSseFraming(InputTransportFixture):
         handler = MemoryHandler()
 
         result = sse.relay(
-            handler,
+            FakeExchange(handler, 1, send_headers=lambda _stream: None),
             DirectResponse(malformed),
-            "/https/api.example.com/v1/responses",
-            1,
-            send_headers=lambda _stream: None,
         )
 
         assert result["pre_content_exhausted"]
@@ -353,14 +355,10 @@ class TestSseFraming(InputTransportFixture):
             expected_reason = "unknown"
         logger = mocker.patch.object(operational_log, "log")
         reopen = mocker.Mock()
-        handler = MemoryHandler()
+        handler = MemoryHandler(path="/https/api.example.com/v1/responses")
         result = sse.relay(
-            handler,
+            FakeExchange(handler, 40032, reopen=reopen, send_headers=lambda _stream: None),
             DirectResponse(content + rejected),
-            "/https/api.example.com/v1/responses?prompt=private-query",
-            40032,
-            send_headers=lambda _stream: None,
-            reopen=reopen,
         )
 
         assert result["attempts"] == 1
@@ -437,13 +435,10 @@ class TestSseFraming(InputTransportFixture):
             sent += 1
 
         result = sse.relay(
-            handler,
+            FakeExchange(handler, 1, send_headers=mark_headers),
             DirectResponse(
                 b'data: {"type":"response.created"}\n\ndata: {"type":"response.completed"}\n\n'
             ),
-            "/v1/responses",
-            1,
-            send_headers=mark_headers,
         )
         assert not result["pre_content_exhausted"]
         assert sent == 1

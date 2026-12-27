@@ -15,6 +15,7 @@ from openai_responses_proxy.relay import sse
 from openai_responses_proxy.runtime import bounded_log
 from tests.lifecycle.fixtures import assert_private_log_mode
 from tests.relay.fixtures import DirectResponse
+from tests.relay.fixtures import FakeExchange
 from tests.relay.fixtures import MemoryHandler
 from tests.relay.fixtures import request
 from tests.relay.fixtures import running_proxy
@@ -56,10 +57,10 @@ class RuntimeLoggingTests:
         mocker.patch.object(operational_log.sys.stderr, "write")
 
         sse.relay(
-            MemoryHandler(),
+            FakeExchange(
+                MemoryHandler(path="/upstream/v1/responses?token=private-query-secret"), 71
+            ),
             DirectResponse(raw),
-            "/upstream/v1/responses?token=private-query-secret",
-            71,
         )
 
         text = log_path.read_text(encoding="utf-8")

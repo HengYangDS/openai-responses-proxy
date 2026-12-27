@@ -16,6 +16,7 @@ from openai_responses_proxy.relay import addressing
 from openai_responses_proxy.relay import admission
 from openai_responses_proxy.relay import cooldown
 from openai_responses_proxy.relay import exchange as upstream_exchange
+from openai_responses_proxy.relay import recovery as upstream_recovery
 from openai_responses_proxy.relay import responses
 from openai_responses_proxy.relay import telemetry
 from tests.relay.fixtures import DirectResponse
@@ -173,10 +174,10 @@ class TestRateLimitTransport(InputTransportFixture):
             body=b'{"input":"current"}',
             url="https://upstream.invalid/v1/responses",
             headers={},
-            attempt_body=b'{"input":"current"}',
             target=addressing.Target(
                 "https://upstream.invalid/v1", "responses", "https://upstream.invalid/v1/responses"
             ),
+            recovery=upstream_recovery.RecoverySession(b'{"input":"current"}'),
         )
 
         sleep = mocker.patch.object(upstream_exchange.time, "sleep", return_value=None)
@@ -199,11 +200,12 @@ class TestRateLimitTransport(InputTransportFixture):
             body=b'{"input":"current"}',
             url="https://upstream.invalid/v1/responses",
             headers={},
-            attempt_body=b'{"input":"current"}',
             target=addressing.Target(
                 "https://upstream.invalid/v1", "responses", "https://upstream.invalid/v1/responses"
             ),
-            response_failed_stages=1,
+            recovery=upstream_recovery.RecoverySession(
+                b'{"input":"current"}', response_failed_stages=1
+            ),
         )
         sleep = mocker.patch.object(upstream_exchange.time, "sleep", return_value=None)
 

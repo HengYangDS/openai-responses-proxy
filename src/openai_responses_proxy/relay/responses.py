@@ -319,10 +319,12 @@ def relay(handler: BaseHTTPRequestHandler, method: str) -> None:
         body,
         target.url,
         headers,
-        body,
         target,
-        input_dependencies=projection.input_dependencies,
-        prompt_cache_key_removed=projection.prompt_cache_key_removed,
+        recovery=upstream_exchange.recovery_state.RecoverySession(
+            body,
+            input_dependencies=projection.input_dependencies,
+            prompt_cache_key_removed=projection.prompt_cache_key_removed,
+        ),
     )
     exchange.log("responses_admitted", f"active={admission.admit_response()} ")
     try:

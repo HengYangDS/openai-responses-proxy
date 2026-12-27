@@ -13,6 +13,7 @@ from openai_responses_proxy.relay import sse
 from tests.relay.fixtures import UPSTREAM_DATE
 from tests.relay.fixtures import UPSTREAM_SERVER
 from tests.relay.fixtures import DirectResponse
+from tests.relay.fixtures import FakeExchange
 from tests.relay.fixtures import MemoryHandler
 from tests.relay.fixtures import json_body
 from tests.relay.fixtures import raw_exchange
@@ -85,12 +86,13 @@ class RelayedFramingTests:
         send_headers = mocker.Mock()
         mocker.patch.object(sse.time, "sleep", return_value=None)
         sse.relay(
-            MemoryHandler(),
+            FakeExchange(
+                MemoryHandler(),
+                1,
+                reopen=mocker.Mock(return_value=reopened),
+                send_headers=send_headers,
+            ),
             DirectResponse(failed),
-            "/v1/responses",
-            1,
-            reopen=mocker.Mock(return_value=reopened),
-            send_headers=send_headers,
         )
         send_headers.assert_called_once_with(reopened)
 

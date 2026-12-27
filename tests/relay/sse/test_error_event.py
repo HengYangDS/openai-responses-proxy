@@ -11,6 +11,7 @@ from openai_responses_proxy.relay import operational_log
 from openai_responses_proxy.relay import sse
 from openai_responses_proxy.relay import telemetry
 from tests.relay.fixtures import DirectResponse
+from tests.relay.fixtures import FakeExchange
 from tests.relay.fixtures import InputTransportFixture
 from tests.relay.fixtures import MemoryHandler
 from tests.relay.fixtures import request
@@ -88,7 +89,8 @@ class TestStreamErrorEvent:
         reopen = mocker.Mock()
 
         result = sse.relay(
-            handler, upstream, "/https/api.example.com/v1/responses", 7, reopen=reopen
+            FakeExchange(handler, 7, reopen=reopen),
+            upstream,
         )
 
         assert handler.output() == _chunked(*before, error) + _FINAL_CHUNK
@@ -127,10 +129,8 @@ class TestStreamErrorEvent:
         handler = MemoryHandler()
 
         result = sse.relay(
-            handler,
+            FakeExchange(handler, 11),
             DirectResponse(_CREATED + error + _DELTA + _COMPLETED),
-            "/https/api.example.com/v1/responses",
-            11,
         )
 
         assert handler.output() == _chunked(_CREATED, error) + _FINAL_CHUNK
@@ -142,7 +142,8 @@ class TestStreamErrorEvent:
         handler = MemoryHandler()
 
         result = sse.relay(
-            handler, DirectResponse(_DELTA + unfinished), "/https/api.example.com/v1/responses", 12
+            FakeExchange(handler, 12),
+            DirectResponse(_DELTA + unfinished),
         )
 
         assert handler.output() == _chunked(_DELTA, unfinished + b"\n\n") + _FINAL_CHUNK
@@ -162,11 +163,8 @@ class TestStreamErrorEvent:
         mocker.patch.object(sse.time, "monotonic", return_value=100.0)
 
         result = sse.relay(
-            handler,
+            FakeExchange(handler, 14, reopen=reopen, deadline=100.0 + sse.UPSTREAM_TIMEOUT),
             DirectResponse(_CREATED + _IN_PROGRESS + _FAILED),
-            "/https/api.example.com/v1/responses",
-            14,
-            reopen=reopen,
         )
 
         reopen.assert_called_once()
@@ -191,10 +189,8 @@ class TestStreamErrorEvent:
         self, code: object, log_path: Path
     ) -> None:
         sse.relay(
-            MemoryHandler(),
+            FakeExchange(MemoryHandler(), 8),
             DirectResponse(_error_event(code)),
-            "/https/api.example.com/v1/responses",
-            8,
         )
 
         assert _log_fields(log_path, "sse_terminal")["code"] == "unknown"
@@ -232,7 +228,10 @@ class TestStreamErrorEvent:
         raw = b"data: " + json.dumps(event).encode() + b"\n\n"
         handler = MemoryHandler()
 
-        result = sse.relay(handler, DirectResponse(raw), "/https/api.example.com/v1/responses", 17)
+        result = sse.relay(
+            FakeExchange(handler, 17),
+            DirectResponse(raw),
+        )
 
         assert handler.output() == _chunked(raw) + _FINAL_CHUNK
         assert _stream(result)["terminal"] == "error"
@@ -242,10 +241,8 @@ class TestStreamErrorEvent:
     def test_a_longest_code_token_is_logged(self, log_path: Path) -> None:
         code = "a" + "b_9" * 21
         sse.relay(
-            MemoryHandler(),
+            FakeExchange(MemoryHandler(), 9),
             DirectResponse(_error_event(code)),
-            "/https/api.example.com/v1/responses",
-            9,
         )
 
         assert _log_fields(log_path, "sse_terminal")["code"] == code
@@ -268,10 +265,8 @@ class TestStreamErrorEvent:
         # The log redacts a word that reads as a credential field together with what follows
         # it. A code that is such a word and nothing more would take the next field of its line.
         sse.relay(
-            MemoryHandler(),
+            FakeExchange(MemoryHandler(path="/https/api.example.com/v1/responses"), 15),
             DirectResponse(_error_event(code)),
-            "/https/api.example.com/v1/responses",
-            15,
         )
 
         fields = _log_fields(log_path, "sse_terminal")
@@ -296,10 +291,11 @@ class TestStreamErrorEvent:
     def test_an_ending_without_a_terminal_event_names_its_last_event_type(
         self, events: tuple[bytes, ...], last: str, log_path: Path
     ) -> None:
-        handler = MemoryHandler()
+        handler = MemoryHandler(path="/https/api.example.com/v1/responses")
 
         result = sse.relay(
-            handler, DirectResponse(b"".join(events)), "/https/api.example.com/v1/responses", 10
+            FakeExchange(handler, 10),
+            DirectResponse(b"".join(events)),
         )
 
         assert _stream(result)["terminal"] is None
@@ -316,7 +312,10 @@ class TestStreamErrorEvent:
         handler = MemoryHandler()
         upstream = DirectResponse(_DELTA + b"data: {not json\n\n")
 
-        result = sse.relay(handler, upstream, "/https/api.example.com/v1/responses", 18)
+        result = sse.relay(
+            FakeExchange(handler, 18),
+            upstream,
+        )
 
         assert _stream(result)["terminal"] is None
         fields = _log_fields(log_path, "sse_end_without_terminal")
@@ -329,7 +328,10 @@ class TestStreamErrorEvent:
     def test_a_stream_without_events_names_none(self, log_path: Path) -> None:
         handler = MemoryHandler()
 
-        result = sse.relay(handler, DirectResponse(), "/https/api.example.com/v1/responses", 16)
+        result = sse.relay(
+            FakeExchange(handler, 16),
+            DirectResponse(),
+        )
 
         # Nothing was sent, so the exchange owner still answers the client with a failure.
         assert handler.output() == b""

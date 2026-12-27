@@ -12,9 +12,11 @@ import pytest
 from openai_responses_proxy.relay import addressing
 from openai_responses_proxy.relay import downstream
 from openai_responses_proxy.relay import exchange as upstream_exchange
+from openai_responses_proxy.relay import recovery as upstream_recovery
 from openai_responses_proxy.relay import sse
 from openai_responses_proxy.relay import upstream as upstream_transport
 from tests.relay.fixtures import DirectResponse
+from tests.relay.fixtures import FakeExchange
 from tests.relay.fixtures import InputTransportFixture
 from tests.relay.fixtures import MemoryHandler
 from tests.relay.fixtures import request
@@ -37,8 +39,8 @@ def _exchange(handler: MemoryHandler) -> upstream_exchange.Exchange:
         body=b'{"input":"current"}',
         url=target.url,
         headers={},
-        attempt_body=b'{"input":"current","store":false}',
         target=target,
+        recovery=upstream_recovery.RecoverySession(b'{"input":"current","store":false}'),
     )
 
 
@@ -103,7 +105,10 @@ class TestStreamDeadline(InputTransportFixture):
         )
         handler = MemoryHandler()
 
-        result = sse.relay(handler, upstream, "/v1/responses", 1, deadline=100.5)
+        result = sse.relay(
+            FakeExchange(handler, 1, deadline=100.5),
+            upstream,
+        )
 
         stream = result["result"]
         assert stream is not None
@@ -207,7 +212,6 @@ class TestStreamDeadline(InputTransportFixture):
         upstream = DirectResponse(FAILED)
         close = mocker.spy(upstream, "close")
         reopen = mocker.Mock(return_value=DirectResponse(COMPLETED))
-        mocker.patch.object(sse, "UPSTREAM_TIMEOUT", 1.1)
         mocker.patch.object(sse.time, "monotonic", side_effect=lambda: now[0])
 
         def oversleep(delay: float) -> None:
@@ -215,7 +219,10 @@ class TestStreamDeadline(InputTransportFixture):
 
         mocker.patch.object(sse.time, "sleep", side_effect=oversleep)
 
-        result = sse.relay(MemoryHandler(), upstream, "/v1/responses", 1, reopen=reopen)
+        result = sse.relay(
+            FakeExchange(MemoryHandler(), 1, reopen=reopen, deadline=101.1),
+            upstream,
+        )
 
         assert result["pre_content_exhausted"]
         assert result["attempts"] == 1

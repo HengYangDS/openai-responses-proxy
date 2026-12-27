@@ -23,6 +23,7 @@ from openai_responses_proxy.lifecycle import runtime_spec
 from openai_responses_proxy.lifecycle import uninstall
 from openai_responses_proxy.lifecycle.deployment import apply
 from openai_responses_proxy.lifecycle.deployment import handoff
+from openai_responses_proxy.lifecycle.deployment import handoff_request
 from openai_responses_proxy.lifecycle.deployment import strategy
 from openai_responses_proxy.lifecycle.supervision import process
 from openai_responses_proxy.lifecycle.supervision.native_service import adapter
@@ -392,53 +393,38 @@ def reload(
             next_command=product_identity.command("status", "--json"),
         )
     expected = handoff.expected_metadata(selected.payload_dir)
-    lease_seconds = handoff.predecessor_lease_seconds(ctx, timeout_seconds)
     source_listener = handoff.capture_source_listener(selected, runtime)
+    settled = handoff_request.request_settled(
+        selected,
+        expected,
+        runtime_reader=read_runtime,
+        timeout_seconds=timeout_seconds,
+        source_listener=source_listener,
+        source_runtime=runtime,
+    )
     reloaded: dict[str, object]
-    try:
-        result = handoff.request(
-            selected,
-            expected,
-            runtime_reader=read_runtime,
-            timeout_seconds=timeout_seconds,
-            lease_seconds=lease_seconds,
-            source_listener=source_listener,
-            source_runtime=runtime,
-        )
-    except BaseException as handoff_exc:
-        try:
-            resolution, resolved_runtime = handoff.resolve_after_controller_failure(
-                selected,
-                runtime,
-                expected,
-                failure=handoff_exc,
-                runtime_reader=read_runtime,
-                timeout_seconds=timeout_seconds,
-                lease_seconds=lease_seconds,
-                source_listener=source_listener,
-            )
-        except OSError, RuntimeError:
-            resolution, resolved_runtime = "unknown", None
-        if resolution == "finalized" and isinstance(resolved_runtime, dict):
-            reloaded = {
-                "state": "reloaded",
-                "old_pid": runtime["pid"],
-                "new_pid": resolved_runtime["pid"],
-                "transaction_id": expected["transaction_id"],
-                "recovered_after_controller_failure": True,
-            }
-        elif resolution == "unknown":
-            raise errors.InstallError(
-                "reload handoff outcome is unconfirmed; inspect transaction-bound listener health"
-            ) from handoff_exc
-        else:
-            raise
-    else:
+    if settled.failure is None:
+        if settled.acknowledged is None:
+            raise errors.InstallError("handoff did not return successor runtime proof")
         reloaded = {
             "state": "reloaded",
-            "old_pid": result["old_pid"],
-            "new_pid": result["child_pid"],
+            "old_pid": settled.acknowledged["old_pid"],
+            "new_pid": settled.acknowledged["child_pid"],
         }
+    elif settled.recovered_runtime is not None:
+        reloaded = {
+            "state": "reloaded",
+            "old_pid": runtime["pid"],
+            "new_pid": settled.recovered_runtime["pid"],
+            "transaction_id": expected["transaction_id"],
+            "recovered_after_controller_failure": True,
+        }
+    elif settled.unresolved:
+        raise errors.InstallError(
+            "reload handoff outcome is unconfirmed; inspect transaction-bound listener health"
+        ) from settled.failure
+    else:
+        raise settled.failure
     try:
         apply.bind_control_supervisor(native, control_ctx)
     except Exception as bind_exc:

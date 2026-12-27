@@ -11,6 +11,7 @@ import pytest
 from openai_responses_proxy.relay import downstream
 from openai_responses_proxy.relay import sse
 from tests.relay.fixtures import DirectResponse
+from tests.relay.fixtures import FakeExchange
 from tests.relay.fixtures import InputTransportFixture
 from tests.relay.fixtures import MemoryHandler
 
@@ -73,7 +74,8 @@ class TestSseBuffering(InputTransportFixture):
         handler = MemoryHandler()
 
         outcome = sse.relay(
-            handler, upstream, "/v1/responses", 1, reopen=reopen, send_headers=headers
+            FakeExchange(handler, 1, reopen=reopen, send_headers=headers),
+            upstream,
         )
 
         stream = outcome["result"]
@@ -104,7 +106,10 @@ class TestSseBuffering(InputTransportFixture):
         )
         handler = MemoryHandler()
 
-        outcome = sse.relay(handler, upstream, "/v1/responses", 1)
+        outcome = sse.relay(
+            FakeExchange(handler, 1),
+            upstream,
+        )
 
         assert outcome["result"] is not None
         assert outcome["result"]["detail"] == "completed"
@@ -114,12 +119,8 @@ class TestSseBuffering(InputTransportFixture):
     def test_precommit_limit_returns_one_bounded_http_error(self, *, mocker: MockerFixture) -> None:
         mocker.patch.object(sse, "SSE_BUFFER_MAX_BYTES", LIMIT, create=True)
         handler = MemoryHandler()
-        exchange = mocker.Mock(
-            handler=handler,
-            request_id=1,
-            deadline=float("inf"),
-            used_input_variant_dialogue=False,
-        )
+        reopen = mocker.Mock()
+        exchange = FakeExchange(handler, 1, reopen=reopen)
         upstream = DirectResponse(b"data: " + b"x" * LIMIT)
 
         downstream.relay_sse(exchange, upstream)
@@ -127,4 +128,4 @@ class TestSseBuffering(InputTransportFixture):
         assert handler.statuses == [503]
         assert json.loads(handler.output())["error"]["code"] == "stream_buffer_limit"
         assert b"x" * 32 not in handler.output()
-        exchange.upstream.assert_not_called()
+        reopen.assert_not_called()

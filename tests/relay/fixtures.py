@@ -523,3 +523,63 @@ class LoopbackTransportFixture(InputTransportFixture):
         ):
             assert response.status == 200
             return received, response.read()
+
+
+class FakeExchange:
+    """Exchange surface for direct SSE relay contracts."""
+
+    def __init__(
+        self,
+        handler: MemoryHandler,
+        request_id: int = 1,
+        *,
+        reopen: Callable[[float], object] | None = None,
+        degrade: Callable[[], bool] | None = None,
+        send_headers: Callable[[object], None] | None = None,
+        accepted: Callable[[], None] | None = None,
+        deadline: float = float("inf"),
+        relay_http_error: Callable[[urllib.error.HTTPError], None] | None = None,
+    ) -> None:
+        """Bind the exchange surface to one in-memory handler."""
+        self.handler = handler
+        self.request_id = request_id
+        self.deadline = deadline
+        self.reopen = reopen
+        self.degrade = degrade
+        self.send_headers = send_headers or (lambda _stream: None)
+        self.accepted = accepted
+        self.relay_http_error = relay_http_error
+        self.degraded = False
+
+    def can_reopen(self) -> bool:
+        return self.reopen is not None
+
+    def upstream(self, body: bytes | None = None, *, deadline: float | None = None) -> object:
+        del body
+        assert self.reopen is not None
+        return self.reopen(deadline if deadline is not None else self.deadline)
+
+    def log(self, event: str, detail: str = "") -> None:
+        del event, detail
+
+    def prepare_provider_bound_degradation(self) -> bool:
+        return self.degrade is not None
+
+    def apply_provider_bound_degradation(self) -> bool:
+        assert self.degrade is not None
+        self.degraded = self.degrade()
+        return self.degraded
+
+    def input_variant_accepted(self) -> None:
+        if self.accepted is not None:
+            self.accepted()
+
+    def provider_bound_accepted(self) -> None:
+        pass
+
+    def send_stream_headers(self, response: object) -> None:
+        self.send_headers(response)
+
+    def relay_degraded_http_error(self, error: urllib.error.HTTPError) -> None:
+        if self.relay_http_error is not None:
+            self.relay_http_error(error)

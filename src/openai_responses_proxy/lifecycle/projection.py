@@ -14,6 +14,7 @@ from openai_responses_proxy.lifecycle import context as runtime_context
 from openai_responses_proxy.lifecycle import owned_files
 from openai_responses_proxy.serving import digest
 from openai_responses_proxy.serving import inventory
+from openai_responses_proxy.serving import payload_manifest
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -182,69 +183,33 @@ def _remaining_paths(install: Path) -> tuple[str, ...]:
     return remaining
 
 
+_MANIFEST_FAILURES: dict[payload_manifest.ManifestFailure, str] = {
+    "unavailable": "installed payload manifest is unavailable",
+    "schema": "manifest schema is unsupported",
+    "incomplete": "manifest is incomplete",
+    "file_set": "manifest file set mismatch",
+    "serving_file_set": "manifest serving file set mismatch",
+    "digest_format": "invalid digest: {detail}",
+    "file_unavailable": "installed payload file is unavailable: {detail}",
+    "hash_mismatch": "hash mismatch: {detail}",
+    "serving_digest": "serving digest mismatch: {detail}",
+    "aggregate": "serving payload aggregate mismatch",
+    "receipt_digest": "release receipt digest is invalid",
+    "receipt_unavailable": "installed release receipt is unavailable",
+    "receipt_mismatch": "release receipt digest mismatch",
+}
+
+
+def _manifest_detail(error: payload_manifest.ManifestError) -> str:
+    if error.kind == "aggregate" and error.detail:
+        return error.detail
+    return _MANIFEST_FAILURES[error.kind].format(detail=error.detail)
+
+
 def verify_payload_manifest(ctx: runtime_context.RuntimeContext) -> tuple[bool, str]:
     """Verify the installed executable and its payload manifest."""
     try:
-        manifest = json.loads(payload_manifest_path(ctx).read_text(encoding="utf-8"))
-    except OSError, UnicodeError, json.JSONDecodeError:
-        return False, "installed payload manifest is unavailable"
-    if (
-        not isinstance(manifest, dict)
-        or manifest.get("schema_version") != inventory.MANIFEST_SCHEMA_VERSION
-    ):
-        return False, "manifest schema is unsupported"
-    release = manifest.get("release")
-    files = manifest.get("files")
-    serving_files = manifest.get("serving_files")
-    aggregate = manifest.get("serving_payload_sha256")
-    receipt_digest = manifest.get("release_receipt_sha256")
-    if (
-        not isinstance(release, str)
-        or not release
-        or not isinstance(files, dict)
-        or not files
-        or not isinstance(serving_files, dict)
-        or not serving_files
-        or not isinstance(aggregate, str)
-        or not isinstance(receipt_digest, str)
-    ):
-        return False, "manifest is incomplete"
-    try:
-        expected_files = sorted(owned_files.declared_files(manifest))
-        if not inventory.REQUIRED_RUNTIME_FILES.issubset(expected_files) or any(
-            not inventory.is_runtime_file(relative) for relative in expected_files
-        ):
-            return False, "manifest file set mismatch"
-    except errors.InstallError as exc:
-        return False, str(exc)
-    if sorted(serving_files) != sorted(expected_files):
-        return False, "manifest serving file set mismatch"
-    for relative, expected in files.items():
-        if not isinstance(expected, str) or len(expected) != digest.SHA256_HEX_LENGTH:
-            return False, f"invalid digest: {relative}"
-        try:
-            actual = digest.sha256_file(Path(ctx.payload_dir, *relative.split("/")))
-        except OSError:
-            return False, f"installed payload file is unavailable: {relative}"
-        if actual != expected:
-            return False, f"hash mismatch: {relative}"
-    for relative, expected in serving_files.items():
-        if files.get(relative) != expected:
-            return False, f"serving digest mismatch: {relative}"
-    try:
-        actual_aggregate = manifest_serving_payload_sha256(serving_files)
-    except errors.InstallError as exc:
-        return False, str(exc)
-    if aggregate != actual_aggregate:
-        return False, "serving payload aggregate mismatch"
-    if len(receipt_digest) != digest.SHA256_HEX_LENGTH:
-        return False, "release receipt digest is invalid"
-    try:
-        actual_receipt = digest.sha256_file(
-            Path(ctx.payload_dir, inventory.RELEASE_RECEIPT_FILENAME)
-        )
-    except OSError:
-        return False, "installed release receipt is unavailable"
-    if actual_receipt != receipt_digest:
-        return False, "release receipt digest mismatch"
-    return True, f"release {release}; {len(files)} files verified"
+        manifest = payload_manifest.load(Path(ctx.payload_dir), require_receipt_file=True)
+    except payload_manifest.ManifestError as error:
+        return False, _manifest_detail(error)
+    return True, f"release {manifest.release}; {len(manifest.files)} files verified"

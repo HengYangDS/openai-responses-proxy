@@ -18,6 +18,7 @@ from typing import TypedDict
 
 from openai_responses_proxy.protocol import response as live_response
 from openai_responses_proxy.relay import operational_log
+from openai_responses_proxy.relay import stream_exchange
 from openai_responses_proxy.relay import telemetry
 from openai_responses_proxy.relay import upstream as upstream_transport
 from openai_responses_proxy.runtime import config as runtime_config
@@ -399,27 +400,25 @@ def _record_stream_outcome(
             telemetry.record_failure(f"stream_{detail}")
 
 
-def relay(
-    handler: BaseHTTPRequestHandler,
-    response: UpstreamResponse,
-    path: str,
-    request_id: int,
-    reopen: Callable[[float], UpstreamResponse] | None = None,
-    *,
-    degrade: Callable[[], bool] | None = None,
-    send_headers: Callable[[UpstreamResponse], None] | None = None,
-    accepted: Callable[[], None] | None = None,
-    deadline: float | None = None,
-    relay_http_error: Callable[[urllib.error.HTTPError], None] | None = None,
-) -> RelayResult:
+def relay(exchange: stream_exchange.StreamExchange, response: UpstreamResponse) -> RelayResult:
     """Relay validated SSE with retries only before downstream commitment.
 
-    ``accepted`` is called when the client has the upstream's stream: its headers were sent,
-    and neither a rejected event nor the byte budget cut it. The call comes before the line
-    that names the stream's ending, so that a step of the exchange stands before that line.
+    ``accepted`` is recorded on the exchange when the client has the upstream's
+    stream: its headers were sent, and neither a rejected event nor the byte
+    budget cut it. The call comes before the line that names the stream's
+    ending, so that a step of the exchange stands before that line.
     """
+    handler = exchange.handler
+    request_id = exchange.request_id
+    path = handler.path
+    deadline = exchange.deadline
+    steps = stream_exchange.stream_recovery(exchange)
+    reopen = steps.reopen
+    degrade = steps.degrade
+    relay_http_error = steps.relay_http_error
+    accepted = steps.accepted
+    send_headers = exchange.send_stream_headers
     headers_sent = False
-    send_headers = send_headers or (lambda _: None)
 
     def on_first_write(stream: UpstreamResponse) -> None:
         nonlocal headers_sent
@@ -428,8 +427,6 @@ def relay(
 
     max_attempts = 6 if reopen is not None else 1
     backoffs = (1.0, 2.0, 4.0, 6.0, 8.0)
-    if deadline is None:
-        deadline = time.monotonic() + UPSTREAM_TIMEOUT
 
     def read(stream: UpstreamResponse, *, hold_provider_bound: bool = False) -> StreamResult:
         try:
@@ -534,7 +531,7 @@ def relay(
         result.get("provider_bound_refusal") is True
         and result["terminal"] in {"error", "response.failed"}
     )
-    if accepted is not None and delivered:
+    if delivered:
         accepted()
     safe_path = operational_log.safe_request_path(path)
     # An upstream's word stands last in its line: the log's redaction of a credential-shaped

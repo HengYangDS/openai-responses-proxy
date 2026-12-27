@@ -17,11 +17,10 @@ import certifi
 from openai_responses_proxy.protocol import response as live_response
 from openai_responses_proxy.protocol.recovery import execution as execution_recovery
 from openai_responses_proxy.protocol.recovery import input as input_recovery
-from openai_responses_proxy.protocol.replay import items as item_policy
-from openai_responses_proxy.protocol.replay import projection as replay_projection
 from openai_responses_proxy.relay import cooldown
 from openai_responses_proxy.relay import downstream
 from openai_responses_proxy.relay import operational_log
+from openai_responses_proxy.relay import recovery as recovery_state
 from openai_responses_proxy.relay import telemetry
 from openai_responses_proxy.relay import upstream as upstream_transport
 from openai_responses_proxy.relay.upstream import ExchangeDeadlineError
@@ -35,11 +34,6 @@ if TYPE_CHECKING:
 
 _SETTINGS = runtime_config.load()
 UPSTREAM_TIMEOUT = _SETTINGS.upstream_timeout
-RESPONSE_FAILED_COMPACTION_BUDGET = _SETTINGS.response_failed_compaction_budget
-RESPONSE_FAILED_MAX_STAGES = _SETTINGS.response_failed_max_stages
-RESPONSE_FAILED_DIALOGUE_SLOTS = 1
-INPUT_VARIANT_DIALOGUE_SLOTS = 1
-PROVIDER_BOUND_DEGRADATION_SLOTS = 1
 _MAX_ATTEMPTS = 4
 _BACKOFFS = (0.4, 1.0, 2.0)
 
@@ -104,23 +98,24 @@ class Exchange:
     body: bytes
     url: str
     headers: dict[str, str]
-    attempt_body: bytes
     target: addressing.Target
-    response_failed_stages: int = 0
-    used_response_failed_compaction: bool = False
-    compact_metrics: execution_recovery.RecoveryMetrics | None = None
-    used_response_failed_dialogue: bool = False
-    dialogue_metrics: execution_recovery.RecoveryMetrics | None = None
-    used_input_variant_dialogue: bool = False
-    input_variant_metrics: input_recovery.RecoveryMetrics | None = None
-    used_capacity_recovery: bool = False
-    used_provider_bound_degradation: bool = False
-    _provider_bound_body: tuple[bytes, int] | None = field(default=None, repr=False)
-    input_dependencies: item_policy.InputDependencies = field(
-        default_factory=item_policy.InputDependencies
-    )
-    prompt_cache_key_removed: bool = False
+    recovery: recovery_state.RecoverySession | None = None
     deadline: float = field(default_factory=lambda: time.monotonic() + UPSTREAM_TIMEOUT)
+
+    def __post_init__(self) -> None:
+        """Give the exchange a recovery session over its body when none is given."""
+        if self.recovery is None:
+            self.recovery = recovery_state.RecoverySession(self.body)
+
+    @property
+    def attempt_body(self) -> bytes:
+        """Return the body of the next upstream attempt."""
+        return self.recovery.attempt_body
+
+    @property
+    def used_input_variant_dialogue(self) -> bool:
+        """Return whether the exchange spent its one input-variant dialogue retry."""
+        return self.recovery.used_input_variant_dialogue
 
     def upstream(
         self, body: bytes | None = None, *, deadline: float | None = None
@@ -167,208 +162,70 @@ class Exchange:
             f"req={self.request_id} event={event} upstream={self.target.origin} {detail}path={path}"
         )
 
+    def can_reopen(self) -> bool:
+        """Return whether the exchange admits one more upstream attempt before content."""
+        return not self.recovery.used_input_variant_dialogue
+
+    def send_stream_headers(self, response: UpstreamResponse) -> None:
+        """Send the relayed stream headers of one upstream response."""
+        downstream.send_stream_headers(self.handler, response)
+
     def accepted_recovery(self) -> None:
         """Record the response-failure recovery strategy accepted upstream."""
-        if self.used_capacity_recovery:
-            telemetry.record_counter("input_capacity_recovery_accepted")
-            self.log("input_capacity_recovery_accepted")
-            return
-        if self.used_input_variant_dialogue:
-            return
-        if self.used_response_failed_dialogue and self.dialogue_metrics is not None:
-            telemetry.record_counter("response_failed_dialogue_recovery_accepted")
-            m = self.dialogue_metrics
-            self.log(
-                "response_failed_dialogue_recovery_accepted",
-                f"bytes={m['original_bytes']}->{m['recovery_bytes']} "
-                f"retained_messages={m['retained_messages']} "
-                f"dropped_input_items={m['dropped_input_items']} "
-                f"pair_safe_stages={self.response_failed_stages} ",
-            )
-        elif self.used_response_failed_compaction and self.compact_metrics is not None:
-            telemetry.record_counter("response_failed_compaction_accepted")
-            m = self.compact_metrics
-            self.log(
-                "response_failed_compact_recovery_accepted",
-                f"bytes={m['original_bytes']}->{m['compact_bytes']} "
-                f"removed_inputs={m['removed_inputs']} retained_inputs={m['retained_inputs']} ",
-            )
+        self.recovery.accepted(self.log)
 
     def input_variant_accepted(self) -> None:
         """Record an input-variant dialogue recovery accepted upstream."""
-        if not (self.used_input_variant_dialogue and self.input_variant_metrics):
-            return
-        telemetry.record_counter("input_variant_dialogue_recovery_accepted")
-        m = self.input_variant_metrics
-        self.log(
-            "input_variant_dialogue_recovery_accepted",
-            f"bytes={m.original_bytes}->{m.recovery_bytes} "
-            f"retained_messages={m.retained_messages} "
-            f"dropped_input_items={m.dropped_input_items} ",
-        )
+        self.recovery.input_variant_accepted(self.log)
 
     def input_variant_exhausted(self, detail: str) -> None:
         """Record exhausted input-variant recovery with bounded diagnostic detail."""
-        telemetry.record_counter("input_variant_dialogue_recovery_exhausted")
-        telemetry.record_failure("input_variant_dialogue_recovery_exhausted")
-        self.log("input_variant_dialogue_recovery_exhausted", detail)
+        self.recovery.input_variant_exhausted(self.log, detail)
 
     def prepare_provider_bound_degradation(self) -> bool:
         """Project a degraded attempt body if it would replace any encrypted agent task."""
-        if self.used_provider_bound_degradation:
-            return False
-        # A serialized encrypted agent task always names its ciphertext field literally.
-        if b"encrypted_content" not in self.attempt_body and b"\\u" not in self.attempt_body:
-            return False
-        projection = replay_projection.sanitize_responses_body(
-            self.attempt_body, degrade_encrypted_agents=True
-        )
-        if projection.body is None or projection.metrics.omission_markers == 0:
-            return False
-        self._provider_bound_body = (projection.body, projection.metrics.omission_markers)
-        return True
+        return self.recovery.prepare_provider_bound_degradation()
 
     def apply_provider_bound_degradation(self) -> bool:
         """Make the prepared degraded body the exchange's one degraded attempt."""
-        if self._provider_bound_body is None:
-            return False
-        body, markers = self._provider_bound_body
-        self._provider_bound_body = None
-        self.used_provider_bound_degradation = True
-        previous_bytes = len(self.attempt_body)
-        self.attempt_body = body
-        telemetry.record_counter("provider_bound_content_recovery_attempts")
-        self.log(
-            "provider_bound_content_recovery",
-            f"omission_markers={markers} bytes={previous_bytes}->{len(body)} ",
-        )
-        return True
+        return self.recovery.apply_provider_bound_degradation(self.log)
 
     def provider_bound_accepted(self) -> None:
         """Record the degraded attempt accepted upstream, once its response completed."""
-        if not self.used_provider_bound_degradation:
-            return
-        telemetry.record_counter("provider_bound_content_recovery_accepted")
-        self.log("provider_bound_content_recovery_accepted")
+        self.recovery.provider_bound_accepted(self.log)
 
-
-def _recover_input_variant(exchange: Exchange) -> bool:
-    diagnostic = input_recovery.diagnose(exchange.attempt_body)
-    exchange.log(
-        "input_variant_validation_error",
-        f"{input_recovery.format_diagnostic(diagnostic)} ",
-    )
-    recovery, metrics = input_recovery.build_recovery(
-        exchange.attempt_body,
-        RESPONSE_FAILED_COMPACTION_BUDGET,
-        input_dependencies=exchange.input_dependencies,
-        prompt_cache_key_removed=exchange.prompt_cache_key_removed,
-    )
-    if recovery is None or metrics is None:
-        return False
-    telemetry.record_counter("input_variant_dialogue_recovery_attempts")
-    exchange.used_input_variant_dialogue = True
-    exchange.input_variant_metrics = metrics
-    previous_bytes = len(exchange.attempt_body)
-    exchange.attempt_body = recovery
-    exchange.log(
-        "input_variant_dialogue_recovery",
-        f"bytes={previous_bytes}->{metrics.recovery_bytes} "
-        f"retained_messages={metrics.retained_messages} "
-        f"dropped_input_items={metrics.dropped_input_items} "
-        f"cache_key_removed={metrics.prompt_cache_key_removed} ",
-    )
-    return True
-
-
-def _recover_response_failed(exchange: Exchange, status_code: int, disposition: str) -> bool:
-    if not (status_code == HTTPStatus.BAD_REQUEST and disposition == "full"):
-        return False
-    if exchange.response_failed_stages < RESPONSE_FAILED_MAX_STAGES:
-        compact, metrics = execution_recovery.compact_request(
-            exchange.attempt_body,
-            RESPONSE_FAILED_COMPACTION_BUDGET,
-            input_dependencies=exchange.input_dependencies,
-            prompt_cache_key_removed=exchange.prompt_cache_key_removed,
-        )
-        if compact is not None and metrics is not None:
-            telemetry.record_counter("response_failed_compaction_attempts")
-            exchange.response_failed_stages += 1
-            metrics["stage"] = exchange.response_failed_stages
-            exchange.compact_metrics = metrics
-            exchange.used_response_failed_compaction = True
-            previous_bytes = len(exchange.attempt_body)
-            exchange.attempt_body = compact
-            exchange.log(
-                "response_failed_compact_recovery",
-                f"stage={exchange.response_failed_stages}/{RESPONSE_FAILED_MAX_STAGES} "
-                f"bytes={previous_bytes}->{metrics['compact_bytes']} "
-                f"budget={metrics['budget_bytes']} "
-                f"removed_inputs={metrics['removed_inputs']} "
-                f"retained_inputs={metrics['retained_inputs']} "
-                f"cache_key_removed={metrics['prompt_cache_key_removed']} "
-                f"budget_met={metrics.get('budget_met', True)} ",
+    def relay_degraded_http_error(self, error: urllib.error.HTTPError) -> None:
+        """Relay an HTTP error raised by the degraded-attempt reopen before a stream."""
+        try:
+            payload = upstream_transport.read_body(
+                cast("UpstreamResponse", error),
+                self.deadline,
+                downstream.MAX_RESPONSES_JSON_BYTES,
             )
-            return True
-    if exchange.used_response_failed_dialogue:
-        return False
-    recovery, metrics = execution_recovery.recover_dialogue(
-        exchange.attempt_body,
-        RESPONSE_FAILED_COMPACTION_BUDGET,
-        input_dependencies=exchange.input_dependencies,
-        prompt_cache_key_removed=exchange.prompt_cache_key_removed,
-    )
-    if recovery is None or metrics is None:
-        return False
-    telemetry.record_counter("response_failed_dialogue_recovery_attempts")
-    exchange.used_response_failed_dialogue = True
-    exchange.dialogue_metrics = metrics
-    previous_bytes = len(exchange.attempt_body)
-    exchange.attempt_body = recovery
-    exchange.log(
-        "response_failed_dialogue_recovery",
-        f"bytes={previous_bytes}->{metrics['recovery_bytes']} "
-        f"retained_messages={metrics['retained_messages']} "
-        f"dropped_input_items={metrics['dropped_input_items']} "
-        f"cache_key_removed={metrics['prompt_cache_key_removed']} ",
-    )
-    return True
-
-
-def _recover_capacity(exchange: Exchange) -> bool:
-    """Admit one smaller historical projection without altering active media."""
-    compact, metrics = execution_recovery.compact_request(
-        exchange.attempt_body,
-        RESPONSE_FAILED_COMPACTION_BUDGET,
-        input_dependencies=exchange.input_dependencies,
-        prompt_cache_key_removed=exchange.prompt_cache_key_removed,
-    )
-    if compact is None or metrics is None:
-        exchange.log("input_capacity_recovery_declined", "reason=required_input_retained ")
-        return False
-    exchange.used_capacity_recovery = True
-    exchange.attempt_body = compact
-    telemetry.record_counter("input_capacity_recovery_attempts")
-    exchange.log(
-        "input_capacity_recovery",
-        f"bytes={metrics['original_bytes']}->{metrics['compact_bytes']} "
-        f"removed_inputs={metrics['removed_inputs']} retained_inputs={metrics['retained_inputs']} ",
-    )
-    return True
-
-
-def _recover_provider_bound_degradation(exchange: Exchange) -> bool:
-    """Make one attempt with encrypted agent task bodies replaced by the omission marker."""
-    return (
-        exchange.prepare_provider_bound_degradation()
-        and exchange.apply_provider_bound_degradation()
-    )
+            status_code, headers = error.code, error.headers
+        except Exception:  # noqa: BLE001 upstream-outcome
+            self.handler.close_connection = True
+            self.log("sse_degraded_reopen_error_body_unreadable")
+            return
+        finally:
+            error.close()
+        classification = telemetry.classify_upstream_failure(status_code, payload, "", exact=False)
+        telemetry.record_upstream_classification(classification)
+        downstream.relay_error(self.handler, status_code, headers, payload)
+        self.log(
+            "sse_degraded_reopen_http_error",
+            f"status={status_code} bytes={len(payload)} ",
+        )
 
 
 def _exhaust_response_failed(exchange: Exchange) -> None:
     telemetry.record_counter("response_failed_recovery_exhausted")
     telemetry.record_failure("response_failed_recovery_exhausted")
-    attempts = exchange.response_failed_stages + int(exchange.used_response_failed_dialogue) + 1
+    attempts = (
+        exchange.recovery.response_failed_stages
+        + int(exchange.recovery.used_response_failed_dialogue)
+        + 1
+    )
     downstream.send_payload(
         exchange.handler,
         503,
@@ -377,8 +234,8 @@ def _exhaust_response_failed(exchange: Exchange) -> None:
     )
     exchange.log(
         "response_failed_recovery_exhausted",
-        f"attempts={attempts} pair_safe_stages={exchange.response_failed_stages} "
-        f"dialogue_recovery={exchange.used_response_failed_dialogue} upstream_status=400 ",
+        f"attempts={attempts} pair_safe_stages={exchange.recovery.response_failed_stages} "
+        f"dialogue_recovery={exchange.recovery.used_response_failed_dialogue} upstream_status=400 ",
     )
 
 
@@ -430,36 +287,36 @@ def _http_error(exchange: Exchange, error: urllib.error.HTTPError, attempt: int)
     # One recovery lane per exchange: after an input-variant retry the refusal is relayed.
     if (
         classification == "provider_bound_encrypted_content"
-        and not exchange.used_input_variant_dialogue
-        and _recover_provider_bound_degradation(exchange)
+        and not exchange.recovery.used_input_variant_dialogue
+        and exchange.recovery.recover_provider_bound_degradation(exchange.log)
     ):
         return "retry"
-    if exchange.used_capacity_recovery:
+    if exchange.recovery.used_capacity_recovery:
         telemetry.record_counter("input_capacity_recovery_rejected")
         telemetry.record_failure("input_capacity_recovery_rejected")
         exchange.log("input_capacity_recovery_rejected", f"upstream_status={status_code} ")
         downstream.relay_error(exchange.handler, status_code, headers, payload)
         return "terminal"
     if disposition == "capacity":
-        if _recover_capacity(exchange):
+        if exchange.recovery.recover_capacity(exchange.log):
             return "retry"
         telemetry.record_failure("input_capacity_recovery_declined")
         downstream.relay_error(exchange.handler, status_code, headers, payload)
         return "terminal"
-    if exchange.used_input_variant_dialogue:
+    if exchange.recovery.used_input_variant_dialogue:
         exchange.input_variant_exhausted(f"upstream_status={status_code} ")
         downstream.relay_error(exchange.handler, status_code, headers, payload)
         return "terminal"
-    if exact and _recover_input_variant(exchange):
+    if exact and exchange.recovery.recover_input_variant(exchange.log):
         return "retry"
-    if _recover_response_failed(exchange, status_code, disposition):
+    if exchange.recovery.recover_response_failed(status_code, disposition, exchange.log):
         return "retry"
     if status_code == HTTPStatus.BAD_REQUEST and disposition == "full":
         _exhaust_response_failed(exchange)
         return "terminal"
     retry_ceiling = _MAX_ATTEMPTS - 1
     # Only compaction stages are subtracted: a dialogue recovery still spends retry budget.
-    transient_retries_used = attempt - exchange.response_failed_stages
+    transient_retries_used = attempt - exchange.recovery.response_failed_stages
     retryable = disposition and status_code != HTTPStatus.BAD_REQUEST
     if retryable and transient_retries_used < retry_ceiling:
         delay = _BACKOFFS[min(transient_retries_used, len(_BACKOFFS) - 1)]
@@ -489,12 +346,12 @@ def _transport_error(exchange: Exchange, error: Exception, attempt: int) -> str:
     if isinstance(error, upstream_transport.UpstreamOutcomeUnknownError):
         # The upstream received the complete request; only a failure before that may be retried.
         detail = f"{operational_log.safe_exception_context(error.__cause__ or error)} "
-        if exchange.used_input_variant_dialogue:
+        if exchange.recovery.used_input_variant_dialogue:
             exchange.input_variant_exhausted(detail)
         downstream.outcome_unknown(exchange, attempt + 1, "response_not_received", detail)
         return "terminal"
-    if exchange.used_capacity_recovery or exchange.used_input_variant_dialogue:
-        capacity = exchange.used_capacity_recovery
+    if exchange.recovery.used_capacity_recovery or exchange.recovery.used_input_variant_dialogue:
+        capacity = exchange.recovery.used_capacity_recovery
         kind = "capacity" if capacity else "input-variant"
         code = f"{'input_capacity' if capacity else 'input_variant'}_recovery_transport_error"
         if capacity:
@@ -513,7 +370,7 @@ def _transport_error(exchange: Exchange, error: Exception, attempt: int) -> str:
         if capacity:
             exchange.log(code, f"{operational_log.safe_exception_context(error)} ")
         return "terminal"
-    transient_retries_used = attempt - exchange.response_failed_stages
+    transient_retries_used = attempt - exchange.recovery.response_failed_stages
     if transient_retries_used < _MAX_ATTEMPTS - 1:
         exchange.log(
             "upstream_transport_retry",
@@ -546,10 +403,10 @@ def open_upstream(exchange: Exchange) -> UpstreamResponse | None:
     try:
         for attempt in range(
             _MAX_ATTEMPTS
-            + RESPONSE_FAILED_MAX_STAGES
-            + RESPONSE_FAILED_DIALOGUE_SLOTS
-            + INPUT_VARIANT_DIALOGUE_SLOTS
-            + PROVIDER_BOUND_DEGRADATION_SLOTS
+            + recovery_state.RESPONSE_FAILED_MAX_STAGES
+            + recovery_state.RESPONSE_FAILED_DIALOGUE_SLOTS
+            + recovery_state.INPUT_VARIANT_DIALOGUE_SLOTS
+            + recovery_state.PROVIDER_BOUND_DEGRADATION_SLOTS
         ):
             try:
                 response = exchange.upstream()
