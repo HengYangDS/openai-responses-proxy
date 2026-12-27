@@ -5,8 +5,10 @@
 The supply report of 2026-12-27T15:34:15Z (conversation record) read 46 rows
 with 0 moves due and 7 held. Five held pins equalled their admitted releases;
 two did not. The committed reading of 2026-12-27T11:41:46Z before the move
-records 0 moves and 7 held with `renovatebot/renovate` 45.53.0 admitted 45.54.6
-and `jdx/mise` 2026.12.18 admitted 2026.12.19.
+records 0 moves and 7 held with `renovatebot/renovate` 45.53.0 admitted 45.54.4
+and `jdx/mise` 2026.12.18 admitted 2026.12.19; by the report 45.54.6 was admitted
+for Renovate. The reading written after the moves at 2026-12-27T15:52:46Z records
+0 moves and 7 held with current equal to admitted for all seven held pins.
 
 | Pin      | Now        | Admissible | Source                              | Ships                   |
 | -------- | ---------- | ---------- | ----------------------------------- | ----------------------- |
