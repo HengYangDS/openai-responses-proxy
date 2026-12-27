@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "read_at": "2026-12-27T11:41:46.759572+00:00",
+  "read_at": "2026-12-27T15:52:46.214793+00:00",
   "age": "1 day, 0:30:00",
   "exempt": "HengYangDS/ethos",
   "rows": [
@@ -372,12 +372,12 @@
     },
     {
       "pin": "renovatebot/renovate",
-      "current": "45.53.0",
+      "current": "45.54.6",
       "source": "mise vars.renovate_image",
-      "admitted": "45.54.4",
-      "admitted_at": "2026-12-26T07:49:18+00:00",
-      "newest": "45.56.0",
-      "newest_at": "2026-12-27T09:59:25+00:00",
+      "admitted": "45.54.6",
+      "admitted_at": "2026-12-26T13:50:12+00:00",
+      "newest": "45.56.1",
+      "newest_at": "2026-12-27T14:49:07+00:00",
       "move": false,
       "held": true,
       "hold": "host-managed mise pin; admitted release moves with the toolchain Change, not this relay Change"
@@ -451,12 +451,12 @@
     },
     {
       "pin": "jdx/mise",
-      "current": "2026.12.18",
+      "current": "2026.12.19",
       "source": "toolchains.cue miseVersion",
       "admitted": "2026.12.19",
       "admitted_at": "2026-12-26T10:46:17+00:00",
-      "newest": "2026.12.19",
-      "newest_at": "2026-12-26T10:46:17+00:00",
+      "newest": "2026.12.20",
+      "newest_at": "2026-12-27T13:11:00+00:00",
       "move": false,
       "held": true,
       "hold": "host-managed GitHub Actions pin; admitted release moves with the toolchain Change, not this relay Change"
@@ -482,10 +482,10 @@
       "error": ""
     },
     {
-      "pin": "renovatebot/renovate:45.53.0 (digest)",
+      "pin": "renovatebot/renovate:45.54.6 (digest)",
       "source": "image digest",
-      "digest_pinned": "f547723781f99f299128c8797ac3fb903648c98892f0e69e34c04c6c73a4b872",
-      "digest_current": "f547723781f99f299128c8797ac3fb903648c98892f0e69e34c04c6c73a4b872",
+      "digest_pinned": "44438e260bfb273a4cadea167296ab6fb58c0ce9803c11bd908332c1791a3edd",
+      "digest_current": "44438e260bfb273a4cadea167296ab6fb58c0ce9803c11bd908332c1791a3edd",
       "move": false,
       "held": false,
       "error": ""
