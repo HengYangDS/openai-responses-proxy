@@ -10,3 +10,4 @@ uv = "host-managed mise pin; admitted release moves with the toolchain Change, n
 "renovatebot/renovate" = "host-managed mise pin; admitted release moves with the toolchain Change, not this relay Change"
 "jdx/mise-action" = "host-managed GitHub Actions pin; admitted release moves with the toolchain Change, not this relay Change"
 "jdx/mise" = "host-managed GitHub Actions pin; admitted release moves with the toolchain Change, not this relay Change"
+"lycheeverse/lychee" = "lychee-v0.25.0 publishes no aarch64-apple-darwin asset; the macos-arm64 pin stays at 0.24.2"

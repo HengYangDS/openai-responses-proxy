@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "read_at": "2026-12-28T05:54:14.600817+00:00",
+  "read_at": "2027-01-02T14:47:26.370465+00:00",
   "age": "1 day, 0:30:00",
   "exempt": "HengYangDS/ethos",
   "rows": [
@@ -17,12 +17,12 @@
     },
     {
       "pin": "cyclopts",
-      "current": "5.10.0",
+      "current": "5.11.0",
       "source": "pyproject.toml [project]",
-      "admitted": "5.10.0",
-      "admitted_at": "2026-12-24T21:03:41.460348+00:00",
-      "newest": "5.10.0",
-      "newest_at": "2026-12-24T21:03:41.460348+00:00",
+      "admitted": "5.11.0",
+      "admitted_at": "2026-12-31T12:34:23.513096+00:00",
+      "newest": "5.11.0",
+      "newest_at": "2026-12-31T12:34:23.513096+00:00",
       "move": false,
       "held": false
     },
@@ -204,14 +204,14 @@
     },
     {
       "pin": "vulture",
-      "current": "2.16",
+      "current": "2.17",
       "source": "pyproject.toml [quality]",
-      "admitted": "2.16",
-      "admitted_at": "2026-03-25T14:41:26.210949+00:00",
-      "newest": "2.16",
-      "newest_at": "2026-03-25T14:41:26.210949+00:00",
+      "admitted": "2.17",
+      "admitted_at": "2026-12-31T02:27:02.987685+00:00",
+      "newest": "2.18",
+      "newest_at": "2027-01-02T10:10:20.136805+00:00",
       "move": false,
-      "held": false
+      "held": true
     },
     {
       "pin": "pyinstaller",
@@ -226,12 +226,12 @@
     },
     {
       "pin": "@fission-ai/openspec",
-      "current": "2.4.2",
+      "current": "2.5.0",
       "source": "package.json",
-      "admitted": "2.4.2",
-      "admitted_at": "2026-12-21T18:38:36.312000+00:00",
-      "newest": "2.4.2",
-      "newest_at": "2026-12-21T18:38:36.312000+00:00",
+      "admitted": "2.5.0",
+      "admitted_at": "2026-12-29T04:27:42.077000+00:00",
+      "newest": "2.5.0",
+      "newest_at": "2026-12-29T04:27:42.077000+00:00",
       "move": false,
       "held": false
     },
@@ -352,16 +352,17 @@
       "pin": "lycheeverse/lychee",
       "current": "0.24.2",
       "source": "mise github:lycheeverse/lychee",
-      "admitted": "0.24.2",
-      "admitted_at": "2026-05-01T15:41:38+00:00",
+      "admitted": "0.25.0",
+      "admitted_at": "2026-12-28T00:16:18+00:00",
       "newest": "0.25.0",
       "newest_at": "2026-12-28T00:16:18+00:00",
       "move": false,
-      "held": true
+      "held": true,
+      "hold": "lychee-v0.25.0 publishes no aarch64-apple-darwin asset; the macos-arm64 pin stays at 0.24.2"
     },
     {
       "pin": "HengYangDS/ethos",
-      "current": "0.3.0-beta.3",
+      "current": "0.3.0-beta.4",
       "source": "mise github:HengYangDS/ethos",
       "admitted": "0.2.0",
       "admitted_at": "2026-12-23T05:15:52+00:00",
@@ -374,10 +375,10 @@
       "pin": "renovatebot/renovate",
       "current": "45.54.6",
       "source": "mise vars.renovate_image",
-      "admitted": "45.55.1",
-      "admitted_at": "2026-12-27T03:54:52+00:00",
-      "newest": "45.56.4",
-      "newest_at": "2026-12-28T03:56:03+00:00",
+      "admitted": "45.61.0",
+      "admitted_at": "2027-01-01T07:46:06+00:00",
+      "newest": "45.61.2",
+      "newest_at": "2027-01-02T06:35:00+00:00",
       "move": false,
       "held": true,
       "hold": "host-managed mise pin; admitted release moves with the toolchain Change, not this relay Change"
@@ -419,10 +420,10 @@
       "pin": "jdx/mise-action",
       "current": "5.7.0",
       "source": "toolchains.cue githubActions",
-      "admitted": "5.7.1",
-      "admitted_at": "2026-12-26T15:59:21+00:00",
-      "newest": "5.7.1",
-      "newest_at": "2026-12-26T15:59:21+00:00",
+      "admitted": "5.9.0",
+      "admitted_at": "2026-12-31T12:59:59+00:00",
+      "newest": "5.9.1",
+      "newest_at": "2027-01-02T03:09:50+00:00",
       "move": false,
       "held": true,
       "hold": "host-managed GitHub Actions pin; admitted release moves with the toolchain Change, not this relay Change"
@@ -453,10 +454,10 @@
       "pin": "jdx/mise",
       "current": "2026.12.19",
       "source": "toolchains.cue miseVersion",
-      "admitted": "2026.12.19",
-      "admitted_at": "2026-12-26T10:46:17+00:00",
-      "newest": "2026.12.20",
-      "newest_at": "2026-12-27T13:11:00+00:00",
+      "admitted": "2026.12.23",
+      "admitted_at": "2026-12-31T12:50:54+00:00",
+      "newest": "2027.1.1",
+      "newest_at": "2027-01-02T08:49:09+00:00",
       "move": false,
       "held": true,
       "hold": "host-managed GitHub Actions pin; admitted release moves with the toolchain Change, not this relay Change"
@@ -508,5 +509,5 @@
     }
   ],
   "moves": 0,
-  "held": 7
+  "held": 8
 }
