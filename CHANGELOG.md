@@ -10,6 +10,9 @@ bundle and would never become another install source.
 
 ### Changed
 
+- Move the ETHOS pin to 0.3.0-beta.4 (`rebind-ethos-0-3-0-beta-4`), the release with the
+  `document-role-home` obligation, the default forge template set and the `style` commit type;
+  the runtime rebinds to 0.3.0-beta.4.
 - Move the ETHOS pin to 0.3.0-beta.3 (`rebind-ethos-0-3-0-beta-3`), the release with the
   change-scope gate fix, the rebuilt-tag publication fix and the rule-derived selection reasons;
   the runtime rebinds to 0.3.0-beta.3.
